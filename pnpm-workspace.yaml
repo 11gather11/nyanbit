@@ -1,0 +1,14 @@
+packages:
+  - apps/*
+catalog:
+  vite-plus: 1.4.0
+  vite: npm:@voidzero-dev/vite-plus-core@1.4.0
+overrides:
+  vite@*: 'catalog:'
+allowBuilds:
+  esbuild: true
+peerDependencyRules:
+  allowedVersions:
+    'vitest>vite': '1.4.0'
+    '@vitest/mocker>vite': '1.4.0'
+    '@tailwindcss/vite>vite': '1.4.0'

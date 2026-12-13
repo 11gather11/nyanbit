@@ -1,0 +1,22 @@
+{
+  "name": "nyanbit",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "pnpm --filter @nyanbit/web dev",
+    "build": "pnpm --filter @nyanbit/web build",
+    "test": "pnpm --filter @nyanbit/web test",
+    "check": "vp check && pnpm --filter @nyanbit/web typecheck",
+    "e2e": "pnpm --filter @nyanbit/web e2e"
+  },
+  "devDependencies": {
+    "vite-plus": "catalog:"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.20.0",
+      "onFail": "download"
+    }
+  }
+}
