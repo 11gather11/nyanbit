@@ -1,0 +1,30 @@
+import { createContext, useContext, type MouseEvent, type ReactNode } from 'react'
+
+export const NavigateContext = createContext<(to: string) => void>((to) => {
+  location.assign(to)
+})
+
+export function Link({
+  href,
+  className,
+  children,
+  lang,
+}: {
+  readonly href: string
+  readonly className?: string
+  readonly children: ReactNode
+  readonly lang?: string
+}) {
+  const navigate = useContext(NavigateContext)
+  const onClick = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+      return
+    event.preventDefault()
+    navigate(href)
+  }
+  return (
+    <a href={href} className={className} onClick={onClick} lang={lang}>
+      {children}
+    </a>
+  )
+}
