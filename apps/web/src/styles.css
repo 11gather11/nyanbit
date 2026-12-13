@@ -1583,3 +1583,27 @@ html:not(.js) .manuscript {
   transition: none !important;
   scroll-behavior: auto !important;
 }
+
+.project {
+  max-width: 48rem;
+  margin: 2rem auto;
+  padding: clamp(1rem, 4vw, 2rem);
+  border-radius: var(--radius);
+  background: var(--teal-soft);
+  scroll-margin-top: 9rem;
+}
+.lesson-page .project {
+  width: calc(100% - 2rem);
+}
+.project ol {
+  padding-left: 1.5rem;
+}
+.project li + li {
+  margin-top: 0.65rem;
+}
+.project a {
+  color: var(--ink);
+}
+html:not(.js) .project button {
+  display: none;
+}

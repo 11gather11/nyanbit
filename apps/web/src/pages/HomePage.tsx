@@ -95,6 +95,14 @@ export function HomePage() {
           </div>
         </section>
 
+        <section className="project" aria-labelledby="project-title">
+          <p className="eyebrow">AIでアプリを作ったことがある人へ</p>
+          <h2 id="project-title">名前を変えたのに、投稿だけ古いまま？</h2>
+          <p>手元のアプリを使って、画面に出る値がどこから来るか調べてみよう。</p>
+          <a className="text-link" href={lessonPath(variablesJa) + '#project'}>
+            {variablesJa.project.title} →
+          </a>
+        </section>
         <section className="features" aria-label="特長">
           {features.map((feature) => (
             <article className="feature" key={feature.title}>

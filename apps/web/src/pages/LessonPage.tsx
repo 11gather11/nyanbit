@@ -15,7 +15,7 @@ import {
   type ProgressAction,
   type ProgressView,
 } from '../lesson/progress'
-import { programCode, type Lesson } from '../lesson/types'
+import { lessonRequests, programCode, type Lesson } from '../lesson/types'
 import { playCue, useSettings, type Cue, type Settings } from '../settings'
 
 export function LessonPage({ lesson }: { readonly lesson: Lesson }) {
@@ -31,7 +31,12 @@ export function LessonPage({ lesson }: { readonly lesson: Lesson }) {
   const titleRef = useRef<HTMLHeadingElement>(null)
   const aiRef = useRef<HTMLDialogElement>(null)
   const settingsRef = useRef<HTMLDialogElement>(null)
+  const [askId, setAskId] = useState(lesson.asks[0]?.id ?? '')
   const moved = useRef(false)
+  useEffect(() => {
+    if (location.hash === '#project')
+      document.getElementById('project')?.scrollIntoView({ behavior: 'instant' })
+  }, [])
 
   const cue = (name: Cue) => {
     if (settings.sound) playCue(name)
@@ -238,6 +243,25 @@ export function LessonPage({ lesson }: { readonly lesson: Lesson }) {
         )}
       </main>
 
+      <section className="project" id="project" aria-labelledby="project-title">
+        <h2 id="project-title">{lesson.project.title}</h2>
+        <p>{lesson.project.intro}</p>
+        <ol>
+          {lesson.project.steps.map((step) => (
+            <li key={step}>{step}</li>
+          ))}
+        </ol>
+        <Button
+          type="button"
+          className="btn ghost"
+          onClick={() => {
+            setAskId(lesson.project.id)
+            aiRef.current?.showModal()
+          }}
+        >
+          {lesson.project.label}
+        </Button>
+      </section>
       <Manuscript lesson={lesson} t={t} />
 
       <SettingsDialog
@@ -247,7 +271,7 @@ export function LessonPage({ lesson }: { readonly lesson: Lesson }) {
         update={updateSettings}
         restart={() => dispatch({ type: 'restart' })}
       />
-      <AiDialog dialogRef={aiRef} lesson={lesson} t={t} />
+      <AiDialog askId={askId} setAskId={setAskId} dialogRef={aiRef} lesson={lesson} t={t} />
     </div>
   )
 }
@@ -451,15 +475,18 @@ function SettingsDialog({
 }
 
 function AiDialog({
+  askId,
+  setAskId,
   dialogRef,
   lesson,
   t,
 }: {
   readonly dialogRef: RefObject<HTMLDialogElement | null>
   readonly lesson: Lesson
+  readonly askId: string
+  readonly setAskId: (id: string) => void
   readonly t: UiText
 }) {
-  const [askId, setAskId] = useState(lesson.asks[0]?.id ?? '')
   const [status, setStatus] = useState('')
   const textRef = useRef<HTMLTextAreaElement>(null)
   const text = aiPrompt(lesson, askId)
@@ -487,7 +514,7 @@ function AiDialog({
         <p className="sheet-lead">{t.aiLead}</p>
         <fieldset className="asks">
           <legend>{t.aiAskLegend}</legend>
-          {lesson.asks.map((ask) => (
+          {lessonRequests(lesson).map((ask) => (
             <label key={ask.id} className="ask">
               <input
                 type="radio"

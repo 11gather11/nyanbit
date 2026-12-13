@@ -229,6 +229,21 @@ export const variablesEn: Lesson<'cat' | 'toy' | 'toyBall'> = {
       next: 'Practice with AI',
     },
   ],
+  project: {
+    id: 'project',
+    title: 'Try it in your own app',
+    intro:
+      'Your profile shows your new name, but an old post still shows the old one. First decide what you want. Should a post show the name at the time of writing or your current name?',
+    steps: [
+      'In a test copy, change a fictional name from Mochi to Kinako. Predict which labels will change first.',
+      'Compare the profile and the post just after saving, then again after reloading.',
+      'Find where each screen reads the name. If the post copied the name when it was created, changing the original string later leaves the copy alone.',
+      'Sketch where the values come from. Try a different name. Does your explanation still fit?',
+    ],
+    label: 'Explore my app with AI',
+    request:
+      'My app shows different names on two screens. Please do not change the code yet. First ask what I expected to see and where. Then help me trace where the name is saved and where each screen reads it, one step at a time. Separate guesses from observations. Do not ask for personal data or secrets.',
+  },
   asks: [
     {
       id: 'quiz',

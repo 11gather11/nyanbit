@@ -69,5 +69,14 @@ export type Lesson<P extends string = string> = {
   readonly unknown: readonly string[]
   readonly programs: Readonly<Record<P, Program>>
   readonly steps: readonly Step<P>[]
+  readonly project: AiAsk & {
+    readonly title: string
+    readonly intro: string
+    readonly steps: readonly string[]
+  }
   readonly asks: readonly AiAsk[]
+}
+
+export function lessonRequests(lesson: Lesson) {
+  return [...lesson.asks, lesson.project]
 }
