@@ -228,10 +228,6 @@ export function HomePage() {
           </p>
         </section>
       </main>
-
-      <footer className="site-foot">
-        <p>Nyanbit ・ 猫と学ぶ無料のWeb教材</p>
-      </footer>
     </div>
   )
 }

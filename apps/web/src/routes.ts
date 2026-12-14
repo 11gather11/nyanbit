@@ -17,6 +17,7 @@ import type { FirstSteps } from './lesson/firstSteps'
 import type { PlaygroundGuide } from './lesson/playground'
 import type { SequenceGuide } from './lesson/sequence'
 import { locales, type Lesson, type Locale } from './lesson/types'
+import { changelogPath } from './releases'
 import { workshops } from './workshop/guides'
 
 export type Route =
@@ -25,6 +26,7 @@ export type Route =
   | { readonly kind: 'experiment'; readonly guide: (typeof experiments)[number] }
   | { readonly kind: 'home' }
   | { readonly kind: 'map'; readonly locale: Locale }
+  | { readonly kind: 'changelog'; readonly locale: Locale }
   | { readonly kind: 'firstSteps'; readonly guide: FirstSteps }
   | { readonly kind: 'sequence'; readonly guide: SequenceGuide }
   | { readonly kind: 'playground'; readonly guide: PlaygroundGuide }
@@ -36,12 +38,10 @@ export function parseRoute(pathname: string): Route {
   if (parts.length === 0 || (parts.length === 1 && parts[0] === 'index.html'))
     return { kind: 'home' }
   const [locale, section, slug, rest] = parts
-  if (
-    isLocale(locale) &&
-    section === 'map' &&
-    (parts.length === 2 || (parts.length === 3 && slug === 'index.html'))
-  )
-    return { kind: 'map', locale }
+  if (isLocale(locale) && (parts.length === 2 || (parts.length === 3 && slug === 'index.html'))) {
+    if (section === 'map') return { kind: 'map', locale }
+    if (section === 'changelog') return { kind: 'changelog', locale }
+  }
   if (parts.length === 3 || (parts.length === 4 && rest === 'index.html')) {
     if (isLocale(locale) && section === 'lessons' && slug !== undefined) {
       const experiment = experiments.find((g) => g.locale === locale && g.slug === slug)
@@ -79,6 +79,7 @@ export function routeLocale(route: Route): Locale {
     case 'playground':
       return route.guide.locale
     case 'map':
+    case 'changelog':
       return route.locale
     default:
       return 'ja'
@@ -99,6 +100,12 @@ export function routeHead(route: Route): Head {
       return {
         title: `${ui[route.locale].map.title} | Nyanbit`,
         description: ui[route.locale].map.lead,
+        lang: route.locale,
+      }
+    case 'changelog':
+      return {
+        title: `${ui[route.locale].changelog.title} | Nyanbit`,
+        description: ui[route.locale].changelog.lead,
         lang: route.locale,
       }
     case 'experiment':
@@ -157,6 +164,10 @@ export function staticPages(): readonly { readonly file: string; readonly route:
     ...locales.map((locale) => ({
       file: `${mapPath(locale).slice(1)}index.html`,
       route: { kind: 'map', locale } as const,
+    })),
+    ...locales.map((locale) => ({
+      file: `${changelogPath(locale).slice(1)}index.html`,
+      route: { kind: 'changelog', locale } as const,
     })),
     { file: '404.html', route: { kind: 'notFound' } },
   ]

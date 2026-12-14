@@ -1,5 +1,22 @@
 import type { LineStatus } from './lesson/progress'
 import type { AiAsk, Locale } from './lesson/types'
+import type { Release } from './releases'
+
+type ReleaseDate = Release['date']
+const months = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+] as const
 
 export const helpAskIds = ['hint', 'analogy', 'exercise'] as const
 export type HelpAskId = (typeof helpAskIds)[number]
@@ -39,6 +56,24 @@ export type UiText = {
   readonly home: string
   readonly otherLanguage: { readonly locale: Locale; readonly label: string }
   readonly mapLink: string
+  readonly changelog: {
+    readonly title: string
+    readonly lead: string
+    readonly latest: string
+    readonly date: (date: ReleaseDate) => string
+    readonly pr: (n: number) => string
+    readonly thanks: string
+    readonly release: (version: string) => string
+    readonly empty: string
+  }
+  readonly footer: {
+    readonly nav: string
+    readonly tagline: string
+    readonly latest: (version: string) => string
+    readonly changelog: string
+    readonly source: string
+    readonly licenseScope: string
+  }
   readonly map: {
     readonly title: string
     readonly lead: string
@@ -134,6 +169,24 @@ export const ui: Record<Locale, UiText> = {
     home: 'トップへ',
     otherLanguage: { locale: 'en', label: 'English' },
     mapLink: 'コース',
+    changelog: {
+      title: '更新履歴',
+      lead: 'Nyanbitで新しくできるようになったことと、手伝ってくれた人たちです。',
+      latest: '最新',
+      date: ({ year, month, day }) => `${year}年${month}月${day}日`,
+      pr: (n) => `プルリクエスト #${n}`,
+      thanks: 'ありがとう',
+      release: (v) => `v${v} のリリースをGitHubで見る`,
+      empty: 'まだリリースはありません。',
+    },
+    footer: {
+      nav: 'サイト情報',
+      tagline: '猫と学ぶ無料のWeb教材',
+      latest: (v) => `最新版 v${v}`,
+      changelog: '更新履歴',
+      source: 'ソースコード（GitHub）',
+      licenseScope: '（レッスン本文とピクセルアート。コードはMIT）',
+    },
     map: {
       title: '学習コース',
       lead: '気になるコースを開いて、好きなレッスンから始めよう。',
@@ -243,6 +296,24 @@ export const ui: Record<Locale, UiText> = {
     home: 'Home',
     otherLanguage: { locale: 'ja', label: '日本語' },
     mapLink: 'Courses',
+    changelog: {
+      title: 'What’s new',
+      lead: 'What you can now do in Nyanbit, and the people who helped.',
+      latest: 'Latest',
+      date: ({ year, month, day }) => `${months[month - 1]} ${day}, ${year}`,
+      pr: (n) => `Pull request #${n}`,
+      thanks: 'Thank you',
+      release: (v) => `See the v${v} release on GitHub`,
+      empty: 'No releases yet.',
+    },
+    footer: {
+      nav: 'About this site',
+      tagline: 'Free lessons for learning to code with a cat',
+      latest: (v) => `Latest v${v}`,
+      changelog: 'What’s new',
+      source: 'Source code (GitHub)',
+      licenseScope: '(lessons and pixel art; code is MIT)',
+    },
     map: {
       title: 'Learning courses',
       lead: 'Open a course and start with any lesson you like.',

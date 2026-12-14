@@ -1,0 +1,29 @@
+[
+  {
+    "version": "0.1.0",
+    "date": "2026-12-14",
+    "changes": [
+      {
+        "ja": "コンピューターの仕組みから卒業制作まで、9つの章と17のレッスンを順番に進めるコースができました。",
+        "en": "A course of 9 chapters and 17 lessons takes you from how computers work to a final project.",
+        "pr": null
+      },
+      {
+        "ja": "コードは JavaScript・TypeScript・Python の3つの言語で書いて、ブラウザーの中で動かせます。",
+        "en": "Write code in JavaScript, TypeScript or Python and run it right in your browser.",
+        "pr": null
+      },
+      {
+        "ja": "卒業制作では、自分で書き換えられる猫のゲームを作れます。保存したゲームは1つのファイルにまとまり、オフラインでも遊べます。",
+        "en": "In the final project you build a cat game you can change yourself. It saves as one file that plays offline.",
+        "pr": null
+      },
+      {
+        "ja": "猫の相棒がいっしょに進みます。効果音や動きは設定で切りかえられ、キーボードや読み上げソフトでも使いやすく作りました。",
+        "en": "A cat companion learns alongside you. Sounds and motion can be turned down in settings, and every page is built for keyboards and screen readers.",
+        "pr": null
+      }
+    ],
+    "contributors": ["11gather11"]
+  }
+]
