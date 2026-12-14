@@ -19,15 +19,29 @@ pnpm dev
 
 Open the local URL printed by Vite and visit `/en/map/` or `/ja/map/`. You can start anywhere. This browser remembers completed activities and your place in the variables lesson. Progress does not sync across devices.
 
-| Activity                                | English path                      |
-| --------------------------------------- | --------------------------------- |
-| Change how the cat reacts               | `/en/lessons/first-steps/`        |
-| Reorder the steps to photograph the tag | `/en/lessons/sequence/`           |
-| Follow the name change line by line     | `/en/lessons/variables/`          |
-| Write one assignment                    | `/en/lessons/variables/#practice` |
-| Run a program that calls the cat twice  | `/en/lessons/playground/`         |
+| Activity                                  | English path                      |
+| ----------------------------------------- | --------------------------------- |
+| Change how the cat reacts                 | `/en/lessons/first-steps/`        |
+| Reorder the steps to photograph the tag   | `/en/lessons/sequence/`           |
+| Connect inputs to outputs                 | `/en/lessons/input-output/`       |
+| Compare states before a button press      | `/en/lessons/state/`              |
+| Reopen the app to test saving             | `/en/lessons/save/`               |
+| Follow the name change line by line       | `/en/lessons/variables/`          |
+| Write one assignment                      | `/en/lessons/variables/#practice` |
+| Run a program that calls the cat twice    | `/en/lessons/playground/`         |
+| Compare names, ages and hunger flags      | `/en/lessons/data-types/`         |
+| Feed a hungry cat using a condition       | `/en/lessons/conditions/`         |
+| Pet the cat three times                   | `/en/lessons/loops/`              |
+| Group care steps into a function          | `/en/lessons/functions/`          |
+| Care for a list of cats                   | `/en/lessons/arrays/`             |
+| Track each cat’s name and personality     | `/en/lessons/objects/`            |
+| Find a counterexample to an AI suggestion | `/en/lessons/counterexample/`     |
+| Debug AI-generated code using four cases  | `/en/lessons/debugging/`          |
+| Build a cat care game                     | `/en/lessons/cat-game/`           |
 
-The last two activities support JavaScript, TypeScript and Python. The one-line exercise recognises a string assignment. The playground loads the selected runtime when you press Run and executes code in your browser. TypeScript runs without type checking.
+Coding exercises support JavaScript, TypeScript and Python. The one-line exercise recognises a string assignment. The playground loads the selected runtime when you press Run and executes code in your browser. TypeScript runs without type checking.
+
+For the final project, change a rule and test both a win and a loss. Keep up to five versions in this browser, or download an HTML file to play offline and reopen in the editor. The file includes the cat’s name and your notes.
 
 ## Verify a change
 
