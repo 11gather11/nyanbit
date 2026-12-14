@@ -1,8 +1,8 @@
 packages:
   - apps/*
 catalog:
-  vite-plus: 1.4.0
-  vite: npm:@voidzero-dev/vite-plus-core@1.4.0
+  vite-plus: 1.5.1
+  vite: npm:@voidzero-dev/vite-plus-core@1.5.1
 overrides:
   vite@*: 'catalog:'
 allowBuilds:
@@ -10,6 +10,6 @@ allowBuilds:
   workerd: false
 peerDependencyRules:
   allowedVersions:
-    'vitest>vite': '1.4.0'
-    '@vitest/mocker>vite': '1.4.0'
-    '@tailwindcss/vite>vite': '1.4.0'
+    'vitest>vite': '1.5.1'
+    '@vitest/mocker>vite': '1.5.1'
+    '@tailwindcss/vite>vite': '1.5.1'
