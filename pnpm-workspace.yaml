@@ -7,6 +7,7 @@ overrides:
   vite@*: 'catalog:'
 allowBuilds:
   esbuild: true
+  workerd: false
 peerDependencyRules:
   allowedVersions:
     'vitest>vite': '1.4.0'
