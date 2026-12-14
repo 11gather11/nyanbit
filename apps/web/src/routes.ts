@@ -1,8 +1,27 @@
-import { findLesson, lessonPath, lessons } from './lesson/catalog'
+import { ui } from './i18n'
+import { mapPath } from './lesson/activities'
+import {
+  findFirstSteps,
+  findLesson,
+  findPlayground,
+  findSequence,
+  firstSteps,
+  lessonPath,
+  lessons,
+  playgrounds,
+  sequences,
+} from './lesson/catalog'
+import type { FirstSteps } from './lesson/firstSteps'
+import type { PlaygroundGuide } from './lesson/playground'
+import type { SequenceGuide } from './lesson/sequence'
 import { locales, type Lesson, type Locale } from './lesson/types'
 
 export type Route =
   | { readonly kind: 'home' }
+  | { readonly kind: 'map'; readonly locale: Locale }
+  | { readonly kind: 'firstSteps'; readonly guide: FirstSteps }
+  | { readonly kind: 'sequence'; readonly guide: SequenceGuide }
+  | { readonly kind: 'playground'; readonly guide: PlaygroundGuide }
   | { readonly kind: 'lesson'; readonly lesson: Lesson }
   | { readonly kind: 'notFound' }
 
@@ -11,8 +30,20 @@ export function parseRoute(pathname: string): Route {
   if (parts.length === 0 || (parts.length === 1 && parts[0] === 'index.html'))
     return { kind: 'home' }
   const [locale, section, slug, rest] = parts
+  if (
+    isLocale(locale) &&
+    section === 'map' &&
+    (parts.length === 2 || (parts.length === 3 && slug === 'index.html'))
+  )
+    return { kind: 'map', locale }
   if (parts.length === 3 || (parts.length === 4 && rest === 'index.html')) {
     if (isLocale(locale) && section === 'lessons' && slug !== undefined) {
+      const guide = findFirstSteps(locale)
+      if (guide?.slug === slug) return { kind: 'firstSteps', guide }
+      const sequence = findSequence(locale)
+      if (sequence?.slug === slug) return { kind: 'sequence', guide: sequence }
+      const playground = findPlayground(locale)
+      if (playground?.slug === slug) return { kind: 'playground', guide: playground }
       const lesson = findLesson(locale, slug)
       if (lesson) return { kind: 'lesson', lesson }
     }
@@ -25,7 +56,18 @@ function isLocale(value: string | undefined): value is Locale {
 }
 
 export function routeLocale(route: Route): Locale {
-  return route.kind === 'lesson' ? route.lesson.locale : 'ja'
+  switch (route.kind) {
+    case 'lesson':
+      return route.lesson.locale
+    case 'firstSteps':
+    case 'sequence':
+    case 'playground':
+      return route.guide.locale
+    case 'map':
+      return route.locale
+    default:
+      return 'ja'
+  }
 }
 
 export type Head = { readonly title: string; readonly description: string; readonly lang: Locale }
@@ -37,6 +79,20 @@ export function routeHead(route: Route): Head {
         title: 'Nyanbit（ニャンビット）｜猫と学ぶソフトウェア開発',
         description: '猫と一緒に、コードが動くしくみを1行ずつ確かめる無料のWeb教材。',
         lang: 'ja',
+      }
+    case 'map':
+      return {
+        title: `${ui[route.locale].map.title} | Nyanbit`,
+        description: ui[route.locale].map.lead,
+        lang: route.locale,
+      }
+    case 'firstSteps':
+    case 'sequence':
+    case 'playground':
+      return {
+        title: `${route.guide.title} | Nyanbit`,
+        description: route.guide.summary,
+        lang: route.guide.locale,
       }
     case 'lesson':
       return {
@@ -52,9 +108,25 @@ export function routeHead(route: Route): Head {
 export function staticPages(): readonly { readonly file: string; readonly route: Route }[] {
   return [
     { file: 'index.html', route: { kind: 'home' } },
+    ...firstSteps.map((guide) => ({
+      file: `${lessonPath(guide).slice(1)}index.html`,
+      route: { kind: 'firstSteps', guide } as const,
+    })),
+    ...sequences.map((guide) => ({
+      file: `${lessonPath(guide).slice(1)}index.html`,
+      route: { kind: 'sequence', guide } as const,
+    })),
+    ...playgrounds.map((guide) => ({
+      file: `${lessonPath(guide).slice(1)}index.html`,
+      route: { kind: 'playground', guide } as const,
+    })),
     ...lessons.map((lesson) => ({
       file: `${lessonPath(lesson).slice(1)}index.html`,
       route: { kind: 'lesson', lesson } as const,
+    })),
+    ...locales.map((locale) => ({
+      file: `${mapPath(locale).slice(1)}index.html`,
+      route: { kind: 'map', locale } as const,
     })),
     { file: '404.html', route: { kind: 'notFound' } },
   ]

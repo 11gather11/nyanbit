@@ -1,11 +1,18 @@
 import { useState } from 'react'
 
-import { Cat } from '../components/Cat'
+import { Cat, CatFace } from '../components/Cat'
+import { CodeBlock } from '../components/CodeBlock'
 import { Link } from '../components/Link'
-import { CodeLine } from '../components/Rich'
+import { ThemeToggle } from '../components/ThemeToggle'
+import { ui } from '../i18n'
+import { mapPath } from '../lesson/activities'
 import { lessonMarkdownPath, lessonPath } from '../lesson/catalog'
+import { firstStepsEn } from '../lesson/firstSteps.en'
+import { firstStepsJa } from '../lesson/firstSteps.ja'
+import { sequenceJa } from '../lesson/sequence.ja'
 import { variablesEn } from '../lesson/variables.en'
 import { variablesJa } from '../lesson/variables.ja'
+import { useSettings } from '../settings'
 
 const features = [
   {
@@ -28,20 +35,28 @@ const features = [
 export function HomePage() {
   const [name, setName] = useState('きなこ')
   const trimmed = name.trim()
+  const [settings, updateSettings] = useSettings()
 
   return (
     <div className="home">
       <header className="site-bar">
         <Link className="brand" href="/">
-          <span className="brand-mark" aria-hidden="true" />
+          <CatFace className="brand-mark" />
           Nyanbit
         </Link>
         <nav className="site-nav" aria-label="サイト">
           <a href="#lessons">レッスン</a>
-          <Link href={lessonPath(variablesEn)} lang="en">
+          <Link href={mapPath('ja')}>{ui.ja.mapLink}</Link>
+          <a href="#about">Nyanbitについて</a>
+          <Link href={lessonPath(firstStepsEn)} lang="en">
             English
           </Link>
         </nav>
+        <ThemeToggle
+          theme={settings.theme}
+          choose={(theme) => updateSettings({ theme })}
+          labels={ui.ja.theme}
+        />
       </header>
 
       <main>
@@ -58,18 +73,23 @@ export function HomePage() {
               予想して、動かして、プログラミングを無料で学べます。
             </p>
             <div className="hero-actions">
-              <Link className="btn primary big" href={lessonPath(variablesJa)}>
+              <Link className="btn primary big" href={lessonPath(firstStepsJa)}>
+                はじめての人はここから
+              </Link>
+              <Link className="btn big" href={lessonPath(variablesJa)}>
                 レッスン1をはじめる
               </Link>
-              <a className="btn ghost big" href="#about">
-                Nyanbitについて
-              </a>
             </div>
+            <p className="hero-sub">
+              コードを書いてみたい人は{' '}
+              <a className="text-link" href={lessonPath(variablesJa) + '#practice'}>
+                変数を自分で書く練習へ
+              </a>
+            </p>
           </div>
 
           <div className="hero-play">
-            <div className="hero-cat">
-              <span className="hero-sun" aria-hidden="true" />
+            <div className="hero-cat pixel-scene">
               <Cat
                 label={trimmed ? `名札に「${trimmed}」と書かれた猫` : '名札が「？」の猫'}
                 mood={trimmed ? 'happy' : 'open'}
@@ -86,11 +106,12 @@ export function HomePage() {
                 autoComplete="off"
                 onChange={(event) => setName(event.target.value)}
               />
-              <pre className="hero-code" aria-label="いまのコード">
-                <code>
-                  <CodeLine code={`let catName = ${JSON.stringify(trimmed)};`} />
-                </code>
-              </pre>
+              <section className="hero-code" aria-label="いまのコード">
+                <CodeBlock
+                  lines={[`let catName = ${JSON.stringify(trimmed)};`]}
+                  lineLabel={(n) => `${n}行目`}
+                />
+              </section>
             </div>
           </div>
         </section>
@@ -116,9 +137,56 @@ export function HomePage() {
         </section>
 
         <section className="lessons" id="lessons" aria-labelledby="lessons-title">
-          <h2 id="lessons-title">レッスン</h2>
+          <div className="lessons-head">
+            <h2 id="lessons-title">レッスン</h2>
+            <Link className="text-link" href={mapPath('ja')}>
+              {ui.ja.map.title}で全体を見る →
+            </Link>
+          </div>
+          <article className="lesson-card first-card">
+            <div className="lesson-card-cat pixel-scene" aria-hidden="true">
+              <Cat label="" mood="happy" name={undefined} />
+            </div>
+            <div className="lesson-card-body">
+              <p className="eyebrow">はじめの一歩 ・ コードなし ・ 約3分</p>
+              <h3>{firstStepsJa.title}</h3>
+              <p>{firstStepsJa.summary}</p>
+              <p className="lesson-goal">
+                <strong>学ぶこと</strong> {firstStepsJa.goal}
+              </p>
+              <div className="lesson-links">
+                <Link className="btn primary" href={lessonPath(firstStepsJa)}>
+                  なでてみる
+                </Link>
+                <a className="text-link" href={lessonMarkdownPath(firstStepsJa)}>
+                  Markdownで読む
+                </a>
+              </div>
+            </div>
+          </article>
           <article className="lesson-card">
-            <div className="lesson-card-cat" aria-hidden="true">
+            <div className="lesson-card-cat pixel-scene" aria-hidden="true">
+              <Cat label="" mood="happy" name={sequenceJa.catName} />
+            </div>
+            <div className="lesson-card-body">
+              <p className="eyebrow">順番 ・ コードなし ・ 約3分</p>
+              <h3>{sequenceJa.title}</h3>
+              <p>{sequenceJa.summary}</p>
+              <p className="lesson-goal">
+                <strong>学ぶこと</strong> {sequenceJa.goal}
+              </p>
+              <div className="lesson-links">
+                <Link className="btn primary" href={lessonPath(sequenceJa)}>
+                  並べ替えてみる
+                </Link>
+                <a className="text-link" href={lessonMarkdownPath(sequenceJa)}>
+                  Markdownで読む
+                </a>
+              </div>
+            </div>
+          </article>
+          <article className="lesson-card">
+            <div className="lesson-card-cat pixel-scene" aria-hidden="true">
               <Cat label="" mood="wow" name="きなこ" toy="yarn" />
             </div>
             <div className="lesson-card-body">
@@ -135,6 +203,9 @@ export function HomePage() {
                 <Link className="btn ghost" href={lessonPath(variablesEn)} lang="en">
                   Start in English
                 </Link>
+                <a className="text-link" href={lessonPath(variablesJa) + '#practice'}>
+                  自分で書く練習へ
+                </a>
                 <a className="text-link" href={lessonMarkdownPath(variablesJa)}>
                   Markdownで読む
                 </a>

@@ -5,14 +5,13 @@ import { fileURLToPath } from 'node:url'
 import { renderToString } from 'react-dom/server'
 
 import { App } from '../src/App'
-import { lessonMarkdownPath, lessons } from '../src/lesson/catalog'
-import { lessonMarkdown } from '../src/lesson/markdown'
+import { markdownPages } from '../src/lesson/markdown'
 import { routeHead, staticPages, type Head } from '../src/routes'
 
 const dist = join(dirname(fileURLToPath(import.meta.url)), '..', 'dist')
 const template = await readFile(join(dist, 'index.html'), 'utf8')
 
-for (const marker of ['<!--app-html-->', '<!--app-head-->', '<html lang="ja">']) {
+for (const marker of ['<!--app-html-->', '<!--app-head-->', '<html lang="ja">', 'rel="icon"']) {
   if (!template.includes(marker)) throw new Error(`dist/index.html is missing ${marker}`)
 }
 
@@ -22,8 +21,8 @@ for (const page of staticPages()) {
   await write(page.file, fillTemplate(routeHead(page.route), body))
 }
 
-for (const lesson of lessons) {
-  await write(lessonMarkdownPath(lesson).slice(1), lessonMarkdown(lesson))
+for (const page of markdownPages()) {
+  await write(page.path.slice(1), page.text())
 }
 
 function fillTemplate(head: Head, body: string): string {

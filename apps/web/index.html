@@ -4,13 +4,17 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <!--app-head-->
-    <meta name="theme-color" content="#fff6ea" />
-    <link
-      rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M5 28V8l7 6h8l7-6v20z' fill='%23f2a65a'/%3E%3C/svg%3E"
-    />
+    <meta name="theme-color" content="#fff8e7" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1d1a30" media="(prefers-color-scheme: dark)" />
+    <!--favicon-->
     <script>
       document.documentElement.classList.add('js')
+      try {
+        const saved = JSON.parse(localStorage.getItem('nyanbit:settings') || '{}')
+        if (saved.theme === 'day' || saved.theme === 'night')
+          document.documentElement.dataset.theme = saved.theme
+        if (saved.calm === true) document.documentElement.classList.add('calm')
+      } catch {}
     </script>
   </head>
   <body>

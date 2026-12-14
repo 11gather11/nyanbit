@@ -1,8 +1,29 @@
 import { ui } from '../i18n'
-import { lessonPath } from './catalog'
+import { activityPath, following } from './activities'
+import {
+  findLesson,
+  firstSteps,
+  lessonMarkdownPath,
+  lessonPath,
+  lessons,
+  playgrounds,
+  sequences,
+} from './catalog'
+import { reactions, type FirstSteps } from './firstSteps'
+import { exampleProgram, type PlaygroundGuide } from './playground'
+import { codeLanguages, compareLines, practiceText, startLine, syntaxes } from './practice'
+import {
+  intendedOrder,
+  sequenceActions,
+  viewSequence,
+  type SequenceAction,
+  type SequenceGuide,
+} from './sequence'
 import { lessonRequests, programCode, type Lesson } from './types'
 
-export function lessonMarkdown(lesson: Lesson): string {
+// `hint` gives the text an AI may see while the learner is stuck at step `at`: nothing past that
+// step, no mark on the right choice and no finished practice line.
+export function lessonMarkdown(lesson: Lesson, hint?: { readonly at: number }): string {
   const t = ui[lesson.locale].md
   const out: string[] = [
     `# ${lesson.title}`,
@@ -32,7 +53,7 @@ export function lessonMarkdown(lesson: Lesson): string {
   }
 
   out.push(`## ${t.steps}`, '')
-  lesson.steps.forEach((step, i) => {
+  lesson.steps.slice(0, hint ? hint.at + 1 : undefined).forEach((step, i) => {
     out.push(
       `### ${i + 1}. ${step.title}`,
       '',
@@ -45,14 +66,47 @@ export function lessonMarkdown(lesson: Lesson): string {
       for (const choice of step.choices) {
         const label = choice.code ? `${choice.label} \`${choice.code}\`` : choice.label
         out.push(
-          choice.correct
-            ? `- ${label} (${t.answer}): ${choice.why}`
-            : `- ${label} (${t.hint}): ${choice.hint}`,
+          hint
+            ? `- ${label}`
+            : choice.correct
+              ? `- ${label} (${t.answer}): ${choice.why}`
+              : `- ${label} (${t.hint}): ${choice.hint}`,
         )
       }
       out.push('')
     }
   })
+
+  const { practice } = lesson
+  if (practice) {
+    const p = practiceText[lesson.locale]
+    out.push(
+      `## ${practice.title}`,
+      '',
+      practice.intro,
+      '',
+      `${p.task}: ${practice.task}`,
+      '',
+      p.notFree,
+      '',
+    )
+    for (const language of codeLanguages) {
+      const syntax = syntaxes[language]
+      const lines = hint
+        ? [syntax.declare(JSON.stringify(practice.first)), startLine(practice, language)]
+        : compareLines(practice, language)
+      out.push(
+        `### ${syntax.label}`,
+        '',
+        '```' + syntax.mdFence,
+        ...lines,
+        '```',
+        '',
+        p.notes[language],
+        '',
+      )
+    }
+  }
 
   const { project } = lesson
   out.push(
@@ -72,18 +126,200 @@ export function lessonMarkdown(lesson: Lesson): string {
   return out.join('\n')
 }
 
-export function aiPrompt(lesson: Lesson, askId: string): string {
-  const ask = lessonRequests(lesson).find((candidate) => candidate.id === askId) ?? lesson.asks[0]
-  if (!ask) throw new Error(`Lesson ${lesson.slug} has no AI requests`)
-  const t = ui[lesson.locale].md
-  const topics = lesson.unknown.join(lesson.locale === 'ja' ? '、' : ', ')
+export function firstStepsMarkdown(guide: FirstSteps): string {
+  const next = following('first-steps')
+  const shortcut = findLesson(guide.locale, 'variables')
   return [
-    ask.request,
-    t.notYet(topics),
+    `# ${guide.title}`,
     '',
-    '---',
-    `${t.material}:`,
+    `Nyanbit · ${lessonPath(guide)}`,
     '',
-    lessonMarkdown(lesson),
+    guide.summary,
+    '',
+    `## ${ui[guide.locale].md.goal}`,
+    '',
+    guide.goal,
+    '',
+    `## ${ui[guide.locale].md.steps}`,
+    '',
+    ...guide.checklist.map((item, i) => `${i + 1}. ${item}`),
+    '',
+    `## ${guide.chooseLegend}`,
+    '',
+    ...reactions.map((id) => `- ${guide.reactions[id].label}: ${guide.reactions[id].result}`),
+    '',
+    ...(['start', 'first', 'pending', 'changed'] as const).flatMap((stage) => [
+      `### ${guide.stages[stage].title}`,
+      '',
+      guide.stages[stage].say,
+      '',
+    ]),
+    `## ${guide.next.title}`,
+    '',
+    guide.next.body,
+    '',
+    ...(next ? [`- ${guide.next.label}: ${activityPath(next, guide.locale)}`] : []),
+    ...(shortcut ? [`- ${guide.shortcut.label}: ${lessonPath(shortcut)}`] : []),
+    '',
   ].join('\n')
+}
+
+// Both orders run to the end, the one the lesson starts with first.
+export function sequenceOrders(): readonly (readonly SequenceAction[])[] {
+  return [[...intendedOrder].reverse(), intendedOrder]
+}
+
+// The same lesson as the page. Without answers it leaves out how each order ends.
+export function sequenceMarkdown(guide: SequenceGuide, answers = true): string {
+  const t = ui[guide.locale].md
+  const arrow = (order: readonly SequenceAction[]) =>
+    order.map((action) => guide.actions[action].label).join(' → ')
+  return [
+    `# ${guide.title}`,
+    '',
+    `Nyanbit · ${lessonPath(guide)}`,
+    '',
+    guide.summary,
+    '',
+    `## ${t.goal}`,
+    '',
+    guide.goal,
+    '',
+    `## ${t.known}`,
+    '',
+    ...guide.known.map((item) => `- ${item}`),
+    '',
+    `## ${t.unknown}`,
+    '',
+    ...guide.unknown.map((item) => `- ${item}`),
+    '',
+    `## ${t.steps}`,
+    '',
+    guide.intro,
+    '',
+    `${guide.listLegend}:`,
+    '',
+    ...sequenceActions.map((action) => `- ${guide.actions[action].label}`),
+    '',
+    guide.stages.ready.say,
+    '',
+    ...(answers
+      ? [
+          `## ${guide.orders.title}`,
+          '',
+          ...sequenceOrders().flatMap((order) => {
+            const view = viewSequence({ order, ran: order.length })
+            const stage = guide.stages[view.outcome]
+            return [
+              `### ${guide.orders.label(arrow(order))}`,
+              '',
+              ...view.trace.map(
+                (step, i) =>
+                  `${i + 1}. ${guide.actions[step.action].label}: ${guide.actions[step.action].result(step.after)}`,
+              ),
+              '',
+              `**${stage.title}** ${stage.say}`,
+              ...(view.outcome === 'mismatch' ? ['', `${t.hint}: ${guide.hint}`] : []),
+              '',
+            ]
+          }),
+        ]
+      : []),
+    `## ${guide.project.title}`,
+    '',
+    guide.project.intro,
+    '',
+    ...guide.project.steps.map((step, i) => `${i + 1}. ${step}`),
+    '',
+    `## ${t.asks}`,
+    '',
+    ...[...guide.asks, guide.project].map((ask) => `- ${ask.label}: ${ask.request}`),
+    '',
+  ].join('\n')
+}
+
+// The same lesson as the page. Without answers it leaves out how the challenge turns out.
+export function playgroundMarkdown(guide: PlaygroundGuide, answers = true): string {
+  const t = ui[guide.locale].md
+  return [
+    `# ${guide.title}`,
+    '',
+    `Nyanbit · ${lessonPath(guide)}`,
+    '',
+    guide.summary,
+    '',
+    `## ${t.goal}`,
+    '',
+    guide.goal,
+    '',
+    `## ${t.known}`,
+    '',
+    ...guide.known.map((item) => `- ${item}`),
+    '',
+    `## ${t.unknown}`,
+    '',
+    ...guide.unknown.map((item) => `- ${item}`),
+    '',
+    `## ${t.steps}`,
+    '',
+    guide.intro,
+    '',
+    ...guide.steps.map((step, i) => `${i + 1}. ${step}`),
+    '',
+    `## ${guide.sample}`,
+    '',
+    ...codeLanguages.flatMap((language) => [
+      `### ${syntaxes[language].label}`,
+      '',
+      '```' + syntaxes[language].mdFence,
+      exampleProgram(language, guide.names),
+      '```',
+      '',
+      guide.calls[language],
+      '',
+    ]),
+    `## ${guide.limits.title}`,
+    '',
+    ...guide.limits.items.map((item) => `- ${item}`),
+    '',
+    ...(answers
+      ? [
+          `## ${guide.ok.match}`,
+          '',
+          guide.success,
+          '',
+          `## ${t.hint}`,
+          '',
+          `- ${guide.ok.empty} ${guide.hints.empty}`,
+          `- ${guide.ok.firstChanged} ${guide.hints.firstChanged}`,
+          '',
+        ]
+      : []),
+    `## ${t.asks}`,
+    '',
+    ...guide.asks.map((ask) => `- ${ask.label}: ${ask.request}`),
+    '',
+  ].join('\n')
+}
+
+// Every page also served as Markdown, for the static build and the dev server alike.
+export function markdownPages(): readonly { readonly path: string; readonly text: () => string }[] {
+  return [
+    ...firstSteps.map((guide) => ({
+      path: lessonMarkdownPath(guide),
+      text: () => firstStepsMarkdown(guide),
+    })),
+    ...sequences.map((guide) => ({
+      path: lessonMarkdownPath(guide),
+      text: () => sequenceMarkdown(guide),
+    })),
+    ...playgrounds.map((guide) => ({
+      path: lessonMarkdownPath(guide),
+      text: () => playgroundMarkdown(guide),
+    })),
+    ...lessons.map((lesson) => ({
+      path: lessonMarkdownPath(lesson),
+      text: () => lessonMarkdown(lesson),
+    })),
+  ]
 }

@@ -4,7 +4,7 @@ import { Link } from '../components/Link'
 export function NotFoundPage() {
   return (
     <main className="notfound">
-      <div className="notfound-cat">
+      <div className="notfound-cat pixel-scene">
         <Cat label="首をかしげる猫" mood="hmm" name="404" />
       </div>
       <h1>ページが見つかりません</h1>

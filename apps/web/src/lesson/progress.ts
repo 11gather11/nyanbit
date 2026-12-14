@@ -11,6 +11,8 @@ export type ProgressAction =
   | { readonly type: 'pick'; readonly choice: number }
   | { readonly type: 'retry' }
   | { readonly type: 'restart' }
+  // Where a learner left off last time, as stored; replayed so only a reachable position survives.
+  | { readonly type: 'resume'; readonly saved: unknown }
 
 export const initialProgress: Progress = { index: 0, picks: {} }
 
@@ -40,7 +42,41 @@ export function reduceProgress(
     }
     case 'restart':
       return initialProgress
+    case 'resume':
+      return resumeProgress(lesson, action.saved)
   }
+}
+
+// Replays the stored answers through the reducer, so an index past an unanswered question,
+// a choice that does not exist or answers after the right one never come back.
+function resumeProgress(lesson: Lesson, saved: unknown): Progress {
+  if (typeof saved !== 'object' || saved === null) return initialProgress
+  const { index, picks } = saved as Record<string, unknown>
+  if (typeof index !== 'number' || !Number.isInteger(index)) return initialProgress
+  const stored =
+    typeof picks === 'object' && picks !== null ? (picks as Record<string, unknown>) : {}
+  const act = (progress: Progress, action: ProgressAction) =>
+    reduceProgress(lesson, progress, action)
+
+  let progress = initialProgress
+  for (;;) {
+    const answers = stored[viewProgress(lesson, progress).step.id]
+    if (Array.isArray(answers)) {
+      for (const choice of answers) {
+        if (Number.isInteger(choice)) progress = act(progress, { type: 'pick', choice })
+      }
+    }
+    const next = act(progress, { type: 'next' })
+    if (next === progress) break
+    progress = next
+  }
+  while (progress.index > index) progress = act(progress, { type: 'back' })
+  return progress
+}
+
+// What to store: nothing once the learner is back at the very start.
+export function savedProgress(progress: Progress): Progress | undefined {
+  return progress.index === 0 && Object.keys(progress.picks).length === 0 ? undefined : progress
 }
 
 export type Feedback =
@@ -59,6 +95,7 @@ export type ProgressView = {
   readonly canNext: boolean
   readonly isLast: boolean
   readonly memory: Memory
+  readonly lines: readonly LineStatus[]
 }
 
 export function viewProgress(lesson: Lesson, progress: Progress): ProgressView {
@@ -75,6 +112,7 @@ export function viewProgress(lesson: Lesson, progress: Progress): ProgressView {
   const lastPick = picked.at(-1)
   const lastChoice = lastPick === undefined ? undefined : choices[lastPick]
   const isLast = position === total - 1
+  const memory = memoryAt(program, step.run)
 
   return {
     step,
@@ -87,8 +125,20 @@ export function viewProgress(lesson: Lesson, progress: Progress): ProgressView {
     canBack: position > 0,
     canNext: solved && !isLast,
     isLast,
-    memory: memoryAt(program, step.run),
+    memory,
+    lines: lineStatuses(program, memory, choices.length > 0),
   }
+}
+
+// `target` marks the lines a question asks the learner to predict: the ones that have not run yet.
+export type LineStatus = 'ran' | 'current' | 'target' | 'waiting'
+
+function lineStatuses(program: Program, memory: Memory, asking: boolean): LineStatus[] {
+  return program.lines.map((_, i) => {
+    if (i === memory.current) return 'current'
+    if (i < memory.ran) return 'ran'
+    return asking ? 'target' : 'waiting'
+  })
 }
 
 function feedbackFor(choice: Choice): Feedback {

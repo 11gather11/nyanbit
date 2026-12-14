@@ -1,3 +1,5 @@
+import type { Practice } from './practice'
+
 export const locales = ['ja', 'en'] as const
 export type Locale = (typeof locales)[number]
 
@@ -75,6 +77,8 @@ export type Lesson<P extends string = string> = {
     readonly steps: readonly string[]
   }
   readonly asks: readonly AiAsk[]
+  // Writing the lesson's idea by hand, after the guided steps.
+  readonly practice?: Practice
 }
 
 export function lessonRequests(lesson: Lesson) {

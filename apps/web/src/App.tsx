@@ -1,9 +1,13 @@
 import { useCallback, useEffect, useState } from 'react'
 
 import { NavigateContext } from './components/Link'
+import { FirstStepsPage } from './pages/FirstStepsPage'
 import { HomePage } from './pages/HomePage'
 import { LessonPage } from './pages/LessonPage'
+import { MapPage } from './pages/MapPage'
 import { NotFoundPage } from './pages/NotFoundPage'
+import { PlaygroundPage } from './pages/PlaygroundPage'
+import { SequencePage } from './pages/SequencePage'
 import { parseRoute, routeHead } from './routes'
 
 export function App({ initialPath }: { readonly initialPath: string }) {
@@ -36,6 +40,10 @@ export function App({ initialPath }: { readonly initialPath: string }) {
   return (
     <NavigateContext value={navigate}>
       {route.kind === 'home' && <HomePage />}
+      {route.kind === 'map' && <MapPage key={path} locale={route.locale} />}
+      {route.kind === 'firstSteps' && <FirstStepsPage key={path} guide={route.guide} />}
+      {route.kind === 'sequence' && <SequencePage key={path} guide={route.guide} />}
+      {route.kind === 'playground' && <PlaygroundPage key={path} guide={route.guide} />}
       {route.kind === 'lesson' && <LessonPage key={path} lesson={route.lesson} />}
       {route.kind === 'notFound' && <NotFoundPage />}
     </NavigateContext>

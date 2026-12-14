@@ -244,13 +244,16 @@ export const variablesEn: Lesson<'cat' | 'toy' | 'toyBall'> = {
     request:
       'My app shows different names on two screens. Please do not change the code yet. First ask what I expected to see and where. Then help me trace where the name is saved and where each screen reads it, one step at a time. Separate guesses from observations. Do not ask for personal data or secrets.',
   },
+  practice: {
+    title: 'Write it yourself',
+    intro:
+      'Now you write the code. Leave line 1 as it is and rewrite what is inside the quotes on line 2. Run it and the cat’s tag changes.',
+    first: 'Mochi',
+    start: 'Kinako',
+    goal: 'Tama',
+    task: 'Rewrite line 2 so the tag says “Tama”.',
+  },
   asks: [
-    {
-      id: 'quiz',
-      label: 'Ask me one more question',
-      request:
-        'I am practicing putting a string in a variable and assigning it again. Using an example that is not about cats, ask me just one question about what the variable holds at the end. Keep the answer hidden until I reply.',
-    },
     {
       id: 'explain',
       label: 'Help me with what I missed',

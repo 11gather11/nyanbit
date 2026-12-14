@@ -1,22 +1,34 @@
-import { useEffect, useReducer, useRef, useState, type MouseEvent, type RefObject } from 'react'
+import { useEffect, useReducer, useRef, useState, type ReactNode, type RefObject } from 'react'
 
-import { Cat } from '../components/Cat'
+import { AiSheet, useAiSheet } from '../components/AiSheet'
+import { Cat, CatFace } from '../components/Cat'
+import { Celebration, type Clear } from '../components/Celebration'
+import { CodeBlock } from '../components/CodeBlock'
 import { Link } from '../components/Link'
 import { CodeLine, Rich } from '../components/Rich'
+import { Settings } from '../components/Settings'
+import { ThemeToggle } from '../components/ThemeToggle'
 import { Button } from '../components/ui/button'
 import { ui, type UiText } from '../i18n'
+import { mapPath } from '../lesson/activities'
+import type { AiContext } from '../lesson/ai'
 import { lessonMarkdownPath, lessonPath, findLesson } from '../lesson/catalog'
-import { aiPrompt } from '../lesson/markdown'
+import { plainInline } from '../lesson/inline'
+import { lessonMarkdown } from '../lesson/markdown'
+import { practiceText } from '../lesson/practice'
 import {
   initialProgress,
   reduceProgress,
+  savedProgress,
   viewProgress,
   actionResult,
   type ProgressAction,
   type ProgressView,
 } from '../lesson/progress'
-import { lessonRequests, programCode, type Lesson } from '../lesson/types'
-import { playCue, useSettings, type Cue, type Settings } from '../settings'
+import { markCleared, readResume, saveResume } from '../lesson/saved'
+import { programCode, type Lesson } from '../lesson/types'
+import { playCue, useSettings, type Cue } from '../settings'
+import { PracticeSection } from './PracticeSection'
 
 export function LessonPage({ lesson }: { readonly lesson: Lesson }) {
   const t = ui[lesson.locale]
@@ -29,14 +41,24 @@ export function LessonPage({ lesson }: { readonly lesson: Lesson }) {
   const [settings, updateSettings] = useSettings()
   const [said, setSaid] = useState<string>()
   const titleRef = useRef<HTMLHeadingElement>(null)
-  const aiRef = useRef<HTMLDialogElement>(null)
-  const settingsRef = useRef<HTMLDialogElement>(null)
-  const [askId, setAskId] = useState(lesson.asks[0]?.id ?? '')
+  const ai = useAiSheet()
+  const [clear, setClear] = useState<Clear>()
+  // Saving waits until the stored position has been restored, or it would overwrite it.
+  const [resumed, setResumed] = useState(false)
   const moved = useRef(false)
   useEffect(() => {
-    if (location.hash === '#project')
-      document.getElementById('project')?.scrollIntoView({ behavior: 'instant' })
+    if (location.hash === '#project' || location.hash === '#practice')
+      document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' })
   }, [])
+
+  useEffect(() => {
+    dispatchProgress({ type: 'resume', saved: readResume('variables') })
+    setResumed(true)
+  }, [])
+
+  useEffect(() => {
+    if (resumed) saveResume('variables', savedProgress(progress))
+  }, [resumed, progress])
 
   const cue = (name: Cue) => {
     if (settings.sound) playCue(name)
@@ -53,9 +75,14 @@ export function LessonPage({ lesson }: { readonly lesson: Lesson }) {
       setSaid(undefined)
       cue('step')
     }
+    // Reaching the last step clears the lesson; a restored position never does.
+    if (action.type === 'next' && view.canNext && view.position + 1 === view.total - 1) {
+      setClear({ first: markCleared('variables') })
+    }
     if (action.type === 'restart') {
       moved.current = true
       setSaid(undefined)
+      setClear(undefined)
     }
     dispatchProgress(action)
   }
@@ -82,6 +109,25 @@ export function LessonPage({ lesson }: { readonly lesson: Lesson }) {
 
   const other = findLesson(t.otherLanguage.locale, lesson.slug)
   const { step, program, memory } = view
+  const context: AiContext = {
+    locale: lesson.locale,
+    activity: 'variables',
+    title: lesson.title,
+    path: lessonPath(lesson),
+    markdownPath: lessonMarkdownPath(lesson),
+    goal: lesson.goal,
+    now: [
+      `${t.stepOf(view.position + 1, view.total)}「${step.title}」`,
+      step.scene,
+      ...step.say.map(plainInline),
+    ].join(' '),
+    observed: view.feedback
+      ? `${view.feedback.choice.label} → ${view.feedback.kind === 'correct' ? t.correct : t.tryAgain} ${plainInline(view.feedback.text)}`
+      : said && `${program.action.label} → ${said}`,
+    known: lesson.known,
+    unknown: lesson.unknown,
+    material: (answers) => lessonMarkdown(lesson, answers ? undefined : { at: view.position }),
+  }
 
   return (
     <div className="lesson-page">
@@ -90,7 +136,7 @@ export function LessonPage({ lesson }: { readonly lesson: Lesson }) {
       </a>
       <header className="lesson-bar">
         <Link className="brand" href="/">
-          <span className="brand-mark" aria-hidden="true" />
+          <CatFace className="brand-mark" />
           Nyanbit
           <span className="brand-sub">{t.lessonLabel(lesson.number)}</span>
         </Link>
@@ -105,33 +151,35 @@ export function LessonPage({ lesson }: { readonly lesson: Lesson }) {
             </li>
           ))}
         </ol>
+        <ThemeToggle
+          theme={settings.theme}
+          choose={(theme) => updateSettings({ theme })}
+          labels={t.theme}
+        />
         <div className="bar-actions">
           {other && (
             <Link className="chip" href={lessonPath(other)} lang={other.locale}>
               {t.otherLanguage.label}
             </Link>
           )}
-          <button type="button" className="chip" onClick={() => aiRef.current?.showModal()}>
+          <Link className="chip" href={mapPath(lesson.locale)}>
+            {t.mapLink}
+          </Link>
+          <button type="button" className="chip" onClick={() => ai.open()}>
             {t.learnWithAi}
           </button>
-          <button
-            type="button"
-            className="chip icon"
-            aria-label={t.settings}
-            onClick={() => settingsRef.current?.showModal()}
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M4 7h10M18 7h2M4 17h4M12 17h8" />
-              <circle cx="16" cy="7" r="2.2" />
-              <circle cx="10" cy="17" r="2.2" />
-            </svg>
-          </button>
+          <Settings
+            t={t}
+            settings={settings}
+            update={updateSettings}
+            restart={() => dispatch({ type: 'restart' })}
+          />
         </div>
       </header>
 
       <main className="player">
         <section className="stage">
-          <div className="scene">
+          <div className="scene pixel-scene">
             <Cat
               label={step.scene}
               mood={said ? 'happy' : step.mood}
@@ -184,22 +232,23 @@ export function LessonPage({ lesson }: { readonly lesson: Lesson }) {
             </span>
             <span className="code-hint">{t.ranLines(memory.ran, program.lines.length)}</span>
           </div>
-          <ol className="code">
-            {programCode(program).map((line, i) => (
-              <li
-                key={i}
-                className={i === memory.current ? 'current' : i < memory.ran ? 'ran' : 'pending'}
-              >
-                <code>
-                  <CodeLine code={line} />
-                </code>
-                {i === memory.current && <span className="sr-only">（{t.justRan}）</span>}
-              </li>
-            ))}
-          </ol>
+          <CodeBlock lines={programCode(program)} statuses={view.lines} lineLabel={t.lineLabel} />
+          <ul className="code-legend" aria-hidden="true">
+            {(['ran', 'current', 'target'] as const)
+              .filter((status) => view.lines.includes(status))
+              .map((status) => (
+                <li key={status} className={status}>
+                  {t.lineLegend[status]}
+                </li>
+              ))}
+          </ul>
         </section>
 
-        <StepCard view={view} t={t} titleRef={titleRef} dispatch={dispatch} />
+        <StepCard view={view} t={t} titleRef={titleRef} dispatch={dispatch}>
+          {view.isLast && clear && (
+            <Celebration activity="variables" locale={lesson.locale} clear={clear} />
+          )}
+        </StepCard>
 
         <nav className="nav" aria-label={t.stepOf(view.position + 1, view.total)}>
           <Button
@@ -212,11 +261,7 @@ export function LessonPage({ lesson }: { readonly lesson: Lesson }) {
           </Button>
           <span className="nav-count">{t.stepOf(view.position + 1, view.total)}</span>
           {view.isLast ? (
-            <Button
-              type="button"
-              className="btn primary"
-              onClick={() => aiRef.current?.showModal()}
-            >
+            <Button type="button" className="btn primary" onClick={() => ai.open('exercise')}>
               {step.next}
             </Button>
           ) : (
@@ -232,6 +277,11 @@ export function LessonPage({ lesson }: { readonly lesson: Lesson }) {
         </nav>
         {view.isLast && (
           <p className="restart-row">
+            {lesson.practice && (
+              <a className="btn practice-go" href="#practice">
+                {practiceText[lesson.locale].goTo} <span aria-hidden="true">↓</span>
+              </a>
+            )}
             <button
               type="button"
               className="text-link"
@@ -243,6 +293,7 @@ export function LessonPage({ lesson }: { readonly lesson: Lesson }) {
         )}
       </main>
 
+      {lesson.practice && <PracticeSection practice={lesson.practice} lesson={lesson} cue={cue} />}
       <section className="project" id="project" aria-labelledby="project-title">
         <h2 id="project-title">{lesson.project.title}</h2>
         <p>{lesson.project.intro}</p>
@@ -251,27 +302,18 @@ export function LessonPage({ lesson }: { readonly lesson: Lesson }) {
             <li key={step}>{step}</li>
           ))}
         </ol>
-        <Button
-          type="button"
-          className="btn ghost"
-          onClick={() => {
-            setAskId(lesson.project.id)
-            aiRef.current?.showModal()
-          }}
-        >
+        <Button type="button" className="btn ghost" onClick={() => ai.open(lesson.project.id)}>
           {lesson.project.label}
         </Button>
       </section>
       <Manuscript lesson={lesson} t={t} />
 
-      <SettingsDialog
-        dialogRef={settingsRef}
-        t={t}
-        settings={settings}
-        update={updateSettings}
-        restart={() => dispatch({ type: 'restart' })}
+      <AiSheet
+        control={ai}
+        context={context}
+        asks={[...lesson.asks, lesson.project]}
+        id="lesson-ai"
       />
-      <AiDialog askId={askId} setAskId={setAskId} dialogRef={aiRef} lesson={lesson} t={t} />
     </div>
   )
 }
@@ -281,11 +323,13 @@ function StepCard({
   t,
   titleRef,
   dispatch,
+  children,
 }: {
   readonly view: ProgressView
   readonly t: UiText
   readonly titleRef: RefObject<HTMLHeadingElement | null>
   readonly dispatch: (action: ProgressAction) => void
+  readonly children: ReactNode
 }) {
   const { step, picked, solved, feedback } = view
   return (
@@ -353,6 +397,7 @@ function StepCard({
           </div>
         )}
       </div>
+      {children}
     </section>
   )
 }
@@ -420,144 +465,4 @@ function Manuscript({ lesson, t }: { readonly lesson: Lesson; readonly t: UiText
       </ol>
     </article>
   )
-}
-
-function SettingsDialog({
-  dialogRef,
-  t,
-  settings,
-  update,
-  restart,
-}: {
-  readonly dialogRef: RefObject<HTMLDialogElement | null>
-  readonly t: UiText
-  readonly settings: Settings
-  readonly update: (change: Partial<Settings>) => void
-  readonly restart: () => void
-}) {
-  return (
-    <dialog
-      className="sheet"
-      ref={dialogRef}
-      aria-labelledby="settings-title"
-      onClick={closeOnBackdrop}
-    >
-      <form method="dialog">
-        <h2 id="settings-title">{t.settings}</h2>
-        <label className="switch">
-          <input
-            type="checkbox"
-            checked={settings.calm}
-            onChange={(e) => update({ calm: e.target.checked })}
-          />
-          <span>{t.calm}</span>
-        </label>
-        <label className="switch">
-          <input
-            type="checkbox"
-            checked={settings.sound}
-            onChange={(e) => {
-              update({ sound: e.target.checked })
-              if (e.target.checked) playCue('correct')
-            }}
-          />
-          <span>{t.sound}</span>
-        </label>
-        <button className="btn ghost wide" value="close" onClick={restart}>
-          {t.restart}
-        </button>
-        <button className="btn primary wide" value="close">
-          {t.close}
-        </button>
-      </form>
-    </dialog>
-  )
-}
-
-function AiDialog({
-  askId,
-  setAskId,
-  dialogRef,
-  lesson,
-  t,
-}: {
-  readonly dialogRef: RefObject<HTMLDialogElement | null>
-  readonly lesson: Lesson
-  readonly askId: string
-  readonly setAskId: (id: string) => void
-  readonly t: UiText
-}) {
-  const [status, setStatus] = useState('')
-  const textRef = useRef<HTMLTextAreaElement>(null)
-  const text = aiPrompt(lesson, askId)
-
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(text)
-      setStatus(t.copied)
-    } catch {
-      textRef.current?.select()
-      setStatus(t.copyFailed)
-    }
-  }
-
-  return (
-    <dialog
-      className="sheet wide-sheet"
-      ref={dialogRef}
-      aria-labelledby="ai-title"
-      onClick={closeOnBackdrop}
-      onClose={() => setStatus('')}
-    >
-      <form method="dialog">
-        <h2 id="ai-title">{t.learnWithAi}</h2>
-        <p className="sheet-lead">{t.aiLead}</p>
-        <fieldset className="asks">
-          <legend>{t.aiAskLegend}</legend>
-          {lessonRequests(lesson).map((ask) => (
-            <label key={ask.id} className="ask">
-              <input
-                type="radio"
-                name="ask"
-                value={ask.id}
-                checked={ask.id === askId}
-                onChange={() => {
-                  setAskId(ask.id)
-                  setStatus('')
-                }}
-              />
-              <span>{ask.label}</span>
-            </label>
-          ))}
-        </fieldset>
-        <label className="ai-label" htmlFor="ai-text">
-          {t.aiTextLabel}
-        </label>
-        <textarea id="ai-text" ref={textRef} readOnly rows={9} value={text} />
-        <p className="copy-status" role="status">
-          {status}
-        </p>
-        <div className="sheet-row">
-          <Button type="button" className="btn primary" onClick={copy}>
-            {t.copy}
-          </Button>
-          <a
-            className="text-link"
-            href={lessonMarkdownPath(lesson)}
-            target="_blank"
-            rel="noreferrer"
-          >
-            {t.openMarkdown}
-          </a>
-          <button className="btn ghost" value="close">
-            {t.close}
-          </button>
-        </div>
-      </form>
-    </dialog>
-  )
-}
-
-function closeOnBackdrop(event: MouseEvent<HTMLDialogElement>) {
-  if (event.target === event.currentTarget) event.currentTarget.close()
 }

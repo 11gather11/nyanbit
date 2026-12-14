@@ -19,6 +19,9 @@ export function Link({
   const onClick = (event: MouseEvent<HTMLAnchorElement>) => {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
       return
+    // A section of this same page: the browser scrolls there without loading anything.
+    const target = new URL(href, location.href)
+    if (target.pathname === location.pathname && target.hash) return
     event.preventDefault()
     navigate(href)
   }

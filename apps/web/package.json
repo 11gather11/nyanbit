@@ -10,13 +10,18 @@
     "e2e": "playwright test"
   },
   "dependencies": {
+    "@antonz/python-wasi": "3.12.0",
     "@base-ui/react": "^1.9.0",
+    "@bjorn3/browser_wasi_shim": "0.4.2",
+    "@jitl/quickjs-wasmfile-release-sync": "0.32.0",
     "@tailwindcss/vite": "^4.3.5",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "lucide-react": "^1.91.0",
+    "quickjs-emscripten-core": "0.32.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
+    "sucrase": "3.35.1",
     "tailwind-merge": "^3.7.3",
     "tailwindcss": "^4.3.5"
   },

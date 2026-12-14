@@ -1,4 +1,9 @@
-import type { Locale } from './lesson/types'
+import type { Activity } from './lesson/activities'
+import type { LineStatus } from './lesson/progress'
+import type { AiAsk, Locale } from './lesson/types'
+
+export const helpAskIds = ['hint', 'analogy', 'exercise'] as const
+export type HelpAskId = (typeof helpAskIds)[number]
 
 export type UiText = {
   readonly lessonLabel: (n: number) => string
@@ -14,7 +19,10 @@ export type UiText = {
   readonly empty: string
   readonly code: string
   readonly ranLines: (ran: number, total: number) => string
-  readonly justRan: string
+  // Read by screen readers before each line of code; never part of copied code.
+  readonly lineLabel: (line: number, status: LineStatus) => string
+  readonly lineLegend: Readonly<Record<Exclude<LineStatus, 'waiting'>, string>>
+  readonly theme: { readonly label: string; readonly day: string; readonly night: string }
   readonly settings: string
   readonly calm: string
   readonly sound: string
@@ -31,6 +39,55 @@ export type UiText = {
   readonly manuscriptLead: string
   readonly home: string
   readonly otherLanguage: { readonly locale: Locale; readonly label: string }
+  readonly mapLink: string
+  readonly map: {
+    readonly title: string
+    readonly eyebrow: string
+    readonly lead: string
+    readonly count: (cleared: number, total: number) => string
+    readonly start: (name: string) => string
+    readonly next: (name: string) => string
+    readonly revisit: string
+    readonly here: string
+    readonly cleared: string
+    readonly upNext: string
+    readonly soon: string
+    readonly minutes: (n: number) => string
+    readonly code: Readonly<Record<Activity['code'], string>>
+    readonly clearBy: string
+    readonly area: (n: number) => string
+    readonly fromApp: { readonly lead: string; readonly label: string }
+  }
+  readonly clear: {
+    readonly badge: string
+    readonly saved: (name: string) => string
+    readonly again: (name: string) => string
+    readonly next: (name: string) => string
+    readonly map: string
+    readonly allDone: string
+  }
+  readonly ai: {
+    readonly open: string
+    readonly asks: Readonly<Record<HelpAskId, Omit<AiAsk, 'id'>>>
+    readonly situation: string
+    readonly locale: string
+    readonly localeName: string
+    readonly goal: string
+    readonly now: string
+    readonly observed: string
+    readonly codeLanguage: string
+    readonly draft: string
+    readonly program: string
+    readonly output: string
+    readonly noOutput: string
+    readonly known: string
+    readonly noAnswer: string
+    readonly share: string
+    readonly shareProgram: string
+    readonly shareNote: string
+    readonly edited: string
+    readonly resetText: string
+  }
   readonly md: {
     readonly goal: string
     readonly known: string
@@ -61,15 +118,18 @@ export const ui: Record<Locale, UiText> = {
     memoryTitle: 'おぼえておく場所',
     empty: 'まだ空っぽ',
     code: 'コード',
-    ranLines: (r, t) => `${t}行中 ${r}行 動いた`,
-    justRan: 'いま動いた行',
+    ranLines: (r, t) => `全${t}行中 ${r}行 動いた`,
+    lineLabel: (n, status) =>
+      `${n}行目（${{ ran: '動いた', current: 'いま動いた', target: '予想する行', waiting: 'まだ動いていない' }[status]}）`,
+    lineLegend: { ran: '動いた行', current: 'いま動いた行', target: '予想する行' },
+    theme: { label: '画面の明るさ', day: 'ひる', night: 'よる' },
     settings: '設定',
     calm: '動きをへらす',
     sound: '効果音を鳴らす',
     close: 'とじる',
     learnWithAi: 'AIと学ぶ',
     aiLead:
-      'ふだん使っているAIに、このレッスンの内容とお願いをまとめて渡せます。中身を確かめてからコピーしてね。',
+      'ふだん使っているAIに、いまの様子とお願いをまとめて渡せます。中身を確かめて、書き換えてからコピーしてもいいよ。',
     aiAskLegend: 'AIへのお願い',
     aiTextLabel: 'AIにわたす文章',
     copy: 'コピーする',
@@ -80,6 +140,71 @@ export const ui: Record<Locale, UiText> = {
     manuscriptLead: '動きや絵を見なくても、同じ内容をここで読めます。',
     home: 'トップへ',
     otherLanguage: { locale: 'en', label: 'English' },
+    mapLink: 'マップ',
+    map: {
+      title: '学習マップ',
+      eyebrow: 'Nyanbit の冒険マップ',
+      lead: '猫と一緒に、10の場所をめぐろう。カギはかかっていないから、どこから入っても大丈夫。',
+      count: (c, t) => `いま遊べる${t}つのうち ${c}つクリア`,
+      start: (name) => `はじめる：${name}`,
+      next: (name) => `つづき：${name}`,
+      revisit: 'ぜんぶクリア！ 好きな場所をもう一度遊べるよ',
+      here: 'いまここ',
+      cleared: 'クリア',
+      upNext: 'つぎ',
+      soon: 'じゅんび中',
+      minutes: (n) => `約${n}分`,
+      code: { none: 'コードなし', read: 'コードを読む', write: 'コードを書く' },
+      clearBy: 'クリアの目安',
+      area: (n) => `エリア${n}`,
+      fromApp: { lead: 'AIでアプリを作ったことがある人は', label: '自分のアプリから始める' },
+    },
+    clear: {
+      badge: 'クリア！',
+      saved: (name) => `「${name}」をマップに記録したよ。`,
+      again: (name) => `「${name}」はもうクリアしているよ。もう一度できたね。`,
+      next: (name) => `つぎへ：${name}`,
+      map: 'マップを見る',
+      allDone: 'いま遊べる場所はぜんぶクリア。新しい場所はじゅんび中だよ。',
+    },
+    ai: {
+      open: 'AIに聞く',
+      asks: {
+        hint: {
+          label: 'ヒントを少しだけ',
+          request:
+            'いま取り組んでいるところで止まっています。答えや完成したコードは書かずに、次に試せることを1つだけ短く教えてください。',
+        },
+        analogy: {
+          label: 'たとえ話で説明して',
+          request:
+            'このレッスンの考え方を、猫やプログラミング以外の身近なたとえで短く説明してください。習っていない言葉は使わないでください。',
+        },
+        exercise: {
+          label: '似た問題を1問出して',
+          request:
+            'このレッスンと同じ考え方を使う新しい問題を、猫以外の場面で1問だけ出してください。答えは私が返事をするまで書かないでください。',
+        },
+      },
+      situation: 'いまの様子',
+      locale: '画面の言語',
+      localeName: '日本語',
+      goal: '目標',
+      now: 'いまいるところ',
+      observed: 'さっき起きたこと',
+      codeLanguage: 'コードの言語',
+      draft: '私が書いた行',
+      program: '私が書いたコード',
+      output: '動かしたときの出力',
+      noOutput: '（何も出力されませんでした）',
+      known: '習ったこと',
+      noAnswer: '答えは書かないでください。',
+      share: '自分で書いた行も文章に入れる',
+      shareProgram: '自分で書いたコードと出力も文章に入れる',
+      shareNote: 'チェックしたときだけ入ります。この画面からどこかへ送られることはありません。',
+      edited: '文章を書き換えました。コピーすると、書き換えたほうが入ります。',
+      resetText: '元の文章に戻す',
+    },
     md: {
       goal: 'このレッスンで学ぶこと',
       known: 'もう知っていること',
@@ -109,14 +234,17 @@ export const ui: Record<Locale, UiText> = {
     empty: 'empty',
     code: 'Code',
     ranLines: (r, t) => `${r} of ${t} lines ran`,
-    justRan: 'line that just ran',
+    lineLabel: (n, status) =>
+      `Line ${n} (${{ ran: 'ran', current: 'just ran', target: 'to predict', waiting: 'not run yet' }[status]})`,
+    lineLegend: { ran: 'ran', current: 'just ran', target: 'to predict' },
+    theme: { label: 'Day or night', day: 'Day', night: 'Night' },
     settings: 'Settings',
     calm: 'Reduce motion',
     sound: 'Play sounds',
     close: 'Close',
     learnWithAi: 'Learn with AI',
     aiLead:
-      'Hand this lesson and a request to the AI you already use. Read it over before you copy it.',
+      'Hand where you are and a request to the AI you already use. Read it over, edit it if you like, then copy it.',
     aiAskLegend: 'What to ask',
     aiTextLabel: 'Text for the AI',
     copy: 'Copy',
@@ -127,6 +255,71 @@ export const ui: Record<Locale, UiText> = {
     manuscriptLead: 'The same lesson, readable without the pictures or motion.',
     home: 'Home',
     otherLanguage: { locale: 'ja', label: '日本語' },
+    mapLink: 'Map',
+    map: {
+      title: 'Learning map',
+      eyebrow: 'The Nyanbit adventure map',
+      lead: 'Travel through ten places with the cat. Nothing is locked, so start wherever you like.',
+      count: (c, t) => `${c} of ${t} playable places cleared`,
+      start: (name) => `Start: ${name}`,
+      next: (name) => `Continue: ${name}`,
+      revisit: 'All cleared! Play any place again',
+      here: 'You are here',
+      cleared: 'Cleared',
+      upNext: 'Next',
+      soon: 'Coming soon',
+      minutes: (n) => `about ${n} min`,
+      code: { none: 'No code', read: 'Read code', write: 'Write code' },
+      clearBy: 'To clear',
+      area: (n) => `Area ${n}`,
+      fromApp: { lead: 'Built an app with AI?', label: 'Start from your own app' },
+    },
+    clear: {
+      badge: 'Cleared!',
+      saved: (name) => `“${name}” is now marked on your map.`,
+      again: (name) => `You had already cleared “${name}”, and you did it again.`,
+      next: (name) => `Next: ${name}`,
+      map: 'See the map',
+      allDone: 'Every playable place is cleared. New places are on the way.',
+    },
+    ai: {
+      open: 'Ask AI',
+      asks: {
+        hint: {
+          label: 'Just a small hint',
+          request:
+            'I am stuck where I am now. Without giving the answer or finished code, tell me one thing I could try next, briefly.',
+        },
+        analogy: {
+          label: 'Explain it with an analogy',
+          request:
+            'Explain the idea of this lesson briefly with an everyday analogy that is not about cats or programming. Do not use words I have not learned yet.',
+        },
+        exercise: {
+          label: 'Give me one similar question',
+          request:
+            'Give me one new question that uses the same idea as this lesson, set somewhere other than with cats. Do not write the answer until I reply.',
+        },
+      },
+      situation: 'Where I am',
+      locale: 'Page language',
+      localeName: 'English',
+      goal: 'Goal',
+      now: 'Current step',
+      observed: 'What just happened',
+      codeLanguage: 'Code language',
+      draft: 'The line I wrote',
+      program: 'The code I wrote',
+      output: 'What it printed when I ran it',
+      noOutput: '(Nothing was printed.)',
+      known: 'Already learned',
+      noAnswer: 'Please do not write the answer.',
+      share: 'Include the line I wrote',
+      shareProgram: 'Include the code I wrote and its output',
+      shareNote: 'It is added only while this is checked. Nothing is sent anywhere from this page.',
+      edited: 'You edited the text. Copy will use your version.',
+      resetText: 'Restore the original text',
+    },
     md: {
       goal: 'What this lesson teaches',
       known: 'Already learned',

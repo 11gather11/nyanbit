@@ -3,23 +3,44 @@ import { fileURLToPath } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
 import { defineConfig } from 'vite-plus'
 
-import { lessons, lessonMarkdownPath } from './src/lesson/catalog'
-import { lessonMarkdown } from './src/lesson/markdown'
+import { runtimeAssets } from './scripts/runtime-assets'
+import { faceIconSvg } from './src/components/pixelCat'
+import { markdownPages } from './src/lesson/markdown'
 export default defineConfig({
   plugins: [
     tailwindcss(),
+    runtimeAssets(),
+    {
+      name: 'pixel-cat-favicon',
+      transformIndexHtml(html) {
+        const href = `data:image/svg+xml,${encodeURIComponent(faceIconSvg())}`
+        return html.replace('<!--favicon-->', `<link rel="icon" href="${href}" />`)
+      },
+    },
     {
       name: 'lesson-markdown',
       configureServer(server) {
-        for (const lesson of lessons) {
-          server.middlewares.use(lessonMarkdownPath(lesson), (_req, res) => {
+        for (const page of markdownPages()) {
+          server.middlewares.use(page.path, (_req, res) => {
             res.setHeader('Content-Type', 'text/markdown; charset=utf-8')
-            res.end(lessonMarkdown(lesson))
+            res.end(page.text())
           })
         }
       },
     },
   ],
+  // Each runner worker is one file: its policy allows no script beyond itself.
+  worker: { format: 'es', rolldownOptions: { output: { codeSplitting: false } } },
+  // The dev server's dependency scan does not follow workers; without this the first Run
+  // discovers these, and the dev server reloads the page mid-run.
+  optimizeDeps: {
+    include: [
+      '@bjorn3/browser_wasi_shim',
+      '@jitl/quickjs-wasmfile-release-sync',
+      'quickjs-emscripten-core',
+      'sucrase',
+    ],
+  },
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   test: { include: ['src/**/*.test.{ts,tsx}'] },
 })

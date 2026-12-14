@@ -1,9 +1,16 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
 
-export type Settings = { readonly calm: boolean; readonly sound: boolean }
+// Undefined follows the system's light or dark setting.
+export type Theme = 'day' | 'night'
+export type Settings = {
+  readonly calm: boolean
+  readonly sound: boolean
+  readonly theme: Theme | undefined
+}
 
+// index.html reads the same key before the first paint, so a chosen theme never flashes.
 const storageKey = 'nyanbit:settings'
-const defaults: Settings = { calm: false, sound: false }
+const defaults: Settings = { calm: false, sound: false, theme: undefined }
 
 export function parseSettings(raw: string | null): Settings {
   if (!raw) return defaults
@@ -11,33 +18,59 @@ export function parseSettings(raw: string | null): Settings {
     const value: unknown = JSON.parse(raw)
     if (typeof value !== 'object' || value === null) return defaults
     const record = value as Record<string, unknown>
-    return { calm: record['calm'] === true, sound: record['sound'] === true }
+    const theme = record['theme']
+    return {
+      calm: record['calm'] === true,
+      sound: record['sound'] === true,
+      theme: theme === 'day' || theme === 'night' ? theme : undefined,
+    }
   } catch {
     return defaults
   }
 }
 
-/** Starts from the defaults so the first client render matches the prerendered HTML. */
 export function useSettings(): [Settings, (change: Partial<Settings>) => void] {
-  const [settings, setSettings] = useState(defaults)
+  // Undefined until storage is read, so the page keeps what index.html applied until then.
+  const [stored, setStored] = useState<Settings>()
 
   useEffect(() => {
-    setSettings(parseSettings(readStorage()))
+    setStored(parseSettings(readStorage()))
   }, [])
 
   useEffect(() => {
-    document.documentElement.classList.toggle('calm', settings.calm)
-  }, [settings.calm])
+    if (!stored) return
+    const root = document.documentElement
+    root.classList.toggle('calm', stored.calm)
+    if (stored.theme) root.dataset['theme'] = stored.theme
+    else delete root.dataset['theme']
+  }, [stored])
 
   const update = useCallback((change: Partial<Settings>) => {
-    setSettings((current) => {
-      const next = { ...current, ...change }
+    setStored((current) => {
+      const next = { ...(current ?? parseSettings(readStorage())), ...change }
       writeStorage(JSON.stringify(next))
       return next
     })
   }, [])
 
-  return [settings, update]
+  return [stored ?? defaults, update]
+}
+
+const nightQuery = '(prefers-color-scheme: dark)'
+
+function subscribeNight(onChange: () => void) {
+  const query = matchMedia(nightQuery)
+  query.addEventListener('change', onChange)
+  return () => query.removeEventListener('change', onChange)
+}
+
+export function useShownTheme(theme: Theme | undefined): Theme {
+  const systemNight = useSyncExternalStore(
+    subscribeNight,
+    () => matchMedia(nightQuery).matches,
+    () => false,
+  )
+  return theme ?? (systemNight ? 'night' : 'day')
 }
 
 function readStorage(): string | null {
