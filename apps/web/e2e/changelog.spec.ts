@@ -35,10 +35,15 @@ test.describe('without JavaScript', () => {
   })
 })
 
-test('ホームのフッターから最新版の更新履歴へ進み、外部へは何も読みこまない', async ({ page }) => {
+test('ホームのフッターから最新版の更新履歴へ進み、外部へは何も読みこまない', async ({
+  page,
+  baseURL,
+}) => {
+  if (!baseURL) throw new Error('Set baseURL to the site under test')
+  const origin = new URL(baseURL).origin
   const outside: string[] = []
   page.on('request', (request) => {
-    if (!request.url().startsWith('http://127.0.0.1')) outside.push(request.url())
+    if (new URL(request.url()).origin !== origin) outside.push(request.url())
   })
   await page.goto('/')
   const footer = page.getByRole('contentinfo')
