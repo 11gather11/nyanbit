@@ -1,0 +1,11 @@
+name: アイデア
+description: 新しいレッスンや機能の提案
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: どんなことができたら良いですか
+      description: 誰が、どんな場面で助かるかも書いてもらえると嬉しいです。
+    validations:
+      required: true

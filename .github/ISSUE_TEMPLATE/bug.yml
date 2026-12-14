@@ -1,0 +1,27 @@
+name: うまく動かない
+description: 画面が動かない、表示がおかしいなど
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        報告ありがとうございます。わかる範囲で大丈夫です。
+  - type: input
+    id: page
+    attributes:
+      label: どのページで起きましたか
+      placeholder: 例 /ja/lessons/loops/
+  - type: textarea
+    id: what
+    attributes:
+      label: 何をしたら、何が起きましたか
+      description: 期待したことと、実際に起きたことを書いてください。スクリーンショットも歓迎です。
+      placeholder: |
+        「実行」を押したら猫が動くと思ったが、何も起きなかった
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: ブラウザと端末
+      placeholder: 例 iPhone の Safari、Windows の Chrome

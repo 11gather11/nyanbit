@@ -1,0 +1,20 @@
+name: レッスンの感想・わかりにくいところ
+description: 説明が難しい、つまずいた、誤字を見つけたなど
+body:
+  - type: markdown
+    attributes:
+      value: |
+        つまずいたことは、レッスンを良くする一番のヒントです。気軽に書いてください。
+  - type: input
+    id: lesson
+    attributes:
+      label: どのレッスンですか
+      placeholder: 例 変数、/ja/lessons/variables/
+  - type: textarea
+    id: feedback
+    attributes:
+      label: どこで、どう感じましたか
+      placeholder: |
+        2つ目の説明で「代入」の意味がわからなかった
+    validations:
+      required: true

@@ -22,6 +22,13 @@ const scripts = (html: string) =>
   [...html.matchAll(/<script(?: [^>]*)?>([\s\S]*?)<\/script>/g)].map((m) => m[0])
 
 describe('the downloaded game', () => {
+  it('credits the artwork and carries the template licence offline', async () => {
+    const html = await exportHtml(project(), graduationJa.code, graduationJa.export)
+    expect(html).toContain('Copyright (c) 2026 11gather11')
+    expect(html).toContain('Permission is hereby granted')
+    expect(html).toContain('https://creativecommons.org/licenses/by/4.0/')
+  })
+
   it('opens again as the same project', async () => {
     const html = await exportHtml(project(), graduationJa.code, graduationJa.export)
     expect(readExport(html)).toEqual(project())

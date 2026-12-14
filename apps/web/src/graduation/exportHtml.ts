@@ -82,6 +82,7 @@ export async function exportHtml(
   code: CodeWords,
   words: ExportWords,
 ): Promise<string> {
+  const { default: license } = await import('../../../../LICENSE?raw')
   const data: ExportData = { format: exportFormat, version: exportVersion, project, text: words }
   const script = exportScript(project, code, words)
   const policy = [
@@ -124,6 +125,9 @@ ${(['full', 'joy', 'energy'] as const)
 <section id="note" hidden><h2 id="note-title"></h2><p id="note-text"></p></section>
 <details><summary id="code-title"></summary><pre id="source"></pre></details>
 <p class="made" id="made"></p>
+<details><summary>${words.lang === 'ja' ? '素材とライセンス' : 'Credits and licenses'}</summary>
+<p><a href="https://github.com/11gather11/nyanbit">Nyanbit</a> © 11gather11 · ${words.lang === 'ja' ? '猫のドット絵' : 'Cat pixel art'} · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+<pre>${escapeHtml(license)}</pre></details>
 </main>
 <script type="application/json" id="${dataId}">${scriptJson(data)}</script>
 <script>${script}</script>
