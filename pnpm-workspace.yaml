@@ -1,7 +1,7 @@
 packages:
   - apps/*
 catalog:
-  vite-plus: 1.4.0
+  vite-plus: 1.5.1
   vite: npm:@voidzero-dev/vite-plus-core@1.4.0
 overrides:
   vite@*: 'catalog:'
