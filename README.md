@@ -1,6 +1,8 @@
 # Nyanbit
 
-[日本語](README.ja.md) · [Learning goals (Japanese)](CONCEPT.md) · [Curriculum (Japanese)](CURRICULUM.md)
+[![CI](https://github.com/11gather11/nyanbit/actions/workflows/ci.yml/badge.svg)](https://github.com/11gather11/nyanbit/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/11gather11/nyanbit)](https://github.com/11gather11/nyanbit/releases/latest)
+
+[Start learning](https://nyanbit.11gather11.workers.dev/en/map/) · [Changelog and contributors](https://nyanbit.11gather11.workers.dev/en/changelog/) · [日本語](README.ja.md) · [Learning goals (Japanese)](CONCEPT.md) · [Curriculum (Japanese)](CURRICULUM.md) · [Contributing a lesson (Japanese)](CONTRIBUTING.md)
 
 Pet the cat, choose a different reaction, then pet it again. When you're ready for code, step through a name change and watch the cat's tag.
 
@@ -53,6 +55,10 @@ pnpm --filter @nyanbit/web exec playwright install --only-shell chromium
 pnpm e2e
 ```
 
-The build writes static assets to `apps/web/dist`. The browser test serves that build locally. See the [testing guide (Japanese)](docs/testing.md) for what belongs in CI. The Cloudflare Workers configuration serves static assets only. CI does not deploy.
+The build writes static assets to `apps/web/dist`. The browser test serves that build locally. See the [testing guide (Japanese)](docs/testing.md) for what belongs in CI. GitHub-hosted runners check changes and deploy the tested build from main to Cloudflare Workers.
 
 [Browser runtime notices](apps/web/public/runtime-notices.txt)
+
+## Licensing
+
+Code and starter examples use the [MIT License](LICENSE). Lesson text and original pixel art use [CC BY 4.0](LICENSE-CONTENT.md).

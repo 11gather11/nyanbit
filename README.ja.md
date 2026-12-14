@@ -1,6 +1,8 @@
 # Nyanbit（ニャンビット）
 
-[English](README.md) · [教育理念](CONCEPT.md) · [カリキュラム案](CURRICULUM.md)
+[![CI](https://github.com/11gather11/nyanbit/actions/workflows/ci.yml/badge.svg)](https://github.com/11gather11/nyanbit/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/11gather11/nyanbit)](https://github.com/11gather11/nyanbit/releases/latest)
+
+[教材を開く](https://nyanbit.11gather11.workers.dev/ja/map/) · [更新履歴と貢献者](https://nyanbit.11gather11.workers.dev/ja/changelog/) · [English](README.md) · [教育理念](CONCEPT.md) · [カリキュラム案](CURRICULUM.md) · [課題を足す](CONTRIBUTING.md)
 
 猫をなでたら、どんな顔をするかな？ 次は反応を自分で選んで、もう一度なでてみよう。
 
@@ -59,6 +61,10 @@ pnpm e2e
 
 ビルドした教材は `apps/web/dist` に出力されます。ブラウザテストではこの出力を手元で配信します。どのテストを残すかは[テスト方針](docs/testing.md)を参照してください。
 
-GitHub Actions は GitHub ホストランナーで検査のみを実行します。Cloudflare Workers の静的アセット用設定を用意していますが、自動公開は行いません。
+GitHub ホストランナーで検査し、main の検査を通ったビルドを Cloudflare Workers に公開します。
 
 [ブラウザで使う処理系のライセンス表記](apps/web/public/runtime-notices.txt)
+
+## ライセンス
+
+コードと教材内のコード例は [MIT](LICENSE)、教材の文章とオリジナルのドット絵は [CC BY 4.0](LICENSE-CONTENT.md) です。

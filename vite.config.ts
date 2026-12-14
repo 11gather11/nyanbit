@@ -6,7 +6,7 @@ export default defineConfig({
     semi: false,
     singleQuote: true,
     sortImports: true,
-    ignorePatterns: ['**/dist/**', '**/test-results/**'],
+    ignorePatterns: ['**/dist/**', '**/test-results/**', 'CHANGELOG.md'],
   },
   lint: { ignorePatterns: ['**/dist/**', '**/test-results/**'] },
 })
