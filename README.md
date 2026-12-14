@@ -2,9 +2,9 @@
 
 [日本語](README.ja.md) · [Learning goals (Japanese)](CONCEPT.md) · [Curriculum (Japanese)](CURRICULUM.md)
 
-What happens to the name on a cat's tag when you change one line of JavaScript? Make a prediction, step through the code, then try the same idea with a favourite toy.
+Pet the cat, choose a different reaction, then pet it again. When you're ready for code, step through a name change and watch the cat's tag.
 
-Nyanbit is a free, bilingual introduction to software development. The first lesson covers variables in Japanese and English. Learners can copy the lesson and a question into an AI tool of their choice. No account or API key is required.
+Nyanbit is a free introduction to software development in Japanese and English. Learners can copy the lesson and a question into an AI tool of their choice. No account or API key is required.
 
 Already built an app with AI? Open the English lesson at `/en/lessons/variables/#project` to explore why a profile and an older post might show different names.
 
@@ -17,7 +17,17 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open the local URL printed by Vite. The lessons are at `/ja/lessons/variables/` and `/en/lessons/variables/`.
+Open the local URL printed by Vite and visit `/en/map/` or `/ja/map/`. You can start anywhere. This browser remembers completed activities and your place in the variables lesson. Progress does not sync across devices.
+
+| Activity                                | English path                      |
+| --------------------------------------- | --------------------------------- |
+| Change how the cat reacts               | `/en/lessons/first-steps/`        |
+| Reorder the steps to photograph the tag | `/en/lessons/sequence/`           |
+| Follow the name change line by line     | `/en/lessons/variables/`          |
+| Write one assignment                    | `/en/lessons/variables/#practice` |
+| Run a program that calls the cat twice  | `/en/lessons/playground/`         |
+
+The last two activities support JavaScript, TypeScript and Python. The one-line exercise recognises a string assignment. The playground loads the selected runtime when you press Run and executes code in your browser. TypeScript runs without type checking.
 
 ## Verify a change
 
@@ -30,3 +40,5 @@ pnpm e2e
 ```
 
 The build writes static assets to `apps/web/dist`. The browser test serves that build locally. See the [testing guide (Japanese)](docs/testing.md) for what belongs in CI. The Cloudflare Workers configuration serves static assets only. CI does not deploy.
+
+[Browser runtime notices](apps/web/public/runtime-notices.txt)
