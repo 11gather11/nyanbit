@@ -22,7 +22,8 @@ export const helpAskIds = ['hint', 'analogy', 'exercise'] as const
 export type HelpAskId = (typeof helpAskIds)[number]
 
 export type UiText = {
-  readonly lessonLabel: (n: number) => string
+  // A chapter of the course, as numbered on the map.
+  readonly chapter: (n: number, title: string) => string
   readonly progress: string
   readonly stepOf: (position: number, total: number) => string
   readonly back: string
@@ -33,6 +34,9 @@ export type UiText = {
   readonly correct: string
   readonly memoryTitle: string
   readonly empty: string
+  // Beside a variable's value just after a line replaced it.
+  readonly valueWas: string
+  readonly valueNow: string
   readonly code: string
   readonly ranLines: (ran: number, total: number) => string
   // Read by screen readers before each line of code; never part of copied code.
@@ -76,7 +80,7 @@ export type UiText = {
   }
   readonly map: {
     readonly title: string
-    readonly lead: string
+    readonly lead: (chapters: number, activities: number) => string
     readonly count: (cleared: number, total: number) => string
     readonly start: (name: string) => string
     readonly next: (name: string) => string
@@ -85,6 +89,12 @@ export type UiText = {
     readonly upNext: string
     readonly minutes: (n: number) => string
     readonly fromApp: { readonly lead: string; readonly label: string }
+    readonly history: {
+      readonly title: string
+      readonly empty: string
+      readonly firstCleared: string
+      readonly replay: (name: string) => string
+    }
   }
   readonly clear: {
     readonly badge: string
@@ -134,7 +144,7 @@ export type UiText = {
 
 export const ui: Record<Locale, UiText> = {
   ja: {
-    lessonLabel: (n) => `レッスン${n}`,
+    chapter: (n, title) => `第${n}章 ${title}`,
     progress: 'すすみぐあい',
     stepOf: (p, t) => `${t}ステップ中 ${p}`,
     back: 'もどる',
@@ -145,6 +155,8 @@ export const ui: Record<Locale, UiText> = {
     correct: '正解！',
     memoryTitle: 'おぼえておく場所',
     empty: 'まだ空っぽ',
+    valueWas: 'まえ',
+    valueNow: 'いま',
     code: 'コード',
     ranLines: (r, t) => `全${t}行中 ${r}行 動いた`,
     lineLabel: (n, status) =>
@@ -189,15 +201,23 @@ export const ui: Record<Locale, UiText> = {
     },
     map: {
       title: '学習コース',
-      lead: '気になるコースを開いて、好きなレッスンから始めよう。',
-      count: (c, t) => `全${t}レッスン中 ${c}つクリア`,
+      lead: (chapters, activities) =>
+        `${chapters}つの章に${activities}の課題があります。気になる章を開いて、好きな課題から始めよう。`,
+      count: (c, t) => `全${t}課題中 ${c}つクリア`,
       start: (name) => `はじめる：${name}`,
       next: (name) => `つづき：${name}`,
-      revisit: '最初のレッスンを復習する',
+      revisit: '最初の課題をもう一度',
       cleared: 'クリア',
       upNext: 'つぎ',
       minutes: (n) => `約${n}分`,
       fromApp: { lead: 'AIでアプリを作ったことがある人は', label: '自分のアプリから始める' },
+      history: {
+        title: 'クリアの記録',
+        empty:
+          'まだクリアした課題はありません。クリアすると、はじめてクリアした日がここに残ります。',
+        firstCleared: 'はじめてクリアした日',
+        replay: (name) => `「${name}」をもう一度`,
+      },
     },
     clear: {
       badge: 'クリア！',
@@ -205,7 +225,7 @@ export const ui: Record<Locale, UiText> = {
       again: (name) => `「${name}」はもうクリアしているよ。もう一度できたね。`,
       next: (name) => `つぎへ：${name}`,
       map: 'コースを見る',
-      allDone: 'すべてのレッスンをクリアしたよ！',
+      allDone: 'すべての課題をクリアしたよ！',
     },
     ai: {
       open: 'AIに聞く',
@@ -261,7 +281,7 @@ export const ui: Record<Locale, UiText> = {
     },
   },
   en: {
-    lessonLabel: (n) => `Lesson ${n}`,
+    chapter: (n, title) => `Topic ${n}: ${title}`,
     progress: 'Progress',
     stepOf: (p, t) => `Step ${p} of ${t}`,
     back: 'Back',
@@ -272,6 +292,8 @@ export const ui: Record<Locale, UiText> = {
     correct: 'Correct!',
     memoryTitle: 'Where it is remembered',
     empty: 'empty',
+    valueWas: 'was',
+    valueNow: 'now',
     code: 'Code',
     ranLines: (r, t) => `${r} of ${t} lines ran`,
     lineLabel: (n, status) =>
@@ -316,15 +338,23 @@ export const ui: Record<Locale, UiText> = {
     },
     map: {
       title: 'Learning courses',
-      lead: 'Open a course and start with any lesson you like.',
-      count: (c, t) => `${c} of ${t} lessons completed`,
+      lead: (chapters, activities) =>
+        `${chapters} topics, ${activities} activities. Open a topic and start with any activity you like.`,
+      count: (c, t) => `${c} of ${t} activities completed`,
       start: (name) => `Start: ${name}`,
       next: (name) => `Continue: ${name}`,
-      revisit: 'Review the first lesson',
+      revisit: 'Replay the first activity',
       cleared: 'Cleared',
       upNext: 'Next',
       minutes: (n) => `about ${n} min`,
       fromApp: { lead: 'Built an app with AI?', label: 'Start from your own app' },
+      history: {
+        title: 'Your clears',
+        empty:
+          'Nothing cleared yet. When you clear an activity, the day you first cleared it appears here.',
+        firstCleared: 'First cleared',
+        replay: (name) => `Replay “${name}”`,
+      },
     },
     clear: {
       badge: 'Cleared!',
@@ -332,7 +362,7 @@ export const ui: Record<Locale, UiText> = {
       again: (name) => `You had already cleared “${name}”, and you did it again.`,
       next: (name) => `Next: ${name}`,
       map: 'See courses',
-      allDone: 'You completed every lesson!',
+      allDone: 'You completed every activity!',
     },
     ai: {
       open: 'Ask AI',

@@ -46,13 +46,14 @@ export const firstStepsEn: FirstSteps = {
     times: (count) => `Pressed “Pet” (time ${count})`,
     nextTime: 'Next time you pet',
     notTried: 'not tried yet',
+    before: 'Before',
   },
   next: {
     title: 'Next, think about the order of care',
     body: 'Put on the name tag, then take a photo? Or the other way round? Reorder the steps and see whether the order changes the result. Still no code to write.',
     label: 'Go to “Swap the order”',
   },
-  shortcut: { lead: 'Want to read some code?', label: 'Go to Lesson 1: Variables' },
+  shortcut: { lead: 'Want to read some code?', label: 'Skip to Topic 2: Rename with a variable' },
   ai: {
     label: 'Help me with what I missed',
     request:

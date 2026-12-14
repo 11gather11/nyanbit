@@ -1,5 +1,6 @@
 import { CatFace } from '../components/Cat'
 import { CompanionPanel, HereMark } from '../components/Companion'
+import { ContinueLink } from '../components/ContinueLink'
 import { Landmark } from '../components/Landmark'
 import { Link } from '../components/Link'
 import { Settings } from '../components/Settings'
@@ -15,23 +16,17 @@ import {
   type Completed,
 } from '../lesson/activities'
 import { findLesson, lessonPath } from '../lesson/catalog'
-import { clearedSet, useSaved } from '../lesson/saved'
+import { clearedSet, useSaved, type Saved } from '../lesson/saved'
 import type { Locale } from '../lesson/types'
 import { useSettings } from '../settings'
 
 export function MapPage({ locale }: { readonly locale: Locale }) {
   const t = ui[locale]
   const [settings, updateSettings] = useSettings()
-  const cleared = clearedSet(useSaved())
-  const next = recommended(cleared)
+  const saved = useSaved()
+  const cleared = clearedSet(saved)
   const count = clearedCount(cleared)
-  const here = next ?? activities.at(-1)
-  const cta = next
-    ? count === 0
-      ? t.map.start(next.name[locale])
-      : t.map.next(next.name[locale])
-    : t.map.revisit
-  const target = next ?? activities[0]
+  const here = recommended(cleared) ?? activities.at(-1)
   const project = findLesson(locale, 'variables')
 
   return (
@@ -64,7 +59,7 @@ export function MapPage({ locale }: { readonly locale: Locale }) {
       <main className="map">
         <section className="map-head" aria-labelledby="map-title">
           <h1 id="map-title">{t.map.title}</h1>
-          <p className="map-lead">{t.map.lead}</p>
+          <p className="map-lead">{t.map.lead(courses.length, activities.length)}</p>
           <p className="map-count">
             <span className="map-meter" aria-hidden="true">
               {activities.map((activity) => (
@@ -73,11 +68,7 @@ export function MapPage({ locale }: { readonly locale: Locale }) {
             </span>
             {t.map.count(count, activities.length)}
           </p>
-          {target && (
-            <Link className="btn primary big map-cta" href={activityPath(target, locale)}>
-              {cta} <span aria-hidden="true">→</span>
-            </Link>
-          )}
+          <ContinueLink locale={locale} cleared={cleared} className="btn primary big map-cta" />
           {project && (
             <p className="map-app">
               {t.map.fromApp.lead}{' '}
@@ -99,6 +90,7 @@ export function MapPage({ locale }: { readonly locale: Locale }) {
             />
           ))}
         </div>
+        <ClearHistory locale={locale} saved={saved} />
         <CompanionPanel locale={locale} />
       </main>
     </div>
@@ -117,13 +109,13 @@ function Course({
   readonly current: string | undefined
 }) {
   const t = ui[locale].map
-  const { lessons, title, icon } = course
+  const { lessons, title, icon, number } = course
   const complete = lessons.filter((lesson) => cleared.has(lesson.id)).length
   return (
     <details className="course" open={lessons.some((lesson) => lesson.id === current)}>
       <summary>
         <Landmark id={icon} />
-        <span>{title[locale]}</span>
+        <span>{ui[locale].chapter(number, title[locale])}</span>
         <span className="course-score" aria-label={t.count(complete, lessons.length)}>
           {complete === lessons.length && '✓ '}
           {complete}/{lessons.length}
@@ -150,6 +142,43 @@ function Course({
           )
         })}
       </ol>
+    </details>
+  )
+}
+
+// Read only from when each activity was first cleared; replaying never moves an entry.
+function ClearHistory({ locale, saved }: { readonly locale: Locale; readonly saved: Saved }) {
+  const t = ui[locale].map.history
+  const date = new Intl.DateTimeFormat(locale, { dateStyle: 'medium' })
+  const entries = activities
+    .flatMap((activity) => {
+      const at = saved.cleared[activity.id]
+      return at === undefined ? [] : [{ activity, at }]
+    })
+    .sort((a, b) => b.at - a.at)
+  return (
+    <details className="history">
+      <summary>
+        {t.title} <span className="course-score">{entries.length}</span>
+      </summary>
+      {entries.length === 0 ? (
+        <p className="history-empty">{t.empty}</p>
+      ) : (
+        <ol>
+          {entries.map(({ activity, at }) => (
+            <li key={activity.id}>
+              <span className="history-name">{activity.name[locale]}</span>
+              <span className="history-date">
+                {t.firstCleared}{' '}
+                <time dateTime={new Date(at).toISOString()}>{date.format(at)}</time>
+              </span>
+              <Link className="text-link" href={activityPath(activity, locale)}>
+                {t.replay(activity.name[locale])}
+              </Link>
+            </li>
+          ))}
+        </ol>
+      )}
     </details>
   )
 }

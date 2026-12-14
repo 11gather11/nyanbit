@@ -63,7 +63,6 @@ export type AiAsk = {
 export type Lesson<P extends string = string> = {
   readonly slug: string
   readonly locale: Locale
-  readonly number: number
   readonly title: string
   readonly summary: string
   readonly goal: string

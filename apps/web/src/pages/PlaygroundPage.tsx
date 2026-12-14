@@ -214,6 +214,7 @@ export function PlaygroundPage({ guide }: { readonly guide: PlaygroundGuide }) {
               <CodeEditor
                 id="play-code"
                 value={view.draft}
+                language={state.language}
                 onChange={(draft) => dispatch({ type: 'edit', draft })}
                 errorLine={
                   !view.stale && view.outcome?.kind === 'error' ? view.outcome.line : undefined

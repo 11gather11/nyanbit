@@ -1,3 +1,4 @@
+import { ui } from '../i18n'
 import type { Locale } from './types'
 
 export const landmarks = [
@@ -203,7 +204,8 @@ function activity(entry: Entry): Activity {
     : { ...entry, slug: entry.id }
 }
 
-export const courses = curriculum.map(({ icon, title, lessons }) => ({
+export const courses = curriculum.map(({ icon, title, lessons }, i) => ({
+  number: i + 1,
   icon,
   title,
   lessons: lessons.map(activity),
@@ -215,6 +217,17 @@ export function findActivity(id: ActivityId): Activity {
   const found = activities.find((activity) => activity.id === id)
   if (!found) throw new Error(`No activity ${id}`)
   return found
+}
+
+export function chapterOf(id: ActivityId): (typeof courses)[number] {
+  const found = courses.find((course) => course.lessons.some((lesson) => lesson.id === id))
+  if (!found) throw new Error(`No chapter for ${id}`)
+  return found
+}
+
+export function chapterLabel(locale: Locale, id: ActivityId): string {
+  const { number, title } = chapterOf(id)
+  return ui[locale].chapter(number, title[locale])
 }
 
 export function following(id: ActivityId): Activity | undefined {

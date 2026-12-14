@@ -22,8 +22,8 @@ test('見本を本当に動かし、2回目だけ「たま」にするとクリ�
   const requested: string[] = []
   page.on('request', (request) => requested.push(new URL(request.url()).pathname))
   await page.goto('/ja/map/')
-  await expect(page.getByText(`全${activities.length}レッスン中 0つクリア`)).toBeVisible()
-  await page.getByText('データの種類', { exact: true }).click()
+  await expect(page.getByText(`全${activities.length}課題中 0つクリア`)).toBeVisible()
+  await page.getByText('第2章 データの種類', { exact: true }).click()
   await page.getByRole('link', { name: /名前を2回呼ぶ/ }).click()
 
   await expect(status(page)).toHaveText(/まだ動かしていない/)
@@ -49,8 +49,8 @@ test('見本を本当に動かし、2回目だけ「たま」にするとクリ�
   await page.reload()
   await expect(page.getByText('コースに記録したよ')).toHaveCount(0)
   await page.getByRole('link', { name: 'コース', exact: true }).click()
-  await expect(page.getByText(`全${activities.length}レッスン中 1つクリア`)).toBeVisible()
-  await page.getByText('データの種類', { exact: true }).click()
+  await expect(page.getByText(`全${activities.length}課題中 1つクリア`)).toBeVisible()
+  await page.getByText('第2章 データの種類', { exact: true }).click()
   await expect(page.getByRole('link', { name: /クリア 名前を2回呼ぶ/ })).toBeVisible()
 })
 

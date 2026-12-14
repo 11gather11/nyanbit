@@ -10,7 +10,7 @@ test('コースから始めて二つクリアすると、再読み込みして�
   page,
 }) => {
   await page.goto('/ja/map/')
-  await expect(page.getByText(`全${activities.length}レッスン中 0つクリア`)).toBeVisible()
+  await expect(page.getByText(`全${activities.length}課題中 0つクリア`)).toBeVisible()
   await page.getByRole('link', { name: 'はじめる：猫をなでる' }).click()
 
   await button(page, 'なでる').click()
@@ -45,9 +45,9 @@ test('コースから始めて二つクリアすると、再読み込みして�
   await expect(page.getByText('コースに記録したよ')).toHaveCount(0)
 
   await page.getByRole('link', { name: 'コース', exact: true }).click()
-  await expect(page.getByText(`全${activities.length}レッスン中 2つクリア`)).toBeVisible()
+  await expect(page.getByText(`全${activities.length}課題中 2つクリア`)).toBeVisible()
   await page.reload()
-  await expect(page.getByText(`全${activities.length}レッスン中 2つクリア`)).toBeVisible()
+  await expect(page.getByText(`全${activities.length}課題中 2つクリア`)).toBeVisible()
   await expect(page.getByRole('link', { name: /クリア 猫をなでる/ })).toBeVisible()
   await expect(page.getByRole('link', { name: /クリア 順番を入れ替える/ })).toBeVisible()
   await page.getByRole('link', { name: 'つづき：猫への指示はどう伝わる？' }).click()

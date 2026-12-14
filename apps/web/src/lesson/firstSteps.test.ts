@@ -16,7 +16,7 @@ describe('first steps', () => {
     expect(viewFirstSteps(chosen)).toMatchObject({ stage: 'pending', pending: true })
 
     const petted = reduceFirstSteps(chosen, { type: 'pet' })
-    expect(petted.last).toEqual({ reaction: 'jump', count: 2 })
+    expect(petted.last).toEqual({ reaction: 'jump', count: 2, before: 'happy' })
     expect(viewFirstSteps(petted)).toMatchObject({ stage: 'changed', done: [true, true, true] })
   })
 

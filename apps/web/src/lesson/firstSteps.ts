@@ -38,6 +38,8 @@ export type FirstSteps = {
     readonly times: (count: number) => string
     readonly nextTime: string
     readonly notTried: string
+    // Marks what the pet before this one did, when it did something else.
+    readonly before: string
   }
   readonly next: { readonly title: string; readonly body: string; readonly label: string }
   // A direct way to the first code lesson for those who want to skip ahead.
@@ -48,8 +50,15 @@ export type FirstSteps = {
 export type FirstStepsState = {
   // What the next pet will do.
   readonly chosen: Reaction
-  // What the last pet did; it stays put while the learner picks something else.
-  readonly last: { readonly reaction: Reaction; readonly count: number } | undefined
+  // What the last pet did, and what the one before it did; it stays put while the learner picks
+  // something else.
+  readonly last:
+    | {
+        readonly reaction: Reaction
+        readonly count: number
+        readonly before: Reaction | undefined
+      }
+    | undefined
   readonly changed: boolean
 }
 
@@ -73,7 +82,11 @@ export function reduceFirstSteps(
     case 'pet':
       return {
         ...state,
-        last: { reaction: state.chosen, count: (state.last?.count ?? 0) + 1 },
+        last: {
+          reaction: state.chosen,
+          count: (state.last?.count ?? 0) + 1,
+          before: state.last?.reaction,
+        },
         changed: state.changed || state.chosen !== firstReaction,
       }
   }

@@ -29,6 +29,7 @@
   --code-rule: #796987;
   --code-kw: #91ecca;
   --code-str: #ffcb79;
+  --code-num: #ff9d99;
   --code-now: #2f5249;
   --code-ask: #51405d;
   --radius: 6px;
@@ -885,8 +886,44 @@ html:not(.js) .theme-toggle {
   color: #6f5f7d;
   font-size: 0.85rem;
   font-weight: 600;
+}
+
+.box-old s {
   text-decoration-color: #d23d36;
   text-decoration-thickness: 2px;
+}
+
+.box-old small,
+.box-new small {
+  margin-right: 4px;
+  padding: 0 4px;
+  border-radius: 3px;
+  background: #eee4d0;
+  font-size: 0.7rem;
+  font-weight: 800;
+}
+
+.box-new small {
+  background: var(--green);
+}
+
+.box-arrow {
+  color: #6f5f7d;
+}
+
+/* A replaced value: the old one is crossed out first, then the new one drops in */
+.replaced .box-old s {
+  animation: box-strike 0.4s steps(2) both;
+}
+
+.replaced .box-new {
+  animation: px-pop 0.3s steps(3) 0.35s both;
+}
+
+@keyframes box-strike {
+  from {
+    text-decoration-color: transparent;
+  }
 }
 
 .btn.use {
@@ -1008,6 +1045,15 @@ html:not(.js) .theme-toggle {
 
 .tok-str {
   color: var(--code-str);
+}
+
+.tok-num {
+  color: var(--code-num);
+}
+
+.tok-com {
+  color: var(--code-soft);
+  font-style: italic;
 }
 
 .code-legend {
@@ -1830,6 +1876,7 @@ html:not(.js) .project button {
 }
 
 .trace {
+  container-type: inline-size;
   background: var(--surface);
   border: 2px solid var(--line);
   border-radius: var(--radius);
@@ -1840,26 +1887,83 @@ html:not(.js) .project button {
   font-size: 1.1rem;
 }
 
-.trace ol {
+.flow {
   display: grid;
-  gap: 8px;
+  gap: 22px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.trace li {
+.flow li {
+  position: relative;
   display: grid;
+  align-content: start;
   gap: 2px;
+  min-width: 0;
   padding: 8px 12px;
+  border: 2px solid var(--line);
   border-left: 5px solid var(--gold);
+  border-radius: var(--radius);
   background: var(--bg);
   font-weight: 800;
+  overflow-wrap: anywhere;
+  animation: flow-light 0.6s steps(3);
 }
 
-.trace li + li::before {
+.flow li:nth-child(2) {
+  animation-delay: 0.18s;
+}
+
+.flow li:nth-child(3) {
+  animation-delay: 0.36s;
+}
+
+.flow li.changed {
+  border-left-color: var(--green-ink);
+}
+
+.flow li + li::before {
   content: '↓';
+  position: absolute;
+  top: -21px;
+  left: 18px;
   color: var(--ink-soft);
+  line-height: 20px;
+}
+
+.flow-before {
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.flow-before s {
+  text-decoration-color: var(--rose-ink);
+  text-decoration-thickness: 2px;
+}
+
+@container (min-width: 520px) {
+  .flow {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
+  }
+
+  .flow li + li::before {
+    content: '→';
+    top: 50%;
+    left: -20px;
+    transform: translateY(-50%);
+  }
+}
+
+/* One pass from input to result, each step lit as the press reaches it */
+@keyframes flow-light {
+  40% {
+    background: var(--gold-soft);
+    border-left-color: var(--accent);
+    transform: translateY(-2px);
+  }
 }
 
 .trace-label {
@@ -2376,6 +2480,46 @@ html:not(.js) .practice-go {
   }
 }
 
+.history {
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+}
+.history summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  cursor: pointer;
+  font-weight: 900;
+}
+.history-empty {
+  margin: 0;
+  padding: 0 16px 14px;
+  color: var(--ink-soft);
+  font-weight: 700;
+}
+.history ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.history li {
+  display: grid;
+  gap: 2px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.history-name {
+  font-weight: 800;
+}
+.history-date {
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
 @media (min-width: 900px) {
   .map {
     grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
@@ -2646,20 +2790,64 @@ html:not(.js) .practice-go {
   color: #30233f;
 }
 
-.editor textarea {
+.editor-field {
+  position: relative;
+  display: grid;
   flex: 1;
   min-width: 0;
+}
+
+.editor textarea,
+.editor-paint {
   margin: 0;
   padding: 8px 10px;
   border: 0;
-  background: none;
-  color: inherit;
   font: inherit;
   white-space: pre;
+  tab-size: 4;
+}
+
+.editor textarea {
+  position: relative;
+  min-width: 0;
+  background: none;
+  color: transparent;
+  caret-color: var(--code-ink);
   overflow: auto;
   resize: vertical;
-  tab-size: 4;
   outline: none;
+}
+
+.editor textarea::selection {
+  background: var(--code-rule);
+  color: transparent;
+}
+
+.editor-paint {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  color: var(--code-ink);
+}
+
+.editor-paint code {
+  display: block;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  font: inherit;
+}
+
+/* Colours the system chooses: the textarea shows its own text and the painted copy goes away */
+@media (forced-colors: active) {
+  .editor textarea {
+    color: CanvasText;
+  }
+
+  .editor-paint {
+    display: none;
+  }
 }
 
 .play-call {

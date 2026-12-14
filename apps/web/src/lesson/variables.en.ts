@@ -3,7 +3,6 @@ import type { Lesson } from './types'
 export const variablesEn: Lesson<'cat' | 'toy' | 'toyBall'> = {
   slug: 'variables',
   locale: 'en',
-  number: 1,
   title: 'What if the cat gets a new name?',
   summary: "Rename a cat's tag and watch, line by line, how a variable remembers a value.",
   goal: 'Putting a string in a variable and assigning it again replaces what it holds',

@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 
 test('一行戻すと、猫を呼ぶ名前も前の値に戻る', async ({ page }) => {
   await page.goto('/')
-  await page.getByRole('link', { name: 'レッスン1をはじめる' }).click()
+  await page.getByRole('link', { name: '「変数で名前を変える」へ' }).click()
   const button = (name: string) => page.getByRole('button', { name, exact: true })
   await button('1行目を動かす').click()
   await button('つぎへ').click()
@@ -23,7 +23,7 @@ test('予想する行と動いた行を読み分けられ、コピーしても�
 }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.goto('/')
-  await page.getByRole('link', { name: 'レッスン1をはじめる' }).click()
+  await page.getByRole('link', { name: '「変数で名前を変える」へ' }).click()
   await page.getByRole('button', { name: '1行目を動かす', exact: true }).click()
   await page.getByRole('button', { name: 'つぎへ', exact: true }).click()
 

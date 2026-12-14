@@ -4,7 +4,7 @@ test('はじめての人は、なでて成功し、選んだ動きが同じボ�
   page,
 }) => {
   await page.goto('/')
-  await page.getByRole('link', { name: 'はじめての人はここから' }).click()
+  await page.getByRole('link', { name: 'はじめる：猫をなでる' }).click()
   const pet = page.getByRole('button', { name: 'なでる', exact: true })
 
   await pet.click()
@@ -21,6 +21,6 @@ test('はじめての人は、なでて成功し、選んだ動きが同じボ�
     '同じボタンなのに、結果が変わった',
   )
 
-  await page.getByRole('link', { name: 'レッスン1「変数」へ進む' }).click()
+  await page.getByRole('link', { name: '第2章「変数で名前を変える」へ進む' }).click()
   await expect(page.getByRole('button', { name: '1行目を動かす', exact: true })).toBeVisible()
 })

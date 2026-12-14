@@ -239,6 +239,7 @@ export function WorkshopPage({ guide }: { readonly guide: WorkshopGuide }) {
                 <CodeEditor
                   id="ws-code"
                   value={view.draft}
+                  language={state.language}
                   onChange={(draft) => dispatch({ type: 'edit', draft })}
                   errorLine={view.stale ? undefined : errorLine(state, view, 'learner')}
                   describedBy="ws-status ws-call"

@@ -3,7 +3,6 @@ import type { Lesson } from './types'
 export const variablesJa: Lesson<'cat' | 'toy' | 'toyBall'> = {
   slug: 'variables',
   locale: 'ja',
-  number: 1,
   title: '猫の名前を変えたら？',
   summary: '名札の名前を書き換えながら、値を覚えておく「変数」を1行ずつ確かめるレッスン。',
   goal: '文字列を変数に入れて、あとから書き換えると中身が入れ替わること',

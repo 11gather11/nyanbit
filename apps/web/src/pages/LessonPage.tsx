@@ -11,7 +11,7 @@ import { Settings } from '../components/Settings'
 import { ThemeToggle } from '../components/ThemeToggle'
 import { Button } from '../components/ui/button'
 import { ui, type UiText } from '../i18n'
-import { mapPath } from '../lesson/activities'
+import { chapterLabel, mapPath } from '../lesson/activities'
 import type { AiContext } from '../lesson/ai'
 import { lessonMarkdownPath, lessonPath, findLesson } from '../lesson/catalog'
 import { plainInline } from '../lesson/inline'
@@ -139,7 +139,7 @@ export function LessonPage({ lesson }: { readonly lesson: Lesson }) {
         <Link className="brand" href="/">
           <CatFace className="brand-mark" />
           Nyanbit
-          <span className="brand-sub">{t.lessonLabel(lesson.number)}</span>
+          <span className="brand-sub">{chapterLabel(lesson.locale, 'variables')}</span>
         </Link>
         <ol className="dots" aria-label={t.progress}>
           {lesson.steps.map((s, i) => (
@@ -204,9 +204,20 @@ export function LessonPage({ lesson }: { readonly lesson: Lesson }) {
             ) : (
               <div className="box" key={`${step.program}:${memory.ran}`}>
                 <span className="box-name">{program.variable}</span>
-                <span className="box-value">
-                  {memory.replaced && <s className="box-old">"{memory.replaced}"</s>}
-                  <span className="box-new">"{memory.value}"</span>
+                <span className={memory.replaced ? 'box-value replaced' : 'box-value'}>
+                  {memory.replaced && (
+                    <>
+                      <span className="box-old">
+                        <small>{t.valueWas}</small> <s>"{memory.replaced}"</s>
+                      </span>
+                      <span className="box-arrow" aria-hidden="true">
+                        →
+                      </span>
+                    </>
+                  )}
+                  <span className="box-new">
+                    {memory.replaced && <small>{t.valueNow}</small>} "{memory.value}"
+                  </span>
                 </span>
               </div>
             )}

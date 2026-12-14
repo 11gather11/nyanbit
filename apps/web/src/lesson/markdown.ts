@@ -5,7 +5,7 @@ import { graduationMarkdown } from '../graduation/markdown'
 import { ui } from '../i18n'
 import { workshops } from '../workshop/guides'
 import { workshopMarkdown } from '../workshop/text'
-import { activityPath, following } from './activities'
+import { activityPath, chapterLabel, following } from './activities'
 import {
   findLesson,
   firstSteps,
@@ -34,7 +34,7 @@ export function lessonMarkdown(lesson: Lesson, hint?: { readonly at: number }): 
   const out: string[] = [
     `# ${lesson.title}`,
     '',
-    `Nyanbit · ${ui[lesson.locale].lessonLabel(lesson.number)} · ${lessonPath(lesson)}`,
+    `Nyanbit · ${chapterLabel(lesson.locale, 'variables')} · ${lessonPath(lesson)}`,
     '',
     lesson.summary,
     '',

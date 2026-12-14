@@ -3,17 +3,32 @@ import { useState } from 'react'
 import { Cat, CatFace } from '../components/Cat'
 import { CodeBlock } from '../components/CodeBlock'
 import { CatNick, CompanionPanel } from '../components/Companion'
+import { ContinueLink } from '../components/ContinueLink'
 import { Link } from '../components/Link'
 import { ThemeToggle } from '../components/ThemeToggle'
 import { ui } from '../i18n'
-import { mapPath } from '../lesson/activities'
+import {
+  activities,
+  chapterLabel,
+  courses,
+  findActivity,
+  mapPath,
+  type ActivityId,
+} from '../lesson/activities'
 import { lessonMarkdownPath, lessonPath } from '../lesson/catalog'
 import { firstStepsEn } from '../lesson/firstSteps.en'
 import { firstStepsJa } from '../lesson/firstSteps.ja'
+import { clearedSet, useSaved } from '../lesson/saved'
 import { sequenceJa } from '../lesson/sequence.ja'
 import { variablesEn } from '../lesson/variables.en'
 import { variablesJa } from '../lesson/variables.ja'
 import { useSettings } from '../settings'
+
+const variables = findActivity('variables')
+const practice = findActivity('practice')
+const eyebrow = (id: ActivityId, detail: string) =>
+  `${chapterLabel('ja', id)} ・ ${detail} ・ 約${findActivity(id).minutes}分`
+const courseLink = `全${courses.length}章・${activities.length}課題を見る`
 
 const features = [
   {
@@ -37,6 +52,7 @@ export function HomePage() {
   const [name, setName] = useState('きなこ')
   const trimmed = name.trim()
   const [settings, updateSettings] = useSettings()
+  const cleared = clearedSet(useSaved())
 
   return (
     <div className="home">
@@ -46,7 +62,7 @@ export function HomePage() {
           Nyanbit
         </Link>
         <nav className="site-nav" aria-label="サイト">
-          <a href="#lessons">レッスン</a>
+          <a href="#lessons">最初の課題</a>
           <Link href={mapPath('ja')}>{ui.ja.mapLink}</Link>
           <a href="#about">Nyanbitについて</a>
           <Link href={lessonPath(firstStepsEn)} lang="en">
@@ -74,17 +90,19 @@ export function HomePage() {
               予想して、動かして、プログラミングを無料で学べます。
             </p>
             <div className="hero-actions">
-              <Link className="btn primary big" href={lessonPath(firstStepsJa)}>
-                はじめての人はここから
-              </Link>
-              <Link className="btn big" href={lessonPath(variablesJa)}>
-                レッスン1をはじめる
+              <ContinueLink locale="ja" cleared={cleared} className="btn primary big" />
+              <Link className="btn big" href={mapPath('ja')}>
+                {courseLink}
               </Link>
             </div>
             <p className="hero-sub">
-              コードを書いてみたい人は{' '}
+              コードから始めたい人は{' '}
+              <a className="text-link" href={lessonPath(variablesJa)}>
+                「{variables.name.ja}」へ
+              </a>
+              {' ・ '}
               <a className="text-link" href={lessonPath(variablesJa) + '#practice'}>
-                変数を自分で書く練習へ
+                「{practice.name.ja}」へ
               </a>
             </p>
           </div>
@@ -142,9 +160,9 @@ export function HomePage() {
 
         <section className="lessons" id="lessons" aria-labelledby="lessons-title">
           <div className="lessons-head">
-            <h2 id="lessons-title">レッスン</h2>
+            <h2 id="lessons-title">最初の課題</h2>
             <Link className="text-link" href={mapPath('ja')}>
-              {ui.ja.map.title}で全体を見る →
+              {courseLink} →
             </Link>
           </div>
           <article className="lesson-card first-card">
@@ -152,7 +170,7 @@ export function HomePage() {
               <Cat label="" mood="happy" name={undefined} />
             </div>
             <div className="lesson-card-body">
-              <p className="eyebrow">はじめの一歩 ・ コードなし ・ 約3分</p>
+              <p className="eyebrow">{eyebrow('first-steps', 'コードなし')}</p>
               <h3>{firstStepsJa.title}</h3>
               <p>{firstStepsJa.summary}</p>
               <p className="lesson-goal">
@@ -173,7 +191,7 @@ export function HomePage() {
               <Cat label="" mood="happy" name={sequenceJa.catName} />
             </div>
             <div className="lesson-card-body">
-              <p className="eyebrow">順番 ・ コードなし ・ 約3分</p>
+              <p className="eyebrow">{eyebrow('sequence', 'コードなし')}</p>
               <h3>{sequenceJa.title}</h3>
               <p>{sequenceJa.summary}</p>
               <p className="lesson-goal">
@@ -194,7 +212,7 @@ export function HomePage() {
               <Cat label="" mood="wow" name="きなこ" toy="yarn" />
             </div>
             <div className="lesson-card-body">
-              <p className="eyebrow">レッスン1 ・ 変数 ・ 約5分</p>
+              <p className="eyebrow">{eyebrow('variables', 'コードを読む')}</p>
               <h3>{variablesJa.title}</h3>
               <p>{variablesJa.summary}</p>
               <p className="lesson-goal">

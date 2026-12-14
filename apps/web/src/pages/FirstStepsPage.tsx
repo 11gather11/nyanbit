@@ -31,6 +31,10 @@ export function FirstStepsPage({ guide }: { readonly guide: FirstSteps }) {
   const [settings, updateSettings] = useSettings()
   const { last } = state
   const lastReaction = last && guide.reactions[last.reaction]
+  const changedFrom =
+    last?.before !== undefined && last.before !== last.reaction
+      ? guide.reactions[last.before]
+      : undefined
   const other = findFirstSteps(t.otherLanguage.locale)
   const next = following('first-steps')
   const shortcut = findLesson(guide.locale, 'variables')
@@ -166,18 +170,29 @@ export function FirstStepsPage({ guide }: { readonly guide: FirstSteps }) {
         {last && lastReaction && (
           <section className="trace" aria-labelledby="trace-title">
             <h2 id="trace-title">{guide.trace.title}</h2>
-            <ol>
+            {/* Keyed by the pet, so the flow plays once per press and never on its own. */}
+            <ol className="flow" key={last.count}>
               <li>
                 <span className="trace-label">{guide.trace.input}</span>
                 {guide.trace.times(last.count)}
               </li>
-              <li>
+              <li className={changedFrom ? 'changed' : undefined}>
                 <span className="trace-label">{guide.trace.rule}</span>
                 {lastReaction.label}
+                {changedFrom && (
+                  <span className="flow-before">
+                    {guide.trace.before}: <s>{changedFrom.label}</s>
+                  </span>
+                )}
               </li>
-              <li>
+              <li className={changedFrom ? 'changed' : undefined}>
                 <span className="trace-label">{guide.trace.result}</span>
                 {lastReaction.result}
+                {changedFrom && (
+                  <span className="flow-before">
+                    {guide.trace.before}: <s>{changedFrom.result}</s>
+                  </span>
+                )}
               </li>
             </ol>
           </section>
