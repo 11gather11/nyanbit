@@ -6,7 +6,7 @@
 
 ## 1. 先に一文を決める
 
-Issue を開き、「終わった人が、別の場面で何をできるか」を一文で書きます。どの章に入るか、コードを読む課題か書く課題かも添えます。考え方は[レッスン設計](docs/lesson-design.md)にあります。
+Issue を開き、「終わった人が、別の場面で何をできるか」を一文で書きます。どのユニットに入るか、どのスキルを使うか、コードを読む課題か書く課題かも添えます。考え方は[レッスン設計](docs/lesson-design.md)にあります。
 
 ## 2. 教材のデータを書く
 
@@ -33,7 +33,7 @@ export const naps: WorkshopLesson<'none'> = {
 
 1. `apps/web/src/workshop/slugs.ts` に slug を足す。保存された達成記録はこの slug で読むので、公開後は変えない。
 2. `apps/web/src/workshop/guides.ts` の `lessons` に足す。
-3. `apps/web/src/lesson/activities.ts` の章に、日本語と英語の課題名、コードの扱い、目安の分数を足す。マップ、トップの章番号、クリア数はここから決まる。
+3. `apps/web/src/lesson/activities.ts` のユニットに、日本語と英語の課題名、コードの扱い、目安の分数、使うスキルの id を足す。新しいスキルは `apps/web/src/lesson/skills.ts` に両言語の名前で足す。マップのステージ番号、スキル索引、クリア数はここから決まる。アプリの症状から引ける課題なら `apps/web/src/lesson/troubles.ts` にも足す。
 4. `README.md` と `README.ja.md` の課題表に、それぞれの言語のパスを足す。
 
 型検査が足りない登録を教えてくれます。

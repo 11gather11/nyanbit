@@ -19,7 +19,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open the local URL printed by Vite and visit `/en/map/` or `/ja/map/`. You can start anywhere. This browser remembers completed activities and your place in the variables lesson. Progress does not sync across devices.
+Open the local URL printed by Vite and visit the Life with a cat course at `/en/map/` or `/ja/map/`. Go from the top, or find a lesson by an app problem (`/en/map/#troubles`) or by skill (`/en/map/#skills`). This browser remembers completed activities and your place in the variables lesson. Progress does not sync across devices.
 
 | Activity                                  | English path                      |
 | ----------------------------------------- | --------------------------------- |
@@ -33,7 +33,10 @@ Open the local URL printed by Vite and visit `/en/map/` or `/ja/map/`. You can s
 | Run a program that calls the cat twice    | `/en/lessons/playground/`         |
 | Compare names, ages and hunger flags      | `/en/lessons/data-types/`         |
 | Feed a hungry cat using a condition       | `/en/lessons/conditions/`         |
+| Ask for a set number of pets at once      | `/en/lessons/loop-count/`         |
+| Compare a line inside and after a loop    | `/en/lessons/loop-scope/`         |
 | Pet the cat three times                   | `/en/lessons/loops/`              |
+| Send one notice for a batch of photos     | `/en/lessons/loop-notify/`        |
 | Group care steps into a function          | `/en/lessons/functions/`          |
 | Care for a list of cats                   | `/en/lessons/arrays/`             |
 | Track each cat’s name and personality     | `/en/lessons/objects/`            |

@@ -21,7 +21,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-ターミナルに表示された URL を開き、学習コース（`/ja/map/`、英語は `/en/map/`）から好きな課題を選びます。達成記録と変数レッスンの再開位置はこのブラウザに残ります。端末間の同期はありません。
+ターミナルに表示された URL を開き、コース「猫と暮らそう」（`/ja/map/`、英語は `/en/map/`）を開きます。上から順に進むほか、アプリの困りごと（`/ja/map/#troubles`）やスキル（`/ja/map/#skills`）から課題を探せます。達成記録と変数レッスンの再開位置はこのブラウザに残ります。端末間の同期はありません。
 
 | 課題                                       | 日本語版のパス                    |
 | ------------------------------------------ | --------------------------------- |
@@ -35,7 +35,10 @@ pnpm dev
 | コードを実行して猫を2回呼ぶ                | `/ja/lessons/playground/`         |
 | 名前・年齢・お腹の状態を見比べる           | `/ja/lessons/data-types/`         |
 | お腹が空いたときだけご飯をあげる           | `/ja/lessons/conditions/`         |
+| 回数を決めて、まとめてなでる               | `/ja/lessons/loop-count/`         |
+| くり返しの中とあとで回数を比べる           | `/ja/lessons/loop-scope/`         |
 | 猫を3回なでる                              | `/ja/lessons/loops/`              |
+| 写真アプリの通知を1回にする                | `/ja/lessons/loop-notify/`        |
 | お世話の手順を関数にまとめる               | `/ja/lessons/functions/`          |
 | 複数の猫をお世話する                       | `/ja/lessons/arrays/`             |
 | 猫ごとの名前や性格を管理する               | `/ja/lessons/objects/`            |
