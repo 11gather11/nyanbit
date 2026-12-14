@@ -147,6 +147,17 @@ export function WorkshopPage({ guide }: { readonly guide: WorkshopGuide }) {
     material: (answers) => workshopMarkdown(guide, answers),
   }
 
+  const predict = (
+    <Predict
+      guide={guide}
+      title={optional ? w.exampleTitle : w.predictTitle}
+      state={state}
+      dispatch={dispatch}
+      run={() => run('predict')}
+      stop={() => runner.stop()}
+    />
+  )
+
   return (
     <div className="first-page play-page workshop">
       <style>{workshopCss}</style>
@@ -217,185 +228,86 @@ export function WorkshopPage({ guide }: { readonly guide: WorkshopGuide }) {
             ))}
           </fieldset>
 
-          {optional ? (
-            <>
-              <section className="ws-stage" aria-labelledby="ws-exercise-title">
-                <h2 id="ws-exercise-title">{exerciseTitle}</h2>
-                <p className="ws-task">{text.task}</p>
-                <div className="play-grid">
-                  <form
-                    className="play-editor"
-                    onSubmit={(event) => {
-                      event.preventDefault()
-                      if (state.running) runner.stop()
-                      else run('exercise')
-                    }}
-                  >
-                    <label className="practice-line-label" htmlFor="ws-code">
-                      {runText.editor(syntax.label)}
-                    </label>
-                    <CodeEditor
-                      id="ws-code"
-                      value={view.draft}
-                      language={state.language}
-                      onChange={(draft) => dispatch({ type: 'edit', draft })}
-                      errorLine={view.stale ? undefined : errorLine(state, view, 'learner')}
-                      describedBy="ws-status ws-call"
-                    />
-                    <Harness guide={guide} state={state} view={view} />
-                    <p className="play-call" id="ws-call">
-                      <Rich text={text.calls[state.language]} />
-                    </p>
-                    <div className="practice-actions">
-                      <button
-                        type="submit"
-                        className={`btn ${state.running === 'exercise' ? 'stop' : 'primary'}`}
-                        disabled={state.running === 'predict'}
-                      >
-                        {state.running === 'exercise' ? runText.stop : runText.run}
-                      </button>
-                      <button
-                        type="button"
-                        className="text-link"
-                        onClick={() => dispatch({ type: 'restore' })}
-                      >
-                        {runText.restore}
-                      </button>
-                      <button type="button" className="btn ghost" onClick={() => ai.open()}>
-                        {t.ai.open}
-                      </button>
-                    </div>
-                    <div className="practice-status" id="ws-status" aria-live="polite">
-                      <ExerciseStatus guide={guide} state={state} view={view} />
-                    </div>
-                    {clear && allPassed && (
-                      <Celebration activity={guide.slug} locale={locale} clear={clear} />
-                    )}
-                  </form>
-
-                  <div className="play-result">
-                    <div className="pixel-scene play-cat">
-                      <ScoreCat guide={guide} view={view} />
-                    </div>
-                    <Checks guide={guide} view={view} />
-                    <h3 className="play-output-title" id="ws-output-title">
-                      {runText.output}
-                    </h3>
-                    <Output
-                      chunks={
-                        state.running === 'exercise'
-                          ? state.live
-                          : (state.last?.result.output ?? [])
-                      }
-                      ran={state.running === 'exercise' || state.last !== undefined}
-                      labelledBy="ws-output-title"
-                      noOutput={runText.noOutput}
-                      faded={view.stale}
-                    />
-                  </div>
-                </div>
-              </section>
-
-              <details className="ws-example">
-                <summary>{w.exampleSummary}</summary>
-                <Predict
-                  guide={guide}
-                  title={optional ? w.exampleTitle : w.predictTitle}
-                  state={state}
-                  dispatch={dispatch}
-                  run={() => run('predict')}
-                  stop={() => runner.stop()}
+          {!optional && predict}
+          <section className="ws-stage" aria-labelledby="ws-exercise-title">
+            <h2 id="ws-exercise-title">{exerciseTitle}</h2>
+            <p className="ws-task">{text.task}</p>
+            <div className="play-grid">
+              <form
+                className="play-editor"
+                onSubmit={(event) => {
+                  event.preventDefault()
+                  if (state.running) runner.stop()
+                  else run('exercise')
+                }}
+              >
+                <label className="practice-line-label" htmlFor="ws-code">
+                  {runText.editor(syntax.label)}
+                </label>
+                <CodeEditor
+                  id="ws-code"
+                  value={view.draft}
+                  language={state.language}
+                  onChange={(draft) => dispatch({ type: 'edit', draft })}
+                  errorLine={view.stale ? undefined : errorLine(state, view, 'learner')}
+                  describedBy="ws-status ws-call"
                 />
-              </details>
-            </>
-          ) : (
-            <>
-              <Predict
-                guide={guide}
-                title={optional ? w.exampleTitle : w.predictTitle}
-                state={state}
-                dispatch={dispatch}
-                run={() => run('predict')}
-                stop={() => runner.stop()}
-              />
-
-              <section className="ws-stage" aria-labelledby="ws-exercise-title">
-                <h2 id="ws-exercise-title">{exerciseTitle}</h2>
-                <p className="ws-task">{text.task}</p>
-                <div className="play-grid">
-                  <form
-                    className="play-editor"
-                    onSubmit={(event) => {
-                      event.preventDefault()
-                      if (state.running) runner.stop()
-                      else run('exercise')
-                    }}
+                <Harness guide={guide} state={state} view={view} />
+                <p className="play-call" id="ws-call">
+                  <Rich text={text.calls[state.language]} />
+                </p>
+                <div className="practice-actions">
+                  <button
+                    type="submit"
+                    className={`btn ${state.running === 'exercise' ? 'stop' : 'primary'}`}
+                    disabled={state.running === 'predict'}
                   >
-                    <label className="practice-line-label" htmlFor="ws-code">
-                      {runText.editor(syntax.label)}
-                    </label>
-                    <CodeEditor
-                      id="ws-code"
-                      value={view.draft}
-                      language={state.language}
-                      onChange={(draft) => dispatch({ type: 'edit', draft })}
-                      errorLine={view.stale ? undefined : errorLine(state, view, 'learner')}
-                      describedBy="ws-status ws-call"
-                    />
-                    <Harness guide={guide} state={state} view={view} />
-                    <p className="play-call" id="ws-call">
-                      <Rich text={text.calls[state.language]} />
-                    </p>
-                    <div className="practice-actions">
-                      <button
-                        type="submit"
-                        className={`btn ${state.running === 'exercise' ? 'stop' : 'primary'}`}
-                        disabled={state.running === 'predict'}
-                      >
-                        {state.running === 'exercise' ? runText.stop : runText.run}
-                      </button>
-                      <button
-                        type="button"
-                        className="text-link"
-                        onClick={() => dispatch({ type: 'restore' })}
-                      >
-                        {runText.restore}
-                      </button>
-                      <button type="button" className="btn ghost" onClick={() => ai.open()}>
-                        {t.ai.open}
-                      </button>
-                    </div>
-                    <div className="practice-status" id="ws-status" aria-live="polite">
-                      <ExerciseStatus guide={guide} state={state} view={view} />
-                    </div>
-                    {clear && allPassed && (
-                      <Celebration activity={guide.slug} locale={locale} clear={clear} />
-                    )}
-                  </form>
-
-                  <div className="play-result">
-                    <div className="pixel-scene play-cat">
-                      <ScoreCat guide={guide} view={view} />
-                    </div>
-                    <Checks guide={guide} view={view} />
-                    <h3 className="play-output-title" id="ws-output-title">
-                      {runText.output}
-                    </h3>
-                    <Output
-                      chunks={
-                        state.running === 'exercise'
-                          ? state.live
-                          : (state.last?.result.output ?? [])
-                      }
-                      ran={state.running === 'exercise' || state.last !== undefined}
-                      labelledBy="ws-output-title"
-                      noOutput={runText.noOutput}
-                      faded={view.stale}
-                    />
-                  </div>
+                    {state.running === 'exercise' ? runText.stop : runText.run}
+                  </button>
+                  <button
+                    type="button"
+                    className="text-link"
+                    onClick={() => dispatch({ type: 'restore' })}
+                  >
+                    {runText.restore}
+                  </button>
+                  <button type="button" className="btn ghost" onClick={() => ai.open()}>
+                    {t.ai.open}
+                  </button>
                 </div>
-              </section>
-            </>
+                <div className="practice-status" id="ws-status" aria-live="polite">
+                  <ExerciseStatus guide={guide} state={state} view={view} />
+                </div>
+                {clear && allPassed && (
+                  <Celebration activity={guide.slug} locale={locale} clear={clear} />
+                )}
+              </form>
+
+              <div className="play-result">
+                <div className="pixel-scene play-cat">
+                  <ScoreCat guide={guide} view={view} />
+                </div>
+                <Checks guide={guide} view={view} />
+                <h3 className="play-output-title" id="ws-output-title">
+                  {runText.output}
+                </h3>
+                <Output
+                  chunks={
+                    state.running === 'exercise' ? state.live : (state.last?.result.output ?? [])
+                  }
+                  ran={state.running === 'exercise' || state.last !== undefined}
+                  labelledBy="ws-output-title"
+                  noOutput={runText.noOutput}
+                  faded={view.stale}
+                />
+              </div>
+            </div>
+          </section>
+          {optional && (
+            <details className="ws-example">
+              <summary>{w.exampleSummary}</summary>
+              {predict}
+            </details>
           )}
 
           <details className="play-limits">
