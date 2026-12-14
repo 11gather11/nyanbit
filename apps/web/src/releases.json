@@ -1,5 +1,22 @@
 [
   {
+    "version": "0.2.0",
+    "date": "2026-12-14",
+    "changes": [
+      {
+        "ja": "guide first visits and let learners revisit completed activities",
+        "en": "guide first visits and let learners revisit completed activities",
+        "pr": null
+      },
+      {
+        "ja": "show release notes and thank contributors in both languages",
+        "en": "show release notes and thank contributors in both languages",
+        "pr": null
+      }
+    ],
+    "contributors": ["11gather11"]
+  },
+  {
     "version": "0.1.0",
     "date": "2026-12-14",
     "changes": [
