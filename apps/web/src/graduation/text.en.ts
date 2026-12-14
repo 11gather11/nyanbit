@@ -1,0 +1,303 @@
+import type { GraduationGuide } from './guide'
+
+const stat = { full: 'Full', joy: 'Joy', energy: 'Energy' } as const
+const care = { feed: 'Feed', pet: 'Pet', play: 'Play', nap: 'Nap' } as const
+
+export const graduationEn: GraduationGuide = {
+  slug: 'cat-game',
+  locale: 'en',
+  title: 'Graduation project 1: Your own cat-raising game',
+  summary:
+    'Use data, conditions, loops, functions, arrays, objects and debugging to build a cat-raising game with care rules you choose, playtest it, and take it home as a file.',
+  goal: 'Play by rules you wrote, test both an order of presses that wins and one that does not, and explain which rule made the difference.',
+  known: [
+    'Data and objects',
+    'Conditions',
+    'Loops',
+    'Functions',
+    'Arrays',
+    'Debugging (compare results to find the cause)',
+  ],
+  unknown: [
+    'Random events',
+    'Saving to a server or database',
+    'Writing and running any code you like',
+  ],
+  intro:
+    'You decide how the cat starts, which care buttons it has, the rules at the end of each day, and the goal. Each choice turns into code on the spot. Every finished game stays as a test, so you can compare results whenever you change a rule.',
+  defaultName: 'Mochi',
+  phases: {
+    build: {
+      title: '1. Build',
+      lead: 'Change a value and the code beside it changes too. The part you are touching lights up.',
+    },
+    play: {
+      title: '2. Play',
+      lead: 'Each press is one day. Check below what changed, and in which order.',
+    },
+    test: {
+      title: '3. Test',
+      lead: 'A finished game stays as a test, with the buttons you pressed. Collect one that wins and one that loses or runs out of days.',
+    },
+    keep: {
+      title: '4. Keep',
+      lead: 'Each save is a numbered version. As an HTML file, it plays without Nyanbit.',
+    },
+    transfer: {
+      title: '5. Take it home',
+      lead: 'The same way of thinking works in other apps.',
+    },
+  },
+  checklist: {
+    build: 'Change at least one rule yourself',
+    play: 'Play a game to the end',
+    test: 'Keep one record that wins and one that does not',
+    keep: 'Save a version or make the file',
+    transfer: 'Find state, actions, rules and a goal in your own app',
+  },
+  code: {
+    stat,
+    care,
+    comments: {
+      start: 'How the cat starts. Every value is 0 to 10 (an object)',
+      goal: (s, reach, days) => `Goal: get ${s} to ${reach} within ${days} days`,
+      favorite: (c) => `Favorite: ${c} gives one extra joy`,
+      actions: 'The care buttons. One button is one function',
+      nothing: 'Nothing changes',
+      endOfDay: 'End of the day: time passes, then each rule is checked from the top (conditions)',
+      rule: (n, condition) => `Rule ${n}: if ${condition}`,
+      care: 'Each press moves the game on one day',
+      judge: 'Is it over? If any value is 0, it ends there (a loop)',
+      change: 'Changes a value, keeping it between 0 and 10',
+      playtest: 'Tries a whole order of presses, given as an array (a test)',
+    },
+    compare: { atMost: '{stat} is {value} or less', atLeast: '{stat} is {value} or more' },
+  },
+  toy: { ball: 'Ball', yarn: 'Yarn', wand: 'Feather wand' },
+  presets: {
+    foodie: { label: 'Foodie', say: 'Loves food and gets hungry fast.' },
+    playful: { label: 'Playful', say: 'Loves to play; a little less joy each day.' },
+    sleepy: { label: 'Sleepy', say: 'Loves naps; runs out of energy fast.' },
+  },
+  builder: {
+    groups: {
+      cat: {
+        title: 'Cat data',
+        lead: 'Name, toy, personality and how it starts, kept together as one object.',
+      },
+      care: {
+        title: 'Care buttons',
+        lead: 'Which buttons the game has, and what each press changes. One button is one function.',
+      },
+      day: {
+        title: 'End-of-day rules',
+        lead: 'What time does on its own, and "if this, then that" rules, checked from the top every day.',
+      },
+      goal: {
+        title: 'Goal',
+        lead: 'What to raise, how far, and in how many days. If any value hits 0, the game is lost.',
+      },
+    },
+    name: 'Name',
+    nameHelp: (max) =>
+      `Shown on the tag, up to ${max} characters. It never goes into the code or into text for an AI.`,
+    nameInvalid: (max) => `Use 1 to ${max} characters. The game keeps the previous name for now.`,
+    toy: 'Toy (shown when playing)',
+    favorite: 'Favorite (one extra joy)',
+    presets: 'Pick a personality',
+    start: 'How it starts',
+    inGame: (c) => `Put "${c}" in the game`,
+    lastAction: 'The game needs at least one button',
+    effect: (c, s) => `${s} change from ${c}`,
+    daily: 'What one day changes',
+    dailyStat: (s) => `${s} change per day`,
+    rules: 'Rules',
+    rule: (n) => `Rule ${n}`,
+    ruleIf: 'If',
+    ruleValue: 'is',
+    ruleCompare: 'Comparison',
+    ruleThen: 'then change',
+    ruleBy: 'by',
+    compare: { atMost: 'or less', atLeast: 'or more' },
+    addRule: 'Add a rule',
+    removeRule: (n) => `Remove rule ${n}`,
+    noRules: 'No rules yet.',
+    rulesFull: (max) => `Up to ${max} rules.`,
+    goalStat: 'Raise',
+    goalReach: 'Win at',
+    goalDays: 'Days to play',
+    reset: 'Back to the sample rules',
+    codeTitle: 'Your rules as code',
+    codeLead:
+      'This code is always made the same way from the values you chose. Your name and note never go in. The file you download runs exactly this code.',
+    codeNow: (group) => `Lit up now: ${group}`,
+    checkTitle: 'Rule check',
+    checkLead: 'Tries every possible order of presses and looks for rules that cause trouble.',
+    issues: {
+      noWin: 'No order of presses can win. Lower the goal or raise what goes up.',
+      instantWin: 'The game wins on day 1. Look at the starting values or the goal.',
+      noFail: 'Every order of presses wins. Without a way to lose, you cannot test both sides.',
+      idleRule: (n) => `Rule ${n} never runs, however you play. Check its number.`,
+      favoriteMissing: (c) => `The favorite, "${c}", is not a button in the game.`,
+      none: 'Nothing troublesome found.',
+    },
+    showWin: 'Show a hint: an order that wins',
+    winPath: (path) => `The quickest order that wins: ${path}`,
+  },
+  play: {
+    day: (day, days) => `Day ${day} of ${days}`,
+    goal: (s, reach, days) => `Goal: get ${s} to ${reach} within ${days} days`,
+    careLegend: 'Choose care',
+    statValue: (s, value) => `${s} ${value} of 10`,
+    catLabel: (name) => `A cat with a tag that says "${name}"`,
+    outcome: {
+      win: 'Goal! You raised it well.',
+      lost: (s) => `${s} hit 0. Game over.`,
+      timeUp: 'Out of days. The goal was not reached.',
+    },
+    again: 'Play again',
+    restarted: 'The rules changed, so the game started over.',
+    turnTitle: (day, c) => `Day ${day}: ${c}`,
+    source: {
+      care: (c) => `${c}`,
+      favorite: 'Favorite',
+      daily: 'A day passed',
+      rule: (n) => `Rule ${n}`,
+    },
+    change: (s, by, to) => `${s} ${by} → ${to}`,
+    checked: (n, condition, seen, passed) =>
+      `Rule ${n} "${condition}": it was ${seen}, so it ${passed ? 'ran' : 'did not run'}`,
+    noChange: 'No value changed',
+    logTitle: 'Days so far',
+    empty: 'Press a care button and each day is recorded here.',
+    recorded: (n) => `Kept this game as test ${n}.`,
+  },
+  test: {
+    checks: {
+      built: 'Changed at least one rule from the sample',
+      win: 'A record that wins with the current rules',
+      fail: 'A record that does not win with the current rules (lost or out of days)',
+    },
+    empty: 'No records yet. Play a game to the end in "2. Play" and it shows up here.',
+    record: (n) => `Test ${n}`,
+    presses: 'Buttons pressed',
+    played: 'When played',
+    now: 'Current rules',
+    changed: 'Result changed',
+    unfinished: 'Unfinished',
+    remove: (n) => `Remove test ${n}`,
+    run: 'Run every test again',
+    ready: 'Every check is met. Run all the tests with the current rules to confirm it.',
+    ran: (same, changed) => `${same} same as before, ${changed} changed.`,
+    compareTitle: 'Compare a win with a loss',
+    compareLead:
+      'What each game pressed on the same day, and how the values moved after. The first difference is your clue to what decided the result.',
+    compareNeed:
+      'Once you have a record that wins and one that does not, you can compare them here.',
+    win: (n) => `Win (test ${n})`,
+    fail: (n) => `No win (test ${n})`,
+    dayHead: 'Day',
+    firstDiff: (day, a, b) =>
+      `They first differ on day ${day}: the win pressed "${a}", the other "${b}".`,
+    sameStart: 'They pressed the same buttons. They may be from before and after a rule change.',
+    reflectTitle: 'Reflect',
+    reflect: [
+      'Which rule, and which number in it, decided the result?',
+      'When you changed a rule, which old record changed its result? Did you expect that?',
+      'If you had only tested a win, what mistake would you have missed?',
+    ],
+  },
+  keep: {
+    save: 'Save as a version',
+    saved: (r) => `Saved as version ${r} in this browser.`,
+    saveFailed: 'This browser refused to save it. Make the file to take it with you.',
+    unsaved: 'You have unsaved changes.',
+    upToDate: (r) => `Same as version ${r}.`,
+    neverSaved: 'Not saved yet.',
+    revisions: 'Saved versions',
+    revision: (r, when) => `Version ${r} (${when})`,
+    open: (r) => `Open version ${r}`,
+    opened: (r) => `Opened version ${r}. Keep editing from here.`,
+    discard: (r) => `Drop unsaved changes and open version ${r}`,
+    download: 'Make an HTML file',
+    downloadLead:
+      'One file holds the game, its code, your test records and your note. It never goes online, so it plays offline.',
+    downloaded: 'File made. Open it in a browser to play.',
+    import: 'Open a file you made',
+    importLead: 'Choose an HTML file made with Nyanbit to keep editing it.',
+    imported: 'Opened from the file. Saving makes a new version.',
+    importFailed: 'That does not look like a game file made with Nyanbit.',
+    note: 'Reflection note',
+    noteHelp: (max) =>
+      `Up to ${max} characters. Kept only in this browser and the file you download, never in text for an AI.`,
+  },
+  transfer: {
+    intro:
+      'This game was made of state (values), actions (buttons), rules (conditions) and a goal. Other apps can be read the same way.',
+    steps: [
+      'In your own app, or one you want to make, write down one piece of state, one action, one rule and the goal.',
+      'Write one order of actions that works and one that causes trouble, and keep both as tests.',
+      'After changing a rule, run the kept tests again and look for results that changed.',
+      'When asking an AI, give the rule, what you expected and what happened. Names and notes are not needed.',
+    ],
+    ask: 'Plan the next step with AI',
+  },
+  manuscript: {
+    rulesTitle: 'The sample rules',
+    sampleTitle: 'The sample rules as code',
+    sampleLead:
+      'Playing with the sample rules runs this code. Changing a value changes its numbers and lines.',
+    safety:
+      'The name and note are only ever shown as text, never as code. The downloaded file makes no network requests.',
+  },
+  export: {
+    lang: 'en',
+    title: 'Cat-raising game',
+    heading: "{name}'s cat-raising game",
+    catLabel: 'A cat with a tag that says "{name}"',
+    day: 'Day {day} of {days}',
+    goal: 'Goal: get {stat} to {reach} within {days} days',
+    stat,
+    care,
+    careLegend: 'Choose care',
+    outcome: {
+      win: 'Goal! You raised it well.',
+      lost: '{stat} hit 0. Game over.',
+      timeUp: 'Out of days. The goal was not reached.',
+    },
+    again: 'Play again',
+    logTitle: 'Days so far',
+    logDay: 'Day {day} {care}:',
+    codeTitle: "Read this game's code",
+    testsTitle: 'Test records',
+    testsLead: 'Run the orders of presses you played in Nyanbit again, with the code in this file.',
+    runTests: 'Run the tests',
+    testSame: 'Test {n}: same as before, "{now}"',
+    testDiffer: 'Test {n}: was "{before}", now "{now}"',
+    unfinished: 'Unfinished',
+    noteTitle: 'Reflection note',
+    madeWith:
+      'Made as a Nyanbit graduation project. It runs from this file alone, with no network.',
+    screenComment: 'Everything below draws the screen. It only calls the rule functions above.',
+  },
+  asks: [
+    {
+      id: 'balance',
+      label: 'Ask about difficulty',
+      request:
+        'For the rules of the cat-raising game I made, find one place that is too easy or too hard, and suggest changing just one number. Keep the reason short.',
+    },
+    {
+      id: 'explain',
+      label: 'Have the code explained',
+      request:
+        'Explain what endOfDay and judge do in this game, from top to bottom, for someone who has just started programming.',
+    },
+    {
+      id: 'next',
+      label: 'Plan the next feature',
+      request:
+        'Suggest two ideas for one small feature to add to this game that would use an array or a condition. Do not write code yet.',
+    },
+  ],
+}

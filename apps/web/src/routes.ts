@@ -1,3 +1,5 @@
+import { experiments } from './experiments/catalog'
+import { graduations } from './graduation/catalog'
 import { ui } from './i18n'
 import { mapPath } from './lesson/activities'
 import {
@@ -15,8 +17,12 @@ import type { FirstSteps } from './lesson/firstSteps'
 import type { PlaygroundGuide } from './lesson/playground'
 import type { SequenceGuide } from './lesson/sequence'
 import { locales, type Lesson, type Locale } from './lesson/types'
+import { workshops } from './workshop/guides'
 
 export type Route =
+  | { readonly kind: 'workshop'; readonly guide: (typeof workshops)[number] }
+  | { readonly kind: 'graduation'; readonly guide: (typeof graduations)[number] }
+  | { readonly kind: 'experiment'; readonly guide: (typeof experiments)[number] }
   | { readonly kind: 'home' }
   | { readonly kind: 'map'; readonly locale: Locale }
   | { readonly kind: 'firstSteps'; readonly guide: FirstSteps }
@@ -38,6 +44,12 @@ export function parseRoute(pathname: string): Route {
     return { kind: 'map', locale }
   if (parts.length === 3 || (parts.length === 4 && rest === 'index.html')) {
     if (isLocale(locale) && section === 'lessons' && slug !== undefined) {
+      const experiment = experiments.find((g) => g.locale === locale && g.slug === slug)
+      if (experiment) return { kind: 'experiment', guide: experiment }
+      const graduation = graduations.find((g) => g.locale === locale && g.slug === slug)
+      if (graduation) return { kind: 'graduation', guide: graduation }
+      const workshop = workshops.find((g) => g.locale === locale && g.slug === slug)
+      if (workshop) return { kind: 'workshop', guide: workshop }
       const guide = findFirstSteps(locale)
       if (guide?.slug === slug) return { kind: 'firstSteps', guide }
       const sequence = findSequence(locale)
@@ -59,6 +71,9 @@ export function routeLocale(route: Route): Locale {
   switch (route.kind) {
     case 'lesson':
       return route.lesson.locale
+    case 'experiment':
+    case 'graduation':
+    case 'workshop':
     case 'firstSteps':
     case 'sequence':
     case 'playground':
@@ -86,6 +101,9 @@ export function routeHead(route: Route): Head {
         description: ui[route.locale].map.lead,
         lang: route.locale,
       }
+    case 'experiment':
+    case 'graduation':
+    case 'workshop':
     case 'firstSteps':
     case 'sequence':
     case 'playground':
@@ -119,6 +137,18 @@ export function staticPages(): readonly { readonly file: string; readonly route:
     ...playgrounds.map((guide) => ({
       file: `${lessonPath(guide).slice(1)}index.html`,
       route: { kind: 'playground', guide } as const,
+    })),
+    ...experiments.map((guide) => ({
+      file: `${lessonPath(guide).slice(1)}index.html`,
+      route: { kind: 'experiment', guide } as const,
+    })),
+    ...graduations.map((guide) => ({
+      file: `${lessonPath(guide).slice(1)}index.html`,
+      route: { kind: 'graduation', guide } as const,
+    })),
+    ...workshops.map((guide) => ({
+      file: `${lessonPath(guide).slice(1)}index.html`,
+      route: { kind: 'workshop', guide } as const,
     })),
     ...lessons.map((lesson) => ({
       file: `${lessonPath(lesson).slice(1)}index.html`,

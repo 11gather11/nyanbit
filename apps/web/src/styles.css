@@ -1238,8 +1238,8 @@ html:not(.js) .theme-toggle {
     justify-content: space-between;
     gap: 4px;
   }
-  .bar-actions .chip {
-    padding: 0 8px;
+  .bar-actions .chip:not(.icon) {
+    padding-inline: clamp(3px, 10vw - 29px, 8px);
   }
   .theme-toggle button {
     min-width: 40px;
@@ -2173,7 +2173,7 @@ html:not(.js) .practice-go {
   margin-left: auto;
 }
 
-/* Map: ten places along one pixel path */
+/* Courses */
 
 .map {
   display: grid;
@@ -2203,10 +2203,12 @@ html:not(.js) .practice-go {
 
 .map-meter {
   display: inline-flex;
+  max-width: 100%;
   gap: 3px;
 }
 
 .map-meter span {
+  min-width: 0;
   width: 16px;
   height: 16px;
   border: 2px solid var(--edge);
@@ -2231,202 +2233,110 @@ html:not(.js) .practice-go {
   font-weight: 700;
 }
 
-.trail {
-  position: relative;
+.courses {
   display: grid;
-  gap: 10px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  gap: 16px;
 }
 
-/* The path: pixel dashes running behind every landmark */
-.trail::before {
-  content: '';
-  position: absolute;
-  top: 20px;
-  bottom: 20px;
-  left: 34px;
-  width: 6px;
-  background: repeating-linear-gradient(var(--gold) 0 8px, transparent 8px 14px);
+.course {
+  background: var(--surface);
+  border: 2px solid var(--edge);
+  border-radius: var(--radius);
+  box-shadow: 0 4px var(--drop);
 }
 
-.stop {
-  position: relative;
+.course summary,
+.course-row {
   display: grid;
-  grid-template-columns: 74px minmax(0, 1fr);
-  align-items: start;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   gap: 12px;
-}
-
-.stop-mark {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 74px;
-  height: 74px;
-  border: 3px solid var(--edge);
-  border-radius: var(--radius);
-  background: linear-gradient(var(--sky) 0 70%, var(--grass) 70%);
-  box-shadow: 0 4px 0 var(--drop);
-}
-
-.landmark {
-  width: 48px;
-  height: 48px;
-}
-
-.stop.soon {
-  grid-template-columns: 74px minmax(0, 1fr);
   align-items: center;
-}
-
-.stop.soon .stop-mark {
-  width: 46px;
-  height: 46px;
-  margin-inline: 14px;
-  border-width: 2px;
-  border-style: dashed;
-  background: var(--surface);
-  box-shadow: none;
-}
-
-.stop.soon .landmark {
-  width: 28px;
-  height: 28px;
-  filter: grayscale(0.7);
-  opacity: 0.75;
-}
-
-.stop-body h2 {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 8px;
-  margin: 0 0 6px;
-  font-size: 1.12rem;
-}
-
-.stop.soon .stop-body h2 {
-  font-size: 0.98rem;
-  margin-bottom: 0;
-}
-
-.stop-number {
-  font-family: var(--mono);
-  font-size: 0.78rem;
-  color: var(--ink-soft);
-}
-
-.stop-topic {
-  font-size: 0.85rem;
-  font-weight: 800;
-  color: var(--accent-ink);
-}
-
-.stop-activities {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.spot {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 0 10px;
-  padding: 10px 12px;
-  border: 2px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
-  color: var(--ink);
-  text-decoration: none;
-}
-
-.spot:hover {
-  border-color: var(--edge);
-}
-
-.spot.next {
-  border: 3px solid #30233f;
-  background: var(--gold-soft);
-  box-shadow: 0 4px 0 var(--drop);
-}
-
-.spot.done {
-  border-color: var(--green-ink);
-  background: var(--green-soft);
-}
-
-.spot-state {
-  grid-row: span 3;
-  min-width: 4.5em;
-  font-size: 0.8rem;
-  font-weight: 900;
-  color: var(--ink-soft);
-}
-
-.spot.done .spot-state {
-  color: var(--green-ink);
-}
-
-.spot.next .spot-state {
-  color: var(--accent-ink);
-}
-
-.spot-name {
-  font-weight: 900;
-  font-size: 1.05rem;
-}
-
-.spot-meta,
-.spot-clear {
-  font-size: 0.82rem;
-  color: var(--ink-soft);
-  font-weight: 700;
+  padding: 14px 16px;
+  cursor: pointer;
   line-height: 1.5;
 }
 
-.stop-soon {
-  margin: 2px 0 0;
-  font-size: 0.82rem;
-  color: var(--ink-soft);
-  font-weight: 700;
-  line-height: 1.6;
-}
-
-.soon-badge {
-  margin: 0 6px 0 0;
-  border-color: var(--line);
-  color: var(--ink-soft);
-}
-
-/* The cat marks where the learner is going next */
-.here {
-  position: absolute;
-  top: -16px;
-  right: -14px;
-  display: grid;
-  justify-items: center;
-}
-
-.here-cat {
-  width: 34px;
-  height: auto;
-  animation: px-hop 1.2s steps(2) infinite;
-}
-
-.here-label {
-  padding: 0 4px;
-  border: 2px solid #30233f;
-  border-radius: 3px;
-  background: var(--gold);
-  color: #30233f;
-  font-size: 0.62rem;
+.course summary {
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  list-style: none;
+  font-size: 1.12rem;
   font-weight: 900;
-  line-height: 1.4;
+}
+
+.course summary::-webkit-details-marker {
+  display: none;
+}
+.course summary::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border: solid currentColor;
+  border-width: 0 3px 3px 0;
+  transform: rotate(45deg) translate(-2px, -2px);
+}
+.course[open] summary::after {
+  transform: rotate(225deg) translate(-2px, -2px);
+}
+.course .landmark {
+  width: 44px;
+  height: 44px;
+}
+.course-score {
+  color: var(--green-ink);
+  font: bold 0.95rem var(--mono);
   white-space: nowrap;
+}
+.course ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.course-row {
+  border-top: 1px solid var(--line);
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 750;
+}
+.course-status {
+  width: 1.5em;
+  text-align: center;
+  color: var(--ink-soft);
+}
+.course-time {
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+.course-row.done .course-status {
+  color: var(--green-ink);
+}
+.course-row.next {
+  background: var(--gold-soft);
+}
+.course-row.next .course-status {
+  color: var(--accent-ink);
+}
+.course summary:hover,
+.course-row:hover {
+  background: var(--surface-deep);
+}
+.course-row:hover span:nth-child(2) {
+  text-decoration: underline;
+}
+@media (max-width: 520px) {
+  .course summary,
+  .course-row {
+    padding: 12px 10px;
+    gap: 8px;
+    font-size: 0.95rem;
+  }
+  .course .landmark {
+    width: 30px;
+    height: 30px;
+  }
+  .course-score,
+  .course-time {
+    font-size: 0.78rem;
+  }
 }
 
 @media (min-width: 900px) {
@@ -2437,13 +2347,12 @@ html:not(.js) .practice-go {
     padding: 32px 28px 72px;
   }
 
-  .map-head {
-    position: sticky;
-    top: 96px;
+  .courses {
+    grid-column: 2;
+    grid-row: 1 / span 3;
   }
-
-  .trail {
-    gap: 14px;
+  .map {
+    grid-template-rows: auto auto 1fr;
   }
 }
 
@@ -2617,42 +2526,6 @@ html:not(.js) .practice-go {
 
   .seq-state {
     display: none;
-  }
-
-  .stop {
-    grid-template-columns: 60px minmax(0, 1fr);
-  }
-
-  .stop.soon {
-    grid-template-columns: 60px minmax(0, 1fr);
-  }
-
-  .stop-mark {
-    width: 60px;
-    height: 60px;
-  }
-
-  .stop.soon .stop-mark {
-    width: 40px;
-    height: 40px;
-    margin-inline: 10px;
-  }
-
-  .landmark {
-    width: 40px;
-    height: 40px;
-  }
-
-  .trail::before {
-    left: 27px;
-  }
-
-  .spot {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .spot-state {
-    grid-row: auto;
   }
 
   .photo-empty {

@@ -1,0 +1,787 @@
+/* Experiments: the hill, forest and lighthouse lessons. Every class here starts with xp-. */
+
+.xp-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.xp-eyebrow .landmark {
+  width: 28px;
+  height: 28px;
+  flex: none;
+}
+
+.xp-intro {
+  color: var(--ink-soft);
+  font-weight: 700;
+}
+
+.xp-checks-title {
+  margin: 14px 0 0;
+  font-size: 0.95rem;
+}
+
+.xp-checks {
+  margin-top: 6px;
+}
+
+.xp-checks li {
+  line-height: 1.45;
+}
+
+.xp-play {
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  container-type: inline-size;
+}
+
+/* Shared classes such as .code-card carry a column from other lessons' layouts. */
+.xp-play * {
+  grid-area: auto;
+  order: 0;
+}
+
+.xp-play h2 {
+  margin: 0 0 6px;
+  font-size: 1rem;
+}
+
+.xp-play .feedback-slot:empty {
+  display: none;
+}
+
+.xp-icon {
+  display: block;
+  width: 48px;
+  height: 48px;
+  flex: none;
+}
+
+.xp-card {
+  margin: 0;
+  padding: 10px 12px;
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+}
+
+.xp-wide {
+  width: 100%;
+  line-height: 1.35;
+}
+
+/* Chips for every choice: native radios underneath */
+
+.xp-pick {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.xp-pick legend {
+  display: grid;
+  margin-bottom: 6px;
+  padding: 0;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.xp-pick legend small,
+.xp-wire-from small,
+.xp-chain small,
+.xp-now small,
+.xp-history small,
+.xp-say small {
+  display: block;
+  color: var(--ink-soft);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.xp-pick-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.xp-pick label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 4px 12px;
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-weight: 800;
+  line-height: 1.35;
+  cursor: pointer;
+}
+
+.xp-pick label:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--gold-soft);
+  box-shadow: 0 3px 0 var(--drop);
+}
+
+.xp-pick label:has(input:focus-visible) {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.xp-pick input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.xp-pick code {
+  background: var(--gold-soft);
+}
+
+.xp-predict {
+  padding: 10px 12px;
+  border: 2px dashed var(--accent);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--gold-soft) 55%, transparent);
+}
+
+.xp-predict legend {
+  float: left;
+  width: 100%;
+}
+
+.xp-predict .xp-pick-row {
+  clear: both;
+}
+
+.xp-result,
+.xp-guess {
+  margin: 0;
+  padding: 8px 12px;
+  border-left: 6px solid var(--green-ink);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  background: var(--green-soft);
+  font-weight: 800;
+}
+
+.xp-result.off {
+  border-left-color: var(--rose);
+  background: var(--rose-soft);
+}
+
+/* A label that says the screen is pretend */
+
+.xp-sim {
+  margin: 0;
+  padding: 6px 10px;
+  border: 2px dashed var(--ink-soft);
+  border-radius: var(--radius);
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+  font-weight: 800;
+  line-height: 1.5;
+}
+
+/* Input and output: an order card, wires and three output places */
+
+.xp-order ul {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.xp-order li {
+  display: flex;
+  gap: 8px;
+  font-weight: 800;
+}
+
+.xp-order li::before {
+  content: '□';
+  font-family: var(--mono);
+  color: var(--ink-soft);
+}
+
+.xp-order li.done::before {
+  content: '■';
+  color: var(--green-ink);
+}
+
+.xp-board {
+  display: grid;
+  gap: 10px;
+}
+
+.xp-wires {
+  display: grid;
+  gap: 8px;
+}
+
+.xp-wire {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 18px;
+  padding: 8px 10px;
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+}
+
+.xp-wire-from {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-width: 64px;
+  margin: 0;
+  font-weight: 900;
+  text-align: center;
+  line-height: 1.3;
+}
+
+/* The wire itself: a dashed run from the control to its chips */
+.xp-wire-from::after {
+  content: '';
+  position: absolute;
+  top: 24px;
+  right: -16px;
+  width: 12px;
+  border-top: 3px dashed var(--accent);
+}
+
+.xp-outputs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.xp-out {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 4px;
+  margin: 0;
+  padding: 8px 6px;
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.xp-out.on {
+  border-color: #30233f;
+  background: var(--gold-soft);
+  box-shadow: 0 4px 0 var(--drop);
+  animation: px-rise 0.3s steps(3);
+}
+
+.xp-out .xp-icon {
+  width: 56px;
+  height: 56px;
+}
+
+.xp-out-cat {
+  width: 100%;
+  max-width: 88px;
+  aspect-ratio: 40 / 34;
+  padding: 10px 6% 2px;
+}
+
+.xp-out figcaption {
+  display: grid;
+  text-align: center;
+  font-weight: 900;
+  font-size: 0.85rem;
+  line-height: 1.35;
+}
+
+.xp-out-state {
+  color: var(--ink-soft);
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.xp-out.on .xp-out-state {
+  color: var(--accent-ink);
+}
+
+.xp-bubble {
+  position: absolute;
+  top: -10px;
+  right: 4px;
+  padding: 0 6px;
+  border: 2px solid #30233f;
+  border-radius: 3px;
+  background: #fffdf6;
+  color: #30233f;
+  font-size: 0.8rem;
+  font-weight: 900;
+  animation: px-pop 0.36s steps(3);
+}
+
+.xp-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 10px;
+}
+
+.xp-actions .btn {
+  line-height: 1.35;
+}
+
+.xp-actions .xp-icon {
+  width: 28px;
+  height: 28px;
+}
+
+.xp-last {
+  display: grid;
+  gap: 8px;
+}
+
+.xp-chain {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.xp-chain li {
+  position: relative;
+  padding: 6px 8px;
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+  font-weight: 900;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.xp-chain li + li::before {
+  content: '→';
+  position: absolute;
+  left: -10px;
+  top: 50%;
+  translate: -50% -50%;
+  color: var(--ink-soft);
+}
+
+.xp-chain li.ok {
+  border-color: var(--green-ink);
+}
+
+.xp-chain li.off {
+  border-color: var(--rose-ink);
+  background: var(--rose-soft);
+}
+
+/* State: two gadgets side by side, and the presses so far */
+
+.xp-devices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 10px;
+}
+
+.xp-device {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+}
+
+.xp-device .btn {
+  width: 100%;
+}
+
+.xp-device .text-link {
+  justify-self: center;
+}
+
+.xp-device-view {
+  display: grid;
+  place-items: center;
+  padding: 8px;
+  border-radius: var(--radius);
+  background: var(--surface-deep);
+  box-shadow: inset 0 0 0 3px #30233f;
+}
+
+.xp-device-view.lit {
+  background: radial-gradient(circle, var(--gold) 0 30%, var(--surface-deep) 70%);
+}
+
+.xp-device-view .xp-icon {
+  width: 88px;
+  height: 88px;
+  animation: px-pop 0.36s steps(3);
+}
+
+.xp-now {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  margin: 0;
+}
+
+.xp-now strong {
+  font-size: 1.1rem;
+}
+
+.xp-history ol {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.xp-history li {
+  padding: 6px 10px;
+  border-left: 5px solid var(--green-ink);
+  background: var(--bg);
+  font-weight: 800;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.xp-history li.off {
+  border-left-color: var(--rose);
+}
+
+.xp-history p {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+/* Save: a pretend app window next to what is stored */
+
+.xp-save {
+  display: grid;
+  gap: 10px;
+}
+
+.xp-window {
+  overflow: hidden;
+  border: 3px solid #30233f;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: 0 5px 0 var(--drop);
+  animation: xp-open 0.4s steps(4);
+}
+
+@keyframes xp-open {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+}
+
+.xp-play .xp-window-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 4px 10px;
+  background: #30233f;
+  color: #fffdf6;
+  font-size: 0.9rem;
+}
+
+.xp-window-dots {
+  width: 30px;
+  height: 8px;
+  background:
+    radial-gradient(circle, #ed6757 0 3px, transparent 3.5px) 0 0 / 10px 8px repeat-x,
+    transparent;
+}
+
+.xp-dirty {
+  margin-left: auto;
+  color: var(--gold);
+}
+
+.xp-window-body {
+  display: grid;
+  gap: 10px;
+  padding: 10px 12px 12px;
+}
+
+.xp-save-cat {
+  width: min(100%, 220px);
+  justify-self: center;
+  padding: 24px 8% 4px;
+}
+
+.xp-save-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.xp-save-state {
+  font-size: 0.85rem;
+  font-weight: 900;
+  color: var(--green-ink);
+}
+
+.xp-save-state.dirty {
+  color: var(--accent-ink);
+}
+
+.xp-save-state.dirty::before {
+  content: '● ';
+}
+
+.xp-disk h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.xp-disk .xp-icon {
+  width: 32px;
+  height: 32px;
+}
+
+.xp-disk p {
+  margin: 0;
+}
+
+/* Code: a picture next to the program it runs */
+
+.xp-controls {
+  display: grid;
+  gap: 10px;
+}
+
+.xp-split {
+  display: grid;
+  gap: 10px;
+}
+
+.xp-cond-scene,
+.xp-tag-scene {
+  position: relative;
+  min-height: 150px;
+  padding: 22px max(22%, calc(50% - 110px)) 4px;
+}
+
+.xp-scene-prop {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  width: 44px;
+  height: 44px;
+}
+
+.xp-play .code-card {
+  display: grid;
+  gap: 8px;
+}
+
+.xp-play .code-head {
+  margin: 0;
+}
+
+.xp-operator .xp-pick-row label {
+  min-width: 60px;
+  justify-content: center;
+  font-family: var(--mono);
+}
+
+/* Counterexample: a made-up chat, the rule and one card per test */
+
+.xp-chat {
+  display: grid;
+  gap: 8px;
+}
+
+.xp-say {
+  max-width: 34rem;
+  margin: 0;
+  padding: 8px 12px;
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+  font-weight: 700;
+  line-height: 1.55;
+}
+
+.xp-say.me {
+  justify-self: end;
+  border-color: var(--accent);
+  background: var(--gold-soft);
+}
+
+.xp-say.ai {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.xp-say.ai .xp-icon {
+  width: 36px;
+  height: 36px;
+}
+
+.xp-rule {
+  border-left: 6px solid var(--accent);
+  font-weight: 900;
+}
+
+.xp-cases {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.xp-case {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+}
+
+.xp-case.pass {
+  border-color: var(--green-ink);
+}
+
+.xp-case.fail {
+  border-color: var(--rose-ink);
+  background: var(--rose-soft);
+}
+
+.xp-case.stale {
+  border-style: dashed;
+}
+
+.xp-case-name {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+}
+
+.xp-case-name strong {
+  font-size: 1.1rem;
+}
+
+.xp-case-name small {
+  color: var(--ink-soft);
+  font-weight: 800;
+}
+
+.xp-case-result {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 800;
+}
+
+.xp-verdict {
+  padding: 0 8px;
+  border: 2px solid currentColor;
+  border-radius: 3px;
+}
+
+.xp-case.pass .xp-verdict {
+  color: var(--green-ink);
+}
+
+.xp-case.fail .xp-verdict {
+  color: var(--rose-ink);
+}
+
+.xp-case .btn {
+  justify-self: start;
+}
+
+/* Interactive parts need script; the manuscript below carries the lesson without it. */
+html:not(.js) .xp-play,
+html:not(.js) .xp-checks-title,
+html:not(.js) .xp-checks {
+  display: none;
+}
+
+@media (max-width: 480px) {
+  .xp-wire {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .xp-wire-from {
+    grid-template-columns: auto 1fr;
+    justify-items: start;
+    text-align: left;
+  }
+
+  .xp-wire-from::after {
+    display: none;
+  }
+
+  .xp-out .xp-icon {
+    width: 44px;
+    height: 44px;
+  }
+
+  .xp-chain {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .xp-chain li + li::before {
+    content: '↓';
+    left: 50%;
+    top: -9px;
+  }
+
+  .xp-chain li + li {
+    margin-top: 8px;
+  }
+
+  .xp-case .btn {
+    justify-self: stretch;
+  }
+}
+
+@container (min-width: 560px) {
+  .xp-save {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .xp-split {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    align-items: start;
+  }
+
+  .xp-controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Motion is decoration only: every state also reads as text and as a still picture. */
+@media (prefers-reduced-motion: reduce) {
+  .xp-window,
+  .xp-out.on,
+  .xp-bubble,
+  .xp-device-view .xp-icon {
+    animation: none;
+  }
+}

@@ -123,7 +123,7 @@ export const playgroundJa: PlaygroundGuide = {
     invalid: 'コードを動かせる形ではなかった',
     stale: 'そのあとコードを書き換えて、まだ動かしていない。',
   },
-  back: 'マップにもどる',
+  back: 'コースにもどる',
   asks: [
     {
       id: 'when',

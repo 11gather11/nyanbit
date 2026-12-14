@@ -130,7 +130,7 @@ export const playgroundEn: PlaygroundGuide = {
     invalid: 'The code could not be run as it was',
     stale: 'I have changed the code since and not run it yet.',
   },
-  back: 'Back to the map',
+  back: 'Back to courses',
   asks: [
     {
       id: 'when',

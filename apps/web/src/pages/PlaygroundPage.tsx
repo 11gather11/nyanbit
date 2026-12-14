@@ -1,9 +1,12 @@
 import { useEffect, useReducer, useRef, useState } from 'react'
 
+import { markFirstFix } from '../companion/companion'
+import { companionText } from '../companion/text'
 import { AiSheet, useAiSheet } from '../components/AiSheet'
 import { Cat, CatFace } from '../components/Cat'
 import { Celebration, type Clear } from '../components/Celebration'
 import { CodeEditor } from '../components/CodeEditor'
+import { CatNick } from '../components/Companion'
 import { Link } from '../components/Link'
 import { Rich } from '../components/Rich'
 import { Settings } from '../components/Settings'
@@ -15,6 +18,7 @@ import { findPlayground, lessonMarkdownPath, lessonPath } from '../lesson/catalo
 import { playgroundMarkdown } from '../lesson/markdown'
 import {
   exampleProgram,
+  fixesBug,
   initialPlay,
   judge,
   observedText,
@@ -50,6 +54,8 @@ export function PlaygroundPage({ guide }: { readonly guide: PlaygroundGuide }) {
   const view = viewPlay(guide.names, state)
   const syntax = syntaxes[state.language]
   const [clear, setClear] = useState<Clear>()
+  // Set only on the run that first earned the bug-fix achievement on this visit.
+  const [fixed, setFixed] = useState(false)
   const ai = useAiSheet()
   const other = findPlayground(t.otherLanguage.locale)
 
@@ -67,7 +73,7 @@ export function PlaygroundPage({ guide }: { readonly guide: PlaygroundGuide }) {
   )
 
   const cue = (name: Cue) => {
-    if (settings.sound) playCue(name)
+    if (settings.sound) playCue(name, settings.sfxVolume)
   }
 
   const run = () => {
@@ -75,6 +81,7 @@ export function PlaygroundPage({ guide }: { readonly guide: PlaygroundGuide }) {
     const program: Program = { language: state.language, source: view.draft }
     const current = () => id === runId.current
     setClear(undefined)
+    setFixed(false)
     dispatch({ type: 'start' })
     void runner
       .run(program, {
@@ -83,7 +90,10 @@ export function PlaygroundPage({ guide }: { readonly guide: PlaygroundGuide }) {
       })
       .then((result) => {
         if (!current()) return
-        dispatch({ type: 'finish', run: { program, result } })
+        const run = { program, result }
+        if (!saved.cleared.debugging && fixesBug(latest.current, run) && markFirstFix())
+          setFixed(true)
+        dispatch({ type: 'finish', run })
         const outcome = judge(result, guide.names)
         // Only the code still in the editor counts; an edit made while it ran is not what ran.
         const unchanged =
@@ -154,7 +164,7 @@ export function PlaygroundPage({ guide }: { readonly guide: PlaygroundGuide }) {
           <button type="button" className="chip" onClick={() => ai.open()}>
             {t.learnWithAi}
           </button>
-          <Settings t={t} settings={settings} update={updateSettings} />
+          <Settings t={t} locale={guide.locale} settings={settings} update={updateSettings} />
         </div>
       </header>
 
@@ -231,6 +241,12 @@ export function PlaygroundPage({ guide }: { readonly guide: PlaygroundGuide }) {
               <div className="practice-status" id="play-status" aria-live="polite">
                 <PlayStatus guide={guide} state={state} view={view} cleared={cleared} />
               </div>
+              {fixed && (
+                <div className="clear first fix-earned" role="status">
+                  <p className="clear-badge">{companionText[guide.locale].fixed}</p>
+                  <p>{companionText[guide.locale].fixedLead}</p>
+                </div>
+              )}
               {clear && view.outcome?.kind === 'match' && !view.stale && (
                 <Celebration activity="playground" locale={guide.locale} clear={clear} />
               )}
@@ -244,6 +260,7 @@ export function PlaygroundPage({ guide }: { readonly guide: PlaygroundGuide }) {
                   name={lastName(last)}
                   pulseKey={String(state.last?.result.status ?? '') + (last?.program.source ?? '')}
                 />
+                <CatNick locale={guide.locale} />
               </div>
               <h2 className="play-output-title" id="play-output-title">
                 {guide.output}

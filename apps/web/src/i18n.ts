@@ -1,4 +1,3 @@
-import type { Activity } from './lesson/activities'
 import type { LineStatus } from './lesson/progress'
 import type { AiAsk, Locale } from './lesson/types'
 
@@ -42,20 +41,14 @@ export type UiText = {
   readonly mapLink: string
   readonly map: {
     readonly title: string
-    readonly eyebrow: string
     readonly lead: string
     readonly count: (cleared: number, total: number) => string
     readonly start: (name: string) => string
     readonly next: (name: string) => string
     readonly revisit: string
-    readonly here: string
     readonly cleared: string
     readonly upNext: string
-    readonly soon: string
     readonly minutes: (n: number) => string
-    readonly code: Readonly<Record<Activity['code'], string>>
-    readonly clearBy: string
-    readonly area: (n: number) => string
     readonly fromApp: { readonly lead: string; readonly label: string }
   }
   readonly clear: {
@@ -140,32 +133,26 @@ export const ui: Record<Locale, UiText> = {
     manuscriptLead: '動きや絵を見なくても、同じ内容をここで読めます。',
     home: 'トップへ',
     otherLanguage: { locale: 'en', label: 'English' },
-    mapLink: 'マップ',
+    mapLink: 'コース',
     map: {
-      title: '学習マップ',
-      eyebrow: 'Nyanbit の冒険マップ',
-      lead: '猫と一緒に、10の場所をめぐろう。カギはかかっていないから、どこから入っても大丈夫。',
-      count: (c, t) => `いま遊べる${t}つのうち ${c}つクリア`,
+      title: '学習コース',
+      lead: '気になるコースを開いて、好きなレッスンから始めよう。',
+      count: (c, t) => `全${t}レッスン中 ${c}つクリア`,
       start: (name) => `はじめる：${name}`,
       next: (name) => `つづき：${name}`,
-      revisit: 'ぜんぶクリア！ 好きな場所をもう一度遊べるよ',
-      here: 'いまここ',
+      revisit: '最初のレッスンを復習する',
       cleared: 'クリア',
       upNext: 'つぎ',
-      soon: 'じゅんび中',
       minutes: (n) => `約${n}分`,
-      code: { none: 'コードなし', read: 'コードを読む', write: 'コードを書く' },
-      clearBy: 'クリアの目安',
-      area: (n) => `エリア${n}`,
       fromApp: { lead: 'AIでアプリを作ったことがある人は', label: '自分のアプリから始める' },
     },
     clear: {
       badge: 'クリア！',
-      saved: (name) => `「${name}」をマップに記録したよ。`,
+      saved: (name) => `「${name}」をコースに記録したよ。`,
       again: (name) => `「${name}」はもうクリアしているよ。もう一度できたね。`,
       next: (name) => `つぎへ：${name}`,
-      map: 'マップを見る',
-      allDone: 'いま遊べる場所はぜんぶクリア。新しい場所はじゅんび中だよ。',
+      map: 'コースを見る',
+      allDone: 'すべてのレッスンをクリアしたよ！',
     },
     ai: {
       open: 'AIに聞く',
@@ -255,32 +242,26 @@ export const ui: Record<Locale, UiText> = {
     manuscriptLead: 'The same lesson, readable without the pictures or motion.',
     home: 'Home',
     otherLanguage: { locale: 'ja', label: '日本語' },
-    mapLink: 'Map',
+    mapLink: 'Courses',
     map: {
-      title: 'Learning map',
-      eyebrow: 'The Nyanbit adventure map',
-      lead: 'Travel through ten places with the cat. Nothing is locked, so start wherever you like.',
-      count: (c, t) => `${c} of ${t} playable places cleared`,
+      title: 'Learning courses',
+      lead: 'Open a course and start with any lesson you like.',
+      count: (c, t) => `${c} of ${t} lessons completed`,
       start: (name) => `Start: ${name}`,
       next: (name) => `Continue: ${name}`,
-      revisit: 'All cleared! Play any place again',
-      here: 'You are here',
+      revisit: 'Review the first lesson',
       cleared: 'Cleared',
       upNext: 'Next',
-      soon: 'Coming soon',
       minutes: (n) => `about ${n} min`,
-      code: { none: 'No code', read: 'Read code', write: 'Write code' },
-      clearBy: 'To clear',
-      area: (n) => `Area ${n}`,
       fromApp: { lead: 'Built an app with AI?', label: 'Start from your own app' },
     },
     clear: {
       badge: 'Cleared!',
-      saved: (name) => `“${name}” is now marked on your map.`,
+      saved: (name) => `“${name}” is now marked in your course.`,
       again: (name) => `You had already cleared “${name}”, and you did it again.`,
       next: (name) => `Next: ${name}`,
-      map: 'See the map',
-      allDone: 'Every playable place is cleared. New places are on the way.',
+      map: 'See courses',
+      allDone: 'You completed every lesson!',
     },
     ai: {
       open: 'Ask AI',

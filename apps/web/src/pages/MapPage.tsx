@@ -1,17 +1,18 @@
 import { CatFace } from '../components/Cat'
+import { CompanionPanel, HereMark } from '../components/Companion'
 import { Landmark } from '../components/Landmark'
 import { Link } from '../components/Link'
+import { Settings } from '../components/Settings'
 import { ThemeToggle } from '../components/ThemeToggle'
 import { ui } from '../i18n'
 import {
   activities,
   activityPath,
-  areas,
+  courses,
   clearedCount,
   mapPath,
   recommended,
-  type Activity,
-  type Area,
+  type Completed,
 } from '../lesson/activities'
 import { findLesson, lessonPath } from '../lesson/catalog'
 import { clearedSet, useSaved } from '../lesson/saved'
@@ -24,7 +25,6 @@ export function MapPage({ locale }: { readonly locale: Locale }) {
   const cleared = clearedSet(useSaved())
   const next = recommended(cleared)
   const count = clearedCount(cleared)
-  // The cat stands where the learner goes next, or on the last place once everything is cleared.
   const here = next ?? activities.at(-1)
   const cta = next
     ? count === 0
@@ -57,12 +57,12 @@ export function MapPage({ locale }: { readonly locale: Locale }) {
           >
             {t.otherLanguage.label}
           </Link>
+          <Settings t={t} locale={locale} settings={settings} update={updateSettings} />
         </div>
       </header>
 
       <main className="map">
         <section className="map-head" aria-labelledby="map-title">
-          <p className="eyebrow">{t.map.eyebrow}</p>
           <h1 id="map-title">{t.map.title}</h1>
           <p className="map-lead">{t.map.lead}</p>
           <p className="map-count">
@@ -88,97 +88,68 @@ export function MapPage({ locale }: { readonly locale: Locale }) {
           )}
         </section>
 
-        <ol className="trail" aria-label={t.map.title}>
-          {areas.map((area) => (
-            <Stop
-              key={area.number}
-              area={area}
+        <div className="courses">
+          {courses.map((course) => (
+            <Course
+              key={course.icon}
+              course={course}
               locale={locale}
               cleared={cleared}
-              next={next}
-              here={here}
+              current={here?.id}
             />
           ))}
-        </ol>
+        </div>
+        <CompanionPanel locale={locale} />
       </main>
     </div>
   )
 }
 
-function Stop({
-  area,
+function Course({
+  course,
   locale,
   cleared,
-  next,
-  here,
+  current,
 }: {
-  readonly area: Area
+  readonly course: (typeof courses)[number]
   readonly locale: Locale
-  readonly cleared: ReadonlySet<string>
-  readonly next: Activity | undefined
-  readonly here: Activity | undefined
+  readonly cleared: Completed
+  readonly current: string | undefined
 }) {
   const t = ui[locale].map
-  const open = area.activities.length > 0
-  const isHere = area.activities.some((activity) => activity.id === here?.id)
-  const titleId = `area-${area.number}`
+  const { lessons, title, icon } = course
+  const complete = lessons.filter((lesson) => cleared.has(lesson.id)).length
   return (
-    <li className={`stop ${open ? 'open' : 'soon'}`} aria-labelledby={titleId}>
-      <div className="stop-mark">
-        <Landmark id={area.landmark} />
-        {isHere && (
-          <span className="here">
-            <CatFace className="here-cat" />
-            <span className="here-label">{t.here}</span>
-          </span>
-        )}
-      </div>
-      <div className="stop-body">
-        <h2 id={titleId}>
-          <span className="stop-number">{t.area(area.number)}</span>
-          {area.place[locale]}
-          <span className="stop-topic">{area.topic[locale]}</span>
-        </h2>
-        {open ? (
-          <ul className="stop-activities">
-            {area.activities.map((activity) => {
-              const done = cleared.has(activity.id)
-              const upNext = activity.id === next?.id
-              return (
-                <li key={activity.id}>
-                  <Link
-                    className={`spot${done ? ' done' : ''}${upNext ? ' next' : ''}`}
-                    href={activityPath(activity, locale)}
-                  >
-                    <span className="spot-state">
-                      {done ? (
-                        `✓ ${t.cleared}`
-                      ) : upNext ? (
-                        `★ ${t.upNext}`
-                      ) : (
-                        <span aria-hidden="true">・</span>
-                      )}
-                    </span>
-                    <span className="spot-name">{activity.name[locale]}</span>
-                    <span className="spot-meta">
-                      {t.code[activity.code]} ・ {t.minutes(activity.minutes)}
-                    </span>
-                    <span className="spot-clear">
-                      {t.clearBy}: {activity.clear[locale]}
-                    </span>
-                  </Link>
-                </li>
-              )
-            })}
-          </ul>
-        ) : null}
-        {area.planned.length > 0 && (
-          <p className="stop-soon">
-            <span className="badge soon-badge">{t.soon}</span>
-            {area.planned.map((item) => item[locale]).join(locale === 'ja' ? '・' : ' · ')}
-          </p>
-        )}
-      </div>
-    </li>
+    <details className="course" open={lessons.some((lesson) => lesson.id === current)}>
+      <summary>
+        <Landmark id={icon} />
+        <span>{title[locale]}</span>
+        <span className="course-score" aria-label={t.count(complete, lessons.length)}>
+          {complete === lessons.length && '✓ '}
+          {complete}/{lessons.length}
+        </span>
+      </summary>
+      <ol>
+        {lessons.map((lesson) => {
+          const done = cleared.has(lesson.id)
+          const next = !done && lesson.id === current
+          return (
+            <li key={lesson.id}>
+              <Link
+                className={next ? 'course-row next' : done ? 'course-row done' : 'course-row'}
+                href={activityPath(lesson, locale)}
+              >
+                <span className="course-status">
+                  <span aria-hidden="true">{done ? '✓' : next ? <HereMark /> : '○'}</span>
+                  <span className="sr-only">{done ? t.cleared : next ? t.upNext : ''}</span>
+                </span>
+                <span>{lesson.name[locale]}</span>
+                <span className="course-time">{t.minutes(lesson.minutes)}</span>
+              </Link>
+            </li>
+          )
+        })}
+      </ol>
+    </details>
   )
 }

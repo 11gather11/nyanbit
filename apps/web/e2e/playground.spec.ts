@@ -1,5 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 
+import { activities } from '../src/lesson/activities'
+
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
 const code = (page: Page) => page.getByRole('textbox', { name: /^コード（/ })
 const output = (page: Page) =>
@@ -20,7 +22,8 @@ test('見本を本当に動かし、2回目だけ「たま」にするとクリ�
   const requested: string[] = []
   page.on('request', (request) => requested.push(new URL(request.url()).pathname))
   await page.goto('/ja/map/')
-  await expect(page.getByText('いま遊べる5つのうち 0つクリア')).toBeVisible()
+  await expect(page.getByText(`全${activities.length}レッスン中 0つクリア`)).toBeVisible()
+  await page.getByText('データの種類', { exact: true }).click()
   await page.getByRole('link', { name: /名前を2回呼ぶ/ }).click()
 
   await expect(status(page)).toHaveText(/まだ動かしていない/)
@@ -38,15 +41,16 @@ test('見本を本当に動かし、2回目だけ「たま」にするとクリ�
   await expect(status(page)).toContainText('書き換えたあと、まだ動かしていない')
   await button(page, '動かす').click()
   await expect(output(page)).toHaveText('もち\nたま\n')
-  await expect(page.getByText('「名前を2回呼ぶ」をマップに記録したよ。')).toBeVisible()
+  await expect(page.getByText('「名前を2回呼ぶ」をコースに記録したよ。')).toBeVisible()
   await expect(
     page.getByRole('img', { name: '最後に呼ばれた「たま」の名札をつけた猫' }),
   ).toBeVisible()
 
   await page.reload()
-  await expect(page.getByText('マップに記録したよ')).toHaveCount(0)
-  await page.getByRole('link', { name: 'マップ', exact: true }).click()
-  await expect(page.getByText('いま遊べる5つのうち 1つクリア')).toBeVisible()
+  await expect(page.getByText('コースに記録したよ')).toHaveCount(0)
+  await page.getByRole('link', { name: 'コース', exact: true }).click()
+  await expect(page.getByText(`全${activities.length}レッスン中 1つクリア`)).toBeVisible()
+  await page.getByText('データの種類', { exact: true }).click()
   await expect(page.getByRole('link', { name: /クリア 名前を2回呼ぶ/ })).toBeVisible()
 })
 

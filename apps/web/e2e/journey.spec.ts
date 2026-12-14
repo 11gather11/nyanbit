@@ -1,20 +1,22 @@
 import { expect, test, type Page } from '@playwright/test'
 
+import { activities } from '../src/lesson/activities'
+
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
 // A textarea's text is its value, not its content.
 const including = (text: string) => new RegExp(text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
 
-test('マップから始めて二つクリアすると、再読み込みしてもマップに残り、お祝いはくり返さない', async ({
+test('コースから始めて二つクリアすると、再読み込みしてもコースに残り、お祝いはくり返さない', async ({
   page,
 }) => {
   await page.goto('/ja/map/')
-  await expect(page.getByText('いま遊べる5つのうち 0つクリア')).toBeVisible()
+  await expect(page.getByText(`全${activities.length}レッスン中 0つクリア`)).toBeVisible()
   await page.getByRole('link', { name: 'はじめる：猫をなでる' }).click()
 
   await button(page, 'なでる').click()
   await page.getByRole('radio', { name: 'ジャンプ' }).check()
   await button(page, 'なでる').click()
-  await expect(page.getByText('「猫をなでる」をマップに記録したよ。')).toBeVisible()
+  await expect(page.getByText('「猫をなでる」をコースに記録したよ。')).toBeVisible()
   await page.getByRole('link', { name: 'つぎへ：順番を入れ替える' }).click()
 
   // The lesson starts in the wrong order: the photo keeps the cat before its tag.
@@ -27,7 +29,7 @@ test('マップから始めて二つクリアすると、再読み込みして�
   await expect(page.getByRole('img', { name: '名札に「きなこ」と書かれた猫' })).toBeVisible()
   const play = page.getByRole('region', { name: '順番を入れ替えたら？' })
   await expect(play.getByText('名札をつけるのは、写真の前？ 後？')).toBeVisible()
-  await expect(page.getByText('マップに記録したよ')).toHaveCount(0)
+  await expect(page.getByText('コースに記録したよ')).toHaveCount(0)
 
   await button(page, '「名札をつける」を上へ').click()
   await button(page, '1番目「名札をつける」を動かす').click()
@@ -36,20 +38,20 @@ test('マップから始めて二つクリアすると、再読み込みして�
   await expect(
     page.getByRole('img', { name: '名札に「きなこ」と書かれた猫が写った写真' }),
   ).toBeVisible()
-  await expect(page.getByText('「順番を入れ替える」をマップに記録したよ。')).toBeVisible()
+  await expect(page.getByText('「順番を入れ替える」をコースに記録したよ。')).toBeVisible()
 
   await page.reload()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('写真に名札を写そう')
-  await expect(page.getByText('マップに記録したよ')).toHaveCount(0)
+  await expect(page.getByText('コースに記録したよ')).toHaveCount(0)
 
-  await page.getByRole('link', { name: 'マップ', exact: true }).click()
-  await expect(page.getByText('いま遊べる5つのうち 2つクリア')).toBeVisible()
+  await page.getByRole('link', { name: 'コース', exact: true }).click()
+  await expect(page.getByText(`全${activities.length}レッスン中 2つクリア`)).toBeVisible()
   await page.reload()
-  await expect(page.getByText('いま遊べる5つのうち 2つクリア')).toBeVisible()
+  await expect(page.getByText(`全${activities.length}レッスン中 2つクリア`)).toBeVisible()
   await expect(page.getByRole('link', { name: /クリア 猫をなでる/ })).toBeVisible()
   await expect(page.getByRole('link', { name: /クリア 順番を入れ替える/ })).toBeVisible()
-  await page.getByRole('link', { name: 'つづき：変数で名前を変える' }).click()
-  await expect(button(page, '1行目を動かす')).toBeVisible()
+  await page.getByRole('link', { name: 'つづき：猫への指示はどう伝わる？' }).click()
+  await expect(page).toHaveURL(/\/lessons\/input-output\/$/)
 })
 
 test('変数レッスンは再読み込みしても、進んだステップと選んだ答えから再開できる', async ({
@@ -134,7 +136,7 @@ test('練習で書いた行は、本人が選んだときだけAIへの文章に
 
   await line.fill('catName = "たま";')
   await button(page, '2行目を動かす').click()
-  await expect(page.getByText('「1行書いてみる」をマップに記録したよ。')).toBeVisible()
+  await expect(page.getByText('「1行書いてみる」をコースに記録したよ。')).toBeVisible()
   await page.getByRole('link', { name: 'つぎは何行ものコードを本当に動かしてみよう' }).click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('名前を2回呼んだら？')
 })

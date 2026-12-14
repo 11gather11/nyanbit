@@ -3,6 +3,7 @@ import { useReducer, useState } from 'react'
 import { AiSheet, useAiSheet } from '../components/AiSheet'
 import { Cat } from '../components/Cat'
 import { Celebration, type Clear } from '../components/Celebration'
+import { CatNick } from '../components/Companion'
 import { Link } from '../components/Link'
 import { CodeLine, Rich } from '../components/Rich'
 import { ui } from '../i18n'
@@ -119,6 +120,7 @@ export function PracticeSection({
               name={view.value}
               pulseKey={state.run?.source ?? ''}
             />
+            <CatNick locale={locale} />
           </div>
 
           <form

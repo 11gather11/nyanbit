@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vite-plus/test'
 import type { RunResult } from '../runtime/runner'
 import {
   exampleProgram,
+  fixesBug,
   initialPlay,
   judge,
   observedText,
@@ -97,5 +98,45 @@ describe('playground challenge', () => {
       'Stopped with an error (kind: other, line 2) I have changed the code since and not run it yet.',
     )
     expect(resultText(result)).toBe(`${secret}\n${secret}Error: ${secret} (line 2)`)
+  })
+})
+
+describe('fixing a bug', () => {
+  const broken: RunResult = {
+    status: 'error',
+    diagnostic: { kind: 'syntax', name: 'SyntaxError', message: 'x', line: 1 },
+    output: [],
+  }
+  const runOf = (state: PlayState, result: RunResult) => ({
+    program: { language: state.language, source: state.drafts[state.language] },
+    result,
+  })
+  // Runs the editor's code with `result`, as the page does.
+  const ran = (state: PlayState, result: RunResult) =>
+    reducePlay(names, state, { type: 'finish', run: runOf(state, result) })
+  const failed = ran(play({ type: 'edit', draft: 'let catName = ' }), broken)
+
+  it('counts an edited program that runs after a syntax or runtime error', () => {
+    const edited = reducePlay(names, failed, { type: 'edit', draft: 'console.log(1)' })
+    expect(fixesBug(edited, runOf(edited, ok('1\n')))).toBe(true)
+  })
+
+  it('does not count running the same code again, or a run that still fails', () => {
+    expect(fixesBug(failed, runOf(failed, ok('')))).toBe(false)
+    const edited = reducePlay(names, failed, { type: 'edit', draft: 'x(' })
+    expect(fixesBug(edited, runOf(edited, broken))).toBe(false)
+  })
+
+  it('does not count restoring the example or switching language', () => {
+    const restored = reducePlay(names, failed, { type: 'restore' })
+    expect(fixesBug(restored, runOf(restored, ok('もち\nきなこ\n')))).toBe(false)
+    const switched = reducePlay(names, failed, { type: 'language', language: 'python' })
+    expect(fixesBug(switched, runOf(switched, ok('もち\nきなこ\n')))).toBe(false)
+  })
+
+  it('needs an error first: a working program that is edited again is no fix', () => {
+    const working = ran(play(), ok('もち\nきなこ\n'))
+    const edited = reducePlay(names, working, { type: 'edit', draft: 'console.log(2)' })
+    expect(fixesBug(edited, runOf(edited, ok('2\n')))).toBe(false)
   })
 })

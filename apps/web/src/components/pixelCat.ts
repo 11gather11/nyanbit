@@ -10,6 +10,7 @@ export type Sprite = {
 export const palette: Readonly<Record<string, string>> = {
   k: '#30233f',
   o: '#ff9951',
+  O: '#d9682f',
   p: '#ff9d99',
   w: '#fff8e7',
   W: '#ffffff',
@@ -139,7 +140,11 @@ export const toys: Readonly<Record<Toy, Sprite>> = {
 
 export type PixelRun = { readonly fill: string; readonly d: string }
 
-export function pixelPaths(sprite: Sprite): readonly PixelRun[] {
+// `colours` repaints some characters, such as the fur of a learner's own cat.
+export function pixelPaths(
+  sprite: Sprite,
+  colours?: Readonly<Record<string, string>>,
+): readonly PixelRun[] {
   const byColour = new Map<string, string[]>()
   sprite.rows.forEach((row, y) => {
     let x = 0
@@ -148,7 +153,7 @@ export function pixelPaths(sprite: Sprite): readonly PixelRun[] {
       let end = x + 1
       while (row[end] === char) end++
       if (char !== '.') {
-        const fill = palette[char]
+        const fill = colours?.[char] ?? palette[char]
         if (!fill) throw new Error(`Unknown pixel colour "${char}"`)
         const runs = byColour.get(fill) ?? []
         runs.push(`M${sprite.x + x} ${sprite.y + y}h${end - x}v1h${x - end}z`)
@@ -167,7 +172,7 @@ export function faceSprites(mood: Mood): readonly Sprite[] {
 
 export function faceIconSvg(): string {
   const paths = faceSprites('open')
-    .flatMap(pixelPaths)
+    .flatMap((sprite) => pixelPaths(sprite))
     .map(({ fill, d }) => `<path fill="${fill}" d="${d}"/>`)
     .join('')
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -3 21 21" shape-rendering="crispEdges">${paths}</svg>`

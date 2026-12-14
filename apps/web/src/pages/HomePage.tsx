@@ -2,6 +2,7 @@ import { useState } from 'react'
 
 import { Cat, CatFace } from '../components/Cat'
 import { CodeBlock } from '../components/CodeBlock'
+import { CatNick, CompanionPanel } from '../components/Companion'
 import { Link } from '../components/Link'
 import { ThemeToggle } from '../components/ThemeToggle'
 import { ui } from '../i18n'
@@ -96,6 +97,7 @@ export function HomePage() {
                 name={trimmed || undefined}
                 pulseKey={trimmed}
               />
+              <CatNick locale="ja" />
             </div>
             <div className="hero-try">
               <label htmlFor="hero-name">名札に名前を書いてみて</label>
@@ -115,6 +117,8 @@ export function HomePage() {
             </div>
           </div>
         </section>
+
+        <CompanionPanel locale="ja" />
 
         <section className="project" aria-labelledby="project-title">
           <p className="eyebrow">AIでアプリを作ったことがある人へ</p>

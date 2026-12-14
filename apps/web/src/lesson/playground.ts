@@ -75,6 +75,9 @@ export type PlayState = {
   readonly last: PlayRun | undefined
   // The latest run that ended without an error, still shown after a failed one.
   readonly lastOk: PlayRun | undefined
+  // The code of the latest run that stopped with an error, until it runs cleanly, is restored
+  // to the example, or the language changes.
+  readonly broken: Program | undefined
 }
 
 export type PlayAction =
@@ -90,7 +93,15 @@ export function initialPlay(names: Names): PlayState {
   const drafts = Object.fromEntries(
     codeLanguages.map((language) => [language, exampleProgram(language, names)]),
   ) as Record<CodeLanguage, string>
-  return { language: 'js', drafts, phase: 'idle', live: [], last: undefined, lastOk: undefined }
+  return {
+    language: 'js',
+    drafts,
+    phase: 'idle',
+    live: [],
+    last: undefined,
+    lastOk: undefined,
+    broken: undefined,
+  }
 }
 
 export function reducePlay(names: Names, state: PlayState, action: PlayAction): PlayState {
@@ -106,6 +117,7 @@ export function reducePlay(names: Names, state: PlayState, action: PlayAction): 
             live: [],
             last: undefined,
             lastOk: undefined,
+            broken: undefined,
           }
     case 'edit':
       return { ...state, drafts: { ...state.drafts, [state.language]: action.draft } }
@@ -113,6 +125,7 @@ export function reducePlay(names: Names, state: PlayState, action: PlayAction): 
       return {
         ...state,
         drafts: { ...state.drafts, [state.language]: exampleProgram(state.language, names) },
+        broken: undefined,
       }
     case 'start':
       return { ...state, phase: 'loading', live: [] }
@@ -127,8 +140,29 @@ export function reducePlay(names: Names, state: PlayState, action: PlayAction): 
         live: [],
         last: action.run,
         lastOk: action.run.result.status === 'ok' ? action.run : state.lastOk,
+        broken: brokenAfter(state.broken, action.run),
       }
   }
+}
+
+function brokenAfter(broken: Program | undefined, run: PlayRun): Program | undefined {
+  if (run.result.status === 'error') return run.program
+  if (run.result.status === 'ok') return undefined
+  return broken
+}
+
+/**
+ * Whether `run` is the learner fixing their own bug: the code last failed with a syntax or runtime
+ * error, they changed it without restoring the example or switching language, and it now runs.
+ */
+export function fixesBug(state: PlayState, run: PlayRun): boolean {
+  const { broken } = state
+  return (
+    broken !== undefined &&
+    run.result.status === 'ok' &&
+    run.program.language === broken.language &&
+    run.program.source !== broken.source
+  )
 }
 
 export function viewPlay(names: Names, state: PlayState) {

@@ -3,6 +3,7 @@ import { useEffect, useReducer, useRef, useState } from 'react'
 import { AiSheet, useAiSheet } from '../components/AiSheet'
 import { Cat, CatFace } from '../components/Cat'
 import { Celebration, type Clear } from '../components/Celebration'
+import { CatNick } from '../components/Companion'
 import { Link } from '../components/Link'
 import { Settings } from '../components/Settings'
 import { ThemeToggle } from '../components/ThemeToggle'
@@ -43,7 +44,7 @@ export function SequencePage({ guide }: { readonly guide: SequenceGuide }) {
   }, [state.ran])
 
   const cue = (name: Cue) => {
-    if (settings.sound) playCue(name)
+    if (settings.sound) playCue(name, settings.sfxVolume)
   }
 
   const runStep = () => {
@@ -103,7 +104,7 @@ export function SequencePage({ guide }: { readonly guide: SequenceGuide }) {
           <button type="button" className="chip" onClick={() => ai.open()}>
             {t.learnWithAi}
           </button>
-          <Settings t={t} settings={settings} update={updateSettings} />
+          <Settings t={t} locale={guide.locale} settings={settings} update={updateSettings} />
         </div>
       </header>
 
@@ -190,6 +191,7 @@ function SequenceScene({
             name={scene.tagged ? guide.catName : undefined}
             pulseKey={`live:${ran}`}
           />
+          <CatNick locale={guide.locale} />
         </div>
         <figcaption>{guide.live}</figcaption>
       </figure>

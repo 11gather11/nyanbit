@@ -3,6 +3,7 @@ import { useReducer, useState } from 'react'
 import { AiSheet, useAiSheet, type AiSheetControl } from '../components/AiSheet'
 import { Cat, CatFace } from '../components/Cat'
 import { Celebration, type Clear } from '../components/Celebration'
+import { CatNick } from '../components/Companion'
 import { Link } from '../components/Link'
 import { Settings } from '../components/Settings'
 import { ThemeToggle } from '../components/ThemeToggle'
@@ -38,11 +39,11 @@ export function FirstStepsPage({ guide }: { readonly guide: FirstSteps }) {
   const ai = useAiSheet()
 
   const pet = () => {
-    if (settings.sound) playCue('meow')
+    if (settings.sound) playCue('meow', settings.sfxVolume)
     // Cleared the moment a reaction the learner picked shows up, not just by choosing it.
     if (!state.changed && state.chosen !== firstReaction) {
       setClear({ first: markCleared('first-steps') })
-      if (settings.sound) playCue('correct')
+      if (settings.sound) playCue('correct', settings.sfxVolume)
     }
     dispatch({ type: 'pet' })
   }
@@ -91,7 +92,7 @@ export function FirstStepsPage({ guide }: { readonly guide: FirstSteps }) {
           <button type="button" className="chip" onClick={() => ai.open()}>
             {t.learnWithAi}
           </button>
-          <Settings t={t} settings={settings} update={updateSettings} />
+          <Settings t={t} locale={guide.locale} settings={settings} update={updateSettings} />
         </div>
       </header>
 
@@ -123,6 +124,7 @@ export function FirstStepsPage({ guide }: { readonly guide: FirstSteps }) {
               name={undefined}
               pulseKey={String(last?.count ?? 0)}
             />
+            <CatNick locale={guide.locale} />
             {lastReaction && <p className="bubble">{lastReaction.result}</p>}
           </div>
 

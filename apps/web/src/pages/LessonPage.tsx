@@ -4,6 +4,7 @@ import { AiSheet, useAiSheet } from '../components/AiSheet'
 import { Cat, CatFace } from '../components/Cat'
 import { Celebration, type Clear } from '../components/Celebration'
 import { CodeBlock } from '../components/CodeBlock'
+import { CatNick } from '../components/Companion'
 import { Link } from '../components/Link'
 import { CodeLine, Rich } from '../components/Rich'
 import { Settings } from '../components/Settings'
@@ -61,7 +62,7 @@ export function LessonPage({ lesson }: { readonly lesson: Lesson }) {
   }, [resumed, progress])
 
   const cue = (name: Cue) => {
-    if (settings.sound) playCue(name)
+    if (settings.sound) playCue(name, settings.sfxVolume)
   }
 
   const dispatch = (action: ProgressAction) => {
@@ -170,6 +171,7 @@ export function LessonPage({ lesson }: { readonly lesson: Lesson }) {
           </button>
           <Settings
             t={t}
+            locale={lesson.locale}
             settings={settings}
             update={updateSettings}
             restart={() => dispatch({ type: 'restart' })}
@@ -187,6 +189,7 @@ export function LessonPage({ lesson }: { readonly lesson: Lesson }) {
               toy={memory.toy}
               pulseKey={`${step.program}:${memory.ran}`}
             />
+            <CatNick locale={lesson.locale} />
             {said && (
               <p className="bubble" key={said}>
                 {said}

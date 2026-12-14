@@ -1,4 +1,10 @@
+import { experiments } from '../experiments/catalog'
+import { experimentMarkdown } from '../experiments/doc'
+import { graduations } from '../graduation/catalog'
+import { graduationMarkdown } from '../graduation/markdown'
 import { ui } from '../i18n'
+import { workshops } from '../workshop/guides'
+import { workshopMarkdown } from '../workshop/text'
 import { activityPath, following } from './activities'
 import {
   findLesson,
@@ -316,6 +322,18 @@ export function markdownPages(): readonly { readonly path: string; readonly text
     ...playgrounds.map((guide) => ({
       path: lessonMarkdownPath(guide),
       text: () => playgroundMarkdown(guide),
+    })),
+    ...experiments.map((guide) => ({
+      path: lessonMarkdownPath(guide),
+      text: () => experimentMarkdown(guide),
+    })),
+    ...graduations.map((guide) => ({
+      path: lessonMarkdownPath(guide),
+      text: () => graduationMarkdown(guide),
+    })),
+    ...workshops.map((guide) => ({
+      path: lessonMarkdownPath(guide),
+      text: () => workshopMarkdown(guide),
     })),
     ...lessons.map((lesson) => ({
       path: lessonMarkdownPath(lesson),
