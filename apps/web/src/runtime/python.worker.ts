@@ -24,6 +24,16 @@ serve(async ({ module, source }, write) => {
     ],
     { debug: false },
   )
+  // browser_wasi_shim 0.4.2 sizes argv in UTF-16 units but writes UTF-8 bytes.
+  // Each argument also needs its terminating NUL.
+  const encoder = new TextEncoder()
+  const argvBytes = wasi.args.reduce((size, arg) => size + encoder.encode(arg).byteLength + 1, 0)
+  wasi.wasiImport['args_sizes_get'] = (argc: number, size: number) => {
+    const view = new DataView(wasi.inst.exports.memory.buffer)
+    view.setUint32(argc, wasi.args.length, true)
+    view.setUint32(size, argvBytes, true)
+    return 0
+  }
   const instance = new WebAssembly.Instance(module, { wasi_snapshot_preview1: wasi.wasiImport })
   const { memory, _start } = instance.exports
   if (!(memory instanceof WebAssembly.Memory) || typeof _start !== 'function')
