@@ -11,9 +11,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
-      contents: write
-      issues: write
-      pull-requests: write
+      contents: read
+    # The App's key lives only in this environment, which accepts main alone.
+    environment: release
     concurrency:
       group: release-please
       cancel-in-progress: false
@@ -32,6 +32,18 @@ jobs:
             echo "current=false" >> "$GITHUB_OUTPUT"
             echo "Skipped: main moved on to \`$main\`; its own run releases it." >> "$GITHUB_STEP_SUMMARY"
           fi
+      # PRs opened with GITHUB_TOKEN would require manual approval to run web CI.
+      - id: app
+        if: steps.head.outputs.current == 'true'
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ github.event.repository.name }}
+          permission-contents: write
+          permission-issues: write
+          permission-pull-requests: write
       - if: steps.head.outputs.current == 'true'
         uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
@@ -39,22 +51,22 @@ jobs:
           package-manager-cache: false
       - if: steps.head.outputs.current == 'true'
         env:
-          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ steps.app.outputs.token }}
         run: node scripts/sync-release-notes.ts snapshot --out "$RUNNER_TEMP/releases-before.json"
       - id: release
         if: steps.head.outputs.current == 'true'
         uses: googleapis/release-please-action@668c1de704f17c706ec89857d41bc761a4835d9a # v5.0.2
         with:
-          token: ${{ github.token }}
+          token: ${{ steps.app.outputs.token }}
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
       - if: steps.head.outputs.current == 'true'
         env:
-          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ steps.app.outputs.token }}
         run: node scripts/sync-release-notes.ts sync --base "$GITHUB_SHA" --snapshot "$RUNNER_TEMP/releases-before.json"
       - if: steps.release.outputs.release_created == 'true'
         env:
-          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ steps.app.outputs.token }}
           TAG: ${{ steps.release.outputs.tag_name }}
           VERSION: ${{ steps.release.outputs.version }}
         run: |

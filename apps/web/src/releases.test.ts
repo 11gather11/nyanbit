@@ -1,5 +1,5 @@
 import { createElement } from 'react'
-import { renderToString } from 'react-dom/server'
+import { renderToString, renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vite-plus/test'
 
 import { App } from './App'
@@ -23,9 +23,10 @@ const render = (path: string) => renderToString(createElement(App, { initialPath
 
 describe('release notes', () => {
   it('ship a first release with notes in both languages', () => {
-    expect(releases[0]?.version).toBe('0.1.0')
-    expect(releases[0]?.contributors).toEqual(['11gather11'])
-    for (const change of releases[0]?.changes ?? []) {
+    const first = releases.at(-1)
+    expect(first?.version).toBe('0.1.0')
+    expect(first?.contributors).toEqual(['11gather11'])
+    for (const change of first?.changes ?? []) {
       expect(change.text.ja).not.toBe('')
       expect(change.text.en).not.toBe('')
     }
@@ -54,9 +55,10 @@ describe('release notes', () => {
   })
 
   it('reject releases that are not newest first', () => {
-    expect(() => parseReleases([data[0], entry()])).toThrow(/newest first/)
-    expect(() => parseReleases([entry(), ...data])).not.toThrow()
-    expect(() => parseReleases([entry({ date: '2020-01-01' }), ...data])).toThrow(/dated before/)
+    const older = entry({ version: '0.1.0', date: '2026-12-14' })
+    expect(() => parseReleases([older, entry()])).toThrow(/newest first/)
+    expect(() => parseReleases([entry(), older])).not.toThrow()
+    expect(() => parseReleases([entry({ date: '2020-01-01' }), older])).toThrow(/dated before/)
   })
 
   it('render notes and logins as text, never as markup', () => {
@@ -99,7 +101,8 @@ describe('the changelog pages', () => {
     const html = render(path)
     expect(html).toContain('<h2 id="v0.1.0">v0.1.0</h2>')
     expect(html).toContain(`<time dateTime="2026-12-14">${date}</time>`)
-    for (const change of releases[0]?.changes ?? []) expect(html).toContain(change.text[locale])
+    for (const change of releases[0]?.changes ?? [])
+      expect(html).toContain(renderToStaticMarkup(change.text[locale]))
     expect(html).toContain(`href="/${locale === 'ja' ? 'en' : 'ja'}/changelog/"`)
     expect(html).not.toMatch(/<img|@[\w.-]+\.[a-z]{2,}/)
   })
@@ -121,7 +124,7 @@ describe('the shared footer', () => {
     const html = render(path)
     const footer = html.slice(html.lastIndexOf('<footer class="site-foot"'))
     expect(footer).toContain(`href="/${locale}/changelog/"`)
-    expect(footer).toContain('v0.1.0')
+    expect(footer).toContain(`v${data[0]?.version}`)
     expect(footer).toContain('href="https://github.com/11gather11/nyanbit"')
     expect(footer).toContain('href="https://creativecommons.org/licenses/by/4.0/"')
     expect(footer).toMatch(/MIT/)

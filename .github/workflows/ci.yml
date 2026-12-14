@@ -115,7 +115,5 @@ jobs:
     needs: web
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     permissions:
-      contents: write
-      issues: write
-      pull-requests: write
+      contents: read
     uses: ./.github/workflows/release.yml

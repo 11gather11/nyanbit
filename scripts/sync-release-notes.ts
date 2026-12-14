@@ -1,6 +1,6 @@
 // Keeps apps/web/src/releases.json on the open Release Please pull request in step with the notes
 // Release Please wrote there, so merging that pull request ships the release's changes and credits
-// with the site. Runs only from the release workflow on main, with that run's GITHUB_TOKEN.
+// with the site. Runs only from the release workflow on main, with a repository-scoped GitHub App token.
 //
 //   snapshot --out FILE            save releases.json from the release PR before Release Please
 //                                  rebuilds the branch, so hand edits survive the rebuild
