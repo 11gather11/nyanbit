@@ -83,13 +83,18 @@ test('320pxの画面でも、ステージと探し方を全部開いて横には
   await page.setViewportSize({ width: 320, height: 640 })
   for (const path of ['/ja/map/', '/en/map/', '/']) {
     await page.goto(path)
-    await page.evaluate(() => {
+    const overflow = await page.evaluate(() => {
       for (const fold of document.querySelectorAll('details')) fold.open = true
+      const width = document.documentElement.scrollWidth
+      if (width <= innerWidth) return []
+      return [
+        `scrollWidth ${width}`,
+        ...[...document.body.querySelectorAll('*')]
+          .filter((el) => el.getBoundingClientRect().right > innerWidth)
+          .map((el) => `${el.tagName.toLowerCase()}.${el.className}`),
+      ]
     })
-    expect(
-      await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
-      path,
-    ).toBe(true)
+    expect(overflow, path).toEqual([])
   }
 })
 
