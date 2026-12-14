@@ -9,14 +9,21 @@ import { ui } from '../i18n'
 import {
   activities,
   activityPath,
-  courses,
   clearedCount,
+  course,
+  finalProject,
+  findActivity,
   mapPath,
   recommended,
+  skillIndex,
+  unitOf,
+  units,
+  type Activity,
   type Completed,
+  type CourseUnit,
 } from '../lesson/activities'
-import { findLesson, lessonPath } from '../lesson/catalog'
 import { clearedSet, useSaved, type Saved } from '../lesson/saved'
+import { troubles } from '../lesson/troubles'
 import type { Locale } from '../lesson/types'
 import { useSettings } from '../settings'
 
@@ -27,7 +34,6 @@ export function MapPage({ locale }: { readonly locale: Locale }) {
   const cleared = clearedSet(saved)
   const count = clearedCount(cleared)
   const here = recommended(cleared) ?? activities.at(-1)
-  const project = findLesson(locale, 'variables')
 
   return (
     <div className="map-page">
@@ -58,8 +64,19 @@ export function MapPage({ locale }: { readonly locale: Locale }) {
 
       <main className="map">
         <section className="map-head" aria-labelledby="map-title">
-          <h1 id="map-title">{t.map.title}</h1>
-          <p className="map-lead">{t.map.lead(courses.length, activities.length)}</p>
+          <p className="eyebrow">{t.map.title}</p>
+          <h1 id="map-title">{course.title[locale]}</h1>
+          <div className="map-goal">
+            <Landmark id={unitOf(finalProject.id).icon} />
+            <p>
+              <strong>{t.map.goal(course.goal[locale])}</strong>{' '}
+              <Link className="text-link" href={activityPath(finalProject, locale)}>
+                {t.map.project}
+              </Link>
+              <span className="map-goal-note">{t.map.buildsOn}</span>
+            </p>
+          </div>
+          <p className="map-lead">{t.map.lead(units.length, activities.length)}</p>
           <p className="map-count">
             <span className="map-meter" aria-hidden="true">
               {activities.map((activity) => (
@@ -69,27 +86,52 @@ export function MapPage({ locale }: { readonly locale: Locale }) {
             {t.map.count(count, activities.length)}
           </p>
           <ContinueLink locale={locale} cleared={cleared} className="btn primary big map-cta" />
-          {project && (
-            <p className="map-app">
-              {t.map.fromApp.lead}{' '}
-              <a className="text-link" href={`${lessonPath(project)}#project`}>
-                {t.map.fromApp.label}
-              </a>
-            </p>
-          )}
+          <nav className="map-ways" aria-labelledby="map-ways">
+            <span id="map-ways">{t.map.ways}</span>
+            <Link className="text-link" href="#troubles">
+              {t.map.troubles.title}
+            </Link>
+            <Link className="text-link" href="#skills">
+              {t.map.skills.title}
+            </Link>
+          </nav>
         </section>
 
-        <div className="courses">
-          {courses.map((course) => (
-            <Course
-              key={course.icon}
-              course={course}
-              locale={locale}
-              cleared={cleared}
-              current={here?.id}
-            />
+        <div className="units">
+          {units.map((unit) => (
+            <Unit key={unit.id} unit={unit} locale={locale} cleared={cleared} current={here?.id} />
           ))}
         </div>
+
+        <details className="finder" id="troubles">
+          <summary>{t.map.troubles.title}</summary>
+          <p>{t.map.troubles.lead}</p>
+          <dl>
+            {troubles.map((trouble) => (
+              <Entry
+                key={trouble.id}
+                term={trouble.text[locale]}
+                lessons={trouble.lessons.map(findActivity)}
+                locale={locale}
+              />
+            ))}
+          </dl>
+        </details>
+        <details className="finder" id="skills">
+          <summary>{t.map.skills.title}</summary>
+          <p>{t.map.skills.lead}</p>
+          <dl className="skill-index">
+            {skillIndex.map((skill) => (
+              <Entry
+                key={skill.id}
+                term={skill.name[locale]}
+                lessons={skill.lessons}
+                locale={locale}
+              />
+            ))}
+          </dl>
+        </details>
+
         <ClearHistory locale={locale} saved={saved} />
         <CompanionPanel locale={locale} />
       </main>
@@ -97,30 +139,54 @@ export function MapPage({ locale }: { readonly locale: Locale }) {
   )
 }
 
-function Course({
-  course,
+function Entry({
+  term,
+  lessons,
+  locale,
+}: {
+  readonly term: string
+  readonly lessons: readonly Activity[]
+  readonly locale: Locale
+}) {
+  return (
+    <div>
+      <dt>{term}</dt>
+      {lessons.map((lesson) => (
+        <dd key={lesson.id}>
+          <Link className="text-link" href={activityPath(lesson, locale)}>
+            {lesson.name[locale]}
+          </Link>
+        </dd>
+      ))}
+    </div>
+  )
+}
+
+function Unit({
+  unit,
   locale,
   cleared,
   current,
 }: {
-  readonly course: (typeof courses)[number]
+  readonly unit: CourseUnit
   readonly locale: Locale
   readonly cleared: Completed
   readonly current: string | undefined
 }) {
   const t = ui[locale].map
-  const { lessons, title, icon, number } = course
+  const { lessons, title, icon, number, enables } = unit
   const complete = lessons.filter((lesson) => cleared.has(lesson.id)).length
   return (
-    <details className="course" open={lessons.some((lesson) => lesson.id === current)}>
+    <details className="unit" open={lessons.some((lesson) => lesson.id === current)}>
       <summary>
         <Landmark id={icon} />
-        <span>{ui[locale].chapter(number, title[locale])}</span>
-        <span className="course-score" aria-label={t.count(complete, lessons.length)}>
+        <span>{ui[locale].unit(number, title[locale])}</span>
+        <span className="unit-score" aria-label={t.count(complete, lessons.length)}>
           {complete === lessons.length && '✓ '}
           {complete}/{lessons.length}
         </span>
       </summary>
+      <p className="unit-enables">{t.enables(enables[locale])}</p>
       <ol>
         {lessons.map((lesson) => {
           const done = cleared.has(lesson.id)
@@ -128,15 +194,15 @@ function Course({
           return (
             <li key={lesson.id}>
               <Link
-                className={next ? 'course-row next' : done ? 'course-row done' : 'course-row'}
+                className={next ? 'unit-row next' : done ? 'unit-row done' : 'unit-row'}
                 href={activityPath(lesson, locale)}
               >
-                <span className="course-status">
+                <span className="unit-status">
                   <span aria-hidden="true">{done ? '✓' : next ? <HereMark /> : '○'}</span>
                   <span className="sr-only">{done ? t.cleared : next ? t.upNext : ''}</span>
                 </span>
                 <span>{lesson.name[locale]}</span>
-                <span className="course-time">{t.minutes(lesson.minutes)}</span>
+                <span className="unit-time">{t.minutes(lesson.minutes)}</span>
               </Link>
             </li>
           )
@@ -159,7 +225,7 @@ function ClearHistory({ locale, saved }: { readonly locale: Locale; readonly sav
   return (
     <details className="history">
       <summary>
-        {t.title} <span className="course-score">{entries.length}</span>
+        {t.title} <span className="unit-score">{entries.length}</span>
       </summary>
       {entries.length === 0 ? (
         <p className="history-empty">{t.empty}</p>

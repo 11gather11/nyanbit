@@ -2,6 +2,20 @@ import { pixelPaths, type Sprite } from '../components/pixelCat'
 
 // 12×12 sprites in the cat's palette, for the gadgets the experiments are built from.
 const icons = {
+  photo: [
+    '............',
+    'kkkkkkkkkkkk',
+    'kWWWWWWWWWWk',
+    'kWbbbbbbggWk',
+    'kWbbbbbbggWk',
+    'kWbbbbGbbbWk',
+    'kWbbbGGGbbWk',
+    'kWbbGGGGGbWk',
+    'kWGGGGGGGGWk',
+    'kWWWWWWWWWWk',
+    'kkkkkkkkkkkk',
+    '............',
+  ],
   bell: [
     '.....kk.....',
     '....kggk....',

@@ -21,6 +21,6 @@ test('はじめての人は、なでて成功し、選んだ動きが同じボ�
     '同じボタンなのに、結果が変わった',
   )
 
-  await page.getByRole('link', { name: '第2章「変数で名前を変える」へ進む' }).click()
+  await page.getByRole('link', { name: '「変数で名前を変える」へ進む' }).click()
   await expect(page.getByRole('button', { name: '1行目を動かす', exact: true })).toBeVisible()
 })

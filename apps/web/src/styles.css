@@ -2314,8 +2314,6 @@ html:not(.js) .practice-go {
   margin-left: auto;
 }
 
-/* Courses */
-
 .map {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -2374,20 +2372,20 @@ html:not(.js) .practice-go {
   font-weight: 700;
 }
 
-.courses {
+.units {
   display: grid;
   gap: 16px;
 }
 
-.course {
+.unit {
   background: var(--surface);
   border: 2px solid var(--edge);
   border-radius: var(--radius);
   box-shadow: 0 4px var(--drop);
 }
 
-.course summary,
-.course-row {
+.unit summary,
+.unit-row {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   gap: 12px;
@@ -2397,17 +2395,17 @@ html:not(.js) .practice-go {
   line-height: 1.5;
 }
 
-.course summary {
+.unit summary {
   grid-template-columns: auto minmax(0, 1fr) auto auto;
   list-style: none;
   font-size: 1.12rem;
   font-weight: 900;
 }
 
-.course summary::-webkit-details-marker {
+.unit summary::-webkit-details-marker {
   display: none;
 }
-.course summary::after {
+.unit summary::after {
   content: '';
   width: 8px;
   height: 8px;
@@ -2415,67 +2413,67 @@ html:not(.js) .practice-go {
   border-width: 0 3px 3px 0;
   transform: rotate(45deg) translate(-2px, -2px);
 }
-.course[open] summary::after {
+.unit[open] summary::after {
   transform: rotate(225deg) translate(-2px, -2px);
 }
-.course .landmark {
+.unit .landmark {
   width: 44px;
   height: 44px;
 }
-.course-score {
+.unit-score {
   color: var(--green-ink);
   font: bold 0.95rem var(--mono);
   white-space: nowrap;
 }
-.course ol {
+.unit ol {
   list-style: none;
   margin: 0;
   padding: 0;
 }
-.course-row {
+.unit-row {
   border-top: 1px solid var(--line);
   color: var(--ink);
   text-decoration: none;
   font-weight: 750;
 }
-.course-status {
+.unit-status {
   width: 1.5em;
   text-align: center;
   color: var(--ink-soft);
 }
-.course-time {
+.unit-time {
   font-size: 0.85rem;
   color: var(--ink-soft);
 }
-.course-row.done .course-status {
+.unit-row.done .unit-status {
   color: var(--green-ink);
 }
-.course-row.next {
+.unit-row.next {
   background: var(--gold-soft);
 }
-.course-row.next .course-status {
+.unit-row.next .unit-status {
   color: var(--accent-ink);
 }
-.course summary:hover,
-.course-row:hover {
+.unit summary:hover,
+.unit-row:hover {
   background: var(--surface-deep);
 }
-.course-row:hover span:nth-child(2) {
+.unit-row:hover span:nth-child(2) {
   text-decoration: underline;
 }
 @media (max-width: 520px) {
-  .course summary,
-  .course-row {
+  .unit summary,
+  .unit-row {
     padding: 12px 10px;
     gap: 8px;
     font-size: 0.95rem;
   }
-  .course .landmark {
+  .unit .landmark {
     width: 30px;
     height: 30px;
   }
-  .course-score,
-  .course-time {
+  .unit-score,
+  .unit-time {
     font-size: 0.78rem;
   }
 }
@@ -2520,6 +2518,95 @@ html:not(.js) .practice-go {
   font-weight: 700;
 }
 
+.map-goal {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.map-goal .landmark {
+  flex: none;
+  width: 40px;
+  height: 40px;
+}
+.map-goal p {
+  margin: 0;
+}
+.map-goal-note {
+  display: block;
+  margin-top: 4px;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+.map-ways,
+.hero-ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: 12px;
+  color: var(--ink-soft);
+  font-weight: 700;
+}
+.unit-enables {
+  margin: 0;
+  padding: 0 16px 12px;
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.finder {
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  scroll-margin-top: 16px;
+}
+.finder summary {
+  padding: 12px 16px;
+  cursor: pointer;
+  font-weight: 900;
+}
+.finder > p {
+  margin: 0;
+  padding: 0 16px 10px;
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+.finder dl {
+  margin: 0;
+}
+.finder dl > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.finder dt {
+  flex-basis: 100%;
+  font-weight: 800;
+}
+.finder dd {
+  margin: 0;
+  font-size: 0.92rem;
+}
+
+.hero-goal {
+  margin-top: 14px;
+  font-weight: 800;
+}
+.project .text-link + .text-link {
+  display: inline-block;
+  margin-left: 1rem;
+}
+
 @media (min-width: 900px) {
   .map {
     grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
@@ -2528,12 +2615,12 @@ html:not(.js) .practice-go {
     padding: 32px 28px 72px;
   }
 
-  .courses {
+  .units {
     grid-column: 2;
-    grid-row: 1 / span 3;
+    grid-row: 1 / span 5;
   }
   .map {
-    grid-template-rows: auto auto 1fr;
+    grid-template-rows: auto auto auto auto 1fr;
   }
 }
 

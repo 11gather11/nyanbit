@@ -53,7 +53,7 @@ export const firstStepsEn: FirstSteps = {
     body: 'Put on the name tag, then take a photo? Or the other way round? Reorder the steps and see whether the order changes the result. Still no code to write.',
     label: 'Go to “Swap the order”',
   },
-  shortcut: { lead: 'Want to read some code?', label: 'Skip to Topic 2: Rename with a variable' },
+  shortcut: { lead: 'Want to read some code?', label: 'Skip to “Rename with a variable”' },
   ai: {
     label: 'Help me with what I missed',
     request:

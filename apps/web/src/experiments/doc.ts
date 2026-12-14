@@ -21,6 +21,17 @@ import {
   type CounterexampleGuide,
 } from './counterexample'
 import { ioGoal, ioInputs, ioOutputOf, type InputOutputGuide } from './inputOutput'
+import { byHandGoal, countChoices, petPlan, type LoopCountGuide } from './loopCount'
+import { noticesIn, notifyCode, notifyPlan, photoChoices, type LoopNotifyGuide } from './loopNotify'
+import { purrGuesses, scopeCode, scopePlan, scopeTimes, type LoopScopeGuide } from './loopScope'
+import {
+  repeatTrace,
+  scopes,
+  timesRun,
+  traceGroups,
+  type RepeatCode,
+  type TraceEvent,
+} from './repeat'
 import { saveToys, type SaveGuide } from './save'
 import { jarSize, type StateGuide } from './stateLab'
 import type { Block, Section } from './types'
@@ -65,6 +76,12 @@ export function experimentSections(guide: ExperimentGuide, answers: boolean): re
       return saveSections(guide, answers)
     case 'conditions':
       return conditionsSections(guide, answers)
+    case 'loop-count':
+      return loopCountSections(guide, answers)
+    case 'loop-scope':
+      return loopScopeSections(guide, answers)
+    case 'loop-notify':
+      return loopNotifySections(guide, answers)
     case 'counterexample':
       return counterexampleSections(guide, answers)
   }
@@ -237,6 +254,186 @@ function conditionsSections(guide: ConditionsGuide, answers: boolean): readonly 
   ]
 }
 
+function traceItems<A extends string>(
+  trace: readonly TraceEvent<A>[],
+  names: Readonly<Record<A, string>>,
+  round: (round: number) => string,
+  afterRound: string,
+): readonly string[] {
+  return traceGroups(trace).map(
+    (group) =>
+      `${group.round ? round(group.round) : afterRound}: ${group.events.map((e) => names[e.action]).join(' → ')}`,
+  )
+}
+
+function repeatBlocks<A extends string>(
+  code: (language: (typeof codeLanguages)[number]) => RepeatCode<A>,
+  title: (language: string) => string,
+  lineLabel: (line: number, inLoop: boolean) => string,
+): readonly Block[] {
+  return codeLanguages.flatMap((language): Block[] => {
+    const listing = code(language)
+    const enclosed = Array.from(
+      { length: listing.lastLoopLine - listing.firstLoopLine + 1 },
+      (_, i) => listing.firstLoopLine + i,
+    )
+    return [
+      {
+        kind: 'code',
+        label: title(syntaxes[language].label),
+        fence: syntaxes[language].mdFence,
+        lines: listing.lines,
+      },
+      p(enclosed.map((line) => lineLabel(line, true)).join(' / ')),
+    ]
+  })
+}
+
+function loopCountSections(guide: LoopCountGuide, answers: boolean): readonly Section[] {
+  const w = words[guide.locale]
+  const { stages } = guide
+  return [
+    {
+      title: w.setup,
+      blocks: [
+        p(guide.intro),
+        ol([
+          `${guide.petButton} (${guide.tally(byHandGoal, byHandGoal)})`,
+          `${guide.imagineButton} ${stages.imagine.say}`,
+          `${guide.toAskButton}: ${guide.countLegend} ${countChoices.map(guide.countOption).join(' / ')}`,
+        ]),
+      ],
+    },
+    ...(answers
+      ? [
+          {
+            title: w.outcomes,
+            blocks: [
+              ul(
+                countChoices.map((count) => {
+                  const trace = repeatTrace(petPlan(count))
+                  return w.arrow(
+                    guide.runButton(count),
+                    guide.result(timesRun(trace, 'pet'), timesRun(trace, 'purr')),
+                  )
+                }),
+              ),
+              p(`**${stages.done.title}** ${stages.done.say}`),
+            ],
+          },
+        ]
+      : []),
+  ]
+}
+
+function loopScopeSections(guide: LoopScopeGuide, answers: boolean): readonly Section[] {
+  const w = words[guide.locale]
+  return [
+    {
+      title: w.setup,
+      blocks: [
+        p(guide.intro),
+        p(guide.stages.ready.say),
+        p(`${guide.guessLegend} ${purrGuesses.map(guide.guessOption).join(' / ')}`),
+      ],
+    },
+    ...scopes.map((scope) => {
+      const trace = repeatTrace(scopePlan(scope))
+      return {
+        title: `${guide.moveLegend}: ${guide.scopeLabels[scope]}`,
+        blocks: [
+          ...repeatBlocks(
+            (language) => scopeCode(language, scope),
+            guide.codeTitle,
+            guide.lineLabel,
+          ),
+          ...(answers
+            ? [
+                p(`${guide.traceTitle}:`),
+                ol(traceItems(trace, guide.actions, guide.round, guide.afterRound)),
+                p(guide.scene(timesRun(trace, 'purr'))),
+              ]
+            : []),
+        ],
+      }
+    }),
+    ...(answers
+      ? [
+          {
+            title: w.outcomes,
+            blocks: [
+              ul(
+                scopes.map((scope) =>
+                  w.arrow(
+                    guide.scopeLabels[scope],
+                    `${guide.actions.pet} ${scopeTimes} / ${guide.actions.purr} ${timesRun(repeatTrace(scopePlan(scope)), 'purr')}`,
+                  ),
+                ),
+              ),
+              p(`**${guide.stages.done.title}** ${guide.stages.done.say}`),
+            ],
+          },
+        ]
+      : []),
+  ]
+}
+
+function loopNotifySections(guide: LoopNotifyGuide, answers: boolean): readonly Section[] {
+  const w = words[guide.locale]
+  return [
+    {
+      title: w.setup,
+      blocks: [
+        p(guide.simulation),
+        p(guide.request),
+        p(guide.intro),
+        ...repeatBlocks(
+          (language) => notifyCode(language, 3, 'inside'),
+          guide.codeTitle,
+          guide.lineLabel,
+        ),
+        ul([
+          `${guide.moveLegend}: ${scopes.map((scope) => guide.scopeLabels[scope]).join(' / ')}`,
+          `${guide.photosLegend}: ${photoChoices.map(guide.photosOption).join(' / ')}`,
+        ]),
+        p(guide.stages.ready.say),
+      ],
+    },
+    ...(answers
+      ? [
+          {
+            title: w.outcomes,
+            blocks: [
+              ul(
+                scopes.flatMap((scope) =>
+                  photoChoices.map((photos) =>
+                    w.arrow(
+                      `${guide.scopeLabels[scope]}, ${guide.photosOption(photos)}`,
+                      guide.ran(
+                        photos,
+                        noticesIn({
+                          notify: scope,
+                          photos,
+                          trace: repeatTrace(notifyPlan(photos, scope)),
+                        }),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              ...repeatBlocks(
+                (language) => notifyCode(language, 3, 'after'),
+                guide.codeTitle,
+                guide.lineLabel,
+              ),
+              p(`**${guide.stages.done.title}** ${guide.stages.done.say}`),
+            ],
+          },
+        ]
+      : []),
+  ]
+}
+
 function counterexampleSections(guide: CounterexampleGuide, answers: boolean): readonly Section[] {
   const w = words[guide.locale]
   const yesNo = (value: boolean) => guide.fitsLabel[value ? 'yes' : 'no']
@@ -299,6 +496,12 @@ function hintLines(guide: ExperimentGuide): readonly string[] {
       return [guide.hints.lost, guide.hints.kept, guide.hints.unchanged]
     case 'conditions':
       return [guide.hints.miss(guide.programs.meal.test, guide.programs.meal.values.true)]
+    case 'loop-count':
+      return [guide.hints.sameCount]
+    case 'loop-scope':
+      return guide.hints.miss
+    case 'loop-notify':
+      return guide.hints.tooMany
     case 'counterexample':
       return [guide.hints.wrongRule, guide.hints.fixing]
   }

@@ -7,6 +7,9 @@ export type WorkshopUi = {
   readonly steps: readonly [string, string, string]
   readonly predictTitle: string
   readonly exerciseTitle: string
+  readonly taskTitle: string
+  readonly exampleTitle: string
+  readonly exampleSummary: string
   readonly sampleLabel: (language: string) => string
   readonly runSample: string
   readonly chooseFirst: string
@@ -46,6 +49,9 @@ export const workshopUi: Readonly<Record<Locale, WorkshopUi>> = {
     ],
     predictTitle: '1. 予想してから動かす',
     exerciseTitle: '2. 書いて確かめる',
+    taskTitle: '書いて確かめる',
+    exampleTitle: '見本で考える（なくてもOK）',
+    exampleSummary: '迷ったら、見本を予想してから動かしてみる',
     sampleLabel: (language) => `見本のコード（${language}）`,
     runSample: '動かして確かめる',
     chooseFirst: '先に予想を1つ選んでね。',
@@ -84,6 +90,9 @@ export const workshopUi: Readonly<Record<Locale, WorkshopUi>> = {
     ],
     predictTitle: '1. Predict, then run',
     exerciseTitle: '2. Write and check',
+    taskTitle: 'Write and check',
+    exampleTitle: 'Think it through with a sample (optional)',
+    exampleSummary: 'Stuck? Predict what a sample does, then run it',
     sampleLabel: (language) => `Sample code (${language})`,
     runSample: 'Run to check',
     chooseFirst: 'Pick a prediction first.',

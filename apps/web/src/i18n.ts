@@ -22,8 +22,7 @@ export const helpAskIds = ['hint', 'analogy', 'exercise'] as const
 export type HelpAskId = (typeof helpAskIds)[number]
 
 export type UiText = {
-  // A chapter of the course, as numbered on the map.
-  readonly chapter: (n: number, title: string) => string
+  readonly unit: (n: number, title: string) => string
   readonly progress: string
   readonly stepOf: (position: number, total: number) => string
   readonly back: string
@@ -80,7 +79,14 @@ export type UiText = {
   }
   readonly map: {
     readonly title: string
-    readonly lead: (chapters: number, activities: number) => string
+    readonly lead: (units: number, activities: number) => string
+    readonly goal: (goal: string) => string
+    readonly project: string
+    readonly buildsOn: string
+    readonly enables: (what: string) => string
+    readonly ways: string
+    readonly troubles: { readonly title: string; readonly lead: string }
+    readonly skills: { readonly title: string; readonly lead: string }
     readonly count: (cleared: number, total: number) => string
     readonly start: (name: string) => string
     readonly next: (name: string) => string
@@ -88,7 +94,6 @@ export type UiText = {
     readonly cleared: string
     readonly upNext: string
     readonly minutes: (n: number) => string
-    readonly fromApp: { readonly lead: string; readonly label: string }
     readonly history: {
       readonly title: string
       readonly empty: string
@@ -144,7 +149,7 @@ export type UiText = {
 
 export const ui: Record<Locale, UiText> = {
   ja: {
-    chapter: (n, title) => `第${n}章 ${title}`,
+    unit: (n, title) => `ステージ${n} ${title}`,
     progress: 'すすみぐあい',
     stepOf: (p, t) => `${t}ステップ中 ${p}`,
     back: 'もどる',
@@ -200,9 +205,22 @@ export const ui: Record<Locale, UiText> = {
       licenseScope: '（レッスン本文とピクセルアート。コードはMIT）',
     },
     map: {
-      title: '学習コース',
-      lead: (chapters, activities) =>
-        `${chapters}つの章に${activities}の課題があります。気になる章を開いて、好きな課題から始めよう。`,
+      title: 'コース',
+      lead: (units, activities) =>
+        `${units}つのステージに${activities}の課題。上から順に進むと、最後にゲームを作れます。`,
+      goal: (g) => `ゴール：${g}`,
+      project: 'どんなゲーム？',
+      buildsOn: 'ステージで覚えた考え方を使って、最後のゲームは自分で組み立てます。',
+      enables: (what) => `ゲームでは：${what}`,
+      ways: 'ほかの探し方',
+      troubles: {
+        title: '困りごとから探す',
+        lead: 'AIと作ったアプリで起きていることに近いものを選ぶと、原因を確かめる課題へ行けます。',
+      },
+      skills: {
+        title: 'スキルから探す',
+        lead: '知りたい言葉を選ぶと、その考え方を使う課題へ行けます。',
+      },
       count: (c, t) => `全${t}課題中 ${c}つクリア`,
       start: (name) => `はじめる：${name}`,
       next: (name) => `つづき：${name}`,
@@ -210,7 +228,6 @@ export const ui: Record<Locale, UiText> = {
       cleared: 'クリア',
       upNext: 'つぎ',
       minutes: (n) => `約${n}分`,
-      fromApp: { lead: 'AIでアプリを作ったことがある人は', label: '自分のアプリから始める' },
       history: {
         title: 'クリアの記録',
         empty:
@@ -281,7 +298,7 @@ export const ui: Record<Locale, UiText> = {
     },
   },
   en: {
-    chapter: (n, title) => `Topic ${n}: ${title}`,
+    unit: (n, title) => `Stage ${n}: ${title}`,
     progress: 'Progress',
     stepOf: (p, t) => `Step ${p} of ${t}`,
     back: 'Back',
@@ -317,7 +334,7 @@ export const ui: Record<Locale, UiText> = {
     manuscriptLead: 'The same lesson, readable without the pictures or motion.',
     home: 'Home',
     otherLanguage: { locale: 'ja', label: '日本語' },
-    mapLink: 'Courses',
+    mapLink: 'Course',
     changelog: {
       title: 'What’s new',
       lead: 'What you can now do in Nyanbit, and the people who helped.',
@@ -337,9 +354,22 @@ export const ui: Record<Locale, UiText> = {
       licenseScope: '(lessons and pixel art; code is MIT)',
     },
     map: {
-      title: 'Learning courses',
-      lead: (chapters, activities) =>
-        `${chapters} topics, ${activities} activities. Open a topic and start with any activity you like.`,
+      title: 'Course',
+      lead: (units, activities) =>
+        `${units} stages, ${activities} activities. Go from the top and you can build the game at the end.`,
+      goal: (g) => `Goal: ${g}`,
+      project: 'What game?',
+      buildsOn: 'You build the final game yourself, using the ideas from each stage.',
+      enables: (what) => `In your game: ${what}`,
+      ways: 'Other ways in',
+      troubles: {
+        title: 'Find by problem',
+        lead: 'Pick what is happening in an app you made with AI to reach the lessons that show the cause.',
+      },
+      skills: {
+        title: 'Find by skill',
+        lead: 'Pick a term to reach the lessons that use it.',
+      },
       count: (c, t) => `${c} of ${t} activities completed`,
       start: (name) => `Start: ${name}`,
       next: (name) => `Continue: ${name}`,
@@ -347,7 +377,6 @@ export const ui: Record<Locale, UiText> = {
       cleared: 'Cleared',
       upNext: 'Next',
       minutes: (n) => `about ${n} min`,
-      fromApp: { lead: 'Built an app with AI?', label: 'Start from your own app' },
       history: {
         title: 'Your clears',
         empty:
@@ -361,7 +390,7 @@ export const ui: Record<Locale, UiText> = {
       saved: (name) => `“${name}” is now marked in your course.`,
       again: (name) => `You had already cleared “${name}”, and you did it again.`,
       next: (name) => `Next: ${name}`,
-      map: 'See courses',
+      map: 'See the course',
       allDone: 'You completed every activity!',
     },
     ai: {

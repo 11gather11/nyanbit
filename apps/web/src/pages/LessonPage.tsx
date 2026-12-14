@@ -11,7 +11,7 @@ import { Settings } from '../components/Settings'
 import { ThemeToggle } from '../components/ThemeToggle'
 import { Button } from '../components/ui/button'
 import { ui, type UiText } from '../i18n'
-import { chapterLabel, mapPath } from '../lesson/activities'
+import { unitLabel, mapPath } from '../lesson/activities'
 import type { AiContext } from '../lesson/ai'
 import { lessonMarkdownPath, lessonPath, findLesson } from '../lesson/catalog'
 import { plainInline } from '../lesson/inline'
@@ -47,11 +47,6 @@ export function LessonPage({ lesson }: { readonly lesson: Lesson }) {
   // Saving waits until the stored position has been restored, or it would overwrite it.
   const [resumed, setResumed] = useState(false)
   const moved = useRef(false)
-  useEffect(() => {
-    if (location.hash === '#project' || location.hash === '#practice')
-      document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' })
-  }, [])
-
   useEffect(() => {
     dispatchProgress({ type: 'resume', saved: readResume('variables') })
     setResumed(true)
@@ -139,7 +134,7 @@ export function LessonPage({ lesson }: { readonly lesson: Lesson }) {
         <Link className="brand" href="/">
           <CatFace className="brand-mark" />
           Nyanbit
-          <span className="brand-sub">{chapterLabel(lesson.locale, 'variables')}</span>
+          <span className="brand-sub">{unitLabel(lesson.locale, 'variables')}</span>
         </Link>
         <ol className="dots" aria-label={t.progress}>
           {lesson.steps.map((s, i) => (

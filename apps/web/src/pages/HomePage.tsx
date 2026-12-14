@@ -9,10 +9,11 @@ import { ThemeToggle } from '../components/ThemeToggle'
 import { ui } from '../i18n'
 import {
   activities,
-  chapterLabel,
-  courses,
+  course,
   findActivity,
   mapPath,
+  unitLabel,
+  units,
   type ActivityId,
 } from '../lesson/activities'
 import { lessonMarkdownPath, lessonPath } from '../lesson/catalog'
@@ -27,8 +28,8 @@ import { useSettings } from '../settings'
 const variables = findActivity('variables')
 const practice = findActivity('practice')
 const eyebrow = (id: ActivityId, detail: string) =>
-  `${chapterLabel('ja', id)} ・ ${detail} ・ 約${findActivity(id).minutes}分`
-const courseLink = `全${courses.length}章・${activities.length}課題を見る`
+  `${unitLabel('ja', id)} ・ ${detail} ・ 約${findActivity(id).minutes}分`
+const courseLink = `全${units.length}ステージ・${activities.length}課題を見る`
 
 const features = [
   {
@@ -95,6 +96,18 @@ export function HomePage() {
                 {courseLink}
               </Link>
             </div>
+            <p className="hero-goal">
+              コース「{course.title.ja}」のゴールは、{course.goal.ja}こと。
+            </p>
+            <nav className="hero-ways" aria-labelledby="hero-ways">
+              <span id="hero-ways">{ui.ja.map.ways}</span>
+              <Link className="text-link" href={`${mapPath('ja')}#troubles`}>
+                {ui.ja.map.troubles.title}
+              </Link>
+              <Link className="text-link" href={`${mapPath('ja')}#skills`}>
+                {ui.ja.map.skills.title}
+              </Link>
+            </nav>
             <p className="hero-sub">
               コードから始めたい人は{' '}
               <a className="text-link" href={lessonPath(variablesJa)}>
@@ -145,6 +158,9 @@ export function HomePage() {
           <a className="text-link" href={lessonPath(variablesJa) + '#project'}>
             {variablesJa.project.title} →
           </a>
+          <Link className="text-link" href={`${mapPath('ja')}#troubles`}>
+            ほかの困りごとから探す →
+          </Link>
         </section>
         <section className="features" aria-label="特長">
           {features.map((feature) => (

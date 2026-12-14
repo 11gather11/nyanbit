@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 
-import { activities, courses } from '../src/lesson/activities'
+import { activities, units } from '../src/lesson/activities'
 
 const store = (page: Page, cleared: Record<string, number>) =>
   page.addInitScript(
@@ -15,7 +15,7 @@ test('トップには最初の課題か続きへのボタンが一つだけあ�
   const hero = page.locator('.hero-actions')
   await expect(hero.getByRole('link')).toHaveText([
     'はじめる：猫をなでる →',
-    `全${courses.length}章・${activities.length}課題を見る`,
+    `全${units.length}ステージ・${activities.length}課題を見る`,
   ])
   await expect(page.getByText(/レッスン1|はじめての人はここから/)).toHaveCount(0)
 
@@ -23,7 +23,7 @@ test('トップには最初の課題か続きへのボタンが一つだけあ�
   await page.reload()
   await expect(hero.getByRole('link').first()).toHaveText('つづき：順番を入れ替える →')
   await hero.getByRole('link', { name: /課題を見る/ }).click()
-  await expect(page.getByText('第1章 コンピューターの仕組み', { exact: true })).toBeVisible()
+  await expect(page.getByText('ステージ1 猫に指示を伝える', { exact: true })).toBeVisible()
 })
 
 test('クリアの記録は、はじめてクリアした日が新しい順に並び、もう一度遊べる', async ({ page }) => {
@@ -47,6 +47,7 @@ test('クリアの記録は、はじめてクリアした日が新しい順に�
   await expect(history.first()).toContainText('はじめてクリアした日 2026/12/09')
   await page.getByRole('link', { name: '「1行書いてみる」をもう一度' }).click()
   await expect(page).toHaveURL(/\/ja\/lessons\/variables\/#practice$/)
+  await expect(page.locator('#practice')).toBeInViewport()
 })
 
 test('English history uses English dates and the same first-clear time', async ({ page }) => {

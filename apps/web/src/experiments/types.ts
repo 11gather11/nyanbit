@@ -1,4 +1,3 @@
-import type { Landmark } from '../lesson/activities'
 import type { AiAsk, Locale } from '../lesson/types'
 
 // Also the activity ids: saved progress is keyed by these, so they never change.
@@ -7,17 +6,12 @@ export const experimentSlugs = [
   'state',
   'save',
   'conditions',
+  'loop-count',
+  'loop-scope',
+  'loop-notify',
   'counterexample',
 ] as const
 export type ExperimentSlug = (typeof experimentSlugs)[number]
-
-export const experimentLandmarks: Readonly<Record<ExperimentSlug, Landmark>> = {
-  'input-output': 'hill',
-  state: 'hill',
-  save: 'hill',
-  conditions: 'forest',
-  counterexample: 'lighthouse',
-}
 
 export type Stage = { readonly title: string; readonly say: string }
 

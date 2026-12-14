@@ -1,5 +1,21 @@
 // Rendered in a <style> by the page, so the prerendered HTML carries it and nothing global changes.
 export const workshopCss = `
+.workshop .ws-example {
+  padding: 10px 12px;
+  border: 2px dashed var(--line);
+  border-radius: var(--radius);
+}
+.workshop .ws-example > summary {
+  cursor: pointer;
+  font-weight: 800;
+}
+.workshop .ws-example[open] > summary {
+  margin-bottom: 10px;
+}
+.workshop .ws-example .ws-stage {
+  padding-top: 0;
+  border-top: 0;
+}
 .workshop .ws-stage {
   display: grid;
   gap: 12px;
