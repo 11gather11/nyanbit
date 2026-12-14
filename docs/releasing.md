@@ -7,7 +7,7 @@ main に入った変更は、CI を通ったビルドそのものが本番 (http
 1. PR では `CI` ワークフローの `web` ジョブが検査、単体テスト、ビルド、E2E を実行する。Release PR も例外ではない。同じリポジトリのブランチからの PR には、検査済みの `dist` を Artifact `nyanbit-dist` として添付する。フォークからの PR には添付しない。
 2. main への push で同じ `web` ジョブが通ると、次の二つが並行して動く。
    - `deploy`: `web` が作った `dist` を Wrangler で本番に出し、スモークテストを実行する。
-   - `release`: `release.yml` を呼び、リリース用の GitHub App のトークンで Release Please を動かして Release PR を作成・更新し、`releases.json` に次の版の項目を書き込む。App のトークンで作った PR と push には、ふつうの PR と同じく `web` ジョブが走る。
+   - `release`: リリース用の GitHub App のトークンで Release Please を動かして Release PR を作成・更新し、`releases.json` に次の版の項目を書き込む。App のトークンで作った PR と push には、ふつうの PR と同じく `web` ジョブが走る。
 3. `web` が通った Release PR を squash マージすると、main の CI がもう一度走る。`release` がタグ `vX.Y.Z` と GitHub Release を作り、`deploy` が新しい `releases.json` を含むビルドを本番に出す。
 
 GitHub Release の作成イベントを待つワークフローはない。履歴は Release PR の中で `releases.json` に入るので、マージ後の通常のデプロイだけでサイトに載る。
@@ -91,7 +91,7 @@ Cloudflare ダッシュボードの Workers の Deployments からも戻せる�
 
 - すべてのアクションはコミット SHA で固定する。`actions/checkout` は認証情報を残さない（`persist-credentials: false`）。
 - `pull_request_target` と `workflow_run` は使わない。リリースは CI からの `workflow_call` でだけ呼ばれ、ジョブ側でも main への push であることを確かめる。
-- どちらのワークフローでも `GITHUB_TOKEN` は `contents: read` だけで、書き込みには使わない。`release` ジョブの書き込みはすべて GitHub App のトークンで行う。トークンは `actions/create-github-app-token` がジョブの中で発行し、このリポジトリだけに限り、`contents`、`issues`、`pull-requests` の write だけを持つ。ジョブが終わると取り消される。`issues: write` は、Release Please が `autorelease: pending` などのラベルを作り、付けるために要る。
+- すべてのジョブで `GITHUB_TOKEN` は `contents: read` だけで、書き込みには使わない。`release` ジョブの書き込みはすべて GitHub App のトークンで行う。トークンは `actions/create-github-app-token` がジョブの中で発行し、このリポジトリだけに限り、`contents`、`issues`、`pull-requests` の write だけを持つ。ジョブが終わると取り消される。`issues: write` は、Release Please が `autorelease: pending` などのラベルを作り、付けるために要る。
 - App の鍵は `release` 環境にだけ置く。この環境は main からしか使えないので、PR の実行には鍵が渡らない。鍵が読めないときに `GITHUB_TOKEN` で書き込む代替経路は持たない。その場合 `release` ジョブは失敗し、Release PR は作られない。
 
 リポジトリ側で次の設定が要る。
