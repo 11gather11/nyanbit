@@ -4,17 +4,17 @@ main に入った変更は、CI を通ったビルドそのものが本番 (http
 
 ## 流れ
 
-1. PR では `CI` ワークフローの `web` ジョブが検査、単体テスト、ビルド、E2E を実行する。同じリポジトリのブランチからの PR には、検査済みの `dist` を Artifact `nyanbit-dist` として添付する。フォークからの PR には添付しない。
+1. PR では `CI` ワークフローの `web` ジョブが検査、単体テスト、ビルド、E2E を実行する。Release PR も例外ではない。同じリポジトリのブランチからの PR には、検査済みの `dist` を Artifact `nyanbit-dist` として添付する。フォークからの PR には添付しない。
 2. main への push で同じ `web` ジョブが通ると、次の二つが並行して動く。
    - `deploy`: `web` が作った `dist` を Wrangler で本番に出し、スモークテストを実行する。
-   - `release`: `release.yml` を呼び、Release Please で Release PR を作成・更新し、`releases.json` に次の版の項目を書き込む。
-3. Release PR をマージすると、main の CI がもう一度走る。`release` がタグ `vX.Y.Z` と GitHub Release を作り、`deploy` が新しい `releases.json` を含むビルドを本番に出す。
+   - `release`: `release.yml` を呼び、リリース用の GitHub App のトークンで Release Please を動かして Release PR を作成・更新し、`releases.json` に次の版の項目を書き込む。App のトークンで作った PR と push には、ふつうの PR と同じく `web` ジョブが走る。
+3. `web` が通った Release PR を squash マージすると、main の CI がもう一度走る。`release` がタグ `vX.Y.Z` と GitHub Release を作り、`deploy` が新しい `releases.json` を含むビルドを本番に出す。
 
-GitHub Release の作成イベントには依存しない。`GITHUB_TOKEN` で作られたリリースはワークフローを起動しないためである。履歴は Release PR の中で `releases.json` に入るので、マージ後の通常のデプロイだけでサイトに載る。
+GitHub Release の作成イベントを待つワークフローはない。履歴は Release PR の中で `releases.json` に入るので、マージ後の通常のデプロイだけでサイトに載る。
 
 ## 版の決め方
 
-Conventional Commits のコミット（squash マージなら PR タイトル）から Release Please が決める。0.x の間は次のとおり。
+Conventional Commits のコミットから Release Please が決める。PR は squash マージし、PR タイトルがそのまま main のコミットの件名になるので、タイトルを `feat(web): …` のような Conventional Commits の形にする。Release PR のタイトル（`chore(main): release X.Y.Z`）は変えずにマージする。0.x の間は次のとおり。
 
 | コミット                               | 版                                                     |
 | -------------------------------------- | ------------------------------------------------------ |
@@ -83,24 +83,28 @@ Cloudflare ダッシュボードの Workers の Deployments からも戻せる�
 
 ## 権限
 
-| ジョブ                 | 権限                                                       | 秘密情報                                             |
-| ---------------------- | ---------------------------------------------------------- | ---------------------------------------------------- |
-| `web`（PR と main）    | `contents: read`                                           | なし                                                 |
-| `deploy`（main のみ）  | `contents: read`、`production` 環境                        | `CLOUDFLARE_API_TOKEN`、変数 `CLOUDFLARE_ACCOUNT_ID` |
-| `release`（main のみ） | `contents: write`、`issues: write`、`pull-requests: write` | `GITHUB_TOKEN` のみ                                  |
+| ジョブ                 | 権限                                | 秘密情報                                                |
+| ---------------------- | ----------------------------------- | ------------------------------------------------------- |
+| `web`（PR と main）    | `contents: read`                    | なし                                                    |
+| `deploy`（main のみ）  | `contents: read`、`production` 環境 | `CLOUDFLARE_API_TOKEN`、変数 `CLOUDFLARE_ACCOUNT_ID`    |
+| `release`（main のみ） | `contents: read`、`release` 環境    | `RELEASE_APP_PRIVATE_KEY`、変数 `RELEASE_APP_CLIENT_ID` |
 
 - すべてのアクションはコミット SHA で固定する。`actions/checkout` は認証情報を残さない（`persist-credentials: false`）。
 - `pull_request_target` と `workflow_run` は使わない。リリースは CI からの `workflow_call` でだけ呼ばれ、ジョブ側でも main への push であることを確かめる。
-- `release` ジョブの `issues: write` は、Release Please が `autorelease: pending` などのラベルを作り、付けるために要る。
+- どちらのワークフローでも `GITHUB_TOKEN` は `contents: read` だけで、書き込みには使わない。`release` ジョブの書き込みはすべて GitHub App のトークンで行う。トークンは `actions/create-github-app-token` がジョブの中で発行し、このリポジトリだけに限り、`contents`、`issues`、`pull-requests` の write だけを持つ。ジョブが終わると取り消される。`issues: write` は、Release Please が `autorelease: pending` などのラベルを作り、付けるために要る。
+- App の鍵は `release` 環境にだけ置く。この環境は main からしか使えないので、PR の実行には鍵が渡らない。鍵が読めないときに `GITHUB_TOKEN` で書き込む代替経路は持たない。その場合 `release` ジョブは失敗し、Release PR は作られない。
 
 リポジトリ側で次の設定が要る。
 
-- Settings → Actions → General で「Allow GitHub Actions to create and approve pull requests」を有効にする（Release PR の作成に必要）。
+- リリース用の GitHub App を作る。Repository permissions は Contents、Issues、Pull requests を Read and write にし（Metadata は自動で Read-only）、Webhook は無効でよい。このリポジトリにだけインストールする。
+- Settings → Environments で `release` 環境を作り、Deployment branches and tags を `main` だけに限る。変数 `RELEASE_APP_CLIENT_ID` に App の Client ID を、秘密情報 `RELEASE_APP_PRIVATE_KEY` に App の秘密鍵（PEM）を置く。Required reviewers は付けない。付けると main への push のたびに `release` ジョブが承認待ちになり、承認するまで Release PR が更新されない。
+- Settings → Actions → General の「Allow GitHub Actions to create and approve pull requests」は要らない。Release PR は App が作る。
+- main の branch protection（または ruleset）で、PR のマージに `web` チェックの成功を必須にし、マージ方法は squash だけを許す。Release PR にも `web` が自動で走るので、ほかの PR と同じ条件でマージできる。Release PR は同じリポジトリの App が作るので、フォークからの PR のような実行の承認は求められない。
 - Settings → Environments → `production` で、デプロイできるブランチを `main` に限り、秘密情報 `CLOUDFLARE_API_TOKEN` と変数 `CLOUDFLARE_ACCOUNT_ID` を置く。
 
 ## 制約
 
-- `GITHUB_TOKEN` で作られた Release PR と、スクリプトがそこに積むコミットは CI を起動しない。Release PR には検査結果が付かない。必須チェックを設定している場合は、人が PR を一度閉じて開き直すと CI が走る。マージ後の main では必ず CI が走り、通らなければデプロイしない。
+- Release PR の `web` は、App が Release PR のブランチに push するたびに走る。Release Please がブランチを作り直したあとにスクリプトが `releases.json` を積むので、一度の main への push で Release PR の CI が二回走ることがある。マージ前に確かめるのは最後のコミットの結果である。
 - `releases.json` の書き込みは、読んだ時点のブランチの内容を前提にする。その間に誰かが Release PR に push すると書き込みは失敗する。次の main への push で再び揃うほか、CI の該当ジョブを再実行してもよい。
 - 同期が失敗したまま Release PR がマージされても、タグと GitHub Release は作られる。その直後の検証手順が失敗するので気づける。その場合は main で `releases.json` に項目を足す。
 - Release Please の CHANGELOG の書式は `scripts/release-notes.test.ts` の例に合わせて読む。`googleapis/release-please-action` を更新するときは、このテストの例を新しい版の出力と見比べる。
