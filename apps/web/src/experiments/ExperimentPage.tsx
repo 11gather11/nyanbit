@@ -13,6 +13,9 @@ import { findExperiment, type ExperimentGuide } from './catalog'
 import { ConditionsPlay } from './ConditionsPlay'
 import { CounterexamplePlay } from './CounterexamplePlay'
 import { InputOutputPlay } from './InputOutputPlay'
+import { LoopCountPlay } from './LoopCountPlay'
+import { LoopNotifyPlay } from './LoopNotifyPlay'
+import { LoopScopePlay } from './LoopScopePlay'
 import { SavePlay } from './SavePlay'
 import type { LabProps } from './Shell'
 import { StatePlay } from './StatePlay'
@@ -72,6 +75,12 @@ function Lab({ guide, ...rest }: LabProps<ExperimentGuide>) {
       return <SavePlay guide={guide} {...rest} />
     case 'conditions':
       return <ConditionsPlay guide={guide} {...rest} />
+    case 'loop-count':
+      return <LoopCountPlay guide={guide} {...rest} />
+    case 'loop-scope':
+      return <LoopScopePlay guide={guide} {...rest} />
+    case 'loop-notify':
+      return <LoopNotifyPlay guide={guide} {...rest} />
     case 'counterexample':
       return <CounterexamplePlay guide={guide} {...rest} />
   }

@@ -31,6 +31,48 @@ export function workshopSections(guide: WorkshopGuide, answers = true): readonly
       fence: syntaxes[language].mdFence,
       code: code(language),
     }))
+  const optional = lesson.predict === 'optional'
+  const predict: Section = {
+    title: optional ? w.exampleTitle : w.predictTitle,
+    blocks: [
+      { kind: 'p', text: text.question },
+      ...perLanguage(w.sampleLabel, (language) => lesson.sample(language, locale)),
+      { kind: 'p', text: `${w.md.choices}:` },
+      { kind: 'list', ordered: false, items: text.choices.map((choice) => choice.label) },
+      ...(answers ? [{ kind: 'p', text: `${w.md.explain}: ${text.explain}` } as const] : []),
+    ],
+  }
+  const exercise: Section = {
+    title: optional ? w.taskTitle : w.exerciseTitle,
+    blocks: [
+      { kind: 'p', text: text.task },
+      { kind: 'p', text: `${w.md.checks}:` },
+      { kind: 'list', ordered: false, items: text.checks },
+      ...codeLanguages.flatMap((language): Block[] => {
+        const label = syntaxes[language].label
+        const harness = lesson.harness(language, locale)
+        return [
+          {
+            kind: 'code',
+            label: `${w.md.starter} (${label})`,
+            fence: syntaxes[language].mdFence,
+            code: lesson.starter(language, locale),
+          },
+          ...(harness
+            ? [
+                {
+                  kind: 'code',
+                  label: `${w.md.harness} (${label})`,
+                  fence: syntaxes[language].mdFence,
+                  code: harness,
+                } as const,
+              ]
+            : []),
+          { kind: 'p', text: text.calls[language] },
+        ]
+      }),
+    ],
+  }
   return [
     { title: md.goal, blocks: [{ kind: 'p', text: text.goal }] },
     { title: md.known, blocks: [{ kind: 'list', ordered: false, items: text.known }] },
@@ -39,50 +81,10 @@ export function workshopSections(guide: WorkshopGuide, answers = true): readonly
       title: md.steps,
       blocks: [
         { kind: 'p', text: text.intro },
-        { kind: 'list', ordered: true, items: w.steps },
+        ...(optional ? [] : [{ kind: 'list', ordered: true, items: w.steps } as const]),
       ],
     },
-    {
-      title: w.predictTitle,
-      blocks: [
-        { kind: 'p', text: text.question },
-        ...perLanguage(w.sampleLabel, (language) => lesson.sample(language, locale)),
-        { kind: 'p', text: `${w.md.choices}:` },
-        { kind: 'list', ordered: false, items: text.choices.map((choice) => choice.label) },
-        ...(answers ? [{ kind: 'p', text: `${w.md.explain}: ${text.explain}` } as const] : []),
-      ],
-    },
-    {
-      title: w.exerciseTitle,
-      blocks: [
-        { kind: 'p', text: text.task },
-        { kind: 'p', text: `${w.md.checks}:` },
-        { kind: 'list', ordered: false, items: text.checks },
-        ...codeLanguages.flatMap((language): Block[] => {
-          const label = syntaxes[language].label
-          const harness = lesson.harness(language, locale)
-          return [
-            {
-              kind: 'code',
-              label: `${w.md.starter} (${label})`,
-              fence: syntaxes[language].mdFence,
-              code: lesson.starter(language, locale),
-            },
-            ...(harness
-              ? [
-                  {
-                    kind: 'code',
-                    label: `${w.md.harness} (${label})`,
-                    fence: syntaxes[language].mdFence,
-                    code: harness,
-                  } as const,
-                ]
-              : []),
-            { kind: 'p', text: text.calls[language] },
-          ]
-        }),
-      ],
-    },
+    ...(optional ? [exercise, predict] : [predict, exercise]),
     {
       title: runner.limits.title,
       blocks: [{ kind: 'list', ordered: false, items: runner.limits.items }],

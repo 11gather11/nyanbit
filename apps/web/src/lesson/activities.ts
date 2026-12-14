@@ -1,4 +1,5 @@
 import { ui } from '../i18n'
+import { skills, type SkillId } from './skills'
 import type { Locale } from './types'
 
 export const landmarks = [
@@ -21,178 +22,248 @@ type LessonInfo = {
   readonly name: Text
   readonly code: 'none' | 'read' | 'write'
   readonly minutes: number
+  readonly skills: readonly SkillId[]
 }
-type Chapter = {
+type Unit = {
+  readonly id: string
   readonly icon: Landmark
   readonly title: Text
+  readonly enables: Text
   readonly lessons: readonly LessonInfo[]
 }
+type Course = {
+  readonly id: string
+  readonly title: Text
+  readonly goal: Text
+  readonly units: readonly Unit[]
+}
 
-const curriculum = [
-  {
-    icon: 'meadow',
-    title: { ja: 'コンピューターの仕組み', en: 'How computers work' },
-    lessons: [
-      {
-        id: 'first-steps',
-        name: { ja: '猫をなでる', en: 'Pet the cat' },
-        code: 'none',
-        minutes: 3,
+const lifeWithCat = {
+  id: 'life-with-cat',
+  title: { ja: '猫と暮らそう', en: 'Life with a cat' },
+  goal: { ja: '自分だけの猫育成ゲームを作る', en: 'Make your own cat-raising game' },
+  units: [
+    {
+      id: 'give-orders',
+      icon: 'meadow',
+      title: { ja: '猫に指示を伝える', en: 'Tell the cat what to do' },
+      enables: {
+        ja: 'ボタンを押したら何がどの順番で起きるか、自分で決められる',
+        en: 'Decide what happens, and in what order, when a button is pressed',
       },
-      {
-        id: 'sequence',
-        name: { ja: '順番を入れ替える', en: 'Swap the order' },
-        code: 'none',
-        minutes: 3,
-      },
-      {
-        id: 'input-output',
-        name: { ja: '猫への指示はどう伝わる？', en: 'How does a button reach the cat?' },
-        code: 'none',
-        minutes: 4,
-      },
-      {
-        id: 'state',
-        name: {
-          ja: '同じボタンで結果が変わるのはなぜ？',
-          en: 'Why can the same button give different results?',
+      lessons: [
+        {
+          id: 'first-steps',
+          name: { ja: '猫をなでる', en: 'Pet the cat' },
+          code: 'none',
+          minutes: 3,
+          skills: ['input-output'],
         },
-        code: 'none',
-        minutes: 4,
+        {
+          id: 'sequence',
+          name: { ja: '順番を入れ替える', en: 'Swap the order' },
+          code: 'none',
+          minutes: 3,
+          skills: ['order'],
+        },
+        {
+          id: 'input-output',
+          name: { ja: '猫への指示はどう伝わる？', en: 'How does a button reach the cat?' },
+          code: 'none',
+          minutes: 4,
+          skills: ['input-output'],
+        },
+      ],
+    },
+    {
+      id: 'remember',
+      icon: 'hill',
+      title: { ja: '猫のことを覚えておく', en: 'Remember things about the cat' },
+      enables: {
+        ja: '猫の名前やお腹の具合を覚えておき、あとで使える',
+        en: 'Keep the cat’s name and hunger in mind and use them later',
       },
-      {
-        id: 'save',
-        name: { ja: 'アプリを開き直したら？', en: 'What survives reopening the app?' },
-        code: 'none',
-        minutes: 4,
+      lessons: [
+        {
+          id: 'state',
+          name: {
+            ja: '同じボタンで結果が変わるのはなぜ？',
+            en: 'Why can the same button give different results?',
+          },
+          code: 'none',
+          minutes: 4,
+          skills: ['state'],
+        },
+        {
+          id: 'save',
+          name: { ja: 'アプリを開き直したら？', en: 'What survives reopening the app?' },
+          code: 'none',
+          minutes: 4,
+          skills: ['saving', 'state'],
+        },
+        {
+          id: 'variables',
+          name: { ja: '変数で名前を変える', en: 'Rename with a variable' },
+          code: 'read',
+          minutes: 5,
+          skills: ['variable', 'order'],
+        },
+        {
+          id: 'practice',
+          name: { ja: '1行書いてみる', en: 'Write one line' },
+          code: 'write',
+          minutes: 3,
+          skills: ['variable'],
+        },
+        {
+          id: 'playground',
+          name: { ja: '名前を2回呼ぶ', en: 'Call the name twice' },
+          code: 'write',
+          minutes: 5,
+          skills: ['variable', 'order', 'error'],
+        },
+      ],
+    },
+    {
+      id: 'react',
+      icon: 'trail',
+      title: { ja: '猫の様子で動きを変える', en: 'Respond to how the cat is doing' },
+      enables: {
+        ja: '「お腹が空いているときだけ食べる」のようなルールを作れる',
+        en: 'Write rules like “eat only when hungry”',
       },
-    ],
-  },
-  {
-    icon: 'forest',
-    title: { ja: 'データの種類', en: 'Data types' },
-    lessons: [
-      {
-        id: 'variables',
-        name: { ja: '変数で名前を変える', en: 'Rename with a variable' },
-        code: 'read',
-        minutes: 5,
+      lessons: [
+        {
+          id: 'data-types',
+          name: {
+            ja: '名前・年齢・お腹の状態を見比べる',
+            en: 'Compare a name, age and hunger flag',
+          },
+          code: 'write',
+          minutes: 5,
+          skills: ['data-type', 'variable'],
+        },
+        {
+          id: 'conditions',
+          name: { ja: 'お腹が空いたときだけご飯をあげる', en: 'Feed the cat only when hungry' },
+          code: 'read',
+          minutes: 5,
+          skills: ['condition', 'data-type'],
+        },
+      ],
+    },
+    {
+      id: 'repeat',
+      icon: 'sea',
+      title: { ja: '同じお世話をくり返す', en: 'Repeat the same care' },
+      enables: {
+        ja: 'なでる回数を決めたり、何日分も進めたりできる',
+        en: 'Set how many times to pet, or play through many days',
       },
-      {
-        id: 'practice',
-        name: { ja: '1行書いてみる', en: 'Write one line' },
-        code: 'write',
-        minutes: 3,
+      lessons: [
+        {
+          id: 'loop-count',
+          name: { ja: '回数を決めてなでる', en: 'Pet a set number of times' },
+          code: 'none',
+          minutes: 3,
+          skills: ['loop'],
+        },
+        {
+          id: 'loop-scope',
+          name: { ja: 'ごろごろは何回？', en: 'How many purrs?' },
+          code: 'read',
+          minutes: 4,
+          skills: ['loop', 'order'],
+        },
+        {
+          id: 'loops',
+          name: { ja: '猫を3回なでる', en: 'Pet the cat three times' },
+          code: 'write',
+          minutes: 5,
+          skills: ['loop'],
+        },
+        {
+          id: 'loop-notify',
+          name: { ja: '通知を1回にする', en: 'Send one notice, not three' },
+          code: 'read',
+          minutes: 4,
+          skills: ['loop', 'testing'],
+        },
+      ],
+    },
+    {
+      id: 'many-cats',
+      icon: 'town',
+      title: { ja: '何匹でもお世話する', en: 'Look after any number of cats' },
+      enables: {
+        ja: 'お世話の手順をまとめ、猫ごとの名前や性格を持てる',
+        en: 'Bundle care steps and give each cat its own name and personality',
       },
-      {
-        id: 'playground',
-        name: { ja: '名前を2回呼ぶ', en: 'Call the name twice' },
-        code: 'write',
-        minutes: 5,
+      lessons: [
+        {
+          id: 'functions',
+          name: {
+            ja: 'お世話の手順をひとまとめにする',
+            en: 'Combine care steps into one function',
+          },
+          code: 'write',
+          minutes: 6,
+          skills: ['function'],
+        },
+        {
+          id: 'arrays',
+          name: { ja: '複数の猫をお世話する', en: 'Look after several cats' },
+          code: 'write',
+          minutes: 6,
+          skills: ['array', 'loop'],
+        },
+        {
+          id: 'objects',
+          name: { ja: '猫ごとの名前や性格を管理する', en: 'Track each cat’s name and personality' },
+          code: 'write',
+          minutes: 6,
+          skills: ['object', 'array'],
+        },
+      ],
+    },
+    {
+      id: 'finish',
+      icon: 'village',
+      title: { ja: 'AIと確かめてゲームを仕上げる', en: 'Check with AI and finish the game' },
+      enables: {
+        ja: 'AIの提案を試してから採用し、自分で決めたルールのゲームを完成させる',
+        en: 'Test AI suggestions before using them, and finish a game with rules you chose',
       },
-      {
-        id: 'data-types',
-        name: { ja: '名前・年齢・お腹の状態を見比べる', en: 'Compare a name, age and hunger flag' },
-        code: 'write',
-        minutes: 5,
-      },
-    ],
-  },
-  {
-    icon: 'trail',
-    title: { ja: '条件分岐', en: 'Conditions' },
-    lessons: [
-      {
-        id: 'conditions',
-        name: { ja: 'お腹が空いたときだけご飯をあげる', en: 'Feed the cat only when hungry' },
-        code: 'read',
-        minutes: 5,
-      },
-    ],
-  },
-  {
-    icon: 'sea',
-    title: { ja: '繰り返し', en: 'Loops' },
-    lessons: [
-      {
-        id: 'loops',
-        name: { ja: '猫を3回なでる', en: 'Pet the cat three times' },
-        code: 'write',
-        minutes: 5,
-      },
-    ],
-  },
-  {
-    icon: 'workshop',
-    title: { ja: '関数', en: 'Functions' },
-    lessons: [
-      {
-        id: 'functions',
-        name: { ja: 'お世話の手順をひとまとめにする', en: 'Combine care steps into one function' },
-        code: 'write',
-        minutes: 6,
-      },
-    ],
-  },
-  {
-    icon: 'town',
-    title: { ja: '配列', en: 'Arrays' },
-    lessons: [
-      {
-        id: 'arrays',
-        name: { ja: '複数の猫をお世話する', en: 'Look after several cats' },
-        code: 'write',
-        minutes: 6,
-      },
-    ],
-  },
-  {
-    icon: 'hill',
-    title: { ja: 'オブジェクト', en: 'Objects' },
-    lessons: [
-      {
-        id: 'objects',
-        name: { ja: '猫ごとの名前や性格を管理する', en: 'Track each cat’s name and personality' },
-        code: 'write',
-        minutes: 6,
-      },
-    ],
-  },
-  {
-    icon: 'lighthouse',
-    title: { ja: 'デバッグ', en: 'Debugging' },
-    lessons: [
-      {
-        id: 'counterexample',
-        name: { ja: 'AIの提案がうまくいかない場面を探す', en: 'Find a case the AI missed' },
-        code: 'none',
-        minutes: 5,
-      },
-      {
-        id: 'debugging',
-        name: { ja: 'AIが書いた間違ったコードを直す', en: 'Fix a bug in AI-generated code' },
-        code: 'write',
-        minutes: 8,
-      },
-    ],
-  },
-  {
-    icon: 'village',
-    title: { ja: '卒業制作①', en: 'Final project 1' },
-    lessons: [
-      {
-        id: 'cat-game',
-        name: { ja: '自分だけの猫育成ゲームを作る', en: 'Build your own cat care game' },
-        code: 'read',
-        minutes: 15,
-      },
-    ],
-  },
-] as const satisfies readonly Chapter[]
+      lessons: [
+        {
+          id: 'counterexample',
+          name: { ja: 'AIの提案がうまくいかない場面を探す', en: 'Find a case the AI missed' },
+          code: 'none',
+          minutes: 5,
+          skills: ['testing'],
+        },
+        {
+          id: 'debugging',
+          name: { ja: 'AIが書いた間違ったコードを直す', en: 'Fix a bug in AI-generated code' },
+          code: 'write',
+          minutes: 8,
+          skills: ['debugging', 'testing', 'error'],
+        },
+        {
+          id: 'cat-game',
+          name: { ja: '自分だけの猫育成ゲームを作る', en: 'Build your own cat care game' },
+          code: 'read',
+          minutes: 15,
+          skills: ['condition', 'state', 'testing'],
+        },
+      ],
+    },
+  ],
+} as const satisfies Course
 
-type Entry = (typeof curriculum)[number]['lessons'][number]
+type Entry = (typeof lifeWithCat)['units'][number]['lessons'][number]
 export type ActivityId = Entry['id']
-export type Activity = LessonInfo & {
+export type Activity = Omit<LessonInfo, 'id'> & {
   readonly id: ActivityId
   readonly slug: Exclude<ActivityId, 'practice'>
   readonly anchor?: 'practice'
@@ -204,13 +275,14 @@ function activity(entry: Entry): Activity {
     : { ...entry, slug: entry.id }
 }
 
-export const courses = curriculum.map(({ icon, title, lessons }, i) => ({
+export const units = lifeWithCat.units.map(({ lessons, ...unit }, i) => ({
+  ...unit,
   number: i + 1,
-  icon,
-  title,
   lessons: lessons.map(activity),
 }))
-export const activities = courses.flatMap((course) => course.lessons)
+export type CourseUnit = (typeof units)[number]
+export const course = { ...lifeWithCat, units }
+export const activities = units.flatMap((unit) => unit.lessons)
 export const activityIds = activities.map((entry) => entry.id)
 
 export function findActivity(id: ActivityId): Activity {
@@ -219,16 +291,28 @@ export function findActivity(id: ActivityId): Activity {
   return found
 }
 
-export function chapterOf(id: ActivityId): (typeof courses)[number] {
-  const found = courses.find((course) => course.lessons.some((lesson) => lesson.id === id))
-  if (!found) throw new Error(`No chapter for ${id}`)
+export const finalProject = findActivity('cat-game')
+
+export function unitOf(id: ActivityId): CourseUnit {
+  const found = units.find((unit) => unit.lessons.some((lesson) => lesson.id === id))
+  if (!found) throw new Error(`No unit for ${id}`)
   return found
 }
 
-export function chapterLabel(locale: Locale, id: ActivityId): string {
-  const { number, title } = chapterOf(id)
-  return ui[locale].chapter(number, title[locale])
+export function unitLabel(locale: Locale, id: ActivityId): string {
+  const { number, title } = unitOf(id)
+  return ui[locale].unit(number, title[locale])
 }
+
+export const skillIndex = (Object.keys(skills) as SkillId[])
+  .map((id) => ({
+    id,
+    name: skills[id],
+    lessons: activities.filter((activity) => activity.skills.includes(id)),
+    first: activities.findIndex((activity) => activity.skills.includes(id)),
+  }))
+  .filter((skill) => skill.first >= 0)
+  .sort((a, b) => a.first - b.first)
 
 export function following(id: ActivityId): Activity | undefined {
   return activities[activities.findIndex((activity) => activity.id === id) + 1]

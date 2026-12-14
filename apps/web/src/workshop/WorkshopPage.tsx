@@ -123,7 +123,9 @@ export function WorkshopPage({ guide }: { readonly guide: WorkshopGuide }) {
 
   const cleared = clear !== undefined || saved.cleared[guide.slug] !== undefined
   const allPassed = view.judged?.all === true && !view.stale
-  const stage = state.last ? w.exerciseTitle : w.predictTitle
+  const optional = lesson.predict === 'optional'
+  const exerciseTitle = optional ? w.taskTitle : w.exerciseTitle
+  const stage = state.last || optional ? exerciseTitle : w.predictTitle
   const context: AiContext = {
     locale,
     activity: guide.slug,
@@ -144,6 +146,17 @@ export function WorkshopPage({ guide }: { readonly guide: WorkshopGuide }) {
     },
     material: (answers) => workshopMarkdown(guide, answers),
   }
+
+  const predict = (
+    <Predict
+      guide={guide}
+      title={optional ? w.exampleTitle : w.predictTitle}
+      state={state}
+      dispatch={dispatch}
+      run={() => run('predict')}
+      stop={() => runner.stop()}
+    />
+  )
 
   return (
     <div className="first-page play-page workshop">
@@ -179,18 +192,20 @@ export function WorkshopPage({ guide }: { readonly guide: WorkshopGuide }) {
           <CatNick locale={guide.locale} />
           <h1 className="first-title">{guide.title}</h1>
           <p>{text.intro}</p>
-          <ol className="first-checklist">
-            {w.steps.map((step, i) => (
-              <li
-                key={step}
-                className={
-                  (i === 0 ? state.predicted : i === 1 ? cleared : false) ? 'done' : undefined
-                }
-              >
-                {step}
-              </li>
-            ))}
-          </ol>
+          {!optional && (
+            <ol className="first-checklist">
+              {w.steps.map((step, i) => (
+                <li
+                  key={step}
+                  className={
+                    (i === 0 ? state.predicted : i === 1 ? cleared : false) ? 'done' : undefined
+                  }
+                >
+                  {step}
+                </li>
+              ))}
+            </ol>
+          )}
         </div>
 
         <section className="play-area" aria-label={guide.title}>
@@ -213,16 +228,9 @@ export function WorkshopPage({ guide }: { readonly guide: WorkshopGuide }) {
             ))}
           </fieldset>
 
-          <Predict
-            guide={guide}
-            state={state}
-            dispatch={dispatch}
-            run={() => run('predict')}
-            stop={() => runner.stop()}
-          />
-
+          {!optional && predict}
           <section className="ws-stage" aria-labelledby="ws-exercise-title">
-            <h2 id="ws-exercise-title">{w.exerciseTitle}</h2>
+            <h2 id="ws-exercise-title">{exerciseTitle}</h2>
             <p className="ws-task">{text.task}</p>
             <div className="play-grid">
               <form
@@ -295,6 +303,12 @@ export function WorkshopPage({ guide }: { readonly guide: WorkshopGuide }) {
               </div>
             </div>
           </section>
+          {optional && (
+            <details className="ws-example">
+              <summary>{w.exampleSummary}</summary>
+              {predict}
+            </details>
+          )}
 
           <details className="play-limits">
             <summary>{runText.limits.title}</summary>
@@ -320,12 +334,14 @@ export function WorkshopPage({ guide }: { readonly guide: WorkshopGuide }) {
 
 function Predict({
   guide,
+  title,
   state,
   dispatch,
   run,
   stop,
 }: {
   readonly guide: WorkshopGuide
+  readonly title: string
   readonly state: WorkshopState
   readonly dispatch: (action: WorkshopAction) => void
   readonly run: () => void
@@ -340,7 +356,7 @@ function Predict({
   const tag = outcome?.kind === 'none' || !outcome ? undefined : outcome.actual.label
   return (
     <section className="ws-stage" aria-labelledby="ws-predict-title">
-      <h2 id="ws-predict-title">{w.predictTitle}</h2>
+      <h2 id="ws-predict-title">{title}</h2>
       <div className="play-grid">
         <div className="play-editor">
           <p className="ws-listing-label" id="ws-sample-label">

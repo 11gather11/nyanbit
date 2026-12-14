@@ -53,7 +53,7 @@ export const firstStepsJa: FirstSteps = {
     body: '名札をつけてから写真をとる？ それとも逆？ 手順を並べ替えて、順番で結果が変わるかを確かめるよ。コードはまだ書かなくて大丈夫。',
     label: '「順番を入れ替える」へ進む',
   },
-  shortcut: { lead: 'コードを読んでみたい人は', label: '第2章「変数で名前を変える」へ進む' },
+  shortcut: { lead: 'コードを読んでみたい人は', label: '「変数で名前を変える」へ進む' },
   ai: {
     label: 'わからないところを聞く',
     request:

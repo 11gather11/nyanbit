@@ -6,6 +6,7 @@ import { CatNick } from '../components/Companion'
 import { Landmark } from '../components/Landmark'
 import { Rich } from '../components/Rich'
 import { ui } from '../i18n'
+import { unitOf } from '../lesson/activities'
 import type { AiContext } from '../lesson/ai'
 import { lessonMarkdownPath, lessonPath } from '../lesson/catalog'
 import { markCleared } from '../lesson/saved'
@@ -13,7 +14,7 @@ import type { Locale } from '../lesson/types'
 import type { Cue } from '../settings'
 import type { ExperimentGuide } from './catalog'
 import { experimentDoc, experimentMarkdown } from './doc'
-import { experimentLandmarks, type Block, type Status } from './types'
+import type { Block, Status } from './types'
 
 export type LabProps<G extends ExperimentGuide> = {
   readonly guide: G
@@ -69,7 +70,7 @@ export function Shell({
       <main className="first xp">
         <div className="first-intro">
           <p className="eyebrow xp-eyebrow">
-            <Landmark id={experimentLandmarks[guide.slug]} />
+            <Landmark id={unitOf(guide.slug).icon} />
             {guide.title}
           </p>
           <CatNick locale={guide.locale} />

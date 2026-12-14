@@ -5,6 +5,12 @@ import type { CounterexampleGuide } from './counterexample'
 import { counterexampleEn, counterexampleJa } from './counterexample.text'
 import type { InputOutputGuide } from './inputOutput'
 import { inputOutputEn, inputOutputJa } from './inputOutput.text'
+import type { LoopCountGuide } from './loopCount'
+import { loopCountEn, loopCountJa } from './loopCount.text'
+import type { LoopNotifyGuide } from './loopNotify'
+import { loopNotifyEn, loopNotifyJa } from './loopNotify.text'
+import type { LoopScopeGuide } from './loopScope'
+import { loopScopeEn, loopScopeJa } from './loopScope.text'
 import type { SaveGuide } from './save'
 import { saveEn, saveJa } from './save.text'
 import type { StateGuide } from './stateLab'
@@ -16,6 +22,9 @@ export type ExperimentGuide =
   | StateGuide
   | SaveGuide
   | ConditionsGuide
+  | LoopCountGuide
+  | LoopScopeGuide
+  | LoopNotifyGuide
   | CounterexampleGuide
 
 export const experiments: readonly ExperimentGuide[] = [
@@ -27,6 +36,12 @@ export const experiments: readonly ExperimentGuide[] = [
   saveEn,
   conditionsJa,
   conditionsEn,
+  loopCountJa,
+  loopCountEn,
+  loopScopeJa,
+  loopScopeEn,
+  loopNotifyJa,
+  loopNotifyEn,
   counterexampleJa,
   counterexampleEn,
 ]

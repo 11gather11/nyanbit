@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 
-import { NavigateContext } from './components/Link'
+import { NavigateContext, revealHash } from './components/Link'
 import { SiteFooter } from './components/SiteFooter'
 import { ExperimentPage } from './experiments'
 import { GraduationPage } from './graduation'
@@ -30,9 +30,7 @@ function soundtrack(route: Route): MusicArea | undefined {
     case 'sequence':
       return 'trail'
     case 'experiment':
-      return route.guide.slug === 'conditions' || route.guide.slug === 'counterexample'
-        ? 'forest'
-        : 'trail'
+      return ['input-output', 'state', 'save'].includes(route.guide.slug) ? 'trail' : 'forest'
     default:
       return 'forest'
   }
@@ -50,8 +48,14 @@ export function App({ initialPath }: { readonly initialPath: string }) {
   useEffect(() => {
     const onPop = () => setPath(location.pathname)
     addEventListener('popstate', onPop)
-    return () => removeEventListener('popstate', onPop)
+    addEventListener('hashchange', revealHash)
+    return () => {
+      removeEventListener('popstate', onPop)
+      removeEventListener('hashchange', revealHash)
+    }
   }, [])
+
+  useEffect(revealHash, [path])
 
   const navigate = useCallback((to: string) => {
     history.pushState(null, '', to)

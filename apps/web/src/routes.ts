@@ -1,7 +1,7 @@
 import { experiments } from './experiments/catalog'
 import { graduations } from './graduation/catalog'
 import { ui } from './i18n'
-import { activities, courses, mapPath } from './lesson/activities'
+import { activities, course, mapPath, units } from './lesson/activities'
 import {
   findFirstSteps,
   findLesson,
@@ -98,8 +98,8 @@ export function routeHead(route: Route): Head {
       }
     case 'map':
       return {
-        title: `${ui[route.locale].map.title} | Nyanbit`,
-        description: ui[route.locale].map.lead(courses.length, activities.length),
+        title: `${course.title[route.locale]} | Nyanbit`,
+        description: `${ui[route.locale].map.goal(course.goal[route.locale])} ${ui[route.locale].map.lead(units.length, activities.length)}`,
         lang: route.locale,
       }
     case 'changelog':

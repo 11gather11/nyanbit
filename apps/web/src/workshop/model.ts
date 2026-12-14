@@ -57,6 +57,7 @@ export type WorkshopLesson<H extends string = string> = {
   // Lines the page appends to call the learner's code with each case. Empty when there is none.
   readonly harness: (language: CodeLanguage, locale: Locale) => string
   readonly judge: (result: RunResult, where: Where) => Judged<H>
+  readonly predict?: 'step' | 'optional'
 }
 
 export const lines = (text: string): readonly string[] => {

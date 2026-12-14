@@ -41,6 +41,7 @@ export const loops: WorkshopLesson<Hint> = {
   sample,
   starter,
   harness: () => '',
+  predict: 'optional',
   judge(result, { locale }) {
     const { pet, purr } = words[locale]
     const out = lines(printed(result.output))
@@ -69,10 +70,13 @@ export const loops: WorkshopLesson<Hint> = {
       summary:
         '同じ行を何回も書かずに、くり返し（for）で猫を3回なでる5分のレッスン。本物のコードを JavaScript・TypeScript・Python で動かして確かめる。',
       goal: 'くり返す行と、くり返しのあとに1回だけ動く行を見分けて書ける',
-      known: ['変数に値を入れること', '文字と数のちがい', 'プログラムは上の行から順に動くこと'],
+      known: [
+        '回数を決めてまとめてたのむことを「くり返し」ということ',
+        'くり返しの中の行は1周ごとに、あとの行は1回だけ動くこと',
+        '変数に値を入れること',
+      ],
       unknown: ['関数を自分で作ること', '配列', 'オブジェクト'],
-      intro:
-        '猫は3回なでると、ごろごろ言うよ。同じ行を3回書くかわりに、「3回くり返して」とコンピューターにたのんでみよう。',
+      intro: '「3回なでて、そのあと1回ごろごろ」を、本物のコードで書こう。',
       question: 'この見本を動かすと、出力は全部で何行になるかな？',
       choices: [
         { id: 'two', label: '2行', expect: { kind: 'lines', count: 2 } },
@@ -133,13 +137,12 @@ export const loops: WorkshopLesson<Hint> = {
         'A 5-minute lesson: pet the cat three times with a loop (for) instead of writing the same line again. Run real code in JavaScript, TypeScript or Python.',
       goal: 'Tell which lines repeat and which run once after the loop, and write them',
       known: [
+        'Asking for the same action a set number of times is called a loop',
+        'A line inside a loop runs every round; a line after it runs once',
         'Putting a value into a variable',
-        'Text versus numbers',
-        'A program runs from the top down',
       ],
       unknown: ['Writing your own functions', 'Arrays', 'Objects'],
-      intro:
-        'Pet the cat three times and it purrs. Instead of writing the same line three times, ask the computer to repeat it.',
+      intro: 'Write “pet three times, then purr once” as real code.',
       question: 'How many lines does this sample print in all?',
       choices: [
         { id: 'two', label: '2 lines', expect: { kind: 'lines', count: 2 } },

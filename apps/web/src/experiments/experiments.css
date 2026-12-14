@@ -776,12 +776,258 @@ html:not(.js) .xp-checks {
   }
 }
 
+.xp-count-scene {
+  position: relative;
+  min-height: 140px;
+  padding: 18px max(22%, calc(50% - 110px)) 4px;
+}
+
+.xp-purr {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+}
+
+.xp-count {
+  margin: 0;
+  font-weight: 800;
+}
+
+.xp-count strong {
+  font-size: 1.3rem;
+}
+
+.xp-count-result {
+  display: grid;
+  gap: 6px;
+}
+
+.xp-tally {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  padding: 8px;
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+}
+
+.xp-tally span {
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--ink-soft);
+  border-radius: 50%;
+}
+
+.xp-tally span.on {
+  border-color: var(--accent);
+  background: var(--accent);
+  animation: xp-appear 0.25s var(--delay, 0ms) backwards;
+}
+
+.xp-loop-picture {
+  display: grid;
+  gap: 10px;
+}
+
+.xp-repeat {
+  display: grid;
+  gap: 8px;
+}
+
+.xp-repeat section {
+  padding: 8px 10px;
+  border: 3px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.xp-repeat .xp-repeat-loop {
+  border-color: var(--sky);
+  background: color-mix(in srgb, var(--sky) 18%, transparent);
+}
+
+.xp-repeat-head {
+  margin: 0 0 6px;
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+.xp-repeat ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-height: 2.2em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.xp-repeat li,
+.xp-trace-events span {
+  padding: 2px 10px;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  font-weight: 700;
+}
+
+.xp-repeat li.moving,
+.xp-trace-events span.marked {
+  border-color: var(--rose);
+  background: var(--rose-soft);
+}
+
+.xp-loop-code {
+  margin: 0;
+}
+
+.xp-loop-code .code-line.in-loop {
+  border-left-color: var(--sky);
+  background: color-mix(in srgb, var(--sky) 22%, transparent);
+}
+
+.xp-loop-code .code-line.moving .code-gutter::after {
+  content: '◆';
+  color: var(--rose);
+}
+
+.xp-language legend {
+  font-size: 0.85rem;
+}
+
+.xp-trace {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.xp-trace li {
+  display: grid;
+  grid-template-columns: 6.5em minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+}
+
+.xp-trace li.round .xp-trace-round {
+  color: var(--ink-soft);
+}
+
+.xp-trace-round {
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+.xp-trace-events {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.xp-trace-events span {
+  animation: xp-appear 0.25s var(--delay, 0ms) backwards;
+}
+
+.xp-compare ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.xp-compare li {
+  display: grid;
+  gap: 2px;
+  padding: 8px 12px;
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.xp-compare li.empty span {
+  color: var(--ink-soft);
+}
+
+.xp-photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.xp-photos li {
+  position: relative;
+}
+
+.xp-photos li.done::after {
+  content: '✓';
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--green-ink);
+  color: var(--bg);
+  font-weight: 900;
+  font-size: 0.8rem;
+}
+
+.xp-phone {
+  padding: 10px 12px;
+  border: 3px solid var(--ink);
+  border-radius: 18px;
+  background: var(--surface-deep);
+}
+
+.xp-phone ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.xp-phone li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: var(--radius);
+  background: var(--bg);
+  font-weight: 700;
+  animation: xp-appear 0.3s var(--delay, 0ms) backwards;
+}
+
+.xp-phone .xp-icon {
+  width: 28px;
+  height: 28px;
+}
+
+@keyframes xp-appear {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+@container (min-width: 560px) {
+  .xp-compare ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 /* Motion is decoration only: every state also reads as text and as a still picture. */
 @media (prefers-reduced-motion: reduce) {
   .xp-window,
   .xp-out.on,
   .xp-bubble,
-  .xp-device-view .xp-icon {
+  .xp-device-view .xp-icon,
+  .xp-tally span.on,
+  .xp-trace-events span,
+  .xp-phone li {
     animation: none;
   }
 }
