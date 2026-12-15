@@ -165,7 +165,7 @@ export function SequencePage({ guide }: { readonly guide: SequenceGuide }) {
       </section>
 
       <SequenceText guide={guide} />
-      <AiSheet control={ai} context={context} asks={[...guide.asks, guide.project]} id="seq-ai" />
+      <AiSheet control={ai} context={context} asks={[...guide.asks, guide.project]} />
     </div>
   )
 }

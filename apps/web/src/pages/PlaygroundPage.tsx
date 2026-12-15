@@ -299,7 +299,7 @@ export function PlaygroundPage({ guide }: { readonly guide: PlaygroundGuide }) {
       </main>
 
       <PlaygroundText guide={guide} />
-      <AiSheet control={ai} context={context} asks={guide.asks} id="play-ai" />
+      <AiSheet control={ai} context={context} asks={guide.asks} />
     </div>
   )
 }

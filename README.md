@@ -2,13 +2,34 @@
 
 [![CI](https://github.com/11gather11/nyanbit/actions/workflows/ci.yml/badge.svg)](https://github.com/11gather11/nyanbit/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/11gather11/nyanbit)](https://github.com/11gather11/nyanbit/releases/latest)
 
-[Start learning](https://nyanbit.11gather11.workers.dev/en/map/) · [Changelog and contributors](https://nyanbit.11gather11.workers.dev/en/changelog/) · [日本語](README.ja.md) · [Learning goals (Japanese)](CONCEPT.md) · [Curriculum (Japanese)](CURRICULUM.md) · [Contributing a lesson (Japanese)](CONTRIBUTING.md)
+[Start with the cats](https://nyanbit.11gather11.workers.dev/en/) · [Open the course](https://nyanbit.11gather11.workers.dev/en/map/) · [Changelog and contributors](https://nyanbit.11gather11.workers.dev/en/changelog/) · [日本語](README.ja.md) · [Learning goals (Japanese)](CONCEPT.md) · [Curriculum (Japanese)](CURRICULUM.md) · [Contributing a lesson (Japanese)](CONTRIBUTING.md)
 
-Pet the cat, choose a different reaction, then pet it again. When you're ready for code, step through a name change and watch the cat's tag.
+Play with Mochi. Now only Kinako is waiting. Which notebook remembers who played? Try “Show all cats” to find out.
 
 Nyanbit is a free introduction to software development in Japanese and English. Learners can copy the lesson and a question into an AI tool of their choice. No account or API key is required.
 
-Already built an app with AI? Open the English lesson at `/en/lessons/variables/#project` to explore why a profile and an older post might show different names.
+Already built an app with AI? Choose “Investigate a vanishing checkmark” on the home page. Two lists look identical. What can you do to tell what happened?
+
+## Your first app
+
+Start at `/en/` (Japanese at `/` or `/ja/`). Choose “Make my checklist” at `/en/notebook/`. Give the list a purpose, change its labels with a line like `stamp = "Packed"` and decide whether to hide checked items. “Try a copy” lets you test a suggestion without changing your real checkmarks.
+
+“Save here” keeps one list in this browser, shared between both languages. Choose “Open my saved list” on the home page to return. Anyone using the same browser profile can see it. Clearing site data erases it.
+
+“Save to file” makes an HTML file with all your items and marks. Open it in a browser to use it offline. Checks you make there last only while the file is open. To keep editing, choose “Open a file” in Nyanbit and save again. This project is separate from course progress.
+
+## The neighborhood app studio
+
+“I ticked both days. Where did Sunday go?” In the studio (`/en/studio/`), investigate problems the cats bring you and make something useful for your own neighborhood. Pick any starting point.
+
+- **Experiment.** Start at `/en/studio/stamp/`. Print a label, change what a list shows, tell identical books apart, move a bell outside a loop and find out what survives a reload.
+- **Test an AI suggestion.** At `/en/studio/ready/`, look for a case that separates two proposals. Try the one you choose on your own checklist.
+- **Learn a new tool.** Investigate search and a festival form. Open the short manual and try different inputs at `/en/studio/form/`.
+- **Make something.** At `/en/studio/make/`, build a choice card for shopping, schedules or a question of your own. At `/en/studio/deliver/`, try new wording and compare both versions with the same choices. Decide which one to keep.
+
+Each of the ten stations includes a paper activity and another problem you can explore with JavaScript. Change the input or edit either program. The 20 cat activities offer more practice along the way.
+
+The browser remembers which stations you tried. Download your card as an HTML file to use offline on a shared screen. It doesn’t send or collect replies. The worksheet at `/en/studio/#my-task` lets you record your own experiment in a text file. Download both before reloading the page, which clears your work.
 
 ## Run locally
 
@@ -19,7 +40,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open the local URL printed by Vite and visit the Life with a cat course at `/en/map/` or `/ja/map/`. Go from the top, or find a lesson by an app problem (`/en/map/#troubles`) or by skill (`/en/map/#skills`). This browser remembers completed activities and your place in the variables lesson. Progress does not sync across devices.
+Open the local URL printed by Vite and choose “English” to play with the cats. The Life with a cat course is at `/en/map/` or `/ja/map/`. Go from the top, or find a lesson by an app problem (`/en/map/#troubles`) or by skill (`/en/map/#skills`). This browser remembers completed activities and your place in the variables lesson. Progress does not sync across devices.
 
 | Activity                                  | English path                      |
 | ----------------------------------------- | --------------------------------- |

@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState, type MouseEvent, type RefObject } from 'react'
+import { useCallback, useId, useRef, useState, type MouseEvent, type RefObject } from 'react'
 
 import { ui } from '../i18n'
 import { aiPrompt, helpAsks, type AiContext, type HelpAsk } from '../lesson/ai'
@@ -30,14 +30,13 @@ export function AiSheet({
   control,
   context,
   asks,
-  id,
 }: {
   readonly control: AiSheetControl
   readonly context: AiContext
   // Requests that only make sense for this activity, after the shared ones.
   readonly asks: readonly HelpAsk[]
-  readonly id: string
 }) {
+  const id = useId()
   const t = ui[context.locale]
   const all = [...helpAsks(context.locale), ...asks]
   const ask = all.find((candidate) => candidate.id === control.askId) ?? all[0]

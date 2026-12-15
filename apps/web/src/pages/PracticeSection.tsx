@@ -209,7 +209,7 @@ export function PracticeSection({
           </table>
         </div>
       </details>
-      <AiSheet control={ai} context={context} asks={[]} id="practice-ai" />
+      <AiSheet control={ai} context={context} asks={[]} />
     </section>
   )
 }

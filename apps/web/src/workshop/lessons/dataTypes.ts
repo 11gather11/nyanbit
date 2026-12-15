@@ -1,12 +1,37 @@
 import { printed } from '../../lesson/playground'
 import type { CodeLanguage } from '../../lesson/practice'
 import type { Locale } from '../../lesson/types'
-import { errorOf, lines, say, type WorkshopLesson } from '../model'
+import { errorOf, harnessLines, lines, say, segments, type WorkshopLesson } from '../model'
 
 const words = {
-  ja: { name: 'もち', next: '"来年は", age + 1, "さい"', nextLine: '来年は 4 さい' },
-  en: { name: 'Mochi', next: '"Next year:", age + 1', nextLine: 'Next year: 4' },
+  ja: {
+    name: 'もち',
+    next: '"来年は", age + 1, "さい"',
+    nextLine: '来年は 4 さい',
+    probe: '変数の中身も、文字・数・真偽値になっている',
+  },
+  en: {
+    name: 'Mochi',
+    next: '"Next year:", age + 1',
+    nextLine: 'Next year: 4',
+    probe: 'The variables really hold text, a number and true / false',
+  },
 } as const
+
+const inspect: Readonly<Record<CodeLanguage, { readonly call: string; readonly want: string }>> = {
+  js: {
+    call: 'console.log(typeof catName, typeof age, age, typeof hungry);',
+    want: 'string number 3 boolean',
+  },
+  ts: {
+    call: 'console.log(typeof catName, typeof age, age, typeof hungry);',
+    want: 'string number 3 boolean',
+  },
+  python: {
+    call: 'print(type(cat_name).__name__, type(age).__name__, age, type(hungry).__name__)',
+    want: 'str int 3 bool',
+  },
+}
 
 const typeNames: Readonly<Record<CodeLanguage, readonly string[]>> = {
   js: ['string', 'number', 'boolean'],
@@ -51,7 +76,7 @@ function starter(language: CodeLanguage, locale: Locale): string {
   }
 }
 
-type Hint = 'name' | 'age' | 'hungry' | 'jsBool' | 'pyBool' | 'next'
+type Hint = 'name' | 'age' | 'hungry' | 'jsBool' | 'pyBool' | 'next' | 'typed'
 
 export const dataTypes: WorkshopLesson<Hint> = {
   slug: 'data-types',
@@ -66,7 +91,7 @@ export const dataTypes: WorkshopLesson<Hint> = {
       next === words[locale].nextLine,
     ]
     const error = errorOf(result)
-    if (error?.kind === 'name' && /\btrue\b/i.test(error.message))
+    if (error?.kind === 'name' && /\b(?:true|false)\b/i.test(error.message))
       return { passed, hint: language === 'python' ? 'pyBool' : 'jsBool' }
     const order: readonly Hint[] = ['name', 'age', 'hungry', 'next']
     const first = passed.findIndex((ok) => !ok)
@@ -74,6 +99,18 @@ export const dataTypes: WorkshopLesson<Hint> = {
     if (error?.kind === 'type') return { passed, hint: 'age' }
     return { passed, hint: first < 0 ? undefined : order[first] }
   },
+  probes: (locale) => [
+    {
+      label: words[locale].probe,
+      source: (draft, language) =>
+        `${draft}\n${harnessLines(language, [{ label: words[locale].probe, call: inspect[language].call }])}`,
+      judge(result, language) {
+        const [found] = segments(printed(result.output), 1).cases
+        const passed = result.status === 'ok' && found?.join('\n') === inspect[language].want
+        return { passed, hint: passed ? undefined : 'typed' }
+      },
+    },
+  ],
   text: {
     ja: {
       title: '名前・年齢・お腹の状態を見比べる',
@@ -94,8 +131,12 @@ export const dataTypes: WorkshopLesson<Hint> = {
         { id: 'joined', label: '31', expect: { kind: 'line', at: 0, text: '31' } },
         { id: 'error', label: 'エラーで止まる', expect: { kind: 'error' } },
       ],
-      explain:
-        '引用符で囲んだ "3" は数ではなく文字（文字列）。JavaScript と TypeScript は文字の後ろに 1 をつなげて 31 にする。Python は文字と数を足せずにエラーで止まる。言語を切りかえて、両方を見比べてみよう。',
+      explain: {
+        js: '引用符で囲んだ "3" は数ではなく文字（文字列）。JavaScript は文字の後ろに 1 をつなげて 31 にする。ほかの言語ではどうなるか、切りかえて予想してみよう。',
+        ts: '引用符で囲んだ "3" は数ではなく文字（文字列）。TypeScript は文字の後ろに 1 をつなげて 31 にする。ほかの言語ではどうなるか、切りかえて予想してみよう。',
+        python:
+          '引用符で囲んだ "3" は数ではなく文字（文字列）。Python は文字と数を足せないので、TypeError で止まる。ほかの言語ではどうなるか、切りかえて予想してみよう。',
+      },
       task: '下のプロフィールを直して、種類の行が「文字・数・真偽値」の順になり、来年の年齢が 4 になるようにしよう。',
       checks: [
         '名前は文字（文字列）',
@@ -116,6 +157,10 @@ export const dataTypes: WorkshopLesson<Hint> = {
         jsBool: ['JavaScript と TypeScript の真偽値は、小文字で true / false と書くよ。'],
         pyBool: ['Python の真偽値は、大文字で始めて True / False と書くよ。'],
         next: ['種類はそろったね。来年の年齢を出す行が、見本と同じ形になっているか見てみよう。'],
+        typed: [
+          '表示は合っているけれど、変数の中身がまだちがうよ。',
+          '種類の名前や答えを直接書かず、変数に入れる値そのものを直そう。',
+        ],
       },
       calls: {
         js: '`typeof` は値の種類を名前で出す。文字は `string`、数は `number`、真偽値は `boolean`。',
@@ -153,8 +198,12 @@ export const dataTypes: WorkshopLesson<Hint> = {
         { id: 'joined', label: '31', expect: { kind: 'line', at: 0, text: '31' } },
         { id: 'error', label: 'It stops with an error', expect: { kind: 'error' } },
       ],
-      explain:
-        '"3" in quotes is text (a string), not a number. JavaScript and TypeScript stick 1 onto the end of the text and print 31. Python cannot add text and a number, so it stops with an error. Switch languages and compare.',
+      explain: {
+        js: '"3" in quotes is text (a string), not a number. JavaScript sticks 1 onto the end of the text and prints 31. Switch languages and predict what the others do.',
+        ts: '"3" in quotes is text (a string), not a number. TypeScript sticks 1 onto the end of the text and prints 31. Switch languages and predict what the others do.',
+        python:
+          '"3" in quotes is text (a string), not a number. Python cannot add text and a number, so it stops with a TypeError. Switch languages and predict what the others do.',
+      },
       task: 'Fix the profile so the type line reads text, number, true / false in that order, and next year comes out as 4.',
       checks: [
         'The name is text (a string)',
@@ -175,6 +224,10 @@ export const dataTypes: WorkshopLesson<Hint> = {
         jsBool: ['In JavaScript and TypeScript, true and false are written in lower case.'],
         pyBool: ['In Python, True and False start with a capital letter.'],
         next: ['The types are right. Check that the line printing next year matches the sample.'],
+        typed: [
+          'The printed line looks right, but the variables still hold something else.',
+          'Do not write the type names or the answer by hand; fix the values the variables hold.',
+        ],
       },
       calls: {
         js: '`typeof` prints the kind of a value: `string` for text, `number`, and `boolean` for true / false.',

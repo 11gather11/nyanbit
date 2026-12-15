@@ -228,12 +228,7 @@ export function FirstStepsPage({ guide }: { readonly guide: FirstSteps }) {
       </main>
 
       <FirstStepsText guide={guide} ai={ai} />
-      <AiSheet
-        control={ai}
-        context={context}
-        asks={[{ id: 'explain', ...guide.ai }]}
-        id="first-ai"
-      />
+      <AiSheet control={ai} context={context} asks={[{ id: 'explain', ...guide.ai }]} />
     </div>
   )
 }

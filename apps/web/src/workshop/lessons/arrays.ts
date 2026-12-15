@@ -59,7 +59,7 @@ function harness(language: CodeLanguage, locale: Locale): string {
   )
 }
 
-type Hint = 'missing' | 'onlyFirst' | 'empty' | 'tooMany' | 'outside' | 'different'
+type Hint = 'missing' | 'onlyFirst' | 'pastEnd' | 'empty' | 'tooMany' | 'outside' | 'different'
 
 export const arrays: WorkshopLesson<Hint> = {
   slug: 'arrays',
@@ -77,10 +77,27 @@ export const arrays: WorkshopLesson<Hint> = {
       const reached = split.cases.map((got, i) => ({ got, want: expected[i] ?? [] }))
       if (reached.some(({ got, want }) => got && want.length > 1 && got.length === 1))
         return 'onlyFirst'
+      const first = passed.findIndex((ok) => !ok)
+      const got = split.cases[first]
+      const want = expected[first] ?? []
+      const fedAll = got !== undefined && want.every((line, i) => got[i] === line)
+      const stoppedHere = first === split.cases.filter((found) => found !== undefined).length - 1
+      if (
+        fedAll &&
+        want.length &&
+        (got?.[want.length] === `undefined${feed}` || (stoppedHere && error?.name === 'IndexError'))
+      )
+        return 'pastEnd'
       // Reading cats[0] of an empty list: undefined in JavaScript, IndexError in Python.
       const empty = split.cases[2]
-      if ((empty && empty.length > 0) || error?.name === 'IndexError') return 'empty'
-      if (reached.some(({ got, want }) => got && got.length > want.length)) return 'tooMany'
+      if (empty?.includes(`undefined${feed}`) || error?.name === 'IndexError') return 'empty'
+      if (
+        reached.some(
+          ({ got, want }) =>
+            got && got.length > want.length && got.every((line) => want.includes(line)),
+        )
+      )
+        return 'tooMany'
       return passed.every(Boolean) ? undefined : 'different'
     })()
     return { passed, hint }
@@ -112,6 +129,10 @@ export const arrays: WorkshopLesson<Hint> = {
         onlyFirst: [
           '1匹目にしかごはんが届いていないよ。前に習ったくり返しで、配列の猫を1匹ずつ取り出そう。',
           'for … of（Python は for … in）を使うと、配列から1匹ずつ取り出せるよ。コードの下の説明も読んでみよう。',
+        ],
+        pastEnd: [
+          'いない猫にまでごはんをあげようとしているよ。くり返しが1周多いみたい。',
+          '番号は 0 から数えるので、最後の猫の番号は匹数より1つ小さい。くり返しが止まる位置を見直そう。',
         ],
         empty: [
           '0匹の配列で、いない猫を読もうとしているよ。番号で決め打ちせず、いる猫の分だけくり返そう。',
@@ -164,6 +185,10 @@ export const arrays: WorkshopLesson<Hint> = {
         onlyFirst: [
           'Only the first cat was fed. Use the loop you learned to take the cats out one at a time.',
           'for … of (for … in in Python) takes the items out one at a time. Read the note under the code too.',
+        ],
+        pastEnd: [
+          'The code tries to feed a cat that is not there. The loop goes one round too many.',
+          'Positions count from 0, so the last cat sits one below the number of cats. Check where the loop stops.',
         ],
         empty: [
           'With no cats, the code still reads a cat that is not there. Do not pick a position; loop over the cats that exist.',

@@ -123,7 +123,7 @@ export function Shell({
       </section>
 
       <Manuscript guide={guide} />
-      <AiSheet control={ai} context={context} asks={[...guide.asks, guide.project]} id="xp-ai" />
+      <AiSheet control={ai} context={context} asks={[...guide.asks, guide.project]} />
     </>
   )
 }

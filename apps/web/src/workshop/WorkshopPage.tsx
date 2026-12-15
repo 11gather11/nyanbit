@@ -17,26 +17,31 @@ import { codeLanguages, practiceText, syntaxes, type CodeLanguage } from '../les
 import { markCleared, useSaved } from '../lesson/saved'
 import type { Mood } from '../lesson/types'
 import type { Chunk } from '../runtime/protocol'
-import { limits } from '../runtime/protocol'
-import { browserRunner, type Program, type RunResult } from '../runtime/runner'
+import { browserRunner, type Program } from '../runtime/runner'
 import { playCue, useSettings } from '../settings'
 import { workshopCss } from './css'
 import { findWorkshop, workshopMarkdownPath, workshopPath, type WorkshopGuide } from './guides'
 import {
   errorOf,
+  explainFor,
+  explanations,
   hintAt,
   initialWorkshop,
   learnerLines,
+  nextProbe,
   predictOutcome,
   reduceWorkshop,
+  strayCharacter,
+  verdict,
   viewExercise,
   type ExerciseView,
+  type Finished,
   type Target,
   type WorkshopAction,
   type WorkshopState,
 } from './model'
 import { observedText, workshopMarkdown, workshopSections } from './text'
-import { runnerText, workshopUi } from './ui'
+import { runnerText, stopText, workshopUi } from './ui'
 
 export function WorkshopPage({ guide }: { readonly guide: WorkshopGuide }) {
   const { lesson, locale, text } = guide
@@ -88,24 +93,28 @@ export function WorkshopPage({ guide }: { readonly guide: WorkshopGuide }) {
         onPhase: (phase) => current() && dispatch({ type: 'phase', phase }),
         onOutput: (chunk) => current() && dispatch({ type: 'output', chunk }),
       })
-      .then((result) => {
+      .then(async (result) => {
         if (!current()) return
-        dispatch({ type: 'finish', target, run: { program, result } })
         if (target === 'predict') {
+          dispatch({ type: 'finish', target, run: { program, result } })
           const outcome = predictOutcome(text.choices, state.choice, result)
           cue(outcome.kind === 'right' ? 'correct' : 'meow')
           return
         }
-        const judged = lesson.judge(result, {
-          language: program.language,
-          locale,
-          learnerLines: learnerLines(view.draft),
-        })
+        let finished: Finished = { program, result }
+        for (let next = nextProbe(lesson, locale, finished); next;) {
+          dispatch({ type: 'probe', label: next.label })
+          const probed = await runner.run(next.program)
+          if (!current()) return
+          finished = { ...finished, probes: [...(finished.probes ?? []), probed] }
+          next = nextProbe(lesson, locale, finished)
+        }
+        dispatch({ type: 'finish', target, run: finished })
         // Only the code still in the editor counts; an edit made while it ran is not what ran.
         const unchanged =
           latest.current.language === program.language &&
           latest.current.drafts[program.language] === view.draft
-        if (result.status === 'ok' && judged.passed.every(Boolean) && unchanged) {
+        if (verdict(lesson, locale, finished).all && unchanged) {
           setClear({ first: markCleared(guide.slug) })
           cue('correct')
         } else {
@@ -327,7 +336,7 @@ export function WorkshopPage({ guide }: { readonly guide: WorkshopGuide }) {
       </main>
 
       <Manuscript guide={guide} />
-      <AiSheet control={ai} context={context} asks={text.asks} id="ws-ai" />
+      <AiSheet control={ai} context={context} asks={text.asks} />
     </div>
   )
 }
@@ -414,7 +423,7 @@ function Predict({
                 </p>
                 {outcome?.kind !== 'none' && (
                   <p>
-                    <Rich text={text.explain} />
+                    <Rich text={explainFor(text, done.program.language)} />
                   </p>
                 )}
                 {outcome?.kind === 'none' && done.result.status === 'error' && (
@@ -465,27 +474,6 @@ function phaseText(locale: WorkshopGuide['locale'], state: WorkshopState): strin
   const phase = runnerText[locale].phase
   if (state.phase === 'running') return phase.running
   return state.language === 'python' ? phase.loadingPython : phase.loading
-}
-
-// What a run that never finished says, or undefined for one that did.
-function stopText(locale: WorkshopGuide['locale'], result: RunResult): string | undefined {
-  const r = runnerText[locale]
-  switch (result.status) {
-    case 'timeout':
-      return r.timeout(limits.runMs / 1000)
-    case 'outputLimit':
-      return r.outputLimit(limits.outputChars)
-    case 'stopped':
-    case 'superseded':
-      return r.stopped
-    case 'unavailable':
-      return r.unavailable
-    case 'invalid':
-      return r.invalid[result.reason](limits.sourceChars)
-    case 'ok':
-    case 'error':
-      return undefined
-  }
 }
 
 function errorLine(state: WorkshopState, view: ExerciseView, part: 'learner' | 'harness') {
@@ -555,16 +543,16 @@ function Listing({
 
 function ScoreCat({ guide, view }: { readonly guide: WorkshopGuide; readonly view: ExerciseView }) {
   const w = workshopUi[guide.locale]
-  const total = guide.text.checks.length
+  const total = view.checks.length
   const judged = view.judged
-  const passed = judged?.passed.filter(Boolean).length ?? 0
+  const passed = view.checks.filter((check) => check.state === 'pass').length
   const mood: Mood = !judged ? 'open' : judged.all ? 'happy' : passed > 0 ? 'wow' : 'hmm'
   return (
     <Cat
       label={w.tagLabel(passed, total)}
       mood={mood}
       name={judged ? `${passed}/${total}` : undefined}
-      pulseKey={judged ? judged.passed.join() + String(judged.all) : ''}
+      pulseKey={judged ? view.checks.map((check) => check.state).join() : ''}
     />
   )
 }
@@ -577,16 +565,12 @@ function Checks({ guide, view }: { readonly guide: WorkshopGuide; readonly view:
         {w.checksTitle}
       </h3>
       <ul className="ws-checks" aria-labelledby="ws-checks-title">
-        {guide.text.checks.map((label, i) => {
-          const passed = view.judged?.passed[i]
-          const state = passed === undefined ? 'wait' : passed ? 'pass' : 'fail'
-          return (
-            <li key={label} className={state}>
-              <span>{label}</span>
-              <span className="sr-only">（{w.checkState[state]}）</span>
-            </li>
-          )
-        })}
+        {view.checks.map(({ label, state }) => (
+          <li key={label} className={state}>
+            <span>{label}</span>
+            <span className="sr-only">（{w.checkState[state]}）</span>
+          </li>
+        ))}
       </ul>
     </>
   )
@@ -604,7 +588,12 @@ function ExerciseStatus({
   const { locale, text } = guide
   const w = workshopUi[locale]
   const r = runnerText[locale]
-  if (state.running === 'exercise') return <p className="play-busy">{phaseText(locale, state)}</p>
+  if (state.running === 'exercise')
+    return (
+      <p className="play-busy">
+        {state.probing ? w.probing(state.probing) : phaseText(locale, state)}
+      </p>
+    )
   const last = state.last
   const judged = view.judged
   if (!last || !judged) return <p>{r.notRun}</p>
@@ -624,8 +613,18 @@ function ExerciseStatus({
   const runs = judged.hint === state.stuck.hint ? state.stuck.runs : 1
   const lessonHint = judged.hint && hintAt(text.hints[judged.hint] ?? [], runs)
   const error = errorOf(last.result)
-  const head = error ? r.error(error.line) : stopText(locale, last.result)
+  const head = error
+    ? r.error(error.line)
+    : judged.failed
+      ? w.probeFailed(judged.failed)
+      : judged.unchecked
+        ? w.probeStopped
+        : stopText(locale, last.result)
   const harnessLine = error?.line && errorLine(state, view, 'harness')
+  const stray =
+    error?.kind === 'syntax' && error.line
+      ? strayCharacter(last.program.source, error.line, last.program.language)
+      : undefined
   return (
     <>
       <div className="feedback hint">
@@ -643,7 +642,11 @@ function ExerciseStatus({
           </p>
         )}
         {harnessLine !== undefined && !view.stale && <p>{w.inHarness(harnessLine)}</p>}
-        <p>{lessonHint ?? (error ? r.errorHints[error.kind](error.line) : undefined)}</p>
+        <p>
+          {stray && error?.line
+            ? w.stray(error.line, stray.found, stray.plain)
+            : (lessonHint ?? (error ? r.errorHints[error.kind](error.line) : undefined))}
+        </p>
       </div>
       {staleNote}
     </>
@@ -728,9 +731,11 @@ function Manuscript({ guide }: { readonly guide: WorkshopGuide }) {
       ))}
       <details className="ms-choices">
         <summary>{w.md.answers}</summary>
-        <p>
-          <Rich text={guide.text.explain} />
-        </p>
+        {explanations(guide.text).map((explain) => (
+          <p key={explain}>
+            <Rich text={explain} />
+          </p>
+        ))}
         <p>{guide.text.success}</p>
       </details>
     </article>

@@ -101,7 +101,7 @@ export function CompanionPanel({ locale }: { readonly locale: Locale }) {
       <dialog
         className="sheet wide-sheet companion-sheet"
         ref={dialogRef}
-        aria-labelledby={`${titleId}-editor`}
+        aria-label={text.editorTitle}
         onClick={closeOnBackdrop}
         onClose={() => setDraft(undefined)}
       >
@@ -111,7 +111,6 @@ export function CompanionPanel({ locale }: { readonly locale: Locale }) {
             draft={draft}
             change={setDraft}
             view={view}
-            titleId={`${titleId}-editor`}
             close={() => dialogRef.current?.close()}
           />
         )}
@@ -137,14 +136,12 @@ function Editor({
   draft,
   change,
   view,
-  titleId,
   close,
 }: {
   readonly locale: Locale
   readonly draft: Draft
   readonly change: (draft: Draft) => void
   readonly view: CompanionView
-  readonly titleId: string
   readonly close: () => void
 }) {
   const text = companionText[locale]
@@ -170,7 +167,7 @@ function Editor({
 
   return (
     <form onSubmit={save} className="companion-form">
-      <h2 id={titleId}>{text.editorTitle}</h2>
+      <h2>{text.editorTitle}</h2>
       <div className="companion-preview pixel-scene">
         <Cat
           look={look}

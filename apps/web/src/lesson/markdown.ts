@@ -3,6 +3,7 @@ import { experimentMarkdown } from '../experiments/doc'
 import { graduations } from '../graduation/catalog'
 import { graduationMarkdown } from '../graduation/markdown'
 import { ui } from '../i18n'
+import { stations, studioPath, studioMarkdown } from '../studio/catalog'
 import { workshops } from '../workshop/guides'
 import { workshopMarkdown } from '../workshop/text'
 import { activityPath, unitLabel, following } from './activities'
@@ -25,7 +26,7 @@ import {
   type SequenceAction,
   type SequenceGuide,
 } from './sequence'
-import { lessonRequests, programCode, type Lesson } from './types'
+import { lessonRequests, locales, programCode, type Lesson } from './types'
 
 // `hint` gives the text an AI may see while the learner is stuck at step `at`: nothing past that
 // step, no mark on the right choice and no finished practice line.
@@ -311,6 +312,12 @@ export function playgroundMarkdown(guide: PlaygroundGuide, answers = true): stri
 // Every page also served as Markdown, for the static build and the dev server alike.
 export function markdownPages(): readonly { readonly path: string; readonly text: () => string }[] {
   return [
+    ...locales.flatMap((locale) =>
+      stations.map((station) => ({
+        path: studioPath(locale, station.id).slice(0, -1) + '.md',
+        text: () => studioMarkdown(locale, station),
+      })),
+    ),
     ...firstSteps.map((guide) => ({
       path: lessonMarkdownPath(guide),
       text: () => firstStepsMarkdown(guide),

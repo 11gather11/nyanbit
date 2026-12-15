@@ -35,6 +35,10 @@ test('値の種類: 予想を本物の実行で確かめ、言語ごとのちが
   await button(page, '動かして確かめる').click()
   await expect(sampleOutput(page)).toHaveText('31\n')
   await expect(predictStatus(page)).toContainText('予想どおり！')
+  await expect(predictStatus(page)).toContainText(
+    'JavaScript は文字の後ろに 1 をつなげて 31 にする',
+  )
+  await expect(predictStatus(page)).not.toContainText('Python')
   await expect(page.getByRole('img', { name: '「31」の札を持った猫' })).toBeVisible()
 
   // The same prediction, judged again by what Python really does.
@@ -55,7 +59,15 @@ test('値の種類: 予想を本物の実行で確かめ、言語ごとのちが
   await expect(check(page, '名前は文字（文字列）', '期待どおり')).toBeVisible()
   await expect(check(page, '年齢は数', 'まだ')).toBeVisible()
   await expect(status(page)).toContainText('年齢が文字のままだよ。')
-  await expect(page.getByRole('img', { name: '確認4つのうち1つを通った猫' })).toBeVisible()
+  await expect(page.getByRole('img', { name: '確認5つのうち1つを通った猫' })).toBeVisible()
+
+  await editLine(page, 2, 'let age = 3；')
+  await button(page, '動かす').click()
+  await expect(status(page)).toContainText('2行目でエラーが出て止まったよ。')
+  await expect(status(page)).toContainText(
+    '2行目の「；」は、コードでは読めない文字だよ。半角の「;」に書きかえよう。',
+  )
+  await expect(status(page)).not.toContainText('名前は文字だよ')
 
   await editLine(page, 2, 'let age = 3;')
   await expect(status(page)).toContainText('書き換えたあと、まだ動かしていない')
@@ -73,9 +85,12 @@ test('値の種類: 予想を本物の実行で確かめ、言語ごとのちが
   await expect(output(page)).toHaveText('string number boolean\n来年は 4 さい\n')
   await expect(status(page)).toContainText('できた！ 全部の確認が期待どおり。')
   await expect(
+    check(page, '変数の中身も、文字・数・真偽値になっている', '期待どおり'),
+  ).toBeVisible()
+  await expect(
     page.getByText('「名前・年齢・お腹の状態を見比べる」をコースに記録したよ。'),
   ).toBeVisible()
-  await expect(page.getByRole('img', { name: '確認4つのうち4つを通った猫' })).toBeVisible()
+  await expect(page.getByRole('img', { name: '確認5つのうち5つを通った猫' })).toBeVisible()
 
   await page.reload()
   await expect(page.getByText('コースに記録したよ')).toHaveCount(0)
@@ -165,6 +180,89 @@ test('終わらないくり返しは止まり、くり返しのヒントを出�
     timeout: 15_000,
   })
   await expect(status(page)).toContainText('i が毎回増えているか、止まる条件があるか')
+})
+
+test('くり返し: 3行の書き写しは times を変えた確認で落ち、times で回すとクリアになる', async ({
+  page,
+}) => {
+  await page.goto('/ja/lessons/loops/')
+  await code(page).fill(
+    'let times = 3;\nconsole.log("なでなで");\nconsole.log("なでなで");\nconsole.log("なでなで");\nconsole.log("ごろごろ");',
+  )
+  await button(page, '動かす').click()
+  await expect(check(page, 'なでなでが3回出る', '期待どおり')).toBeVisible()
+  await expect(check(page, 'times を 0 にしても合う', 'まだ')).toBeVisible()
+  await expect(check(page, 'times を 5 にしても合う', 'まだ動かしていない')).toBeVisible()
+  await expect(status(page)).toContainText('「times を 0 にしても合う」の確認が通らなかったよ。')
+  await expect(status(page)).toContainText('times の数を変えたら、なでる回数が合わなくなったよ。')
+  await expect(page.getByText('コースに記録したよ')).toHaveCount(0)
+
+  await code(page).fill(
+    'let times = 3;\nfor (let i = 1; i <= times; i++) {\n  console.log("なでなで " + i);\n}\nconsole.log("ごろごろ");',
+  )
+  await button(page, '動かす').click()
+  await expect(status(page)).toContainText('できた！ 全部の確認が期待どおり。')
+  await expect(check(page, 'times を 5 にしても合う', '期待どおり')).toBeVisible()
+  await expect(output(page)).toHaveText('なでなで 1\nなでなで 2\nなでなで 3\nごろごろ\n')
+  await expect(page.getByText('「猫を3回なでる」をコースに記録したよ。')).toBeVisible()
+})
+
+test('Loops: stopping, editing, switching language or timing out mid-check never clears', async ({
+  page,
+}) => {
+  test.setTimeout(120_000)
+  const loop = (extra: string) =>
+    `let times = 3;\nfor (let i = 0; i < times; i++) {\n  console.log("pet");\n}\n${extra}console.log("purr");`
+  const slow = loop(
+    'if (times === 0) {\n  const end = Date.now() + 1500;\n  while (Date.now() < end) {}\n}\n',
+  )
+  const hangs = loop('while (times === 0) {}\n')
+  const probing = () =>
+    expect(status(page)).toContainText('Running it again to check: Still right with times = 0')
+  const recorded = () => page.getByText(/is now marked in your course/)
+  await page.goto('/en/lessons/loops/')
+  await code(page).fill(slow)
+
+  await button(page, 'Run').click()
+  await probing()
+  await button(page, 'Stop').click()
+  await expect(status(page)).toContainText('The extra checks stopped before they finished.')
+  await expect(status(page)).not.toContainText('Done!')
+  await expect(recorded()).toHaveCount(0)
+
+  await button(page, 'Run').click()
+  await probing()
+  await code(page).fill(`${slow}\n`)
+  await expect(status(page)).toContainText('You changed the code')
+  await expect(check(page, 'Still right with times = 5', 'as expected')).toBeVisible()
+  await expect(recorded()).toHaveCount(0)
+
+  await button(page, 'Run').click()
+  await probing()
+  await page.getByRole('radio', { name: 'Python' }).check()
+  await expect(code(page)).toHaveValue(/^times = 3\n/)
+  await button(page, 'Run').click()
+  await expect(output(page)).toHaveText('pet\npurr\n', { timeout: 15_000 })
+  await expect(status(page)).toContainText('Only one pet.')
+  expect(await page.evaluate(() => localStorage.getItem('nyanbit:progress'))).toBeNull()
+  await expect(status(page)).not.toContainText('Done!')
+  await expect(recorded()).toHaveCount(0)
+  await page.getByRole('radio', { name: 'JavaScript' }).check()
+
+  await code(page).fill(hangs)
+  await button(page, 'Run').click()
+  await expect(status(page)).toContainText('The check “Still right with times = 0” did not pass.', {
+    timeout: 15_000,
+  })
+  await expect(status(page)).toContainText('The loop never ended.')
+  await expect(check(page, 'Still right with times = 0', 'not yet')).toBeVisible()
+  await expect(recorded()).toHaveCount(0)
+
+  await code(page).fill(slow)
+  await button(page, 'Run').click()
+  await expect(status(page)).toContainText('Done! Every check came out as expected.')
+  await expect(check(page, 'Still right with times = 5', 'as expected')).toBeVisible()
+  await expect(recorded()).toBeVisible()
 })
 
 test('AIへの文章は、選ばない限りコードも出力も含めない', async ({ page }) => {

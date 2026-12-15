@@ -7,6 +7,8 @@ import { App } from './App'
 import './styles.css'
 import './experiments/experiments.css'
 import './companion.css'
+import './notebook/notebook.css'
+import './studio/studio.css'
 
 const root = document.getElementById('root')
 if (!root) throw new Error('index.html has no #root')

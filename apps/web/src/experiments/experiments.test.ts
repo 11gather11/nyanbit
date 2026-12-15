@@ -283,6 +283,30 @@ describe('counterexample', () => {
     expect(counterexampleOutcome(state, names)).toBe('wrongRule')
   })
 
+  it('compares the result with the request even if the prediction is also wrong', () => {
+    const name = 'マシュマロ'
+    const rejected = go(
+      initialCounterexample,
+      { type: 'expect', name, fits: false },
+      { type: 'run', name },
+    )
+    expect(caseView(rejected, name)).toMatchObject({ kind: 'fail', expected: false, fits: false })
+    expect(rejected.found).toBeUndefined()
+    const fixed = go(
+      rejected,
+      ...test(name),
+      { type: 'operator', operator: '<=' },
+      ...names.flatMap(test),
+    )
+    const edited = go(fixed, { type: 'expect', name, fits: false })
+    expect(caseView(edited, name).kind).toBe('stale')
+    expect(counterexampleOutcome(edited, names)).toBe('fixing')
+    const rerun = go(edited, { type: 'run', name })
+    expect(caseView(rerun, name)).toMatchObject({ kind: 'pass', expected: false, fits: true })
+    expect(counterexampleOutcome(rerun, names)).toBe('wrongRule')
+    expect(counterexampleOutcome(go(rerun, ...test('たま')), names)).not.toBe('done')
+  })
+
   it('asks for an expectation before a run', () => {
     const state = go(initialCounterexample, { type: 'run', name: 'たま' })
     expect(state.results).toEqual({})

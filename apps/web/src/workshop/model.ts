@@ -1,10 +1,11 @@
 import { printed } from '../lesson/playground'
-import { codeLanguages, type CodeLanguage } from '../lesson/practice'
+import { codeLanguages, syntaxes, type CodeLanguage } from '../lesson/practice'
 import type { AiAsk, Locale } from '../lesson/types'
 import { errorKind, type ErrorKind } from '../runtime/diagnostics'
 import type { Chunk } from '../runtime/protocol'
 import type { Program, RunPhase, RunResult } from '../runtime/runner'
 import type { WorkshopSlug } from './slugs'
+import { codeOnly } from './source'
 
 export type ByLanguage<T> = Readonly<Record<CodeLanguage, T>>
 
@@ -26,7 +27,7 @@ export type LessonText<H extends string> = {
   readonly question: string
   readonly choices: readonly Choice[]
   // Shown once the sample has really run; it may give the answer away.
-  readonly explain: string
+  readonly explain: string | ByLanguage<string>
   readonly task: string
   readonly checks: readonly string[]
   // Each hint gets more specific the more runs fail in a row. None of them is the fixed code.
@@ -49,6 +50,16 @@ export type Where = {
   readonly learnerLines: number
 }
 
+export type Probe<H extends string = string> = {
+  readonly label: string
+  readonly source: (draft: string, language: CodeLanguage) => string
+  readonly judge: (
+    result: RunResult,
+    language: CodeLanguage,
+    draft: string,
+  ) => { readonly passed: boolean; readonly hint: H | undefined }
+}
+
 export type WorkshopLesson<H extends string = string> = {
   readonly slug: WorkshopSlug
   readonly text: Readonly<Record<Locale, LessonText<H>>>
@@ -57,7 +68,19 @@ export type WorkshopLesson<H extends string = string> = {
   // Lines the page appends to call the learner's code with each case. Empty when there is none.
   readonly harness: (language: CodeLanguage, locale: Locale) => string
   readonly judge: (result: RunResult, where: Where) => Judged<H>
+  readonly probes?: (locale: Locale) => readonly Probe<H>[]
   readonly predict?: 'step' | 'optional'
+}
+
+export function explainFor(text: LessonText<string>, language: CodeLanguage): string {
+  return typeof text.explain === 'string' ? text.explain : text.explain[language]
+}
+
+export function explanations(text: LessonText<string>): readonly string[] {
+  const { explain } = text
+  return typeof explain === 'string'
+    ? [explain]
+    : codeLanguages.map((language) => `${syntaxes[language].label}: ${explain[language]}`)
 }
 
 export const lines = (text: string): readonly string[] => {
@@ -122,7 +145,11 @@ export function errorOf(result: RunResult) {
   return { ...result.diagnostic, kind: errorKind(result.diagnostic) }
 }
 
-export type Finished = { readonly program: Program; readonly result: RunResult }
+export type Finished = {
+  readonly program: Program
+  readonly result: RunResult
+  readonly probes?: readonly RunResult[]
+}
 
 export type PredictOutcome =
   | { readonly kind: 'right'; readonly actual: Choice }
@@ -155,6 +182,7 @@ export type WorkshopState = {
   readonly running: Target | undefined
   readonly phase: RunPhase
   readonly live: readonly Chunk[]
+  readonly probing: string | undefined
   // The sample's run, with the prediction it was run against.
   readonly predicted: (Finished & { readonly choice: string | undefined }) | undefined
   readonly last: Finished | undefined
@@ -170,6 +198,7 @@ export type WorkshopAction =
   | { readonly type: 'start'; readonly target: Target }
   | { readonly type: 'phase'; readonly phase: RunPhase }
   | { readonly type: 'output'; readonly chunk: Chunk }
+  | { readonly type: 'probe'; readonly label: string }
   | { readonly type: 'finish'; readonly target: Target; readonly run: Finished }
 
 export function initialWorkshop(lesson: WorkshopLesson, locale: Locale): WorkshopState {
@@ -183,6 +212,7 @@ export function initialWorkshop(lesson: WorkshopLesson, locale: Locale): Worksho
     running: undefined,
     phase: 'loading',
     live: [],
+    probing: undefined,
     predicted: undefined,
     last: undefined,
     stuck: unstuck,
@@ -206,14 +236,97 @@ export function learnerLines(draft: string): number {
   return draft.split('\n').length
 }
 
-export function judgeRun(lesson: WorkshopLesson, locale: Locale, run: Finished, draft: string) {
-  const judged = lesson.judge(run.result, {
-    language: run.program.language,
-    locale,
-    learnerLines: learnerLines(draft),
+export type CheckState = 'pass' | 'fail' | 'wait'
+export type Check = { readonly label: string; readonly state: CheckState }
+
+export type Verdict = {
+  readonly passed: readonly boolean[]
+  readonly probes: readonly Check[]
+  readonly hint: string | undefined
+  readonly failed: string | undefined
+  readonly unchecked: boolean
+  readonly all: boolean
+}
+
+const unsettled: ReadonlySet<RunResult['status']> = new Set([
+  'stopped',
+  'superseded',
+  'unavailable',
+  'invalid',
+])
+
+export function verdict(lesson: WorkshopLesson, locale: Locale, run: Finished): Verdict {
+  const { language } = run.program
+  const draft = draftOf(lesson, locale, run.program)
+  const judged = lesson.judge(run.result, { language, locale, learnerLines: learnerLines(draft) })
+  const usual = run.result.status === 'ok' && judged.passed.every(Boolean)
+  const results = usual ? (run.probes ?? []) : []
+  let failed: { readonly label: string; readonly hint: string | undefined } | undefined
+  let settled = usual
+  const probes = (lesson.probes?.(locale) ?? []).map((probe, i): Check => {
+    const result = results[i]
+    if (!settled || !result || unsettled.has(result.status)) {
+      settled = false
+      return { label: probe.label, state: 'wait' }
+    }
+    const { passed, hint } = probe.judge(result, language, draft)
+    if (passed) return { label: probe.label, state: 'pass' }
+    settled = false
+    failed = { label: probe.label, hint }
+    return { label: probe.label, state: 'fail' }
   })
-  const all = run.result.status === 'ok' && judged.passed.every(Boolean)
-  return { ...judged, all }
+  const hint = !usual
+    ? errorOf(run.result)?.kind === 'syntax'
+      ? undefined
+      : judged.hint
+    : failed?.hint
+  const all = usual && probes.every((check) => check.state === 'pass')
+  const unchecked = usual && !all && failed === undefined
+  return { passed: judged.passed, probes, hint, failed: failed?.label, unchecked, all }
+}
+
+export function nextProbe(
+  lesson: WorkshopLesson,
+  locale: Locale,
+  run: Finished,
+): { readonly label: string; readonly program: Program } | undefined {
+  const done = run.probes?.length ?? 0
+  const { passed, probes } = verdict(lesson, locale, run)
+  if (run.result.status !== 'ok' || !passed.every(Boolean)) return undefined
+  if (probes.slice(0, done).some((check) => check.state !== 'pass')) return undefined
+  const probe = lesson.probes?.(locale)[done]
+  if (!probe) return undefined
+  const { language } = run.program
+  const draft = draftOf(lesson, locale, run.program)
+  return { label: probe.label, program: { language, source: probe.source(draft, language) } }
+}
+
+export function strayCharacter(
+  draft: string,
+  line: number,
+  language: CodeLanguage,
+): { readonly found: string; readonly plain: string } | undefined {
+  const code = codeOnly(draft, language).split('\n')[line - 1] ?? ''
+  for (const char of code.replace(/[\p{ID_Start}_$][\p{ID_Continue}$]*/gu, '')) {
+    const plain = plainOf(char)
+    if (plain) return { found: char, plain }
+  }
+  return undefined
+}
+
+const lookalikes: Readonly<Record<string, string>> = {
+  '“': '"',
+  '”': '"',
+  '‘': "'",
+  '’': "'",
+  '、': ',',
+  '。': '.',
+}
+
+function plainOf(char: string): string | undefined {
+  const code = char.codePointAt(0) ?? 0
+  if (code >= 0xff01 && code <= 0xff5e) return String.fromCodePoint(code - 0xfee0)
+  return lookalikes[char]
 }
 
 export function reduceWorkshop(
@@ -232,6 +345,7 @@ export function reduceWorkshop(
             language: action.language,
             running: undefined,
             live: [],
+            probing: undefined,
             predicted: undefined,
             last: undefined,
             stuck: unstuck,
@@ -246,21 +360,22 @@ export function reduceWorkshop(
         drafts: { ...state.drafts, [state.language]: lesson.starter(state.language, locale) },
       }
     case 'start':
-      return { ...state, running: action.target, phase: 'loading', live: [] }
+      return { ...state, running: action.target, phase: 'loading', live: [], probing: undefined }
     case 'phase':
       return { ...state, phase: action.phase }
     case 'output':
       return { ...state, live: [...state.live, action.chunk] }
+    case 'probe':
+      return { ...state, probing: action.label }
     case 'finish': {
-      const done = { ...state, running: undefined, live: [] }
+      const done = { ...state, running: undefined, live: [], probing: undefined }
       if (action.target === 'predict')
         return { ...done, predicted: { ...action.run, choice: state.choice } }
-      const draft = state.drafts[action.run.program.language]
-      const { hint } = judgeRun(lesson, locale, action.run, draft)
+      const { hint } = verdict(lesson, locale, action.run)
       // Running the same code again is not a new attempt, and a stopped run says nothing.
       const repeat =
         action.run.program.source === state.last?.program.source ||
-        ['stopped', 'superseded'].includes(action.run.result.status)
+        unsettled.has(action.run.result.status)
       const stuck =
         hint === undefined
           ? unstuck
@@ -277,7 +392,8 @@ export type ExerciseView = {
   readonly program: Program
   // The shown result came from different code than the editor holds now.
   readonly stale: boolean
-  readonly judged: (ReturnType<typeof judgeRun> & { readonly error?: ErrorKind }) | undefined
+  readonly checks: readonly Check[]
+  readonly judged: (Verdict & { readonly error?: ErrorKind }) | undefined
 }
 
 export function viewExercise(
@@ -289,12 +405,20 @@ export function viewExercise(
   const program = exerciseProgram(lesson, locale, state.language, draft)
   const { last } = state
   const stale = last !== undefined && last.program.source !== program.source
-  if (!last) return { draft, program, stale, judged: undefined }
+  const labels = lesson.text[locale].checks
+  if (!last) {
+    const probes = (lesson.probes?.(locale) ?? []).map((probe) => probe.label)
+    const checks = [...labels, ...probes].map((label): Check => ({ label, state: 'wait' }))
+    return { draft, program, stale, checks, judged: undefined }
+  }
   // Judged against the draft that ran, so line numbers keep meaning what they meant then.
-  const ranDraft = stale ? draftOf(lesson, locale, last.program) : draft
-  const judged = judgeRun(lesson, locale, last, ranDraft)
+  const judged = verdict(lesson, locale, last)
+  const checks = [
+    ...labels.map((label, i): Check => ({ label, state: judged.passed[i] ? 'pass' : 'fail' })),
+    ...judged.probes,
+  ]
   const error = errorOf(last.result)?.kind
-  return { draft, program, stale, judged: error ? { ...judged, error } : judged }
+  return { draft, program, stale, checks, judged: error ? { ...judged, error } : judged }
 }
 
 function draftOf(lesson: WorkshopLesson, locale: Locale, program: Program): string {

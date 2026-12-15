@@ -1,7 +1,7 @@
 import { ui } from '../i18n'
 import { codeLanguages, syntaxes } from '../lesson/practice'
 import { workshopPath, type WorkshopGuide } from './guides'
-import { errorOf, type ExerciseView, type WorkshopState } from './model'
+import { errorOf, explanations, type ExerciseView, type WorkshopState } from './model'
 import { runnerText, workshopUi } from './ui'
 
 // The page without its interaction, and the Markdown: one source for both.
@@ -39,15 +39,16 @@ export function workshopSections(guide: WorkshopGuide, answers = true): readonly
       ...perLanguage(w.sampleLabel, (language) => lesson.sample(language, locale)),
       { kind: 'p', text: `${w.md.choices}:` },
       { kind: 'list', ordered: false, items: text.choices.map((choice) => choice.label) },
-      ...(answers ? [{ kind: 'p', text: `${w.md.explain}: ${text.explain}` } as const] : []),
+      ...(answers ? explainBlocks(w.md.explain, explanations(text)) : []),
     ],
   }
+  const probes = (lesson.probes?.(locale) ?? []).map((probe) => probe.label)
   const exercise: Section = {
     title: optional ? w.taskTitle : w.exerciseTitle,
     blocks: [
       { kind: 'p', text: text.task },
       { kind: 'p', text: `${w.md.checks}:` },
-      { kind: 'list', ordered: false, items: text.checks },
+      { kind: 'list', ordered: false, items: [...text.checks, ...probes] },
       ...codeLanguages.flatMap((language): Block[] => {
         const label = syntaxes[language].label
         const harness = lesson.harness(language, locale)
@@ -119,6 +120,16 @@ export function workshopSections(guide: WorkshopGuide, answers = true): readonly
   ]
 }
 
+function explainBlocks(title: string, texts: readonly string[]): readonly Block[] {
+  const [only] = texts
+  return texts.length === 1 && only !== undefined
+    ? [{ kind: 'p', text: `${title}: ${only}` }]
+    : [
+        { kind: 'p', text: `${title}:` },
+        { kind: 'list', ordered: false, items: texts },
+      ]
+}
+
 function fence(code: string, info: string): string {
   const longest = Math.max(0, ...(code.match(/`+/g) ?? []).map((run) => run.length))
   const ticks = '`'.repeat(Math.max(3, longest + 1))
@@ -161,7 +172,10 @@ export function observedText(
   const said = error
     ? w.observed.error(r.errorKinds[error.kind], error.line)
     : last.result.status === 'ok'
-      ? w.observed.checks(view.judged.passed.filter(Boolean).length, view.judged.passed.length)
+      ? w.observed.checks(
+          view.checks.filter((check) => check.state === 'pass').length,
+          view.checks.length,
+        )
       : r.observed[
           last.result.status === 'superseded' || last.result.status === 'error'
             ? 'stopped'

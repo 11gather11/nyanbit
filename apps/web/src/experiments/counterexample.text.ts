@@ -38,9 +38,11 @@ export const counterexampleJa: CounterexampleGuide = {
   verdict: {
     unrun: 'まだ試していない',
     stale: 'コードを変えたので、もう一度試そう',
-    pass: '予想どおり',
-    fail: '食いちがった',
+    pass: 'きまりに合う',
+    fail: 'きまりに合わない',
   },
+  revised: '予想を変えたよ。もう一度試そう',
+  predictMatch: (same) => (same ? '予想と同じ' : '予想とちがう'),
   said: (fits) => (fits ? 'コードの答え：入る' : 'コードの答え：入らない'),
   sceneFor: (name, fits) =>
     fits === undefined
@@ -60,6 +62,10 @@ export const counterexampleJa: CounterexampleGuide = {
     wrongRule: {
       title: 'きまりと予想がずれている',
       say: '名札のきまりと、選んだ予想が合っていないみたい。',
+    },
+    original: {
+      title: 'もとの案と比べよう',
+      say: 'まず2行目を「<」に戻して、AIの案がきまりに合わない名前を探そう。',
     },
     passing: {
       title: 'この名前は予想どおり',
@@ -155,9 +161,11 @@ export const counterexampleEn: CounterexampleGuide = {
   verdict: {
     unrun: 'Not tested yet',
     stale: 'The code changed; test it again',
-    pass: 'As expected',
-    fail: 'Disagrees',
+    pass: 'Follows the tag rule',
+    fail: 'Breaks the tag rule',
   },
+  revised: 'You changed your prediction. Test it again.',
+  predictMatch: (same) => (same ? 'Matches your prediction' : 'Differs from your prediction'),
   said: (fits) => (fits ? 'Code says: fits' : 'Code says: does not fit'),
   sceneFor: (name, fits) =>
     fits === undefined
@@ -177,6 +185,10 @@ export const counterexampleEn: CounterexampleGuide = {
     wrongRule: {
       title: 'Your expectation and the rule disagree',
       say: 'The expectation you chose does not seem to follow the tag rule.',
+    },
+    original: {
+      title: 'Compare with the original',
+      say: 'Switch line 2 back to “<” and find a name where the original suggestion breaks the rule.',
     },
     passing: {
       title: 'This name behaved as expected',

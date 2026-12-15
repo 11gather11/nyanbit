@@ -59,7 +59,11 @@ export function InputOutputPlay({ guide, cue, ai }: LabProps<InputOutputGuide>) 
     const next = reduceIo(state, { type: 'press', input })
     if (next.last !== state.last) setPresses((n) => n + 1)
     const outcome = ioOutcome(next)
-    cue(outcome === 'wrongWire' || outcome === 'wrongGuess' ? 'hint' : 'step')
+    cue(
+      outcome === 'unpredicted' || outcome === 'wrongWire' || outcome === 'wrongGuess'
+        ? 'hint'
+        : 'step',
+    )
     dispatch({ type: 'press', input })
   }
 
@@ -150,6 +154,13 @@ export function InputOutputPlay({ guide, cue, ai }: LabProps<InputOutputGuide>) 
         onChange={(output) => dispatch({ type: 'predict', output })}
       />
 
+      {state.unpredicted && (
+        <p className="xp-result off" role="alert">
+          {guide.locale === 'ja'
+            ? '上の3つから予想を選んで、もう一度押そう。'
+            : 'Pick one of the three predictions above, then press again.'}
+        </p>
+      )}
       <div className="xp-actions">
         {ioInputs.map((input) => (
           <button

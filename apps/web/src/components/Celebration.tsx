@@ -12,6 +12,7 @@ import {
 } from '../lesson/activities'
 import { clearedSet, useSaved } from '../lesson/saved'
 import type { Locale } from '../lesson/types'
+import { stationFor, studioPath } from '../studio/catalog'
 import { CheerCat } from './Companion'
 import { PixelStars } from './Landmark'
 import { Link } from './Link'
@@ -32,6 +33,7 @@ export function Celebration({
   // Off where scrolling would hide the result the learner just caused.
   readonly reveal?: boolean
 }) {
+  const station = stationFor(activity)
   const t = ui[locale].clear
   const name = findActivity(activity).name[locale]
   const saved = useSaved()
@@ -82,6 +84,11 @@ export function Celebration({
           {t.map}
         </Link>
       </div>
+      {station && (
+        <Link href={studioPath(locale, station.id)} className="nb-link">
+          {locale === 'ja' ? '工房で使う' : 'Try it in the studio'} · {station.title[locale]} →
+        </Link>
+      )}
     </Reveal>
   )
 }

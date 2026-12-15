@@ -252,7 +252,7 @@ const lifeWithCat = {
         {
           id: 'cat-game',
           name: { ja: '自分だけの猫育成ゲームを作る', en: 'Build your own cat care game' },
-          code: 'read',
+          code: 'none',
           minutes: 15,
           skills: ['condition', 'state', 'testing'],
         },

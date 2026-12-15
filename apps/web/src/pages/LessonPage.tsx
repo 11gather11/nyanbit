@@ -317,12 +317,7 @@ export function LessonPage({ lesson }: { readonly lesson: Lesson }) {
       </section>
       <Manuscript lesson={lesson} t={t} />
 
-      <AiSheet
-        control={ai}
-        context={context}
-        asks={[...lesson.asks, lesson.project]}
-        id="lesson-ai"
-      />
+      <AiSheet control={ai} context={context} asks={[...lesson.asks, lesson.project]} />
     </div>
   )
 }

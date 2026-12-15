@@ -18,6 +18,7 @@ test('入力と出力は、つなぎ直して予想どおりに押すとクリ�
 
   await button(page, 'ベルを押す').click()
   await expect(heading(page)).toHaveText('押す前に予想しよう')
+  await expect(page.getByText('上の3つから予想を選んで、もう一度押そう。')).toBeInViewport()
 
   await pick(page, '押したら、どこが変わる？', 'スピーカー')
   await button(page, 'ベルを押す').click()
@@ -152,6 +153,10 @@ test('反例は、期待を決めてから試し、AIのコードが外れる名
   await testName('Biscuit', 'Should fit')
   await expect(heading(page)).toHaveText('Your expectation and the rule disagree')
 
+  await testName('Mochi', 'Should not fit')
+  const row = page.getByRole('listitem').filter({ has: button(page, 'Test “Mochi”') })
+  await expect(row).toContainText('Matches your prediction')
+  await expect(row).toContainText('Breaks the tag rule')
   await testName('Mochi', 'Should fit')
   await expect(heading(page)).toHaveText('You found a counterexample!')
   await expect(page.getByRole('img', { name: /tag still says “\?”/ })).toBeVisible()

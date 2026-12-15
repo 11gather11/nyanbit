@@ -9,6 +9,19 @@ const store = (page: Page, cleared: Record<string, number>) =>
   )
 const day = Date.UTC(2026, 11, 1)
 
+test('猫の紹介とAIの相談で、見出しや入力欄の参照先が一つに決まる', async ({ page }) => {
+  for (const path of ['/', '/en/map/', '/ja/lessons/first-steps/', '/en/lessons/variables/']) {
+    await page.goto(path)
+    const broken = await page.evaluate(() => {
+      const refs = [...document.querySelectorAll('[aria-labelledby], label[for]')].flatMap((el) =>
+        (el.getAttribute('aria-labelledby') ?? el.getAttribute('for') ?? '').split(/\s+/),
+      )
+      return refs.filter((id) => document.querySelectorAll(`#${CSS.escape(id)}`).length !== 1)
+    })
+    expect.soft(broken, path).toEqual([])
+  }
+})
+
 test('コースは「つづき」のボタン一つと、いまのステージだけを開いて見せる', async ({ page }) => {
   await store(page, { 'first-steps': day, sequence: day, 'input-output': day, practice: day })
   await page.goto('/ja/map/')

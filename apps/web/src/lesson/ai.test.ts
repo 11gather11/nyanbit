@@ -44,6 +44,17 @@ describe('AI prompts', () => {
     expect(text).not.toContain('catName = "たま"')
   })
 
+  it('asks about the next experiment without claiming the learner is stuck after success', () => {
+    const prompt = aiPrompt(
+      { ...variables, now: '全部を確認できた', observed: '名前が変わった' },
+      ask('hint'),
+      { shareDraft: false },
+    )
+    expect(prompt).not.toContain('止まっています')
+    expect(prompt).toContain('全部を確認できた')
+    expect(prompt).toContain('名前が変わった')
+  })
+
   it('give other requests the whole lesson', () => {
     const text = aiPrompt(variables, ask('exercise'), { shareDraft: false })
     expect(text).toContain('(正解)')

@@ -9,6 +9,7 @@ import {
   type Sprite,
 } from '../components/pixelCat'
 import type { Locale, Mood } from '../lesson/types'
+import { embeddedJson, escapeHtml, templateLicense } from '../lib/portable'
 import { codeText, gameCode, type CodeWords } from './code'
 import { bounds, parseProject, type CareId, type Project, type StatId } from './model'
 
@@ -62,10 +63,7 @@ type ExportData = {
 
 /** Escapes JSON so no value can close the script element or change how the line is read. */
 export function scriptJson(value: unknown): string {
-  return JSON.stringify(value).replace(
-    /[<>&\u2028\u2029]/g,
-    (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`,
-  )
+  return embeddedJson(JSON.stringify(value))
 }
 
 export function exportScript(project: Project, code: CodeWords, words: ExportWords): string {
@@ -82,7 +80,7 @@ export async function exportHtml(
   code: CodeWords,
   words: ExportWords,
 ): Promise<string> {
-  const { default: license } = await import('../../../../LICENSE?raw')
+  const license = templateLicense()
   const data: ExportData = { format: exportFormat, version: exportVersion, project, text: words }
   const script = exportScript(project, code, words)
   const policy = [
@@ -158,13 +156,6 @@ async function sha256(text: string): Promise<string> {
   let binary = ''
   for (const byte of new Uint8Array(digest)) binary += String.fromCharCode(byte)
   return `sha256-${btoa(binary)}`
-}
-
-function escapeHtml(text: string): string {
-  return text.replace(
-    /[&<>"']/g,
-    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] ?? c,
-  )
 }
 
 function paths(sprite: Sprite): string {

@@ -1,137 +1,121 @@
 import { useState } from 'react'
 
-import { Cat, CatFace } from '../components/Cat'
+import { Cat } from '../components/Cat'
 import { CodeBlock } from '../components/CodeBlock'
 import { CatNick, CompanionPanel } from '../components/Companion'
 import { ContinueLink } from '../components/ContinueLink'
 import { Link } from '../components/Link'
-import { ThemeToggle } from '../components/ThemeToggle'
 import { ui } from '../i18n'
-import {
-  activities,
-  course,
-  findActivity,
-  mapPath,
-  unitLabel,
-  units,
-  type ActivityId,
-} from '../lesson/activities'
+import { activities, course, findActivity, mapPath, unitLabel, units } from '../lesson/activities'
 import { lessonMarkdownPath, lessonPath } from '../lesson/catalog'
 import { firstStepsEn } from '../lesson/firstSteps.en'
 import { firstStepsJa } from '../lesson/firstSteps.ja'
 import { clearedSet, useSaved } from '../lesson/saved'
+import { sequenceEn } from '../lesson/sequence.en'
 import { sequenceJa } from '../lesson/sequence.ja'
+import type { Locale } from '../lesson/types'
 import { variablesEn } from '../lesson/variables.en'
 import { variablesJa } from '../lesson/variables.ja'
-import { useSettings } from '../settings'
+import { FirstProject } from '../notebook/FirstProject'
+import { Header } from '../notebook/Header'
+import { StudioBanner } from '../studio/Guide'
 
-const variables = findActivity('variables')
-const practice = findActivity('practice')
-const eyebrow = (id: ActivityId, detail: string) =>
-  `${unitLabel('ja', id)} ・ ${detail} ・ 約${findActivity(id).minutes}分`
-const courseLink = `全${units.length}ステージ・${activities.length}課題を見る`
-
-const features = [
-  {
-    mark: '?',
-    title: '予想してから動かす',
-    body: 'ボタンを押す前に「どうなる？」を選ぶ。外れても、ヒントを見てもう一度。',
-  },
-  {
-    mark: '↓',
-    title: '1行ずつ進む・戻る',
-    body: 'コードを1行動かすたびに、名札と箱の中身が変わる。戻れば前の値に。',
-  },
-  {
-    mark: 'AI',
-    title: 'いつものAIにそのまま渡せる',
-    body: '本文・習ったこと・まだ習っていないことを、確かめてからコピーできる。',
-  },
-] as const
-
-export function HomePage() {
-  const [name, setName] = useState('きなこ')
+export function HomePage({ locale }: { readonly locale: Locale }) {
+  const ja = locale === 'ja'
+  const [typed, setName] = useState<string>()
+  const name = typed ?? (ja ? 'きなこ' : 'Kinako')
   const trimmed = name.trim()
-  const [settings, updateSettings] = useSettings()
   const cleared = clearedSet(useSaved())
-
+  const t = ui[locale]
+  const variables = ja ? variablesJa : variablesEn
+  const courseLink = ja
+    ? `全${units.length}ステージ・${activities.length}課題を見る`
+    : `See all ${activities.length} activities in ${units.length} stages`
+  const lessons = [
+    {
+      activity: findActivity('first-steps'),
+      lesson: ja ? firstStepsJa : firstStepsEn,
+      name: undefined,
+      start: ja ? 'なでてみる' : 'Pet the cat',
+    },
+    {
+      activity: findActivity('sequence'),
+      lesson: ja ? sequenceJa : sequenceEn,
+      name: (ja ? sequenceJa : sequenceEn).catName,
+      start: ja ? '並べ替えてみる' : 'Reorder the steps',
+    },
+    {
+      activity: findActivity('variables'),
+      lesson: variables,
+      name: ja ? 'きなこ' : 'Kinako',
+      start: ja ? '日本語ではじめる' : 'Start in English',
+    },
+  ]
   return (
     <div className="home">
-      <header className="site-bar">
-        <Link className="brand" href="/">
-          <CatFace className="brand-mark" />
-          Nyanbit
-        </Link>
-        <nav className="site-nav" aria-label="サイト">
-          <a href="#lessons">最初の課題</a>
-          <Link href={mapPath('ja')}>{ui.ja.mapLink}</Link>
-          <a href="#about">Nyanbitについて</a>
-          <Link href={lessonPath(firstStepsEn)} lang="en">
-            English
-          </Link>
-        </nav>
-        <ThemeToggle
-          theme={settings.theme}
-          choose={(theme) => updateSettings({ theme })}
-          labels={ui.ja.theme}
-        />
-      </header>
-
+      <Header locale={locale} page="home" />
       <main>
-        <section className="hero" aria-labelledby="hero-title">
+        <FirstProject locale={locale} />
+        <StudioBanner locale={locale} />
+        <section className="hero" aria-labelledby="hero-title" id="course">
           <div className="hero-copy">
-            <p className="eyebrow">猫と学ぶ、はじめてのソフトウェア開発</p>
-            <h1 id="hero-title">
-              コードのしくみを、
-              <br />
-              猫と<span className="hl">1行ずつ</span>。
-            </h1>
+            <p className="eyebrow">{ja ? '猫と暮らす練習コース' : 'Practice with a cat'}</p>
+            <h2 id="hero-title">
+              {ja ? 'コードのしくみを、猫と1行ずつ。' : 'Learn to code, one line at a time.'}
+            </h2>
             <p className="lead">
-              猫の名前を書き換えたら、どこが変わる？
-              予想して、動かして、プログラミングを無料で学べます。
+              {ja
+                ? '名前を書き換えたら、どこが変わる？　予想して、動かして、結果を見比べよう。'
+                : 'What changes when you rename the cat? Take a guess, try it and compare.'}
             </p>
             <div className="hero-actions">
-              <ContinueLink locale="ja" cleared={cleared} className="btn primary big" />
-              <Link className="btn big" href={mapPath('ja')}>
+              <ContinueLink locale={locale} cleared={cleared} className="btn primary big" />
+              <Link className="btn big" href={mapPath(locale)}>
                 {courseLink}
               </Link>
             </div>
-            <p className="hero-goal">
-              コース「{course.title.ja}」のゴールは、{course.goal.ja}こと。
-            </p>
-            <nav className="hero-ways" aria-labelledby="hero-ways">
-              <span id="hero-ways">{ui.ja.map.ways}</span>
-              <Link className="text-link" href={`${mapPath('ja')}#troubles`}>
-                {ui.ja.map.troubles.title}
+            <nav className="hero-ways" aria-label={t.map.ways}>
+              <Link className="text-link" href={`${mapPath(locale)}#troubles`}>
+                {t.map.troubles.title}
               </Link>
-              <Link className="text-link" href={`${mapPath('ja')}#skills`}>
-                {ui.ja.map.skills.title}
+              <Link className="text-link" href={`${mapPath(locale)}#skills`}>
+                {t.map.skills.title}
               </Link>
             </nav>
             <p className="hero-sub">
-              コードから始めたい人は{' '}
-              <a className="text-link" href={lessonPath(variablesJa)}>
-                「{variables.name.ja}」へ
-              </a>
+              {ja ? 'コードから始めたい人は ' : 'Ready for code? '}
+              <Link className="text-link" href={lessonPath(variables)}>
+                {ja
+                  ? `「${findActivity('variables').name.ja}」へ`
+                  : findActivity('variables').name.en}
+              </Link>
               {' ・ '}
-              <a className="text-link" href={lessonPath(variablesJa) + '#practice'}>
-                「{practice.name.ja}」へ
-              </a>
+              <Link className="text-link" href={lessonPath(variables) + '#practice'}>
+                {ja
+                  ? `「${findActivity('practice').name.ja}」へ`
+                  : findActivity('practice').name.en}
+              </Link>
             </p>
           </div>
 
           <div className="hero-play">
             <div className="hero-cat pixel-scene">
               <Cat
-                label={trimmed ? `名札に「${trimmed}」と書かれた猫` : '名札が「？」の猫'}
+                label={
+                  ja
+                    ? `名札に「${trimmed || '?'}」と書かれた猫`
+                    : `Cat wearing a tag that says “${trimmed || '?'}”`
+                }
                 mood={trimmed ? 'happy' : 'open'}
                 name={trimmed || undefined}
                 pulseKey={trimmed}
               />
-              <CatNick locale="ja" />
+              <CatNick locale={locale} />
             </div>
             <div className="hero-try">
-              <label htmlFor="hero-name">名札に名前を書いてみて</label>
+              <label htmlFor="hero-name">
+                {ja ? '名札に名前を書いてみて' : 'Try a name on the tag'}
+              </label>
               <input
                 id="hero-name"
                 value={name}
@@ -139,126 +123,116 @@ export function HomePage() {
                 autoComplete="off"
                 onChange={(event) => setName(event.target.value)}
               />
-              <section className="hero-code" aria-label="いまのコード">
+              <section className="hero-code" aria-label={ja ? 'いまのコード' : 'Current code'}>
                 <CodeBlock
                   lines={[`let catName = ${JSON.stringify(trimmed)};`]}
-                  lineLabel={(n) => `${n}行目`}
+                  lineLabel={(n) => (ja ? `${n}行目` : `Line ${n}`)}
                 />
               </section>
             </div>
           </div>
         </section>
 
-        <CompanionPanel locale="ja" />
-
+        <CompanionPanel locale={locale} />
         <section className="project" aria-labelledby="project-title">
-          <p className="eyebrow">AIでアプリを作ったことがある人へ</p>
-          <h2 id="project-title">名前を変えたのに、投稿だけ古いまま？</h2>
-          <p>手元のアプリを使って、画面に出る値がどこから来るか調べてみよう。</p>
-          <a className="text-link" href={lessonPath(variablesJa) + '#project'}>
-            {variablesJa.project.title} →
-          </a>
-          <Link className="text-link" href={`${mapPath('ja')}#troubles`}>
-            ほかの困りごとから探す →
+          <p className="eyebrow">
+            {ja ? 'AIでアプリを作ったことがある人へ' : 'Built an app with AI?'}
+          </p>
+          <h2 id="project-title">
+            {ja
+              ? '名前を変えたのに、投稿だけ古いまま？'
+              : 'Changed a name but posts still show the old one?'}
+          </h2>
+          <p>
+            {ja
+              ? '手元のアプリを使って、画面に出る値がどこから来るか調べてみよう。'
+              : 'Trace where a value on the screen comes from in your own app.'}
+          </p>
+          <Link className="text-link" href={lessonPath(variables) + '#project'}>
+            {variables.project.title} →
           </Link>
-        </section>
-        <section className="features" aria-label="特長">
-          {features.map((feature) => (
-            <article className="feature" key={feature.title}>
-              <span className="feature-mark" aria-hidden="true">
-                {feature.mark}
-              </span>
-              <h2>{feature.title}</h2>
-              <p>{feature.body}</p>
-            </article>
-          ))}
+          <Link className="text-link" href={`${mapPath(locale)}#troubles`}>
+            {ja ? 'ほかの困りごとから探す' : 'Explore other problems'} →
+          </Link>
         </section>
 
         <section className="lessons" id="lessons" aria-labelledby="lessons-title">
           <div className="lessons-head">
-            <h2 id="lessons-title">最初の課題</h2>
-            <Link className="text-link" href={mapPath('ja')}>
+            <h2 id="lessons-title">{ja ? '最初の課題' : 'First activities'}</h2>
+            <Link className="text-link" href={mapPath(locale)}>
               {courseLink} →
             </Link>
           </div>
-          <article className="lesson-card first-card">
-            <div className="lesson-card-cat pixel-scene" aria-hidden="true">
-              <Cat label="" mood="happy" name={undefined} />
-            </div>
-            <div className="lesson-card-body">
-              <p className="eyebrow">{eyebrow('first-steps', 'コードなし')}</p>
-              <h3>{firstStepsJa.title}</h3>
-              <p>{firstStepsJa.summary}</p>
-              <p className="lesson-goal">
-                <strong>学ぶこと</strong> {firstStepsJa.goal}
-              </p>
-              <div className="lesson-links">
-                <Link className="btn primary" href={lessonPath(firstStepsJa)}>
-                  なでてみる
-                </Link>
-                <a className="text-link" href={lessonMarkdownPath(firstStepsJa)}>
-                  Markdownで読む
-                </a>
-              </div>
-            </div>
-          </article>
-          <article className="lesson-card">
-            <div className="lesson-card-cat pixel-scene" aria-hidden="true">
-              <Cat label="" mood="happy" name={sequenceJa.catName} />
-            </div>
-            <div className="lesson-card-body">
-              <p className="eyebrow">{eyebrow('sequence', 'コードなし')}</p>
-              <h3>{sequenceJa.title}</h3>
-              <p>{sequenceJa.summary}</p>
-              <p className="lesson-goal">
-                <strong>学ぶこと</strong> {sequenceJa.goal}
-              </p>
-              <div className="lesson-links">
-                <Link className="btn primary" href={lessonPath(sequenceJa)}>
-                  並べ替えてみる
-                </Link>
-                <a className="text-link" href={lessonMarkdownPath(sequenceJa)}>
-                  Markdownで読む
-                </a>
-              </div>
-            </div>
-          </article>
-          <article className="lesson-card">
-            <div className="lesson-card-cat pixel-scene" aria-hidden="true">
-              <Cat label="" mood="wow" name="きなこ" toy="yarn" />
-            </div>
-            <div className="lesson-card-body">
-              <p className="eyebrow">{eyebrow('variables', 'コードを読む')}</p>
-              <h3>{variablesJa.title}</h3>
-              <p>{variablesJa.summary}</p>
-              <p className="lesson-goal">
-                <strong>学ぶこと</strong> {variablesJa.goal}
-              </p>
-              <div className="lesson-links">
-                <Link className="btn primary" href={lessonPath(variablesJa)}>
-                  日本語ではじめる
-                </Link>
-                <Link className="btn ghost" href={lessonPath(variablesEn)} lang="en">
-                  Start in English
-                </Link>
-                <a className="text-link" href={lessonPath(variablesJa) + '#practice'}>
-                  自分で書く練習へ
-                </a>
-                <a className="text-link" href={lessonMarkdownPath(variablesJa)}>
-                  Markdownで読む
-                </a>
-              </div>
-            </div>
-          </article>
+          {lessons.map(({ activity, lesson, name, start }) => {
+            return (
+              <article className="lesson-card" key={lesson.slug}>
+                <div className="lesson-card-cat pixel-scene" aria-hidden="true">
+                  <Cat
+                    label=""
+                    mood={lesson === variables ? 'wow' : 'happy'}
+                    name={name}
+                    toy={lesson === variables ? 'yarn' : undefined}
+                  />
+                </div>
+                <div className="lesson-card-body">
+                  <p className="eyebrow">
+                    {unitLabel(locale, activity.id)} ・{' '}
+                    {activity.code === 'none'
+                      ? ja
+                        ? 'コードなし'
+                        : 'No code'
+                      : ja
+                        ? 'コードを読む'
+                        : 'Read code'}{' '}
+                    ・ {ja ? `約${activity.minutes}分` : `${activity.minutes} min`}
+                  </p>
+                  <h3>{lesson.title}</h3>
+                  <p>{lesson.summary}</p>
+                  <p className="lesson-goal">
+                    <strong>{ja ? '学ぶこと' : 'Goal'}</strong> {lesson.goal}
+                  </p>
+                  <div className="lesson-links">
+                    <Link className="btn primary" href={lessonPath(lesson)}>
+                      {start}
+                    </Link>
+                    {lesson === variables && (
+                      <>
+                        <Link
+                          className="btn ghost"
+                          href={lessonPath(ja ? variablesEn : variablesJa)}
+                          lang={t.otherLanguage.locale}
+                        >
+                          {ja ? 'Start in English' : '日本語ではじめる'}
+                        </Link>
+                        <Link className="text-link" href={lessonPath(variables) + '#practice'}>
+                          {ja ? '自分で書く練習へ' : 'Practice writing code'}
+                        </Link>
+                      </>
+                    )}
+                    <a className="text-link" href={lessonMarkdownPath(lesson)}>
+                      {ja ? 'Markdownで読む' : 'Read in Markdown'}
+                    </a>
+                  </div>
+                </div>
+              </article>
+            )
+          })}
         </section>
 
         <section className="about" id="about" aria-labelledby="about-title">
-          <h2 id="about-title">育てたい力</h2>
+          <h2 id="about-title">{ja ? '育てたい力' : 'What we want you to learn'}</h2>
           <blockquote>
-            将来、AIが今よりはるかに賢くなったとしても、新しい技術を理解し、使いこなし、自分で判断できる人を育てる。
+            {ja
+              ? '将来、AIが今よりはるかに賢くなったとしても、新しい技術を理解し、使いこなし、自分で判断できる人を育てる。'
+              : 'As AI advances, learn how to understand new tools, use them and make your own decisions.'}
           </blockquote>
           <p>
-            卒業するときには、身近な人の困りごとを一つ選び、AIと一緒に自分でもコードを書いて、実際に使ってもらえるアプリを作ります。誰の何が楽になったか、なぜそう動くか、どう確かめたかを自分の言葉で話せることを大切にしています。
+            {ja
+              ? '身近な人の用事を一つ選び、自分でコードを変え、AIの提案を試します。作ったアプリを誰かに渡したら、どこで手が止まったかを見て、もう一度直してみましょう。'
+              : 'Choose a task someone needs help with. Change code, test AI suggestions and let someone try your app. Where did they pause? Try a change and compare.'}
+          </p>
+          <p>
+            {ja ? '猫の練習コース' : 'Cat course'} · {t.map.goal(course.goal[locale])}
           </p>
         </section>
       </main>
