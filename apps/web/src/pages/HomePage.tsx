@@ -1,3 +1,4 @@
+import { ArrowRight } from 'lucide-react'
 import { useState } from 'react'
 
 import { Cat } from '../components/Cat'
@@ -5,6 +6,7 @@ import { CodeBlock } from '../components/CodeBlock'
 import { CatNick, CompanionPanel } from '../components/Companion'
 import { ContinueLink } from '../components/ContinueLink'
 import { Link } from '../components/Link'
+import { Breakfast } from '../first-job/Cafe'
 import { ui } from '../i18n'
 import { activities, course, findActivity, mapPath, unitLabel, units } from '../lesson/activities'
 import { lessonMarkdownPath, lessonPath } from '../lesson/catalog'
@@ -55,6 +57,45 @@ export function HomePage({ locale }: { readonly locale: Locale }) {
     <div className="home">
       <Header locale={locale} page="home" />
       <main>
+        <section className="fj-welcome" aria-labelledby="first-job-title">
+          <div>
+            <p className="nb-overline">
+              <span className="nb-spark" aria-hidden="true" />
+              {ja ? '絵と声で、ひとつずつ' : 'Try it in pictures. No typing.'}
+            </p>
+            <h1 id="first-job-title">
+              {ja ? (
+                <>
+                  猫と学ぶ、
+                  <br />
+                  <span className="hl">AIとネット</span>のしくみ
+                </>
+              ) : (
+                <>
+                  Explore <span className="hl">AI and the web</span> with Mochi
+                </>
+              )}
+            </h1>
+            <p>
+              {ja ? (
+                <>
+                  猫にごはんをあげたこと、
+                  <br />
+                  次の当番にどう伝える？
+                </>
+              ) : (
+                'You fed the café cat. How will the next person know?'
+              )}
+            </p>
+          </div>
+          <div className="fj-welcome-art">
+            <Breakfast eaten={false} />
+          </div>
+          <Link href={`/${locale}/first/`} className="fj-start">
+            {ja ? 'もちの朝ごはんを始める' : 'Start breakfast for Mochi'}{' '}
+            <ArrowRight aria-hidden="true" size={21} />
+          </Link>
+        </section>
         <FirstProject locale={locale} />
         <StudioBanner locale={locale} />
         <section className="hero" aria-labelledby="hero-title" id="course">
@@ -228,8 +269,8 @@ export function HomePage({ locale }: { readonly locale: Locale }) {
           </blockquote>
           <p>
             {ja
-              ? '身近な人の用事を一つ選び、自分でコードを変え、AIの提案を試します。作ったアプリを誰かに渡したら、どこで手が止まったかを見て、もう一度直してみましょう。'
-              : 'Choose a task someone needs help with. Change code, test AI suggestions and let someone try your app. Where did they pause? Try a change and compare.'}
+              ? '使う人に、何に困っているか聞く。わからないことはAIに聞き直す。提案が役立つかは、条件を変えて自分で試す。猫のお世話から、エンジニアの仕事を体験できます。'
+              : 'Start with a cat who needs breakfast. Ask someone what they need, get AI to explain an idea, then change one thing and try again. These are skills engineers use every day.'}
           </p>
           <p>
             {ja ? '猫の練習コース' : 'Cat course'} · {t.map.goal(course.goal[locale])}

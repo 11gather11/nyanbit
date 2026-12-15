@@ -51,13 +51,13 @@ export function FirstProject({ locale }: { readonly locale: Locale }) {
   }
 
   return (
-    <section className="nb-intro" aria-labelledby="intro-title">
+    <section id="make" className="nb-intro" aria-labelledby="intro-title">
       <div className="nb-invitation">
         <p className="nb-overline">
           <span className="nb-spark" aria-hidden="true" />
-          {ja ? 'はじめてのプログラミング' : 'Your first steps in coding'}
+          {ja ? '自分の道具を作る' : 'Build a tool of your own'}
         </p>
-        <h1 id="intro-title" aria-live="polite">
+        <h2 id="intro-title" aria-live="polite">
           {!round ? (
             ja ? (
               <>
@@ -98,7 +98,7 @@ export function FirstProject({ locale }: { readonly locale: Locale }) {
               {name} go?
             </>
           )}
-        </h1>
+        </h2>
         {!round ? (
           <p className="nb-lead">
             {ja ? (

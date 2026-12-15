@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { NavigateContext, revealHash } from './components/Link'
 import { SiteFooter } from './components/SiteFooter'
 import { ExperimentPage } from './experiments'
+import { FirstJob } from './first-job/FirstJob'
 import { GraduationPage } from './graduation'
 import { useMusic, type MusicArea } from './music'
 import { NotebookPage } from './notebook/NotebookPage'
@@ -23,6 +24,7 @@ import { WorkshopPage } from './workshop'
 
 function soundtrack(route: Route): MusicArea | undefined {
   switch (route.kind) {
+    case 'first':
     case 'home':
     case 'notebook':
     case 'studio':
@@ -87,6 +89,7 @@ export function App({ initialPath }: { readonly initialPath: string }) {
       {area && <Music area={area} />}
       <ProjectProvider>
         <NotebookProvider>
+          {route.kind === 'first' && <FirstJob key={path} locale={route.locale} />}
           {route.kind === 'studio' && <StudioPage locale={route.locale} station={route.station} />}
           {route.kind === 'home' && <HomePage locale={route.locale} />}
           {route.kind === 'notebook' && <NotebookPage locale={route.locale} />}
@@ -102,7 +105,7 @@ export function App({ initialPath }: { readonly initialPath: string }) {
       {route.kind === 'workshop' && <WorkshopPage key={path} guide={route.guide} />}
       {route.kind === 'lesson' && <LessonPage key={path} lesson={route.lesson} />}
       {route.kind === 'notFound' && <NotFoundPage />}
-      <SiteFooter locale={routeLocale(route)} />
+      {route.kind !== 'first' && <SiteFooter locale={routeLocale(route)} />}
     </NavigateContext>
   )
 }

@@ -27,6 +27,7 @@ export type Route =
   | { readonly kind: 'graduation'; readonly guide: (typeof graduations)[number] }
   | { readonly kind: 'experiment'; readonly guide: (typeof experiments)[number] }
   | { readonly kind: 'home'; readonly locale: Locale }
+  | { readonly kind: 'first'; readonly locale: Locale }
   | { readonly kind: 'studio'; readonly locale: Locale; readonly station?: Station }
   | { readonly kind: 'notebook'; readonly locale: Locale }
   | { readonly kind: 'map'; readonly locale: Locale }
@@ -46,6 +47,7 @@ export function parseRoute(pathname: string): Route {
     return { kind: 'home', locale }
   if (isLocale(locale) && (parts.length === 2 || (parts.length === 3 && slug === 'index.html'))) {
     if (section === 'studio') return { kind: 'studio', locale }
+    if (section === 'first') return { kind: 'first', locale }
     if (section === 'notebook') return { kind: 'notebook', locale }
     if (section === 'map') return { kind: 'map', locale }
     if (section === 'changelog') return { kind: 'changelog', locale }
@@ -91,6 +93,7 @@ export function routeLocale(route: Route): Locale {
     case 'playground':
       return route.guide.locale
     case 'studio':
+    case 'first':
     case 'home':
     case 'notebook':
     case 'map':
@@ -105,18 +108,32 @@ export type Head = { readonly title: string; readonly description: string; reado
 
 export function routeHead(route: Route): Head {
   switch (route.kind) {
+    case 'first':
+      return route.locale === 'ja'
+        ? {
+            title: 'もちの朝ごはん | Nyanbit',
+            description:
+              'ねこカフェで、はじめての仕事。絵を押してAIに相談し、記録が相手に届くまでを試そう。',
+            lang: 'ja',
+          }
+        : {
+            title: 'Breakfast for Mochi | Nyanbit',
+            description:
+              'Your first job at the cat café. Try asking AI for ideas and follow a note from one phone to another.',
+            lang: 'en',
+          }
     case 'home':
       if (route.locale === 'en')
         return {
-          title: 'Nyanbit | Learn to code with cats',
+          title: 'Nyanbit | Explore AI and the web with cats',
           description:
-            'Build a checklist and a choice card with cats. Test AI suggestions, learn to code and improve your own app. Free, no account needed.',
+            'Start with a morning at a cat café. Learn what AI can help with, follow a message across the internet and test ideas for yourself. Free, no account needed.',
           lang: 'en',
         }
       return {
-        title: 'Nyanbit（ニャンビット）｜猫と学ぶソフトウェア開発',
+        title: 'Nyanbit（ニャンビット）｜猫と学ぶ、AIとネットのしくみ',
         description:
-          '猫と一緒に、チェックメモやおたずねカードを作ろう。AIの提案を自分で試し、使って直せる無料のプログラミング教材。',
+          'AIもパソコンも初めての人へ。猫のお世話を通して、ネットのしくみや、AIの案を自分で確かめる方法を学べる無料の教材。登録不要。',
         lang: 'ja',
       }
     case 'studio': {
@@ -177,6 +194,10 @@ export function routeHead(route: Route): Head {
 export function staticPages(): readonly { readonly file: string; readonly route: Route }[] {
   return [
     { file: 'index.html', route: { kind: 'home', locale: 'ja' } },
+    ...locales.map((locale) => ({
+      file: `${locale}/first/index.html`,
+      route: { kind: 'first', locale } as const,
+    })),
     ...locales.map((locale) => ({
       file: `${locale}/index.html`,
       route: { kind: 'home', locale } as const,

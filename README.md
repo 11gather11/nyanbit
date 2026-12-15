@@ -4,11 +4,15 @@
 
 [Start with the cats](https://nyanbit.11gather11.workers.dev/en/) · [Open the course](https://nyanbit.11gather11.workers.dev/en/map/) · [Changelog and contributors](https://nyanbit.11gather11.workers.dev/en/changelog/) · [日本語](README.ja.md) · [Learning goals (Japanese)](CONCEPT.md) · [Curriculum (Japanese)](CURRICULUM.md) · [Contributing a lesson (Japanese)](CONTRIBUTING.md)
 
-Play with Mochi. Now only Kinako is waiting. Which notebook remembers who played? Try “Show all cats” to find out.
+You gave Mochi breakfast. Your phone says “Fed”. Can Yui see it before her shift at the cat café?
 
-Nyanbit is a free introduction to software development in Japanese and English. Learners can copy the lesson and a question into an AI tool of their choice. No account or API key is required.
+Nyanbit is a free, bilingual introduction to the work engineers do. You can start without having used AI, typed code or made an app. Ask someone what they need, ask AI for a simpler explanation and test its suggestion under different conditions.
 
-Already built an app with AI? Choose “Investigate a vanishing checkmark” on the home page. Two lists look identical. What can you do to tell what happened?
+## Breakfast for Mochi
+
+Open `/en/first/` or `/ja/first/` and tap the illustrated cat. The AI replies are examples. The phones and network are simulated. No account, typing or external AI service is required.
+
+Run `pnpm prototype` to generate `apps/web/dist/en/Nyanbit.html` and `apps/web/dist/ja/Nyanbit.html`. Open either file in a browser with JavaScript enabled to play offline. Japanese narration is built in. English narration uses a local device voice when available. Run this command after `pnpm build` if you need both outputs. See the [pilot guide and audio notes (Japanese)](docs/first-job.md).
 
 ## Your first app
 
