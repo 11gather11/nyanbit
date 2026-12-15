@@ -4,7 +4,7 @@ import { AiSheet, useAiSheet, type AiSheetControl } from '../components/AiSheet'
 import { Cat, CatFace } from '../components/Cat'
 import { Celebration, type Clear } from '../components/Celebration'
 import { CatNick } from '../components/Companion'
-import { Link } from '../components/Link'
+import { homePath, Link } from '../components/Link'
 import { Settings } from '../components/Settings'
 import { ThemeToggle } from '../components/ThemeToggle'
 import { ui } from '../i18n'
@@ -75,7 +75,7 @@ export function FirstStepsPage({ guide }: { readonly guide: FirstSteps }) {
   return (
     <div className="first-page">
       <header className="lesson-bar">
-        <Link className="brand" href="/">
+        <Link className="brand" href={homePath(guide.locale)}>
           <CatFace className="brand-mark" />
           Nyanbit
         </Link>
@@ -228,12 +228,7 @@ export function FirstStepsPage({ guide }: { readonly guide: FirstSteps }) {
       </main>
 
       <FirstStepsText guide={guide} ai={ai} />
-      <AiSheet
-        control={ai}
-        context={context}
-        asks={[{ id: 'explain', ...guide.ai }]}
-        id="first-ai"
-      />
+      <AiSheet control={ai} context={context} asks={[{ id: 'explain', ...guide.ai }]} />
     </div>
   )
 }

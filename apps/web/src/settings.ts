@@ -158,7 +158,7 @@ export function audioContext(): AudioContext | undefined {
   return (audio ??= new AudioContext())
 }
 
-function silenceCue() {
+export function silenceCue() {
   if (!active) return
   const now = active.context.currentTime
   active.gain.setValueAtTime(active.gain.value, now)

@@ -242,7 +242,7 @@ export const ui: Record<Locale, UiText> = {
       again: (name) => `「${name}」はもうクリアしているよ。もう一度できたね。`,
       next: (name) => `つぎへ：${name}`,
       map: 'コースを見る',
-      allDone: 'すべての課題をクリアしたよ！',
+      allDone: '猫と暮らすコースの全課題をクリアしたよ！',
     },
     ai: {
       open: 'AIに聞く',
@@ -250,7 +250,7 @@ export const ui: Record<Locale, UiText> = {
         hint: {
           label: 'ヒントを少しだけ',
           request:
-            'いま取り組んでいるところで止まっています。答えや完成したコードは書かずに、次に試せることを1つだけ短く教えてください。',
+            'ここまでの結果に合わせて、次に試せることを1つだけ短く教えてください。できていたら、条件を変えて確かめる問いをください。答えや完成したコードは書かないでください。',
         },
         analogy: {
           label: 'たとえ話で説明して',
@@ -391,7 +391,7 @@ export const ui: Record<Locale, UiText> = {
       again: (name) => `You had already cleared “${name}”, and you did it again.`,
       next: (name) => `Next: ${name}`,
       map: 'See the course',
-      allDone: 'You completed every activity!',
+      allDone: 'You completed every activity in the cat course!',
     },
     ai: {
       open: 'Ask AI',
@@ -399,7 +399,7 @@ export const ui: Record<Locale, UiText> = {
         hint: {
           label: 'Just a small hint',
           request:
-            'I am stuck where I am now. Without giving the answer or finished code, tell me one thing I could try next, briefly.',
+            'Based on my results, give me one short hint. If it already works, ask me to change one condition and test again. Leave out the answer and finished code.',
         },
         analogy: {
           label: 'Explain it with an analogy',

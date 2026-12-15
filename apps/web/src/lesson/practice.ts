@@ -72,7 +72,7 @@ export type Parsed =
  * Reads one line that must assign a plain string literal to the lesson's variable.
  * Anything else is refused with the reason a beginner most likely needs; the line is never run.
  */
-export function parseAssignment(source: string, syntax: Syntax): Parsed {
+export function parseAssignment(source: string, syntax: Pick<Syntax, 'name'>): Parsed {
   const parsed = parseStrict(source.trim(), syntax)
   // Inside quotes any character is fine; outside them a full-width symbol is the likely slip.
   if (!parsed.ok && /[＝；“”‘’＂＇｀「」]/.test(source.replace(/"[^"]*"|'[^']*'/g, '')))
@@ -80,7 +80,7 @@ export function parseAssignment(source: string, syntax: Syntax): Parsed {
   return parsed
 }
 
-function parseStrict(line: string, syntax: Syntax): Parsed {
+function parseStrict(line: string, syntax: Pick<Syntax, 'name'>): Parsed {
   let rest = line
   if (rest === '') return { ok: false, error: 'empty' }
   // A trailing semicolon is optional in all three languages.

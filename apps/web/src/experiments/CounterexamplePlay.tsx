@@ -47,7 +47,7 @@ export function counterexampleStatus(
           ? guide.hints.fixing
           : undefined,
     cleared: outcome === 'done',
-    now: `${guide.operatorLabel}: ${counterexampleCode('js', state.operator)[operatorLine - 1]?.trim() ?? ''}`,
+    now: `${guide.operatorLabel}: ${counterexampleCode(state.language, state.operator)[operatorLine - 1]?.trim() ?? ''}`,
     observed:
       state.last !== undefined && lastResult
         ? `${state.last}: ${guide.fitsLabel[lastResult.expected ? 'yes' : 'no']} / ${guide.said(
@@ -71,7 +71,7 @@ export function CounterexamplePlay({ guide, cue, ai }: LabProps<CounterexampleGu
   const run = (name: string) => {
     const next = reduceCounterexample(state, { type: 'run', name })
     const view = caseView(next, name)
-    cue(view.kind === 'fail' || next.unexpected ? 'hint' : 'step')
+    cue(view.kind !== 'pass' || view.expected !== view.fits ? 'hint' : 'step')
     dispatch({ type: 'run', name })
   }
 
@@ -169,11 +169,18 @@ export function CounterexamplePlay({ guide, cue, ai }: LabProps<CounterexampleGu
                   <button type="button" className="btn" onClick={() => run(name)}>
                     {guide.runButton(name)}
                   </button>
-                  <p className="xp-case-result">
-                    <span className="xp-verdict">{guide.verdict[view.kind]}</span>
+                  <p className="xp-case-result" role="status">
                     {(view.kind === 'pass' || view.kind === 'fail') && (
-                      <span>{guide.said(view.fits)}</span>
+                      <>
+                        <span>{guide.said(view.fits)}</span>
+                        <span>{guide.predictMatch(view.fits === view.expected)}</span>
+                      </>
                     )}
+                    <span className="xp-verdict">
+                      {view.kind === 'stale' && view.reason === 'expectation'
+                        ? guide.revised
+                        : guide.verdict[view.kind]}
+                    </span>
                   </p>
                 </li>
               )

@@ -2,7 +2,7 @@ import { CatFace } from '../components/Cat'
 import { CompanionPanel, HereMark } from '../components/Companion'
 import { ContinueLink } from '../components/ContinueLink'
 import { Landmark } from '../components/Landmark'
-import { Link } from '../components/Link'
+import { homePath, Link } from '../components/Link'
 import { Settings } from '../components/Settings'
 import { ThemeToggle } from '../components/ThemeToggle'
 import { ui } from '../i18n'
@@ -25,7 +25,9 @@ import {
 import { clearedSet, useSaved, type Saved } from '../lesson/saved'
 import { troubles } from '../lesson/troubles'
 import type { Locale } from '../lesson/types'
+import { NotebookLink } from '../notebook/session'
 import { useSettings } from '../settings'
+import { StudioLink } from '../studio/Guide'
 
 export function MapPage({ locale }: { readonly locale: Locale }) {
   const t = ui[locale]
@@ -38,7 +40,7 @@ export function MapPage({ locale }: { readonly locale: Locale }) {
   return (
     <div className="map-page">
       <header className="lesson-bar">
-        <Link className="brand" href="/">
+        <Link className="brand" href={homePath(locale)}>
           <CatFace className="brand-mark" />
           Nyanbit
         </Link>
@@ -48,7 +50,7 @@ export function MapPage({ locale }: { readonly locale: Locale }) {
           labels={t.theme}
         />
         <div className="bar-actions">
-          <Link className="chip" href="/">
+          <Link className="chip" href={homePath(locale)}>
             <span aria-hidden="true">←</span>&nbsp;{t.home}
           </Link>
           <Link
@@ -95,6 +97,10 @@ export function MapPage({ locale }: { readonly locale: Locale }) {
               {t.map.skills.title}
             </Link>
           </nav>
+          <div className="st-row">
+            <NotebookLink locale={locale} className="nb-link" />
+            <StudioLink locale={locale} />
+          </div>
         </section>
 
         <div className="units">

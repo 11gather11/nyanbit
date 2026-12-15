@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "pnpm --filter @nyanbit/web dev",
     "build": "pnpm --filter @nyanbit/web build",
+    "prototype": "pnpm --filter @nyanbit/web run prototype",
     "test": "pnpm --filter @nyanbit/web test",
     "check": "vp check && pnpm --filter @nyanbit/web typecheck",
     "e2e": "pnpm --filter @nyanbit/web e2e"

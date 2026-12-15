@@ -54,6 +54,11 @@ describe('growing up', () => {
 })
 
 describe('achievements and what they unlock', () => {
+  it('does not award code reading for playing through a game without opening the code', () => {
+    const game = viewCompanion(activities, standing(['cat-game']))
+    expect(game.unlocked.has('glasses')).toBe(false)
+  })
+
   it('derives everything from what was already cleared', () => {
     const s = standing(['pet', 'read', 'line'], { owner: true })
     expect(earned(s)).toEqual(['owner', 'firstClear', 'growing', 'codeReader', 'codeWriter'])

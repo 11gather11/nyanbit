@@ -6,7 +6,9 @@ import type { RunResult } from '../runtime/runner'
 import { workshops, type WorkshopGuide } from './guides'
 import {
   exerciseProgram,
+  explanations,
   initialWorkshop,
+  nextProbe,
   reduceWorkshop,
   viewExercise,
   type WorkshopAction,
@@ -71,7 +73,81 @@ describe('the exercise state', () => {
     expect(at(other)).toEqual(['tooMany', 1])
     const passed = run(other, 'd', 'なでなで\nなでなで\nなでなで\nごろごろ\n')
     expect(at(passed)).toEqual([undefined, 0])
-    expect(viewExercise(loops.lesson, 'ja', passed).judged?.all).toBe(true)
+    expect(viewExercise(loops.lesson, 'ja', passed).judged).toMatchObject({
+      all: false,
+      unchecked: true,
+    })
+  })
+
+  describe('probes', () => {
+    const draft = 'let times = 3;\nfor (let i = 0; i < times; i++) {\n  console.log("なでなで");\n}'
+    const usual = play(loops, { type: 'edit', draft })
+    const ran = finish(loops, usual, ok('なでなで\nなでなで\nなでなで\nごろごろ\n'))
+    if (ran.type !== 'finish') throw new Error('finish')
+    const withProbes = (...probes: RunResult[]) =>
+      reduceWorkshop(loops.lesson, 'ja', usual, { ...ran, run: { ...ran.run, probes } })
+    const view = (state: WorkshopState) => viewExercise(loops.lesson, 'ja', state)
+
+    it('run the learner’s own code with only the first times value changed, one at a time', () => {
+      expect(nextProbe(loops.lesson, 'ja', ran.run)?.program.source).toBe(
+        draft.replace('times = 3', 'times = 0'),
+      )
+      const first = { ...ran.run, probes: [ok('ごろごろ\n')] }
+      expect(nextProbe(loops.lesson, 'ja', first)?.program.source).toBe(
+        draft.replace('times = 3', 'times = 5'),
+      )
+      expect(nextProbe(loops.lesson, 'ja', { ...first, probes: [ok('ごろごろ\n'), ok('')] })).toBe(
+        undefined,
+      )
+    })
+
+    it('clear the exercise only once every probe passes, and show what each checked', () => {
+      const done = withProbes(ok('ごろごろ\n'), ok(`${'なでなで\n'.repeat(5)}ごろごろ\n`))
+      expect(view(done).judged?.all).toBe(true)
+      expect(view(done).checks.slice(-2)).toEqual([
+        { label: 'times を 0 にしても合う', state: 'pass' },
+        { label: 'times を 5 にしても合う', state: 'pass' },
+      ])
+    })
+
+    it('stop at a failing probe, name it and give its hint, leaving the rest unknown', () => {
+      const failed = withProbes(ok('なでなで\nなでなで\nなでなで\nごろごろ\n'))
+      expect(view(failed).judged).toMatchObject({
+        all: false,
+        hint: 'fixed',
+        failed: 'times を 0 にしても合う',
+      })
+      expect(
+        view(failed)
+          .checks.slice(-2)
+          .map((check) => check.state),
+      ).toEqual(['fail', 'wait'])
+      expect(failed.stuck).toEqual({ hint: 'fixed', runs: 1 })
+      if (!failed.last) throw new Error('last')
+      expect(nextProbe(loops.lesson, 'ja', failed.last)).toBeUndefined()
+    })
+
+    it('never clear on a probe that was stopped or could not run', () => {
+      for (const status of ['stopped', 'superseded', 'unavailable'] as const) {
+        const result = (
+          status === 'unavailable' ? { status, reason: 'boot', output: [] } : { status, output: [] }
+        ) satisfies RunResult
+        const cut = withProbes(result)
+        expect(view(cut).judged).toMatchObject({ all: false, unchecked: true, hint: undefined })
+        if (!cut.last) throw new Error('last')
+        expect(nextProbe(loops.lesson, 'ja', cut.last)).toBeUndefined()
+      }
+    })
+
+    it('do not run when the usual run fails', () => {
+      const wrong = finish(loops, usual, ok('なでなで\nごろごろ\n'))
+      if (wrong.type !== 'finish') throw new Error('finish')
+      expect(nextProbe(loops.lesson, 'ja', wrong.run)).toBeUndefined()
+      expect(view(reduceWorkshop(loops.lesson, 'ja', usual, wrong)).checks.slice(-2)).toEqual([
+        { label: 'times を 0 にしても合う', state: 'wait' },
+        { label: 'times を 5 にしても合う', state: 'wait' },
+      ])
+    })
   })
 
   it('marks a result stale once the code changes, and judges it against the code that ran', () => {
@@ -136,12 +212,12 @@ describe('what an AI is told', () => {
   it('keeps hints, explanations and the finished lesson out of the material behind a hint request', () => {
     const g = guide('data-types')
     const hidden = workshopMarkdown(g, false)
-    expect(hidden).not.toContain(g.text.explain)
+    for (const explain of explanations(g.text)) expect(hidden).not.toContain(explain)
     expect(hidden).not.toContain(g.text.success)
     for (const ladder of Object.values<readonly string[]>(g.text.hints))
       for (const hint of ladder) expect(hidden).not.toContain(hint)
     expect(hidden).toContain(g.text.question)
-    expect(workshopMarkdown(g)).toContain(g.text.explain)
+    for (const explain of explanations(g.text)) expect(workshopMarkdown(g)).toContain(explain)
 
     const context: AiContext = {
       locale: 'ja',
@@ -160,7 +236,7 @@ describe('what an AI is told', () => {
     if (!hint) throw new Error('hint')
     const prompt = aiPrompt(context, hint, { shareDraft: false })
     expect(prompt).not.toContain('secretDraft')
-    expect(prompt).not.toContain(g.text.explain)
+    for (const explain of explanations(g.text)) expect(prompt).not.toContain(explain)
   })
 })
 
@@ -177,7 +253,8 @@ describe('the page without JavaScript', () => {
     // The explanation gives the prediction away, so it waits behind a summary the reader opens.
     const summary = text.indexOf(workshopUi[g.locale].md.answers)
     expect(summary).toBeGreaterThan(0)
-    expect(text.indexOf(plain(g.text.explain))).toBeGreaterThan(summary)
+    for (const explain of explanations(g.text))
+      expect(text.indexOf(plain(explain))).toBeGreaterThan(summary)
   })
 })
 

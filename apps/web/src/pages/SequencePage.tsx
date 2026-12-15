@@ -4,7 +4,7 @@ import { AiSheet, useAiSheet } from '../components/AiSheet'
 import { Cat, CatFace } from '../components/Cat'
 import { Celebration, type Clear } from '../components/Celebration'
 import { CatNick } from '../components/Companion'
-import { Link } from '../components/Link'
+import { homePath, Link } from '../components/Link'
 import { Settings } from '../components/Settings'
 import { ThemeToggle } from '../components/ThemeToggle'
 import { ui } from '../i18n'
@@ -83,7 +83,7 @@ export function SequencePage({ guide }: { readonly guide: SequenceGuide }) {
   return (
     <div className="first-page seq-page">
       <header className="lesson-bar">
-        <Link className="brand" href="/">
+        <Link className="brand" href={homePath(guide.locale)}>
           <CatFace className="brand-mark" />
           Nyanbit
         </Link>
@@ -165,7 +165,7 @@ export function SequencePage({ guide }: { readonly guide: SequenceGuide }) {
       </section>
 
       <SequenceText guide={guide} />
-      <AiSheet control={ai} context={context} asks={[...guide.asks, guide.project]} id="seq-ai" />
+      <AiSheet control={ai} context={context} asks={[...guide.asks, guide.project]} />
     </div>
   )
 }

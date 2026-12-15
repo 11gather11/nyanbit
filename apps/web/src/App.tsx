@@ -3,8 +3,11 @@ import { useCallback, useEffect, useState } from 'react'
 import { NavigateContext, revealHash } from './components/Link'
 import { SiteFooter } from './components/SiteFooter'
 import { ExperimentPage } from './experiments'
+import { FirstJob } from './first-job/FirstJob'
 import { GraduationPage } from './graduation'
 import { useMusic, type MusicArea } from './music'
+import { NotebookPage } from './notebook/NotebookPage'
+import { NotebookProvider } from './notebook/session'
 import { ChangelogPage } from './pages/ChangelogPage'
 import { FirstStepsPage } from './pages/FirstStepsPage'
 import { HomePage } from './pages/HomePage'
@@ -15,11 +18,16 @@ import { PlaygroundPage } from './pages/PlaygroundPage'
 import { SequencePage } from './pages/SequencePage'
 import { parseRoute, routeHead, routeLocale, type Route } from './routes'
 import { useSettings } from './settings'
+import { ProjectProvider } from './studio/project'
+import { StudioPage } from './studio/StudioPage'
 import { WorkshopPage } from './workshop'
 
 function soundtrack(route: Route): MusicArea | undefined {
   switch (route.kind) {
+    case 'first':
     case 'home':
+    case 'notebook':
+    case 'studio':
     case 'changelog':
     case 'notFound':
       return undefined
@@ -79,8 +87,15 @@ export function App({ initialPath }: { readonly initialPath: string }) {
   return (
     <NavigateContext value={navigate}>
       {area && <Music area={area} />}
-      {route.kind === 'home' && <HomePage />}
-      {route.kind === 'map' && <MapPage key={path} locale={route.locale} />}
+      <ProjectProvider>
+        <NotebookProvider>
+          {route.kind === 'first' && <FirstJob key={path} locale={route.locale} />}
+          {route.kind === 'studio' && <StudioPage locale={route.locale} station={route.station} />}
+          {route.kind === 'home' && <HomePage locale={route.locale} />}
+          {route.kind === 'notebook' && <NotebookPage locale={route.locale} />}
+          {route.kind === 'map' && <MapPage key={path} locale={route.locale} />}
+        </NotebookProvider>
+      </ProjectProvider>
       {route.kind === 'changelog' && <ChangelogPage key={path} locale={route.locale} />}
       {route.kind === 'firstSteps' && <FirstStepsPage key={path} guide={route.guide} />}
       {route.kind === 'sequence' && <SequencePage key={path} guide={route.guide} />}
@@ -90,7 +105,7 @@ export function App({ initialPath }: { readonly initialPath: string }) {
       {route.kind === 'workshop' && <WorkshopPage key={path} guide={route.guide} />}
       {route.kind === 'lesson' && <LessonPage key={path} lesson={route.lesson} />}
       {route.kind === 'notFound' && <NotFoundPage />}
-      <SiteFooter locale={routeLocale(route)} />
+      {route.kind !== 'first' && <SiteFooter locale={routeLocale(route)} />}
     </NavigateContext>
   )
 }

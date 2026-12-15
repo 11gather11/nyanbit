@@ -77,8 +77,9 @@ test('変数レッスンは再読み込みしても、進んだステップと�
 test('AIに渡す文章は、いまのステップと結果を含み、ヒントでは答えを伏せ、書き換えてコピーできる', async ({
   page,
   context,
+  browserName,
 }) => {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  if (browserName === 'chromium') await context.grantPermissions(['clipboard-write'])
   await page.goto('/ja/lessons/variables/')
   await button(page, '1行目を動かす').click()
   await button(page, 'つぎへ').click()
@@ -98,9 +99,12 @@ test('AIに渡す文章は、いまのステップと結果を含み、ヒント
   await expect(sheet.getByText('文章を書き換えました')).toBeVisible()
   await sheet.getByRole('button', { name: 'コピーする' }).click()
   await expect(sheet.getByText('コピーしました')).toBeVisible()
-  const copied = await page.evaluate(() => navigator.clipboard.readText())
-  expect(copied).toContain('もち → ちがうみたい')
-  expect(copied.endsWith('\nよろしく')).toBe(true)
+  const edited = await text.inputValue()
+  expect(edited).toContain('もち → ちがうみたい')
+  expect(edited.endsWith('\nよろしく')).toBe(true)
+  await text.fill('')
+  await text.press('ControlOrMeta+V')
+  await expect(text).toHaveValue(edited)
 
   await sheet.getByRole('radio', { name: '似た問題を1問出して' }).check()
   await expect(text).toHaveValue(including('(正解)'))

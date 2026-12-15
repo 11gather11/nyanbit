@@ -1,14 +1,41 @@
 import { printed } from '../../lesson/playground'
 import type { CodeLanguage } from '../../lesson/practice'
 import type { Locale } from '../../lesson/types'
+import type { RunResult } from '../../runtime/runner'
 import { errorOf, lines, quote, say, type WorkshopLesson } from '../model'
+import { codeOnly } from '../source'
 
 const words = {
-  ja: { pet: 'なでなで', purr: 'ごろごろ' },
-  en: { pet: 'pet', purr: 'purr' },
+  ja: { pet: 'なでなで', purr: 'ごろごろ', probe: (n: number) => `times を ${n} にしても合う` },
+  en: { pet: 'pet', purr: 'purr', probe: (n: number) => `Still right with times = ${n}` },
 } as const
 
 const times = 3
+const otherTimes = [0, 5] as const
+
+function tally(result: RunResult, locale: Locale) {
+  const { pet, purr } = words[locale]
+  const out = lines(printed(result.output))
+  const isPet = (line: string) => line === pet || new RegExp(`^${pet} ?\\d+$`).test(line)
+  const pets = out.filter(isPet).length
+  const purrs = out.filter((line) => line === purr).length
+  const others = out.length - pets - purrs
+  return {
+    pets,
+    purrEnds: purrs === 1 && out.at(-1) === purr,
+    others,
+    onlyExpected: result.status === 'ok' && out.length > 0 && others === 0,
+  }
+}
+
+function timesValue(draft: string, language: CodeLanguage) {
+  const assignment =
+    /(?:^|[;{}])[ \t]*(?:(?:let|const|var)\s+)?times(?:\s*:\s*(?:number|int))?\s*=\s*(\d+)(?=[ \t]*(?:;|$))/m
+  const match = assignment.exec(codeOnly(draft, language))
+  if (!match || !match[1]) return undefined
+  const end = match.index + match[0].length
+  return { start: end - match[1].length, end }
+}
 
 function sample(language: CodeLanguage, locale: Locale): string {
   const { pet, purr } = words[locale]
@@ -34,7 +61,17 @@ function starter(language: CodeLanguage, locale: Locale): string {
   return [declare, say(language, quote(pet)), say(language, quote(purr))].join('\n')
 }
 
-type Hint = 'none' | 'once' | 'tooFew' | 'tooMany' | 'purr' | 'forever' | 'indent'
+type Hint =
+  | 'none'
+  | 'once'
+  | 'tooFew'
+  | 'tooMany'
+  | 'purr'
+  | 'extra'
+  | 'fixed'
+  | 'assignment'
+  | 'forever'
+  | 'indent'
 
 export const loops: WorkshopLesson<Hint> = {
   slug: 'loops',
@@ -43,27 +80,41 @@ export const loops: WorkshopLesson<Hint> = {
   harness: () => '',
   predict: 'optional',
   judge(result, { locale }) {
-    const { pet, purr } = words[locale]
-    const out = lines(printed(result.output))
-    const pets = out.filter((line) => line.startsWith(pet)).length
-    const purrs = out.filter((line) => line.startsWith(purr)).length
-    const passed = [pets === times, purrs === 1 && out.at(-1)?.startsWith(purr) === true]
+    const { pets, purrEnds, others, onlyExpected } = tally(result, locale)
+    const passed = [pets === times, purrEnds, onlyExpected]
     if (result.status === 'timeout') return { passed, hint: 'forever' }
     if (errorOf(result)?.kind === 'indent') return { passed, hint: 'indent' }
     const hint: Hint | undefined =
-      pets === 0
-        ? 'none'
-        : pets === 1
-          ? 'once'
-          : pets < times
-            ? 'tooFew'
-            : pets > times
-              ? 'tooMany'
-              : passed[1]
-                ? undefined
-                : 'purr'
+      others > 0
+        ? 'extra'
+        : pets === 0
+          ? 'none'
+          : pets === 1
+            ? 'once'
+            : pets < times
+              ? 'tooFew'
+              : pets > times
+                ? 'tooMany'
+                : purrEnds
+                  ? undefined
+                  : 'purr'
     return { passed, hint }
   },
+  probes: (locale) =>
+    otherTimes.map((n) => ({
+      label: words[locale].probe(n),
+      source(draft, language) {
+        const at = timesValue(draft, language)
+        return at ? draft.slice(0, at.start) + n + draft.slice(at.end) : draft
+      },
+      judge(result, language, draft) {
+        if (!timesValue(draft, language)) return { passed: false, hint: 'assignment' }
+        if (result.status === 'timeout') return { passed: false, hint: 'forever' }
+        const { pets, purrEnds, others, onlyExpected } = tally(result, locale)
+        if (pets === n && purrEnds && onlyExpected) return { passed: true, hint: undefined }
+        return { passed: false, hint: others > 0 ? 'extra' : pets !== n ? 'fixed' : 'purr' }
+      },
+    })),
   text: {
     ja: {
       title: '猫を3回なでる',
@@ -85,8 +136,8 @@ export const loops: WorkshopLesson<Hint> = {
       ],
       explain:
         '`{ }` の中（Python は for の下で字下げした行）が、i が 1・2・3 のあいだ3回くり返される。ごろごろは、くり返しが終わってから1回だけ。だから4行になる。',
-      task: 'くり返し（for）を使って、猫を times 回（3回）なでてから、ごろごろを1回だけ出そう。',
-      checks: ['なでなでが3回出る', 'ごろごろは最後に1回だけ'],
+      task: 'くり返し（for）を使って、猫を times 回（3回）なでてから、ごろごろを1回だけ出そう。ページは times を 0 や 5 に変えても確かめるよ。',
+      checks: ['なでなでが3回出る', 'ごろごろは最後に1回だけ', 'ほかの行は出さない'],
       hints: {
         none: [
           'なでなでが1回も出ていないよ。なでる行が消えたり、くり返しの外に出たりしていないかな？',
@@ -106,6 +157,14 @@ export const loops: WorkshopLesson<Hint> = {
         purr: [
           'なでる回数はぴったり。ごろごろが何回も出ているか、最後に出ていないよ。',
           'くり返しの中に入れた行は毎回動く。ごろごろはくり返しの外、いちばん下に置こう。',
+        ],
+        extra: ['なでなで・ごろごろのほかに、ちがう行が出ているよ。出す言葉を見本とそろえよう。'],
+        assignment: [
+          '最初に times に 3 を入れる行が見つからなかったよ。はじめのコードの1行目を残して、その下で times を使おう。',
+        ],
+        fixed: [
+          'times の数を変えたら、なでる回数が合わなくなったよ。',
+          '何回なでるかを数字で書かず、times で決めよう。times が 0 なら1回もなでない。',
         ],
         forever: [
           'くり返しが終わらなかったよ。i が毎回増えているか、止まる条件があるか見てみよう。',
@@ -151,8 +210,12 @@ export const loops: WorkshopLesson<Hint> = {
       ],
       explain:
         'The lines inside `{ }` (in Python, the lines indented under for) repeat three times, while i is 1, 2 and 3. The purr runs once, after the loop ends. That makes 4 lines.',
-      task: 'Use a loop (for) to pet the cat times times (3), then purr exactly once.',
-      checks: ['pet comes out 3 times', 'purr comes out once, at the end'],
+      task: 'Let times decide how many times to pet the cat. Use a loop, then print one purr. Start with 3. We’ll also test 0 and 5.',
+      checks: [
+        'pet comes out 3 times',
+        'purr comes out once, at the end',
+        'Nothing else is printed',
+      ],
       hints: {
         none: ['No pets at all. Did the pet line disappear, or end up outside the loop?'],
         once: [
@@ -170,6 +233,14 @@ export const loops: WorkshopLesson<Hint> = {
         purr: [
           'The pets are right. The purr comes out more than once, or not last.',
           'Lines inside the loop run every time. Put the purr outside the loop, at the bottom.',
+        ],
+        extra: ['Something besides pet and purr came out. Print the same words as the sample.'],
+        assignment: [
+          'Keep the first line of the starter, which sets times to 3. Then use times in the loop below it.',
+        ],
+        fixed: [
+          'Once times changed, the number of pets no longer matched.',
+          'Do not write the number of pets as a number; let times decide it. With times at 0, there are no pets.',
         ],
         forever: [
           'The loop never ended. Check that i grows each time and that there is a point where it stops.',

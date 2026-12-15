@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
 import tailwindcss from '@tailwindcss/vite'
@@ -7,6 +8,11 @@ import { runtimeAssets } from './scripts/runtime-assets'
 import { faceIconSvg } from './src/components/pixelCat'
 import { markdownPages } from './src/lesson/markdown'
 export default defineConfig({
+  define: {
+    __NYANBIT_TEMPLATE_LICENSE__: JSON.stringify(
+      readFileSync(new URL('../../LICENSE', import.meta.url), 'utf8'),
+    ),
+  },
   plugins: [
     tailwindcss(),
     runtimeAssets(),

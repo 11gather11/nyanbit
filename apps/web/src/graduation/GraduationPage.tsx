@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { AiSheet, useAiSheet } from '../components/AiSheet'
 import { Cat, CatFace } from '../components/Cat'
 import { Celebration, type Clear } from '../components/Celebration'
-import { Link } from '../components/Link'
+import { homePath, Link } from '../components/Link'
 import { Settings } from '../components/Settings'
 import { ThemeToggle } from '../components/ThemeToggle'
 import { ui } from '../i18n'
@@ -12,6 +12,7 @@ import type { AiContext } from '../lesson/ai'
 import { lessonMarkdownPath, lessonPath } from '../lesson/catalog'
 import { markCleared } from '../lesson/saved'
 import type { Mood } from '../lesson/types'
+import { downloadHtml } from '../lib/portable'
 import { playCue, useSettings, type Cue } from '../settings'
 import { Builder } from './Builder'
 import { findGraduation } from './catalog'
@@ -103,7 +104,7 @@ export function GraduationPage({ guide }: { readonly guide: GraduationGuide }) {
     <div className="first-page grad-page">
       <style>{graduationCss}</style>
       <header className="lesson-bar">
-        <Link className="brand" href="/">
+        <Link className="brand" href={homePath(guide.locale)}>
           <CatFace className="brand-mark" />
           Nyanbit
         </Link>
@@ -187,7 +188,7 @@ export function GraduationPage({ guide }: { readonly guide: GraduationGuide }) {
       </main>
 
       <GraduationText guide={guide} />
-      <AiSheet control={ai} context={context} asks={guide.asks} id="grad-ai" />
+      <AiSheet control={ai} context={context} asks={guide.asks} />
     </div>
   )
 }
@@ -591,12 +592,7 @@ function Keep({
 
   const download = async () => {
     const html = await exportHtml(state.project, guide.code, guide.export)
-    const url = URL.createObjectURL(new Blob([html], { type: 'text/html' }))
-    const link = document.createElement('a')
-    link.href = url
-    link.download = `nyanbit-cat-game${revision && !dirty ? `-v${revision}` : ''}.html`
-    link.click()
-    setTimeout(() => URL.revokeObjectURL(url), 60_000)
+    downloadHtml(html, `nyanbit-cat-game${revision && !dirty ? `-v${revision}` : ''}.html`)
     setNotice(k.downloaded)
   }
 

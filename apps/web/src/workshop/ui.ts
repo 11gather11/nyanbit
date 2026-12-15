@@ -1,6 +1,8 @@
 import { playgroundEn } from '../lesson/playground.en'
 import { playgroundJa } from '../lesson/playground.ja'
 import type { Locale } from '../lesson/types'
+import { limits } from '../runtime/protocol'
+import type { RunResult } from '../runtime/runner'
 
 // What every workshop page says around its lesson, in one language.
 export type WorkshopUi = {
@@ -23,6 +25,10 @@ export type WorkshopUi = {
   readonly checkState: { readonly pass: string; readonly fail: string; readonly wait: string }
   readonly allPassed: string
   readonly inHarness: (line: number) => string
+  readonly probing: (label: string) => string
+  readonly probeFailed: (label: string) => string
+  readonly probeStopped: string
+  readonly stray: (line: number, found: string, plain: string) => string
   readonly tagLabel: (passed: number, total: number) => string
   readonly observed: {
     readonly checks: (passed: number, total: number) => string
@@ -66,6 +72,11 @@ export const workshopUi: Readonly<Record<Locale, WorkshopUi>> = {
     allPassed: 'できた！ 全部の確認が期待どおり。',
     inHarness: (line) =>
       `${line}行目は、ページが足した確認の行。そこから呼ばれた、あなたのコードを確かめよう。`,
+    probing: (label) => `もう一度動かして確かめています（${label}）…`,
+    probeFailed: (label) => `「${label}」の確認が通らなかったよ。`,
+    probeStopped: '追加の確認が終わる前に止まったよ。もう一度「動かす」で確かめよう。',
+    stray: (line, found, plain) =>
+      `${line}行目の「${found}」は、コードでは読めない文字だよ。半角の「${plain}」に書きかえよう。`,
     tagLabel: (passed, total) => `確認${total}つのうち${passed}つを通った猫`,
     observed: {
       checks: (passed, total) => `最後まで動き、確認${total}つのうち${passed}つが期待どおりだった`,
@@ -107,6 +118,11 @@ export const workshopUi: Readonly<Record<Locale, WorkshopUi>> = {
     allPassed: 'Done! Every check came out as expected.',
     inHarness: (line) =>
       `Line ${line} is one the page added to check. Look at your code that it called.`,
+    probing: (label) => `Running it again to check: ${label}…`,
+    probeFailed: (label) => `The check “${label}” did not pass.`,
+    probeStopped: 'The extra checks stopped before they finished. Press Run to check again.',
+    stray: (line, found, plain) =>
+      `Line ${line} has ${found}, which code cannot read. Type ${plain} instead.`,
     tagLabel: (passed, total) => `A cat that passed ${passed} of ${total} checks`,
     observed: {
       checks: (passed, total) =>
@@ -128,3 +144,23 @@ export const workshopUi: Readonly<Record<Locale, WorkshopUi>> = {
 
 // Run, stop, error and limit wording is shared with the playground so every runner reads alike.
 export const runnerText = { ja: playgroundJa, en: playgroundEn } as const
+
+export function stopText(locale: Locale, result: RunResult): string | undefined {
+  const r = runnerText[locale]
+  switch (result.status) {
+    case 'timeout':
+      return r.timeout(limits.runMs / 1000)
+    case 'outputLimit':
+      return r.outputLimit(limits.outputChars)
+    case 'stopped':
+    case 'superseded':
+      return r.stopped
+    case 'unavailable':
+      return r.unavailable
+    case 'invalid':
+      return r.invalid[result.reason](limits.sourceChars)
+    case 'ok':
+    case 'error':
+      return undefined
+  }
+}

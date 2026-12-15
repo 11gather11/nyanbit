@@ -56,7 +56,7 @@ function harness(language: CodeLanguage, locale: Locale): string {
   )
 }
 
-type Hint = 'missing' | 'outside' | 'fixedName' | 'steps'
+type Hint = 'missing' | 'outside' | 'quotedName' | 'fixedName' | 'steps'
 
 export const functions: WorkshopLesson<Hint> = {
   slug: 'functions',
@@ -72,6 +72,8 @@ export const functions: WorkshopLesson<Hint> = {
     if (error?.kind === 'name' && (error.line ?? 0) > learnerLines)
       return { passed: all, hint: 'missing' }
     if (split.outside.length > 0) return { passed: all, hint: 'outside' }
+    if (split.cases.some((got) => got?.some((line) => /\bname\b/.test(line))))
+      return { passed: all, hint: 'quotedName' }
     const second = split.cases[1]
     if (second?.some((line) => line.startsWith(cases[0]))) return { passed: all, hint: 'fixedName' }
     if (!passed.every(Boolean)) return { passed: all, hint: 'steps' }
@@ -117,6 +119,10 @@ export const functions: WorkshopLesson<Hint> = {
         outside: [
           'ページが呼ぶ前に、もう何かが出ているよ。関数の外に残っている行はないかな？',
           '関数の中に入れた行は、呼ばれたときだけ動く。出したい行は全部、関数の中へ移そう。',
+        ],
+        quotedName: [
+          '名前のかわりに「name」という文字がそのまま出ているよ。',
+          '引用符の中は、書いたとおりの文字になる。name は引用符の外に出して、+ で文字とつなごう。',
         ],
         fixedName: [
           'きなこを呼んだのに、もちの名前が出ているよ。名前を書きこんだままになっていないかな？',
@@ -178,6 +184,10 @@ export const functions: WorkshopLesson<Hint> = {
         outside: [
           'Something printed before the page called care. Is a line left outside the function?',
           'Lines inside a function run only when it is called. Move every line to print inside it.',
+        ],
+        quotedName: [
+          'The word name itself came out instead of the cat.',
+          'Anything inside quotes prints as written. Keep name outside the quotes and join it to the text with +.',
         ],
         fixedName: [
           "The page called Kinako but Mochi's name came out. Is the name still written in by hand?",

@@ -86,11 +86,14 @@ export function reduceCounterexample(
       return {
         ...state,
         expected: { ...state.expected, [event.name]: event.fits },
+        last: state.last === event.name ? undefined : state.last,
         unexpected: false,
       }
     case 'operator':
       // Earlier runs stay, marked with the code they ran, so the learner sees what is stale.
-      return state.operator === event.operator ? state : { ...state, operator: event.operator }
+      return state.operator === event.operator
+        ? state
+        : { ...state, operator: event.operator, last: undefined, unexpected: false }
     case 'run': {
       const expected = state.expected[event.name]
       if (expected === undefined) return { ...state, last: event.name, unexpected: true }
@@ -119,21 +122,24 @@ export function nameLength(name: string): number {
 
 export type CaseView =
   | { readonly kind: 'unrun' }
-  | { readonly kind: 'stale' }
+  | { readonly kind: 'stale'; readonly reason: 'code' | 'expectation' }
   | { readonly kind: 'pass' | 'fail'; readonly fits: boolean; readonly expected: boolean }
 
 export function caseView(state: CounterexampleState, name: string): CaseView {
   const result = state.results[name]
   if (!result) return { kind: 'unrun' }
-  if (result.operator !== state.operator) return { kind: 'stale' }
-  const got = fits(result.operator, nameLength(name))
-  return { kind: got === result.expected ? 'pass' : 'fail', fits: got, expected: result.expected }
+  if (result.operator !== state.operator) return { kind: 'stale', reason: 'code' }
+  if (state.expected[name] !== result.expected) return { kind: 'stale', reason: 'expectation' }
+  const length = nameLength(name)
+  const got = fits(result.operator, length)
+  return { kind: got === shouldFit(length) ? 'pass' : 'fail', fits: got, expected: result.expected }
 }
 
 export type CounterexampleOutcome =
   | 'ready'
   | 'unexpected'
   | 'wrongRule'
+  | 'original'
   | 'passing'
   | 'found'
   | 'fixing'
@@ -157,6 +163,7 @@ export function counterexampleOutcome(
     if (verified && state.operator !== suggested) return 'done'
     return state.operator === suggested ? 'found' : 'fixing'
   }
+  if (state.operator !== suggested) return 'original'
   return last ? 'passing' : 'ready'
 }
 
@@ -175,6 +182,8 @@ export type CounterexampleGuide = GuideCommon<'counterexample'> & {
   readonly runButton: (name: string) => string
   readonly letters: (n: number) => string
   readonly verdict: Readonly<Record<CaseView['kind'], string>>
+  readonly predictMatch: (same: boolean) => string
+  readonly revised: string
   readonly said: (fits: boolean) => string
   readonly sceneFor: (name: string, fits: boolean | undefined) => string
   readonly stages: Readonly<Record<CounterexampleOutcome, Stage>>

@@ -17,11 +17,7 @@ test('一行戻すと、猫を呼ぶ名前も前の値に戻る', async ({ page 
   await expect(page.getByText('「もち〜」と呼んだ', { exact: true }).first()).toBeVisible()
 })
 
-test('予想する行と動いた行を読み分けられ、コピーしてもコードだけが入る', async ({
-  page,
-  context,
-}) => {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+test('予想する行と動いた行を読み分けられ、コピーしてもコードだけが入る', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('link', { name: '「変数で名前を変える」へ' }).click()
   await page.getByRole('button', { name: '1行目を動かす', exact: true }).click()
@@ -33,8 +29,11 @@ test('予想する行と動いた行を読み分けられ、コピーしても�
 
   await code.locator('pre').selectText()
   await page.keyboard.press('ControlOrMeta+C')
-  const copied = await page.evaluate(() => navigator.clipboard.readText())
-  expect(copied.trimEnd()).toBe('let catName = "もち";\ncatName = "きなこ";')
+  await page.getByRole('button', { name: 'AIと学ぶ', exact: true }).click()
+  const text = page.getByRole('dialog').getByRole('textbox', { name: 'AIにわたす文章' })
+  await text.fill('')
+  await text.press('ControlOrMeta+V')
+  expect((await text.inputValue()).trimEnd()).toBe('let catName = "もち";\ncatName = "きなこ";')
 })
 
 test('自分で書き換えた2行目の値が名札に出て、目標の名前で達成になる', async ({ page }) => {

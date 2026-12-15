@@ -1,5 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 
+import { focusNextControl } from './keyboard'
+
 const ja = '/ja/lessons/cat-game/'
 const en = '/en/lessons/cat-game/'
 
@@ -152,7 +154,8 @@ test('English works with the keyboard alone', async ({ page }) => {
   await play.getByRole('button', { name: 'Feed', exact: true }).focus()
   await page.keyboard.press('Enter')
   await expect(page.getByText('Day 1 of 8')).toBeVisible()
-  await page.keyboard.press('Tab')
+  await focusNextControl(page)
+  await expect(play.getByRole('button', { name: 'Pet', exact: true })).toBeFocused()
   await page.keyboard.press('Space')
   await expect(page.getByRole('heading', { name: 'Day 2: Pet' })).toBeVisible()
 })

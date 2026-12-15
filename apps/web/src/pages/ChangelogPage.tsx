@@ -1,5 +1,5 @@
 import { CatFace } from '../components/Cat'
-import { Link } from '../components/Link'
+import { homePath, Link } from '../components/Link'
 import { ThemeToggle } from '../components/ThemeToggle'
 import { ui } from '../i18n'
 import { mapPath } from '../lesson/activities'
@@ -13,7 +13,7 @@ export function ChangelogPage({ locale }: { readonly locale: Locale }) {
   return (
     <div className="changelog-page">
       <header className="lesson-bar">
-        <Link className="brand" href="/">
+        <Link className="brand" href={homePath(locale)}>
           <CatFace className="brand-mark" />
           Nyanbit
         </Link>
@@ -23,7 +23,7 @@ export function ChangelogPage({ locale }: { readonly locale: Locale }) {
           labels={t.theme}
         />
         <div className="bar-actions">
-          <Link className="chip" href="/">
+          <Link className="chip" href={homePath(locale)}>
             <span aria-hidden="true">←</span>&nbsp;{t.home}
           </Link>
           <Link className="chip" href={mapPath(locale)}>

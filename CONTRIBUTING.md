@@ -16,18 +16,11 @@ Issue を開き、「終わった人が、別の場面で何をできるか」�
 - `sample` と `starter` に、JavaScript・TypeScript・Python の見本と書き始めのコードを返す。
 - `judge` で、実行結果から各チェックの合否と、次に見せるヒントを決める。
 
+出力を写しても結果が合う課題では、別の入力でも確かめます。`loops.ts` は `probes` で `times` を 0 と 5 に変えます。`dataTypes.ts` は変数そのものを調べます。実行・ヒント・達成の判定は `workshop/model.ts` の `verdict` に集めます。構文エラーのときは入力のどこに問題があるかを先に返します。
+
 ヒントには完成したコードを書きません。例に出す名前は架空のものにします。
 
-```ts
-export const naps: WorkshopLesson<'none'> = {
-  slug: 'naps',
-  sample: (language, locale) => say(language, quote(locale === 'ja' ? 'すやすや' : 'zzz')),
-  starter: (language) => say(language, quote('')),
-  harness: () => '',
-  judge: (result) => ({ passed: [printed(result.output) !== ''], hint: undefined }),
-  text: { ja: { title: '猫を昼寝させる' /* … */ }, en: { title: 'Let the cat nap' /* … */ } },
-}
-```
+[まちのアプリ工房](docs/studio.md)の工程は `apps/web/src/studio/catalog.ts` に登録します。題名と相談、確かめたこと、別の用事に移す問いを両言語でそろえます。`practice` は関連する猫の課題の id です。対応する操作画面を `StudioPage.tsx` に、紙を使う手順を `paper.ts` に、別の題材で試す JavaScript を `another.ts` に足します。
 
 ## 3. 登録する
 
@@ -36,7 +29,7 @@ export const naps: WorkshopLesson<'none'> = {
 3. `apps/web/src/lesson/activities.ts` のユニットに、日本語と英語の課題名、コードの扱い、目安の分数、使うスキルの id を足す。新しいスキルは `apps/web/src/lesson/skills.ts` に両言語の名前で足す。マップのステージ番号、スキル索引、クリア数はここから決まる。アプリの症状から引ける課題なら `apps/web/src/lesson/troubles.ts` にも足す。
 4. `README.md` と `README.ja.md` の課題表に、それぞれの言語のパスを足す。
 
-型検査が足りない登録を教えてくれます。
+猫の課題から工房へ行けるように、関連する工程を一つ選び、`practice` に課題の id を入れます。対応の抜けと重複は `studio/catalog.test.ts` で確かめます。
 
 ## 4. AI 向けの Markdown を読む
 
@@ -57,7 +50,11 @@ pnpm e2e
 
 ## 学ぶ人の情報を扱わない
 
-学ぶ人が書いたコードや名前を、ページの外へ送る処理は入れません。アクセス解析や外部への通信も足しません。ブラウザに残すのは `apps/web/src/lesson/saved.ts` の達成記録と再開位置だけです。
+学ぶ人が書いたコードや名前を、ページの外へ送る処理は入れません。アクセス解析や外部への通信も足しません。`apps/web/src/lesson/saved.ts` の達成記録と再開位置には、入力内容を含めません。
+
+設定や相棒、卒業制作、チェックメモはそれぞれ別に管理します。メモの内容は本人が保存を選んだときだけ `nyanbit:notebook` または持ち帰り用 HTML に残します。練習用の印は作品に混ぜません。ファイルを開くときは、埋め込んだデータだけを検証して読み取り、ファイルの中身を実行しません。
+
+工房は `nyanbit:studio:<工程のid>` に `1` だけを保存します。おたずねカードの HTML には質問、選択肢、答えの見出し、未選択の文を含めます。選んだ答えや試した人、実験シート、AI への下書きは含めません。カードやメモは JavaScript を切って開き、回答が外へ送られないこと、元と同じ操作ができることも確認します。
 
 ## 6. プルリクエストを出す
 
