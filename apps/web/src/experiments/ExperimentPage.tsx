@@ -2,7 +2,7 @@ import { useCallback } from 'react'
 
 import { useAiSheet } from '../components/AiSheet'
 import { CatFace } from '../components/Cat'
-import { Link } from '../components/Link'
+import { homePath, Link } from '../components/Link'
 import { Settings } from '../components/Settings'
 import { ThemeToggle } from '../components/ThemeToggle'
 import { ui } from '../i18n'
@@ -36,7 +36,7 @@ export function ExperimentPage({ guide }: { readonly guide: ExperimentGuide }) {
   return (
     <div className={`first-page xp-page xp-${guide.slug}`}>
       <header className="lesson-bar">
-        <Link className="brand" href="/">
+        <Link className="brand" href={homePath(guide.locale)}>
           <CatFace className="brand-mark" />
           Nyanbit
         </Link>

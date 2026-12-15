@@ -1,5 +1,11 @@
 import { createContext, useContext, type MouseEvent, type ReactNode } from 'react'
 
+import type { Locale } from '../lesson/types'
+
+export function homePath(locale: Locale): string {
+  return locale === 'ja' ? '/' : `/${locale}/`
+}
+
 export const NavigateContext = createContext<(to: string) => void>((to) => {
   location.assign(to)
 })

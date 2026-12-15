@@ -5,7 +5,7 @@ import { Cat, CatFace } from '../components/Cat'
 import { Celebration, type Clear } from '../components/Celebration'
 import { CodeBlock } from '../components/CodeBlock'
 import { CatNick } from '../components/Companion'
-import { Link } from '../components/Link'
+import { homePath, Link } from '../components/Link'
 import { CodeLine, Rich } from '../components/Rich'
 import { Settings } from '../components/Settings'
 import { ThemeToggle } from '../components/ThemeToggle'
@@ -131,7 +131,7 @@ export function LessonPage({ lesson }: { readonly lesson: Lesson }) {
         {t.manuscript}
       </a>
       <header className="lesson-bar">
-        <Link className="brand" href="/">
+        <Link className="brand" href={homePath(lesson.locale)}>
           <CatFace className="brand-mark" />
           Nyanbit
           <span className="brand-sub">{unitLabel(lesson.locale, 'variables')}</span>

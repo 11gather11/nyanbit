@@ -9,7 +9,7 @@ import {
 } from 'lucide-react'
 import { useRef, useState, type MouseEvent, type PointerEvent } from 'react'
 
-import { Link } from '../components/Link'
+import { homePath, Link } from '../components/Link'
 import type { Locale } from '../lesson/types'
 import { useFocusAfterUpdate } from '../lib/useFocusAfterUpdate'
 import { OrdersPicture } from './Bakery'
@@ -261,7 +261,7 @@ export function FirstJob({
         <div className="fj-bottom">
           <Contents locale={locale} pause={quiet} open={(next) => visit(next, 'chapter')} />
           {!offline && (
-            <Link className="fj-flat" href={locale === 'ja' ? '/#make' : '/en/#make'}>
+            <Link className="fj-flat" href={`${homePath(locale)}#make`}>
               {t('ほかの教材', 'More activities')}
             </Link>
           )}

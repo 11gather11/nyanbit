@@ -5,7 +5,7 @@ import { Cat, CatFace } from '../components/Cat'
 import { Celebration, type Clear } from '../components/Celebration'
 import { CodeEditor } from '../components/CodeEditor'
 import { CatNick } from '../components/Companion'
-import { Link } from '../components/Link'
+import { homePath, Link } from '../components/Link'
 import { Rich } from '../components/Rich'
 import { Settings } from '../components/Settings'
 import { ThemeToggle } from '../components/ThemeToggle'
@@ -171,7 +171,7 @@ export function WorkshopPage({ guide }: { readonly guide: WorkshopGuide }) {
     <div className="first-page play-page workshop">
       <style>{workshopCss}</style>
       <header className="lesson-bar">
-        <Link className="brand" href="/">
+        <Link className="brand" href={homePath(locale)}>
           <CatFace className="brand-mark" />
           Nyanbit
         </Link>

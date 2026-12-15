@@ -1,5 +1,5 @@
 import { CatFace } from '../components/Cat'
-import { Link } from '../components/Link'
+import { homePath, Link } from '../components/Link'
 import { ThemeToggle } from '../components/ThemeToggle'
 import { ui } from '../i18n'
 import { mapPath } from '../lesson/activities'
@@ -19,10 +19,9 @@ export function Header({
 }) {
   const [settings, update] = useSettings()
   const { otherLanguage, theme, mapLink } = ui[locale]
-  const home = (language: Locale) => (language === 'ja' ? '/' : '/en/')
   return (
     <header className="site-bar nb-top">
-      <Link className="brand" href={home(locale)}>
+      <Link className="brand" href={homePath(locale)}>
         <CatFace className="brand-mark" />
         Nyanbit
       </Link>
@@ -42,7 +41,7 @@ export function Header({
           lang={otherLanguage.locale}
           href={
             page === 'home'
-              ? home(otherLanguage.locale)
+              ? homePath(otherLanguage.locale)
               : page === 'studio'
                 ? studioPath(otherLanguage.locale, station)
                 : notebookPath(otherLanguage.locale)
