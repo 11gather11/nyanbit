@@ -1,5 +1,22 @@
 [
   {
+    "version": "0.3.0",
+    "date": "2026-12-15",
+    "changes": [
+      {
+        "ja": "guide beginners through a cat game with hands-on loop lessons",
+        "en": "guide beginners through a cat game with hands-on loop lessons",
+        "pr": 13
+      },
+      {
+        "ja": "teach beginners to test AI suggestions through three illustrated stories",
+        "en": "teach beginners to test AI suggestions through three illustrated stories",
+        "pr": 15
+      }
+    ],
+    "contributors": ["11gather11"]
+  },
+  {
     "version": "0.2.0",
     "date": "2026-12-14",
     "changes": [

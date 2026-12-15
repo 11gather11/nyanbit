@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.0](https://github.com/11gather11/nyanbit/compare/v0.2.0...v0.3.0) (2026-12-15)
+
+
+### Features
+
+* **web:** guide beginners through a cat game with hands-on loop lessons ([#13](https://github.com/11gather11/nyanbit/issues/13)) ([91e35e5](https://github.com/11gather11/nyanbit/commit/91e35e5cfcff12fd68f6a1baf4d16405d1b88736))
+* **web:** teach beginners to test AI suggestions through three illustrated stories ([#15](https://github.com/11gather11/nyanbit/issues/15)) ([c520f4a](https://github.com/11gather11/nyanbit/commit/c520f4ae46aaff064c13cac3aa3e187ca97f35a0))
+
 ## [0.2.0](https://github.com/11gather11/nyanbit/compare/v0.1.0...v0.2.0) (2026-12-14)
 
 
