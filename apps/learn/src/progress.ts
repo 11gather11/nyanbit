@@ -80,6 +80,28 @@ export function useChapter<S extends string, T extends object>(
   const index = path.indexOf(step);
   const prior = path[index - 1];
 
+  function write(next: typeof first, replace = false) {
+    let { raw, mode } = current.current;
+    if (mode === "local" || replace) {
+      try {
+        const stored = localStorage.getItem(key);
+        const encoded = JSON.stringify(next);
+        if (!replace && stored !== raw && stored !== encoded) mode = "conflict";
+        else {
+          localStorage.setItem(key, encoded);
+          raw = encoded;
+          mode = "local";
+        }
+      } catch {
+        mode = "memory";
+      }
+    }
+    current.current = { data: next, raw, mode };
+    if (mode === "local") unsaved.delete(key);
+    else unsaved.set(key, current.current);
+    setSnapshot(current.current);
+  }
+
   const rememberScene = useEffectEvent(() => {
     if (current.current.data.at !== step) write({ ...current.current.data, at: step });
   });
@@ -109,27 +131,6 @@ export function useChapter<S extends string, T extends object>(
     return () => window.removeEventListener("storage", onOtherTab);
   }, [id, key]);
 
-  function write(next: typeof first, replace = false) {
-    let { raw, mode } = current.current;
-    if (mode === "local" || replace) {
-      try {
-        const stored = localStorage.getItem(key);
-        const encoded = JSON.stringify(next);
-        if (!replace && stored !== raw && stored !== encoded) mode = "conflict";
-        else {
-          localStorage.setItem(key, encoded);
-          raw = encoded;
-          mode = "local";
-        }
-      } catch {
-        mode = "memory";
-      }
-    }
-    current.current = { data: next, raw, mode };
-    if (mode === "local") unsaved.delete(key);
-    else unsaved.set(key, current.current);
-    setSnapshot(current.current);
-  }
   function change(patch: Partial<T>) {
     const previous = current.current.data;
     write({

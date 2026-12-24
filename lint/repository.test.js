@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { globSync, readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { resolve } from "node:path";
 import { test } from "node:test";
 
 import { isScalar, parse, parseDocument, visit } from "yaml";
@@ -42,4 +44,19 @@ await test("GitHub が必須にしている web が通った後にだけ、本�
     assert.ok(jobs[key].environment, key);
     assert.doesNotMatch(jobs[key].if, /always|failure|cancelled/u);
   }
+});
+
+await test("React Compiler が、画面のどの部品と Hook も諦めずに変換する", () => {
+  const { transformSync } = createRequire(resolve("apps/learn/package.json"))(
+    "oxc-transform-react",
+  );
+  const paths = globSync("apps/learn/src/**/*.{ts,tsx}");
+  assert.ok(paths.length);
+  // lint の react/todo や react/invariant が知らせない諦めもあるので、コンパイラに直接聞く
+  const skipped = paths.flatMap((path) =>
+    transformSync(path, read(path), {
+      reactCompiler: { reportDiagnostics: true },
+    }).errors.map(({ message }) => path + " " + message),
+  );
+  assert.deepEqual(skipped, []);
 });

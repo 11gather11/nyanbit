@@ -27,7 +27,7 @@ export default defineConfig({
         tanstackStart({
           router: { generatedRouteTree: "./.tanstack/routeTree.gen.ts", routeTreeFileHeader: [] },
         }),
-        react(),
+        react({ compiler: true }),
         tailwindcss(),
         {
           name: "practice-kit",
