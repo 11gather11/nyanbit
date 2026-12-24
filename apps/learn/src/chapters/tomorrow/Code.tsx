@@ -24,9 +24,12 @@ export function Code({ plan, onRead }: { plan: Plan; onRead?: () => void }) {
 export function Meaning({ plan }: { plan: Plan }) {
   return (
     <>
-      <dl className="words">
+      <dl className="words grid gap-1">
         {words(plan).map(([word, text]) => (
-          <div key={word}>
+          <div
+            className="grid grid-cols-[6.6em_minmax(0,1fr)] gap-lab squeezed:grid-cols-[minmax(0,1fr)] squeezed:gap-0"
+            key={word}
+          >
             <dt>{word}</dt>
             <dd>{text}</dd>
           </div>

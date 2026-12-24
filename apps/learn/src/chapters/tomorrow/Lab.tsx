@@ -78,8 +78,8 @@ export function Lab({ done }: { done: () => void }) {
   }
   return (
     <>
-      <div className="lab">
-        <section>
+      <div className="grid grid-cols-[1fr_1fr] items-start gap-x-lab-x gap-y-lab-y tablet:grid-cols-[minmax(0,1fr)]">
+        <section className="grid min-w-0 gap-lab">
           <h2>コピーしたメモ</h2>
           <ul className="memo-list">
             {items.map((item) => {
@@ -124,7 +124,7 @@ export function Lab({ done }: { done: () => void }) {
             </Choices>
           )}
         </section>
-        <section ref={outcome} tabIndex={-1}>
+        <section className="grid min-w-0 gap-lab" ref={outcome} tabIndex={-1}>
           {note && <Notice>{note}</Notice>}
           <h2>{proposal ? 'AIの返事（見本）' : 'このコピーを動かすコード'}</h2>
           {proposal ? (
