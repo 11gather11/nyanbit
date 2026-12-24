@@ -43,6 +43,7 @@
       // React Compiler の Rust 版は実験扱いで、画面のコードを書き換えるので、1 つの PR にまとめて作者が確かめる
       matchPackageNames: ["@vitejs/plugin-react", "oxc-transform-react"],
       groupName: "react-compiler",
+      separateMajorMinor: false,
       dependencyDashboardApproval: true,
       automerge: false,
     },
