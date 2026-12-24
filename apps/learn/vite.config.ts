@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 
 import { cloudflare } from '@cloudflare/vite-plugin'
+import tailwindcss from '@tailwindcss/vite'
 import { tanstackStart } from '@tanstack/react-start/plugin/vite'
 import react from '@vitejs/plugin-react'
 import { zipSync } from 'fflate'
@@ -18,6 +19,7 @@ function practiceKit() {
 }
 
 export default defineConfig(({ mode }) => ({
+  resolve: { tsconfigPaths: true },
   plugins: process.env.VITEST
     ? []
     : [
@@ -32,6 +34,7 @@ export default defineConfig(({ mode }) => ({
           router: { generatedRouteTree: './.tanstack/routeTree.gen.ts', routeTreeFileHeader: [] },
         }),
         react(),
+        tailwindcss(),
         {
           name: 'practice-kit',
           configureServer(server) {

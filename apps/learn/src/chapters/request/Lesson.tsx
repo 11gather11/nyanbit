@@ -1,6 +1,8 @@
 import { useState, type ReactNode } from 'react'
 import * as v from 'valibot'
 
+import { Button } from '@/components/ui/button'
+
 import { Frame, Next } from '../../Frame'
 import { Consult } from '../../part1/AskAI'
 import { device } from '../../part1/Computer'
@@ -78,9 +80,9 @@ export default function RequestLesson() {
         <h2>下書きは保存していません</h2>
         <p>自分の文をもう一度入れるか、例文で続けられます。</p>
         <Next onClick={edit}>もう一度書く</Next>
-        <button className="secondary" onClick={() => nav.change({ useMine: false })}>
+        <Button variant="secondary" onClick={() => nav.change({ useMine: false })}>
           例文を使う
-        </button>
+        </Button>
       </>,
     )
   switch (step) {
@@ -158,9 +160,9 @@ export default function RequestLesson() {
                 go('compose')
               }}
             />
-            <button className="text-btn" onClick={() => go('where')}>
+            <Button variant="text" onClick={() => go('where')}>
               この画面での練習に切り替える
-            </button>
+            </Button>
           </>
         ),
       )

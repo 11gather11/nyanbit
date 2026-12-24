@@ -2,8 +2,12 @@ import { FolderClosed, Monitor, Laptop, PanelsTopLeft } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import * as v from 'valibot'
 
+import { Choices } from '@/components/sheet'
+import { Button } from '@/components/ui/button'
+
 import { pcSteps } from '../chapters/files/chapter'
 import { Hint, Next, Notice } from '../Frame'
+import { ObjectRow } from './Items'
 import { FilePath, KitLink } from './Kit'
 
 export const device = v.picklist(['Windows', 'Mac', 'screen'])
@@ -25,20 +29,20 @@ export function SelectDevice({ select }: { select: (os: Device) => void }) {
     <>
       <h2>どこで練習しますか？</h2>
       <p>PCでは練習用のファイルを使います。この教材があなたの書類を開くことはありません。</p>
-      <div className="choices">
-        <button className="secondary" onClick={() => select('Windows')}>
+      <Choices>
+        <Button variant="secondary" onClick={() => select('Windows')}>
           <Monitor aria-hidden size={20} />
           Windows
-        </button>
-        <button className="secondary" onClick={() => select('Mac')}>
+        </Button>
+        <Button variant="secondary" onClick={() => select('Mac')}>
           <Laptop aria-hidden size={20} />
           Mac
-        </button>
-      </div>
-      <button className="primary" onClick={() => select('screen')}>
+        </Button>
+      </Choices>
+      <Button onClick={() => select('screen')}>
         <PanelsTopLeft aria-hidden size={20} />
         この画面の中で練習
-      </button>
+      </Button>
       <small>
         スマホや、PCの種類が分からないときは画面の中で。ファイルを受け取らずに進めます。
       </small>
@@ -68,9 +72,9 @@ function DownloadPractice({ next }: { next: () => void }) {
       {requested ? (
         <Next onClick={next}>受け取った場所を探す</Next>
       ) : (
-        <button className="secondary" onClick={next}>
+        <Button variant="secondary" onClick={next}>
           すでに受け取っている
-        </button>
+        </Button>
       )}
       <small>まとめた書類の名前は「Nyanbit-第1部.zip」です。このページは開いたままにします。</small>
     </>
@@ -115,12 +119,12 @@ export function PcGuide({
               {windows ? '画面下の黄色いフォルダ' : '画面の端に並ぶアプリのうち、青と白の顔'}
               を押します。書類を探すアプリ<strong>{explorer}</strong>が開きます。
             </p>
-            <div className="object-row">
+            <ObjectRow>
               <FolderClosed size={35} aria-hidden />
               <span>
                 左側で「ダウンロード」を選び、<strong>Nyanbit-第1部</strong>を探します。
               </span>
-            </div>
+            </ObjectRow>
             <Hint title="ファイルが見つからない">
               ブラウザのダウンロード履歴で、ファイル名の隣にあるフォルダや虫眼鏡を探します。「part-1.zip」という名前のこともあります。
               <KitLink />
@@ -281,13 +285,15 @@ export function PcGuide({
   }
   return (
     <>
-      <div className="device-tag">{os}で操作</div>
+      <div className="self-start rounded-tag bg-tag px-2 py-tag-y text-tag-size font-semibold text-tag-foreground">
+        {os}で操作
+      </div>
       {page()}
       <Hint title="PCの操作に困ったら">
         教材のタブを開いたまま、下や端に並ぶアプリの絵から行き来できます。キーを一緒に押しにくければ「編集」から選べます。
-        <button className="text-btn" onClick={alternative}>
+        <Button variant="text" onClick={alternative}>
           PCの作業を休んで画面で練習する
-        </button>
+        </Button>
       </Hint>
     </>
   )

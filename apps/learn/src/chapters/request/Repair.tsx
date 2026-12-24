@@ -1,6 +1,11 @@
 import { ArrowRight, Check } from 'lucide-react'
 import { useState } from 'react'
 
+import { Choices, SheetTitle } from '@/components/sheet'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Callout, CalloutRow } from '@/components/ui/callout'
+
 import { Hint, Next, Notice } from '../../Frame'
 import { PackList, ViewSwitch } from '../../part1/Packing'
 import { meetsRequest, packedItems, type View } from '../../part1/packingModel'
@@ -20,10 +25,10 @@ export function Reproduce({ answer, done }: { answer: Answer; done: () => void }
   const [view, look] = useState<View>('全部')
   return (
     <>
-      <div className="sheet-title">
+      <SheetTitle>
         <h2>直す前のコピー</h2>
-        <span className="slip">{answer === 'sample' ? '教材の見本' : 'AIの返事あり'}</span>
-      </div>
+        <Badge>{answer === 'sample' ? '教材の見本' : 'AIの返事あり'}</Badge>
+      </SheetTitle>
       <p role="status">
         {marked
           ? view === '残り'
@@ -55,9 +60,9 @@ export function TwoCopies({ done }: { done: (guess: string) => void }) {
         <h2>「残り」に何が出てほしい？</h2>
         <p>今から試すのは、鍵と傘に印を付け、財布には付けていないときです。</p>
         {['財布だけ', '財布と傘', 'まだ分からない'].map((value) => (
-          <button key={value} className="secondary" onClick={() => predict(value)}>
+          <Button variant="secondary" key={value} onClick={() => predict(value)}>
             {value}
-          </button>
+          </Button>
         ))}
       </>
     )
@@ -86,9 +91,9 @@ export function TwoCopies({ done }: { done: (guess: string) => void }) {
               </b>
             </p>
           ) : (
-            <button className="secondary" onClick={() => mark([...marked, copy])}>
+            <Button variant="secondary" onClick={() => mark([...marked, copy])}>
               {copy}の傘に印を付ける
-            </button>
+            </Button>
           )}
         </div>
       ))}
@@ -102,28 +107,28 @@ export function Inspect({ done }: { done: () => void }) {
   return (
     <>
       <h2>もう一か所、見るなら？</h2>
-      <div className="brief">
+      <Callout variant="success">
         <p>印を付けた後の「残り」</p>
         {copies.map((copy) => (
-          <div key={copy}>
+          <CalloutRow key={copy}>
             コピー {copy}
             <b>財布</b>
-          </div>
+          </CalloutRow>
         ))}
-      </div>
+      </Callout>
       <p>何を確かめるか、考えてから選びましょう。</p>
-      <button className="secondary" onClick={() => choose('残り')}>
+      <Button variant="secondary" onClick={() => choose('残り')}>
         「残り」をもう一度見る
-      </button>
-      <button
-        className="secondary"
+      </Button>
+      <Button
+        variant="secondary"
         onClick={() => {
           choose('全部')
           done()
         }}
       >
         「全部」を開いてみる
-      </button>
+      </Button>
       {what === '残り' && (
         <Notice>やっぱり両方とも財布だけでした。ユイさんは玄関でどこを開くのでしょう。</Notice>
       )}
@@ -170,18 +175,18 @@ export function ChooseCopy({ done }: { done: () => void }) {
       <h2>どちらをユイさんに見せる？</h2>
       <ViewSwitch view={view} setView={look} />
       <SideBySide view={view} marked />
-      <div className="choices">
+      <Choices>
         {copies.map((copy) => (
-          <button
+          <Button
+            variant="secondary"
             key={copy}
-            className="secondary"
             aria-pressed={choice === copy}
             onClick={() => choose(copy)}
           >
             コピー {copy}
-          </button>
+          </Button>
         ))}
-      </div>
+      </Choices>
       {choice &&
         (meetsRequest(approach[choice]) ? (
           <>
@@ -202,9 +207,9 @@ export function Rules({ answer, done }: { answer: Answer; done: () => void }) {
     <>
       <h2>「消す」には二つの意味</h2>
       {copies.map((copy) => (
-        <div className="brief" key={copy}>
+        <Callout variant="success" key={copy}>
           <b>コピー {copy}</b>　{reply[approach[copy]]}
-        </div>
+        </Callout>
       ))}
       <p>
         {answer === 'sample'
@@ -228,9 +233,9 @@ export function TakeOut({ done }: { done: () => void }) {
           <Yui>ごめん、傘がぬれてたから、いったん出したよ。また入れ忘れそう。</Yui>
           <h2>印を外したら「残り」は？</h2>
           {['財布だけ', '財布と傘', 'まだ分からない'].map((value) => (
-            <button className="secondary" key={value} onClick={() => choose(value)}>
+            <Button variant="secondary" key={value} onClick={() => choose(value)}>
               {value}
-            </button>
+            </Button>
           ))}
         </>
       ) : (
@@ -251,10 +256,10 @@ export function TakeOut({ done }: { done: () => void }) {
             {...(mark && view === '全部' ? { toggle: () => set(false) } : {})}
           />
           {!mark && view === '残り' && (
-            <button className="primary" onClick={done}>
+            <Button onClick={done}>
               ユイさんに伝える
               <ArrowRight aria-hidden size={20} />
-            </button>
+            </Button>
           )}
         </>
       )}
@@ -279,9 +284,7 @@ export function Report({ done }: { done: () => void }) {
           <Next onClick={done}>別の相談で試す</Next>
         </>
       ) : (
-        <button className="primary" onClick={() => show(true)}>
-          伝え方の例を見る
-        </button>
+        <Button onClick={() => show(true)}>伝え方の例を見る</Button>
       )}
       <Hint title="できないところがあったら">
         できたことと、止まったところを一つずつ伝えれば、助けを頼めます。「相談は開けました。文を選ぶと次の行まで色が付きます。一文だけ選ぶところを見せてもらえますか？」

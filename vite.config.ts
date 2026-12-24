@@ -24,6 +24,7 @@ export default defineConfig({
     jsPlugins: [
       { name: 'vite-plus', specifier: 'vite-plus/oxlint-plugin' },
       { name: 'nyanbit', specifier: './lint/plugin.js' },
+      '@shadcn/lint',
     ],
     rules: {
       'vite-plus/prefer-vite-plus-imports': 'error',
@@ -58,6 +59,13 @@ export default defineConfig({
       // 空行・コメント・テストも数える。超えたら例外を足さず、役割の切れ目で分ける
       'max-lines': ['error', { max: 500 }],
       'import/no-unassigned-import': ['error', { allow: ['**/*.css'] }],
+      // 画面のデザインの決まり。部品に渡せるクラスは置き場所と大きさだけで、見た目は components/ui の variant に足す
+      'shadcn/no-restyle': ['error', { allow: ['layout'] }],
+      'shadcn/no-raw-colors': 'error',
+      'shadcn/no-arbitrary-values': ['error', { allow: ['layout'] }],
+      'shadcn/no-inline-styles': 'error',
+      'shadcn/no-unknown-classes': 'error',
+      'shadcn/require-static-classes': 'error',
     },
     overrides: [
       {

@@ -2,9 +2,12 @@ import { RotateCcw } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import * as v from 'valibot'
 
+import { SheetTitle } from '@/components/sheet'
+import { Button } from '@/components/ui/button'
+
 import { Frame, Hint, Next, NextChapter } from '../../Frame'
 import { Consult } from '../../part1/AskAI'
-import { ObjectArt } from '../../part1/Items'
+import { ObjectArt, ObjectRow } from '../../part1/Items'
 import {
   attempt,
   basic,
@@ -139,10 +142,10 @@ export default function Tomorrow() {
   function decide() {
     return (
       <>
-        <div className="sheet-title">
+        <SheetTitle>
           <h2>この案、どうする？</h2>
           <SourceLabel run={run} />
-        </div>
+        </SheetTitle>
         <blockquote>{rules[run.plan]}</blockquote>
         <p>
           {ready(run)
@@ -152,12 +155,12 @@ export default function Tomorrow() {
         {ready(run) && (
           <Next onClick={() => go('original', { choice: 'use' })}>元のメモでこの決まりを使う</Next>
         )}
-        <button className={ready(run) ? 'secondary' : 'primary'} onClick={() => reconsider(run)}>
+        <Button variant={ready(run) ? 'secondary' : 'default'} onClick={() => reconsider(run)}>
           頼み直す
-        </button>
-        <button className="secondary" onClick={() => go('original', { choice: 'hold' })}>
+        </Button>
+        <Button variant="secondary" onClick={() => go('original', { choice: 'hold' })}>
           いったん保留する
-        </button>
+        </Button>
       </>
     )
   }
@@ -267,13 +270,14 @@ export default function Tomorrow() {
         </>,
         <>
           <h2>どちらから試す？</h2>
-          <div className="object-row">
+          <ObjectRow>
             <ObjectArt name="ハンカチ" />
             <b>ハンカチ</b>
-          </div>
+          </ObjectRow>
           {options.map((when) => (
-            <button
-              className="secondary paired"
+            <Button
+              variant="secondary"
+              align="between"
               key={when}
               onClick={() =>
                 go('predict', { initial: { ...first, first: when, guesses: {} }, next: null })
@@ -281,7 +285,7 @@ export default function Tomorrow() {
             >
               {when === '毎日' ? '明日も持っていく' : '明日は持っていかない'}
               <b>{when}</b>
-            </button>
+            </Button>
           ))}
         </>,
       )
@@ -365,9 +369,9 @@ export default function Tomorrow() {
           ) : (
             <>
               <Next onClick={() => reconsider(first)}>結果を伝えて頼み直す</Next>
-              <button className="text-btn" onClick={judgeFirst}>
+              <Button variant="text" onClick={judgeFirst}>
                 いったん保留したい
-              </button>
+              </Button>
             </>
           )}
         </>,
@@ -446,14 +450,14 @@ export default function Tomorrow() {
           <ItemsLine label="明日のメモ" names={adopted ? tomorrow(run.plan) : basic} />
           <Next onClick={() => go('end')}>第1章を振り返る</Next>
           {adopted ? (
-            <button className="secondary" onClick={() => nav.change({ choice: 'undo' })}>
+            <Button variant="secondary" onClick={() => nav.change({ choice: 'undo' })}>
               <RotateCcw size={18} aria-hidden />
               前の決まりに戻す
-            </button>
+            </Button>
           ) : (
-            <button className="secondary" onClick={() => go('decide')}>
+            <Button variant="secondary" onClick={() => go('decide')}>
               もう一度決める
-            </button>
+            </Button>
           )}
         </>,
       )

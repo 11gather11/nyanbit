@@ -1,0 +1,246 @@
+@custom-variant laptop (@media (max-width: 1080px));
+@custom-variant tablet (@media (max-width: 860px));
+@custom-variant phone (@media (max-width: 520px));
+@custom-variant small (@media (max-width: 380px));
+@custom-variant tiny (@media (max-width: 302px));
+/* 文字を大きく表示して、実質の幅が狭くなったとき */
+@custom-variant squeezed (@container (max-width: 18em));
+
+@theme {
+  --color-*: initial;
+  --color-white: #fff;
+  --color-background: #f9f8f0;
+  --color-background-dot: #305c4311;
+  --color-foreground: #193e39;
+  --color-foreground-soft: #314e49;
+  --color-muted-foreground: #516960;
+  --color-card: #fffefa;
+  --color-border: #d6dfd7;
+  --color-ring: #1469b7;
+  --color-backdrop: #09282163;
+  --color-primary: #006b57;
+  --color-primary-strong: #005545;
+  --color-primary-edge: #004c40;
+  --color-primary-foreground: #fff;
+  --color-secondary: #fff;
+  --color-secondary-foreground: #15584a;
+  --color-secondary-border: #b9cec2;
+  --color-secondary-edge: #e3eae4;
+  --color-secondary-hover: #edf8ef;
+  --color-secondary-pressed: #e2f4e9;
+  --color-close: #ecf1ea;
+  --color-badge: #fff0c9;
+  --color-badge-foreground: #745218;
+  --color-tag: #f7edcc;
+  --color-tag-foreground: #654416;
+  --color-notice: #fff2d8;
+  --color-success: #e8f5ed;
+  --color-success-foreground: #124d40;
+  --color-success-border: #cddecf;
+  --color-quote: #fff5d9;
+  --color-quote-border: #e5b551;
+  --color-object: #f5f5eb;
+  --color-warning: #fff2d5;
+  --color-hint: #f3f6f1;
+  --color-marker: #ffdb89;
+  --color-nav: #375750;
+  --color-nav-divider: #bdcdc3;
+  --color-part-divider: #b5c9bd;
+  --color-current-page: #edf8f0;
+  --color-current-border: #77ac90;
+  --color-input-border: #8fa99c;
+  --color-table-head: #edf4eb;
+  --color-list-marker: #006853;
+  --color-entry-link: #076854;
+
+  --font-sans:
+    'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic Medium', Meiryo, system-ui, sans-serif;
+  --font-heading: 'Hiragino Maru Gothic ProN', 'Hiragino Sans', 'Yu Gothic', Meiryo, sans-serif;
+  --font-logo: ui-rounded, 'Avenir Next', system-ui, sans-serif;
+  --font-part: 'Hiragino Sans', Meiryo, sans-serif;
+  --font-weight-chapter: 750;
+  --font-weight-brand: 850;
+
+  /* ここの大きさは、下の @media で画面の幅に合わせて変わる */
+  --text-*: initial;
+  --text-base: 1rem;
+  --text-heading: clamp(2.2rem, 3.6vw, 3.35rem);
+  --text-title: 1.47rem;
+  --text-subtitle: 1.05rem;
+  --text-dialog-title: 1.19rem;
+  --text-intro: 1.045rem;
+  --text-intro--line-height: 1.9;
+  --text-brand: 1.64rem;
+  --text-brand--line-height: 1.12;
+  --text-part: 0.88rem;
+  --text-part--line-height: 1.4;
+  --text-nav-size: 0.91rem;
+  --text-kicker: 0.94rem;
+  --text-sheet: 0.94rem;
+  --text-button: 1.07rem;
+  --text-button-secondary: 0.95rem;
+  --text-button-text: 0.91rem;
+  --text-hint-size: 0.92rem;
+  --text-hint-body: 0.91rem;
+  --text-hint-body--line-height: 1.8;
+  --text-callout: 0.96rem;
+  --text-callout-list: 0.92rem;
+  --text-caption: 0.84rem;
+  --text-caption--line-height: 1.7;
+  --text-badge-size: 0.79rem;
+  --text-badge-size--line-height: 1.6;
+  --text-tag-size: 0.85rem;
+  --text-warning-size: 0.88rem;
+  --text-subnav: 0.86rem;
+  --text-tip: 0.86rem;
+  --text-chapter: 1.28rem;
+  --text-chapter-goal: 0.82rem;
+  --text-chapter-goal--line-height: 1.7;
+  --text-chapter-now: 0.8rem;
+
+  --text-paired: 0.84rem;
+
+  --text-underline-offset-text: 0.24em;
+  --default-border-width: 1.5px;
+
+  --tracking-brand: -0.045em;
+  --tracking-part: 0.02em;
+  --tracking-primary: 0.018em;
+  --leading-button: 1.5;
+
+  --spacing-page: min(86%, 1120px);
+  --spacing-workspace: clamp(42px, 6vw, 88px);
+  --spacing-workspace-top: 2rem;
+  --spacing-workspace-bottom: clamp(2rem, 7vh, 5rem);
+  --spacing-story-start: clamp(0px, 1.4vw, 18px);
+  --spacing-story-end: 0px;
+  --spacing-sheet: 1rem;
+  --spacing-choice: 0.62rem;
+  --spacing-topbar-squeezed: 0.32rem;
+  --spacing-topbar-squeezed-y: 0.55rem;
+  --spacing-brand: 0.48rem;
+  --spacing-nav: 1.25rem;
+  --spacing-nav-item: 0.3rem;
+  --spacing-nav-icon: 0.42em;
+  --spacing-kicker: 0.54rem;
+  --spacing-link-icon: 0.4rem;
+  --spacing-back-x: 0.5em;
+  --spacing-primary-x: 0.85rem;
+  --spacing-primary-y: 0.66rem;
+  --spacing-secondary-x: 0.85rem;
+  --spacing-secondary-y: 0.66rem;
+  --spacing-button-icon: 0.65em;
+  --spacing-paired: 0.35rem;
+  --spacing-mini-x: 0.7rem;
+  --spacing-mini-y: 0.4rem;
+  --spacing-subnav: 0.8rem;
+  --spacing-callout-y: 0.83rem;
+  --spacing-callout-row: 0.45rem;
+  --spacing-badge-x: 0.7em;
+  --spacing-badge-y: 0.22em;
+  --spacing-tag-y: 0.12rem;
+  --spacing-hint-icon: 0.42em;
+  --spacing-hint-y: 0.8rem;
+  --spacing-warning-y: 0.6rem;
+  --spacing-object: 0.9rem;
+  --spacing-object-x: 0.8rem;
+  --spacing-object-y: 0.45rem;
+  --spacing-choice-chapter: 0.62rem;
+  --spacing-chapter: 0.74rem;
+  --spacing-chapter-x: 0.7rem;
+  --spacing-chapter-y: 0.8rem;
+  --spacing-list-indent: 1.45em;
+  --spacing-callout-indent: 1.2rem;
+
+  --radius-*: initial;
+  --radius-check: 5px;
+  --radius-tag: 6px;
+  --radius-key: 7px;
+  --radius-button: 10px;
+  --radius-panel: 12px;
+  --radius-warning: 0.8rem;
+  --radius-control: 13px;
+  --radius-tile: 15px;
+  --radius-object: 16px;
+  --radius-bubble: 17px;
+  --radius-sheet: 21px;
+
+  --shadow-*: initial;
+  --shadow-primary: 0 3px 0 var(--color-primary-edge);
+  --shadow-secondary: 0 2px 0 var(--color-secondary-edge);
+  --shadow-pressed: inset 0 0 0 1px var(--color-primary);
+  --shadow-dialog: 0 12px 60px #1a403c26;
+
+  --animate-appear: appear 0.21s ease-out;
+  @keyframes appear {
+    from {
+      opacity: 0.7;
+      transform: translateY(4px);
+    }
+  }
+}
+
+@layer base {
+  @variant laptop {
+    :root {
+      --spacing-page: 91%;
+      --spacing-workspace: 3.35vw;
+      --spacing-story-start: 0px;
+      --text-intro: 1rem;
+    }
+  }
+  @variant tablet {
+    :root {
+      --spacing-page: min(90%, 550px);
+      --spacing-workspace: 1.96rem;
+      --spacing-workspace-top: 1.3rem;
+      --spacing-workspace-bottom: 1.2rem;
+      --spacing-sheet: 0.85rem;
+      --spacing-nav: 1rem;
+      --spacing-nav-item: 0px;
+      --text-heading: clamp(1.95rem, 6vw, 2.35rem);
+      --text-title: 1.33rem;
+      --text-intro--line-height: 1.8;
+      --text-kicker: 0.86rem;
+      --text-brand: 1.43rem;
+    }
+  }
+  @variant phone {
+    :root {
+      --spacing-page: 91.5%;
+      --spacing-workspace-top: 0.97rem;
+      --spacing-story-start: 0.22rem;
+      --spacing-story-end: 0.22rem;
+      --spacing-choice: 0.5rem;
+      --spacing-primary-x: 0.7rem;
+      --spacing-primary-y: 0.65rem;
+      --spacing-secondary-x: 0.7rem;
+      --spacing-secondary-y: 0.65rem;
+      --spacing-button-icon: 0.45rem;
+      --spacing-paired: 0.45rem;
+      --text-heading: clamp(1.55rem, 7.95vw, 2rem);
+      --text-title: 1.25rem;
+      --text-intro: 0.97rem;
+      --text-badge-size: 0.77rem;
+      --text-tip: 0.82rem;
+      --text-button: 1rem;
+    }
+  }
+  @variant small {
+    :root {
+      --spacing-workspace: 1.68rem;
+      --spacing-workspace-top: 0.47rem;
+      --spacing-sheet: 0.7rem;
+      --spacing-nav: 0.5rem;
+      --spacing-nav-icon: 0.26rem;
+      --spacing-brand: 0.31rem;
+      --spacing-secondary-x: 0.43rem;
+      --spacing-secondary-y: 0.54rem;
+      --text-title: 1.16rem;
+      --text-intro: 0.93rem;
+      --text-intro--line-height: 1.62;
+      --text-nav-size: 0.81rem;
+      --text-brand: 1.25rem;
+    }
+  }
+}

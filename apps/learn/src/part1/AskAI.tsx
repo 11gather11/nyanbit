@@ -1,6 +1,8 @@
 import { MessageCircle, Pencil, Send, ShieldCheck } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
+import { Button } from '@/components/ui/button'
+
 import { instruction, isRuleFor, MAX_TEXT, type Ask, type Rule } from '../consult'
 import { Hint, Next, Notice } from '../Frame'
 import type { Plan } from './tomorrowModel'
@@ -102,7 +104,7 @@ export function Consult(props: Options) {
     }
   }
   return (
-    <div className="consult stack" ref={container} tabIndex={-1}>
+    <div className="flex min-w-0 flex-col gap-sheet small:text-sheet" ref={container} tabIndex={-1}>
       {mode === 'choose' && (
         <>
           <h2>相談に使う文</h2>
@@ -113,10 +115,10 @@ export function Consult(props: Options) {
           )}
           <p>見本は教材が用意した返事です。外に送らず、最後まで試せます。</p>
           <Next onClick={onSample}>{sampleLabel}</Next>
-          <button className="secondary" onClick={() => void open()}>
+          <Button variant="secondary" onClick={() => void open()}>
             <MessageCircle aria-hidden size={19} />
             実際のAIに相談するには
-          </button>
+          </Button>
         </>
       )}
       {(mode === 'check' || mode === 'waiting') && (
@@ -161,7 +163,7 @@ export function Consult(props: Options) {
           <Hint title="一緒に送る指示の全文">
             <pre>{instruction(kind)}</pre>
           </Hint>
-          <p className="small">
+          <p className="text-caption text-muted-foreground">
             教材のサーバーは日付と件数だけを記録します。Cloudflareは通常、返答に必要な処理が終わると文と返事を保持しません。法令などによる例外があります。
             <a
               href="https://developers.cloudflare.com/workers-ai/platform/data-usage/"
@@ -172,29 +174,29 @@ export function Consult(props: Options) {
             </a>
             を確認し、不明な点があれば見本を選びましょう。
           </p>
-          <button className="secondary" onClick={() => setMode('edit')}>
+          <Button variant="secondary" onClick={() => setMode('edit')}>
             <Pencil size={17} aria-hidden />
             文を直す
-          </button>
-          <button className="primary" onClick={() => void send()}>
+          </Button>
+          <Button onClick={() => void send()}>
             <Send size={18} aria-hidden />
             この文をAIに送る
-          </button>
+          </Button>
         </>
       )}
       {mode === 'failure' && (
         <>
           <Notice>{message}</Notice>
           <Next onClick={onSample}>見本の案を試す</Next>
-          <button className="text-btn" onClick={() => setMode('choose')}>
+          <Button variant="text" onClick={() => setMode('choose')}>
             相談に戻る
-          </button>
+          </Button>
         </>
       )}
       {(mode === 'edit' || mode === 'review' || mode === 'check') && (
-        <button className="secondary" onClick={onSample}>
+        <Button variant="secondary" onClick={onSample}>
           送らずに見本で続ける
-        </button>
+        </Button>
       )}
     </div>
   )

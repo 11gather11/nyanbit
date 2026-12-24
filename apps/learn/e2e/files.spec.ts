@@ -98,7 +98,7 @@ for (const [os, app, key] of [
     async ({ page }) => {
       await enter(page, os)
       await press(page, 'すでに受け取っている')
-      await expect(page.locator('.sheet')).toContainText(app)
+      await expect(page.locator('[data-slot=sheet]')).toContainText(app)
       await press(page, 'ファイルを見つけた', '見本と練習が並んでいる')
       await expect(page.locator('.key-action')).toContainText(key)
       await press(

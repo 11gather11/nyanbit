@@ -10,7 +10,7 @@ function Home() {
   return (
     <ClientOnly
       fallback={
-        <div className="entry">
+        <div className="mx-auto my-[16vh] max-w-[34rem] p-6">
           <h1>Nyanbit</h1>
           <p>持ち物メモで学ぶ、はじめてのPCとAI</p>
         </div>

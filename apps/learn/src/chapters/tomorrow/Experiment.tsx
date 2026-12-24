@@ -1,7 +1,12 @@
 import { useState } from 'react'
 
+import { Choices, SheetTitle } from '@/components/sheet'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Callout, CalloutRow } from '@/components/ui/callout'
+
 import { Hint, Next, Notice } from '../../Frame'
-import { ObjectArt } from '../../part1/Items'
+import { ObjectArt, ObjectRow } from '../../part1/Items'
 import {
   basic,
   items,
@@ -19,17 +24,17 @@ import {
 import { ItemsLine } from './Memo'
 
 export function SourceLabel({ run }: { run: Attempt }) {
-  return <span className="slip">{run.source === 'ai' ? 'AIからの返事' : '教材の見本'}</span>
+  return <Badge>{run.source === 'ai' ? 'AIからの返事' : '教材の見本'}</Badge>
 }
 
 export function Three({ run, done }: { run: Attempt; done: () => void }) {
   const [tested, test] = useState(false)
   return (
     <>
-      <div className="sheet-title">
+      <SheetTitle>
         <h2>コピーの「明日」</h2>
         <SourceLabel run={run} />
-      </div>
+      </SheetTitle>
       <ItemsLine label="元のメモ" names={basic} />
       {tested ? (
         <>
@@ -65,25 +70,25 @@ export function Predict({
 }) {
   return (
     <>
-      <div className="sheet-title">
+      <SheetTitle>
         <h2>コピーで予想しよう</h2>
         <SourceLabel run={run} />
-      </div>
-      <div className="object-row">
+      </SheetTitle>
+      <ObjectRow>
         <ObjectArt name="ハンカチ" />
         <div>
           ハンカチ　<b>{when}</b>
           <small>希望は、明日{when === '毎日' ? 'も出る' : 'は出ない'}こと。</small>
         </div>
-      </div>
+      </ObjectRow>
       <p>さっきの案で動かすと、ハンカチは明日のメモに…</p>
-      <div className="choices">
+      <Choices>
         {predictions.map((choice) => (
-          <button className="secondary" key={choice} onClick={() => onPick(choice)}>
+          <Button variant="secondary" key={choice} onClick={() => onPick(choice)}>
             {choice}
-          </button>
+          </Button>
         ))}
-      </div>
+      </Choices>
     </>
   )
 }
@@ -104,10 +109,10 @@ export function Result({
   const result = shown ? '出る' : '出ない'
   return (
     <>
-      <div className="sheet-title">
+      <SheetTitle>
         <h2>ハンカチは「{when}」</h2>
         <SourceLabel run={run} />
-      </div>
+      </SheetTitle>
       <p>
         あなたの予想　<b>{prediction}</b>
       </p>
@@ -144,10 +149,10 @@ export function Comparison({ run, done }: { run: Attempt; done: () => void }) {
   const found = matches && (row === 'none' || which !== undefined)
   return (
     <>
-      <div className="sheet-title">
+      <SheetTitle>
         <h2>希望と違うのは？</h2>
         <SourceLabel run={run} />
-      </div>
+      </SheetTitle>
       <table>
         <caption>明日のメモを比べる</caption>
         <thead>
@@ -170,10 +175,10 @@ export function Comparison({ run, done }: { run: Attempt; done: () => void }) {
           })}
         </tbody>
       </table>
-      <div className="choices grid-2">
+      <Choices even>
         {([...options, 'both', 'none'] as const).map((choice) => (
-          <button
-            className="secondary"
+          <Button
+            variant="secondary"
             key={choice}
             aria-pressed={row === choice}
             onClick={() => {
@@ -182,27 +187,27 @@ export function Comparison({ run, done }: { run: Attempt; done: () => void }) {
             }}
           >
             {choice === 'both' ? '両方の行' : choice === 'none' ? 'どちらも同じ' : choice + 'の行'}
-          </button>
+          </Button>
         ))}
-      </div>
+      </Choices>
       {row && !matches && (
         <Notice>一行ずつ「希望」と「実際」を横に見比べて、品名が違う行を探してみましょう。</Notice>
       )}
       {matches && row !== 'none' && (
         <>
           <p>違った品を一つ押しましょう。</p>
-          <div className="choices">
+          <Choices>
             {items.map((name) => (
-              <button
-                className="secondary"
+              <Button
+                variant="secondary"
                 key={name}
                 aria-pressed={item === name}
                 onClick={() => pickItem(name)}
               >
                 {name}
-              </button>
+              </Button>
             ))}
-          </div>
+          </Choices>
           {item && !found && (
             <Notice>{item}は両方にありますか？　片方にしかない品を選んでください。</Notice>
           )}
@@ -231,10 +236,10 @@ export function Explain({ run }: { run: Attempt }) {
   }
   return (
     <>
-      <div className="sheet-title">
+      <SheetTitle>
         <h2>使った決まり</h2>
         <SourceLabel run={run} />
-      </div>
+      </SheetTitle>
       <blockquote>{rules[run.plan]}</blockquote>
       <p>{why[run.plan]}</p>
       <table>
@@ -274,10 +279,10 @@ export function Replay({
   const complete = options.every((when) => Boolean(run.guesses[when]))
   return (
     <>
-      <div className="sheet-title">
+      <SheetTitle>
         <h2>もう一度、コピーで</h2>
         <SourceLabel run={run} />
-      </div>
+      </SheetTitle>
       <p>前の案と同じ持ち物で、新しい案を試しましょう。ハンカチの設定だけを変えます。</p>
       <table>
         <caption>明日の持ち物</caption>
@@ -297,13 +302,9 @@ export function Replay({
                 {run.guesses[when] ? (
                   tomorrow(run.plan, when).join('・')
                 ) : (
-                  <button
-                    className="mini-btn"
-                    onClick={() => onTry(when)}
-                    aria-label={when + 'で試す'}
-                  >
+                  <Button variant="mini" onClick={() => onTry(when)} aria-label={when + 'で試す'}>
                     試す
-                  </button>
+                  </Button>
                 )}
               </td>
             </tr>
@@ -341,28 +342,29 @@ export function Reason({ run, done }: { run: Attempt; done: () => void }) {
   const correct = answer === reasons[yes ? 1 : 2]
   return (
     <>
-      <div className="sheet-title">
+      <SheetTitle>
         <h2>何が決め手になる？</h2>
         <SourceLabel run={run} />
-      </div>
-      <div className="brief">
+      </SheetTitle>
+      <Callout variant="success">
         <p>ハンカチは明日のメモに…</p>
         {(['毎日', '今日だけ'] as const).map((when) => (
-          <div key={when}>
+          <CalloutRow key={when}>
             <b>{when}</b>
             <span>{observe(run.plan, when).shown ? '出た' : '出なかった'}</span>
-          </div>
+          </CalloutRow>
         ))}
-      </div>
+      </Callout>
       {reasons.map((option) => (
-        <button
-          className="secondary align-start"
+        <Button
+          variant="secondary"
+          align="start"
           key={option}
           aria-pressed={answer === option}
           onClick={() => setAnswer(option)}
         >
           {option}
-        </button>
+        </Button>
       ))}
       {answer &&
         (correct ? <Next onClick={done}>使うかどうかを決める</Next> : <Notice>{feedback}</Notice>)}

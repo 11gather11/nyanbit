@@ -1,6 +1,9 @@
 import { Download } from 'lucide-react'
 import { useState } from 'react'
 
+import { Button } from '@/components/ui/button'
+import { Callout } from '@/components/ui/callout'
+
 import { Hint, Notice } from '../../Frame'
 
 export function Reflection({
@@ -50,14 +53,14 @@ export function Reflection({
   return (
     <>
       <h2>自分のために、一言残す</h2>
-      <div className="brief">
+      <Callout variant="success">
         <b>第3章で通ったところ</b>
-        <ul>
+        <ul className="ps-callout-indent text-callout-list [&>li]:mt-[0.4rem]">
           <li>{who}</li>
           <li>{where}</li>
           <li>{via}</li>
         </ul>
-      </div>
+      </Callout>
       <label>
         自分で試したこと
         <textarea
@@ -82,10 +85,10 @@ export function Reflection({
           maxLength={400}
         />
       </label>
-      <button className="primary" onClick={download}>
+      <Button onClick={download}>
         <Download size={19} aria-hidden />
         振り返りをファイルにする
-      </button>
+      </Button>
       {saved && (
         <Notice good>
           ダウンロードした場所に「Nyanbit-振り返り.txt」があるか確認してください。
