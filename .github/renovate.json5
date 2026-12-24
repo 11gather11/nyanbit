@@ -9,9 +9,6 @@
   minimumReleaseAge: '3 days',
   // ルールセットが main への直の push を断り、必須の web チェックが通るまでマージさせないので、PR で自動マージする
   automergeType: 'pr',
-  vulnerabilityAlerts: {
-    automerge: true,
-  },
   osvVulnerabilityAlerts: true,
   lockFileMaintenance: {
     enabled: true,
@@ -26,6 +23,18 @@
     },
     {
       matchUpdateTypes: ['major'],
+      dependencyDashboardApproval: true,
+      automerge: false,
+    },
+    {
+      // vulnerabilityAlerts に automerge を書くと packageRules より強く、下の cf まで自動でマージされる
+      matchJsonata: ['isVulnerabilityAlert = true'],
+      automerge: true,
+    },
+    {
+      // CI はビルドまでで、本番への配信は main に入ってから初めて動く。作者が確かめてからマージする
+      matchPackageNames: ['cf'],
+      groupName: null,
       dependencyDashboardApproval: true,
       automerge: false,
     },
