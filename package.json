@@ -12,6 +12,7 @@
     "e2e": "pnpm --filter @nyanbit/learn e2e"
   },
   "devDependencies": {
+    "@shadcn/lint": "0.2.5",
     "knip": "^6.57.0",
     "vite-plus": "catalog:",
     "yaml": "2.9.1"

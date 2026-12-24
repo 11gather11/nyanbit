@@ -1,6 +1,10 @@
 import { Check, CloudSun, LibraryBig, Notebook, RotateCw } from 'lucide-react'
 import { useState } from 'react'
 
+import { Choices, SheetTitle } from '@/components/sheet'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+
 import { Hint, Next, Notice } from '../../Frame'
 import { ObjectArt } from '../../part1/Items'
 import { basic, settings, type Item } from '../../part1/tomorrowModel'
@@ -38,10 +42,10 @@ export function PickItems({ done }: { done: () => void }) {
   }
   return (
     <>
-      <div className="sheet-title">
+      <SheetTitle>
         <h2>明日の持ち物</h2>
-        <span className="slip">今のメモ</span>
-      </div>
+        <Badge>今のメモ</Badge>
+      </SheetTitle>
       <p>
         <strong>明日も必要な物</strong>の絵を押します。
       </p>
@@ -134,18 +138,18 @@ export function Scope({ done }: { done: () => void }) {
       <p>
         <strong>PCの中にある写真</strong>も一緒に届くでしょうか。
       </p>
-      <div className="choices">
+      <Choices>
         {['届く', '届かない', '分からない'].map((choice) => (
-          <button
-            className="secondary"
+          <Button
+            variant="secondary"
             aria-pressed={choice === answer}
             key={choice}
             onClick={() => setAnswer(choice)}
           >
             {choice}
-          </button>
+          </Button>
         ))}
-      </div>
+      </Choices>
       {answer && (
         <>
           <Notice good={answer === '届かない'}>

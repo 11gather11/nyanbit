@@ -11,7 +11,8 @@
     "noEmit": true,
     "skipLibCheck": true,
     "allowImportingTsExtensions": true,
-    "types": ["node", "vite/client"]
+    "types": ["node", "vite/client"],
+    "paths": { "@/*": ["./src/*"] }
   },
   "include": ["src", "e2e", "*.ts", "worker", ".wrangler/runtime.d.ts"]
 }

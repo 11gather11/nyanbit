@@ -204,7 +204,7 @@ test('leaving a retry before testing it keeps the observed values of the first s
   await press(page, '結果を伝えて頼み直す', '新しい見本を試す', back, back)
   await page.reload()
   await press(page, 'いったん保留したい')
-  await expect(page.locator('.brief span')).toHaveText(['出た', '出た'])
+  await expect(page.locator('[data-slot=callout] span')).toHaveText(['出た', '出た'])
   await press(page, 'まだ希望と違うところがあった', '使うかどうかを決める')
   await expect(page.getByRole('blockquote')).toHaveText('本以外の品を出す')
   await press(page, 'いったん保留する', '第1章を振り返る')

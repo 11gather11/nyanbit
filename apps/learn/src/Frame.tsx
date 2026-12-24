@@ -10,6 +10,7 @@ import {
   List,
   RotateCcw,
   X,
+  type LucideIcon,
 } from 'lucide-react'
 import {
   useLayoutEffect,
@@ -19,6 +20,10 @@ import {
   type ReactNode,
   type RefObject,
 } from 'react'
+
+import { Button, buttonVariants } from '@/components/ui/button'
+import { Callout } from '@/components/ui/callout'
+import { cn } from '@/lib/utils'
 
 import { lessonPath, chapters, parts, partOf, type Chapter } from './course'
 import { Illustration } from './Illustration'
@@ -44,17 +49,17 @@ export function Next({
   disabled?: boolean
 }) {
   return (
-    <button className="primary" disabled={disabled} onClick={onClick}>
+    <Button disabled={disabled} onClick={onClick}>
       {children}
       <ArrowRight aria-hidden size={21} />
-    </button>
+    </Button>
   )
 }
 
 export function NextChapter({ id }: { id: Chapter }) {
   const index = chapters.findIndex((c) => c.id === id)
   return (
-    <Link className="primary" to={lessonPath} params={{ chapter: id, scene: undefined }}>
+    <Link className={buttonVariants()} to={lessonPath} params={{ chapter: id, scene: undefined }}>
       第{index + 1}章へ
       <ArrowRight aria-hidden size={21} />
     </Link>
@@ -69,13 +74,15 @@ export function Hint({
   title?: string
 }) {
   return (
-    <details className="hint">
-      <summary>
+    <details className="group [&+*]:-mt-[0.2rem]">
+      <summary className="flex min-h-[44px] w-fit items-center gap-hint-icon text-hint-size font-semibold text-primary hover:text-primary-strong hover:underline [&::-webkit-details-marker]:hidden">
         <CircleHelp aria-hidden size={17} />
         {title}
-        <ChevronRight aria-hidden size={17} />
+        <ChevronRight aria-hidden className="group-open:rotate-90" size={17} />
       </summary>
-      <div>{children}</div>
+      <div className="rounded-panel bg-hint px-4 py-hint-y text-hint-body [&_a]:mt-[0.55rem]">
+        {children}
+      </div>
     </details>
   )
 }
@@ -88,15 +95,15 @@ export function Notice({ children, good = false }: { children: ReactNode; good?:
     const next = notice.nextElementSibling
     const showNext =
       next &&
-      next.matches('.primary') &&
+      next.matches('[data-variant="default"]') &&
       next.getBoundingClientRect().bottom - notice.getBoundingClientRect().top < window.innerHeight
     const target = showNext ? next : notice
     target.scrollIntoView({ block: 'nearest' })
   }, [children])
   return (
-    <div ref={ref} className={'notice' + (good ? ' success' : '')} role="status">
+    <Callout ref={ref} variant={good ? 'success' : 'default'} role="status">
       {children}
-    </div>
+    </Callout>
   )
 }
 
@@ -106,6 +113,34 @@ function Arrival({ heading }: { heading: RefObject<HTMLHeadingElement | null> })
     window.scrollTo(0, 0)
   }, [heading])
   return null
+}
+
+function NavButton({
+  icon: Icon,
+  size,
+  divided = false,
+  children,
+  onClick,
+}: {
+  icon: LucideIcon
+  size: number
+  divided?: boolean
+  children: ReactNode
+  onClick: () => void
+}) {
+  return (
+    <button
+      className={cn(
+        'flex items-center gap-nav-icon px-nav-item text-nav-size text-nav hover:text-primary-strong hover:underline squeezed:whitespace-nowrap',
+        divided &&
+          'before:relative before:-left-[1.06rem] before:h-[17px] before:w-px before:bg-nav-divider tablet:before:hidden',
+      )}
+      onClick={onClick}
+    >
+      <Icon aria-hidden className="small:w-[17px]" size={size} />
+      {children}
+    </button>
+  )
 }
 
 export function Frame({ nav, stage, title, intro, tip, children }: Props) {
@@ -137,28 +172,39 @@ export function Frame({ nav, stage, title, intro, tip, children }: Props) {
     last.current = { time: e.timeStamp, x: e.clientX, y: e.clientY }
   }
   return (
-    <div className={'app ' + nav.id} onClickCapture={guard}>
-      <header className="topbar">
-        <div className="brand">
-          <img width="38" height="38" src="/cat.svg" alt="" />
+    <div
+      className="@container flex min-h-svh flex-col"
+      data-chapter={nav.id}
+      onClickCapture={guard}
+    >
+      <header className="mx-auto flex min-h-[98px] w-page items-center justify-between gap-3 tablet:min-h-[72px] phone:min-h-[64px] small:min-h-[54px] tiny:flex-wrap tiny:gap-0 squeezed:flex-wrap squeezed:gap-topbar-squeezed squeezed:py-topbar-squeezed-y">
+        <div className="flex items-center gap-brand font-logo text-brand font-brand tracking-brand squeezed:whitespace-nowrap">
+          <img
+            className="-rotate-5 tablet:size-[34px] small:size-[30px]"
+            width="38"
+            height="38"
+            src="/cat.svg"
+            alt=""
+          />
           Nyanbit
-          <span className="part-title">
+          <span className="ml-[0.8rem] border-l-1 border-part-divider pl-5 font-part text-part font-semibold tracking-part text-muted-foreground tablet:hidden">
             第{part.number}部　{part.title}
           </span>
         </div>
-        <div className="utilities">
-          <button onClick={() => show('contents')}>
-            <List aria-hidden size={20} />
+        <div className="flex items-center gap-nav squeezed:ml-auto">
+          <NavButton icon={List} size={20} onClick={() => show('contents')}>
             もくじ
-          </button>
-          <button onClick={() => show('help')}>
-            <CircleHelp aria-hidden size={19} />
+          </NavButton>
+          <NavButton icon={CircleHelp} size={19} divided onClick={() => show('help')}>
             使い方
-          </button>
+          </NavButton>
         </div>
       </header>
       {nav.mode !== 'local' && (
-        <aside className="warning" role="status">
+        <aside
+          className="mx-auto w-page rounded-warning bg-warning px-4 py-warning-y text-warning-size"
+          role="status"
+        >
           {nav.mode === 'memory' ? (
             'この端末には保存できません。ページを閉じるか、読み込み直すと続きが消えます。'
           ) : (
@@ -167,28 +213,33 @@ export function Frame({ nav, stage, title, intro, tip, children }: Props) {
                 ? '前の記録を読み取れません。'
                 : '別のタブで記録が変わりました。'}
               今の続きはこの画面だけに残ります。
-              <button className="text-btn" onClick={() => show('replace')}>
+              <Button variant="inline" onClick={() => show('replace')}>
                 保存する内容を選ぶ
-              </button>
+              </Button>
             </>
           )}
         </aside>
       )}
-      <main className="workspace">
-        <div className="story">
-          <div className="kicker">
+      <main className="mx-auto my-auto grid w-page grid-cols-[0.88fr_1.12fr] items-center gap-workspace pt-workspace-top pb-workspace-bottom tablet:my-0 tablet:grid-cols-[minmax(0,1fr)]">
+        <div className="min-w-0 pr-story-end pb-4 pl-story-start tablet:grid tablet:grid-cols-[minmax(0,1fr)_33%] tablet:items-center tablet:pb-0">
+          <div
+            className="flex items-center gap-kicker text-kicker font-bold text-primary tablet:col-span-full"
+            data-slot="kicker"
+          >
             <BookOpen aria-hidden size={18} />
             <span>第{currentIndex + 1}章</span>
-            <i />
+            <i className="mx-[0.08rem] size-[4px] rounded-full bg-current" />
             {chapter.title}
           </div>
-          <h1 ref={heading} tabIndex={-1}>
+          <h1 className="tiny:col-span-full squeezed:col-span-full" ref={heading} tabIndex={-1}>
             {title}
           </h1>
-          <div className="intro">{intro}</div>
+          <div className="max-w-[25em] text-intro font-medium text-foreground-soft tablet:col-span-full tablet:max-w-none phone:[&_br]:hidden">
+            {intro}
+          </div>
           <Illustration chapter={nav.id} />
         </div>
-        <div className="practice">
+        <div className="relative min-w-0">
           <div className="notebook">
             <div className="binding" aria-hidden>
               {Array.from({ length: 9 }, (_, i) => (
@@ -207,19 +258,23 @@ export function Frame({ nav, stage, title, intro, tip, children }: Props) {
                 ))}
               </div>
             </div>
-            <div className="sheet" key={nav.step + ':' + iteration}>
+            <div
+              className="flex min-w-0 animate-appear flex-col gap-sheet small:text-sheet motion-reduce:animate-none"
+              data-slot="sheet"
+              key={nav.step + ':' + iteration}
+            >
               {children}
             </div>
           </div>
-          <div className="subnav">
+          <div className="mt-[1.32rem] flex min-h-[2.7rem] items-center justify-between gap-subnav text-subnav text-muted-foreground tablet:mt-[1.1rem] small:mt-[0.91rem]">
             {nav.back ? (
-              <button className="back" onClick={nav.back}>
+              <Button variant="back" onClick={nav.back}>
                 <ArrowLeft aria-hidden size={17} />
                 ひとつ戻る
-              </button>
+              </Button>
             ) : currentIndex > 0 ? (
               <Link
-                className="back"
+                className={buttonVariants({ variant: 'back' })}
                 to={lessonPath}
                 params={{ chapter: chapters[currentIndex - 1]?.id ?? nav.id, scene: undefined }}
               >
@@ -227,13 +282,13 @@ export function Frame({ nav, stage, title, intro, tip, children }: Props) {
                 前の章へ
               </Link>
             ) : null}
-            {tip && <div className="tip">{tip}</div>}
+            {tip && <div className="mx-auto text-tip">{tip}</div>}
           </div>
         </div>
       </main>
       <dialog ref={dialog} aria-labelledby="dialog-title">
-        <div className="modal-head">
-          <h2 id="dialog-title">
+        <div className="mb-4 flex items-center justify-between gap-2">
+          <h2 className="text-dialog-title" id="dialog-title">
             {
               {
                 contents: 'もくじ',
@@ -243,50 +298,59 @@ export function Frame({ nav, stage, title, intro, tip, children }: Props) {
               }[panel]
             }
           </h2>
-          <button className="close" aria-label="閉じる" onClick={hide}>
+          <Button variant="close" aria-label="閉じる" onClick={hide}>
             <X aria-hidden size={21} />
-          </button>
+          </Button>
         </div>
         {panel === 'contents' && (
           <>
             <p>PCやAIが初めての方は、第1章の絵を押すところから始めてみましょう。</p>
             {parts.map((unit) => (
-              <div className="part-links" key={unit.number}>
-                <h3>
+              <div key={unit.number}>
+                <h3 className="mt-[1.15rem] text-primary">
                   第{unit.number}部　{unit.title}
                 </h3>
-                <nav className="chapters">
+                <nav className="mt-[0.59rem] mb-[0.9rem] grid gap-choice-chapter">
                   {chapters.map(
                     (item, index) =>
                       item.part === unit.number && (
                         <Link
+                          className="flex items-center gap-chapter rounded-control border border-border px-chapter-x py-chapter-y text-inherit no-underline hover:border-primary hover:bg-secondary-hover aria-[current]:border-current-border aria-[current]:bg-current-page aria-[current]:hover:border-primary aria-[current]:hover:bg-secondary-hover"
                           key={item.id}
                           to={lessonPath}
                           params={{ chapter: item.id, scene: undefined }}
                           aria-current={item === chapter ? 'page' : undefined}
                           onClick={hide}
                         >
-                          <span className="chapter-no">{index + 1}</span>
+                          <span className="px-1 text-chapter font-chapter text-primary">
+                            {index + 1}
+                          </span>
                           <span>
                             <b>{item.title}</b>
-                            {item === chapter && <em>今ここ</em>}
-                            <small>{item.goal}</small>
+                            {item === chapter && (
+                              <em className="ml-[0.6em] inline-block text-chapter-now text-primary not-italic">
+                                今ここ
+                              </em>
+                            )}
+                            <small className="mt-[0.2em] block text-chapter-goal">
+                              {item.goal}
+                            </small>
                           </span>
-                          <ChevronRight aria-hidden size={18} />
+                          <ChevronRight aria-hidden className="ml-auto" size={18} />
                         </Link>
                       ),
                   )}
                 </nav>
               </div>
             ))}
-            <button className="text-btn" onClick={() => setPanel('restart')}>
+            <Button variant="text" onClick={() => setPanel('restart')}>
               <RotateCcw size={16} aria-hidden />
               今の章を最初から
-            </button>
+            </Button>
           </>
         )}
         {panel === 'help' && (
-          <div className="stack">
+          <div className="flex min-w-0 flex-col gap-sheet small:text-sheet">
             <h3>押すには</h3>
             <p>
               マウスの矢印をボタンの上に重ねて、左側を一度押します。スマホなら指で一度触れます。
@@ -304,20 +368,19 @@ export function Frame({ nav, stage, title, intro, tip, children }: Props) {
                 : '今は保存できません。このページを開いたままにしてください。'}
               書いた相談文は章を離れたり、読み込み直したりすると消えます。
             </p>
-            <button className="secondary" onClick={hide}>
+            <Button variant="secondary" onClick={hide}>
               <Check aria-hidden size={18} />
               学習に戻る
-            </button>
+            </Button>
           </div>
         )}
         {panel === 'restart' && (
-          <div className="stack">
+          <div className="flex min-w-0 flex-col gap-sheet small:text-sheet">
             <p>
               このブラウザにある「{chapter.title}
               」の続きと選択を消して、初めに戻ります。ほかの章やPCのファイルはそのままです。
             </p>
-            <button
-              className="primary"
+            <Button
               onClick={() => {
                 hide()
                 nav.restart()
@@ -325,33 +388,33 @@ export function Frame({ nav, stage, title, intro, tip, children }: Props) {
               }}
             >
               <RotateCcw aria-hidden size={18} />第{currentIndex + 1}章をやり直す
-            </button>
-            <button className="secondary" onClick={hide}>
+            </Button>
+            <Button variant="secondary" onClick={hide}>
               今のまま続ける
-            </button>
+            </Button>
           </div>
         )}
         {panel === 'replace' && (
-          <div className="stack">
+          <div className="flex min-w-0 flex-col gap-sheet small:text-sheet">
             <p>「今の続きで上書き」を押すと、前の記録がこの画面の内容に置き換わります。</p>
-            <button
-              className="secondary"
+            <Button
+              variant="secondary"
               onClick={() => {
                 hide()
                 nav.saveHere()
               }}
             >
               今の続きで上書き
-            </button>
+            </Button>
             {nav.mode === 'conflict' && (
-              <button className="secondary" onClick={() => location.replace('/learn/' + nav.id)}>
+              <Button variant="secondary" onClick={() => location.replace('/learn/' + nav.id)}>
                 <House aria-hidden size={18} />
                 今の続きは捨てて保存済みの場所へ
-              </button>
+              </Button>
             )}
-            <button className="text-btn" onClick={hide}>
+            <Button variant="text" onClick={hide}>
               上書きせずに閉じる
-            </button>
+            </Button>
           </div>
         )}
       </dialog>

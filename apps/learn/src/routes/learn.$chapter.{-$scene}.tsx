@@ -30,7 +30,7 @@ function Learn() {
   if (!chapter) return null
   const Lesson = chapter.component
   const opening = (
-    <div className="entry">
+    <div className="mx-auto my-[16vh] max-w-[34rem] p-6">
       <h1>{chapter.title}</h1>
       <p>{chapter.goal}</p>
     </div>

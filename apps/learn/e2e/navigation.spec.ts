@@ -11,7 +11,7 @@ async function move(page: Page, title: string) {
   await press(page, 'もくじ')
   await page.getByRole('dialog').getByRole('link').filter({ hasText: title }).press('Enter')
   await expect(page.getByRole('dialog')).toHaveCount(0)
-  await expect(page.locator('.kicker')).toContainText(title)
+  await expect(page.locator('[data-slot=kicker]')).toContainText(title)
 }
 const key = 'nyanbit:learn:v1:tomorrow'
 test('resume on this browser, focus the heading, preserve unrelated records and clear only the selected chapter', async ({
@@ -96,7 +96,9 @@ test('restart resets even the first screen and respects reduced motion', async (
   await expect(button(page, /鍵 毎日/)).toHaveAttribute('aria-pressed', 'false')
   await expect(page.locator('h1')).toBeFocused()
   expect(
-    await page.locator('.sheet').evaluate((sheet) => getComputedStyle(sheet).animationName),
+    await page
+      .locator('[data-slot=sheet]')
+      .evaluate((sheet) => getComputedStyle(sheet).animationName),
   ).toBe('none')
 })
 
@@ -145,7 +147,7 @@ for (const [id, scene] of [
     await save(records[id])
     await page.goto('/learn/' + id)
     await expect(page).toHaveURL(new RegExp(`/learn/${id}/${scene}$`))
-    await expect(page.locator('.warning')).toHaveCount(0)
+    await expect(page.getByText(/前の記録を読み取れません|別のタブで記録/)).toHaveCount(0)
     expect(await page.evaluate((name) => localStorage.getItem(name), item)).toBe(records[id])
     await page.goto('/learn/missing')
     await save(records[id].replace('"data":{', '"data":{"constructor":1,'))

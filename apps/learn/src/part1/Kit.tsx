@@ -9,6 +9,10 @@ import {
 } from 'lucide-react'
 import { useState } from 'react'
 
+import { SheetTitle } from '@/components/sheet'
+import { Badge } from '@/components/ui/badge'
+import { Button, buttonVariants } from '@/components/ui/button'
+
 import written from '../../../../docs/curriculum/part-1/見本/持ち物.txt?raw'
 import { Hint, Next, Notice } from '../Frame'
 
@@ -23,7 +27,7 @@ export function KitLink({
 }) {
   return (
     <a
-      className={primary ? 'primary' : 'secondary'}
+      className={buttonVariants({ variant: primary ? 'default' : 'secondary' })}
       href="/part-1.zip"
       download="Nyanbit-第1部.zip"
       onClick={onDownload}
@@ -78,18 +82,18 @@ export function CopyPractice({ done }: { done: () => void }) {
   }
   return (
     <>
-      <div className="sheet-title">
+      <SheetTitle>
         <h2>フォルダを開く</h2>
-        <span className="slip">画面で練習</span>
-      </div>
+        <Badge>画面で練習</Badge>
+      </SheetTitle>
       <p role="status">{steps()}</p>
       <div className="directory">
         <div className="dir-top">
           <FilePath place={folder} />
           {!isRoot && (
-            <button className="text-btn" onClick={() => enter('第1部')}>
+            <Button variant="text" onClick={() => enter('第1部')}>
               第1部に戻る
-            </button>
+            </Button>
           )}
         </div>
         {isRoot ? (
@@ -129,24 +133,23 @@ export function CopyPractice({ done }: { done: () => void }) {
       </div>
       {tip && <Notice>{tip}</Notice>}
       {isSource && selected && !copied && (
-        <button className="primary" onClick={() => copy(true)}>
+        <Button onClick={() => copy(true)}>
           <Copy aria-hidden size={18} />
           コピー
-        </button>
+        </Button>
       )}
       {!isRoot &&
         !isSource &&
         copied &&
         (!pasted ? (
-          <button
-            className="primary"
+          <Button
             onClick={() => {
               paste(true)
               say('')
             }}
           >
             貼り付け
-          </button>
+          </Button>
         ) : (
           <Next onClick={done}>コピーを開く</Next>
         ))}
@@ -179,10 +182,10 @@ export function TypePractice({ done }: { done: (text: string) => void }) {
   const value = stage === 'convert' ? 'あおい' : stage === 'kana' ? '' : '青い'
   return (
     <>
-      <div className="sheet-title">
+      <SheetTitle>
         <h2>コピーに書き足す</h2>
-        <span className="slip">画面で練習</span>
-      </div>
+        <Badge>画面で練習</Badge>
+      </SheetTitle>
       <p role="status">
         {again && stage === 'kana'
           ? '「傘」に戻りました。もう一度、青い傘にしてください。'
@@ -215,24 +218,12 @@ export function TypePractice({ done }: { done: (text: string) => void }) {
         )}
       </div>
       {tip && <Notice>{tip}</Notice>}
-      {stage === 'kana' && (
-        <button className="primary" onClick={() => go('convert')}>
-          あおい
-        </button>
-      )}
-      {stage === 'convert' && (
-        <button className="primary" onClick={() => go('fix')}>
-          変換　スペースキー
-        </button>
-      )}
-      {stage === 'fix' && (
-        <button className="primary" onClick={() => go(again ? 'save' : 'undo')}>
-          確定　Enter
-        </button>
-      )}
+      {stage === 'kana' && <Button onClick={() => go('convert')}>あおい</Button>}
+      {stage === 'convert' && <Button onClick={() => go('fix')}>変換　スペースキー</Button>}
+      {stage === 'fix' && <Button onClick={() => go(again ? 'save' : 'undo')}>確定　Enter</Button>}
       {stage === 'undo' && (
-        <button
-          className="secondary"
+        <Button
+          variant="secondary"
           onClick={() => {
             go('kana')
             undo(true)
@@ -240,7 +231,7 @@ export function TypePractice({ done }: { done: (text: string) => void }) {
         >
           <Undo2 aria-hidden size={18} />
           直前の入力を取り消す
-        </button>
+        </Button>
       )}
       {stage === 'save' && <Next onClick={() => done(value + '傘')}>保存して閉じる</Next>}
       <Hint title="PCで入力するなら">
@@ -260,28 +251,28 @@ export function OpenBoth({ copy, done }: { copy: readonly string[]; done: () => 
   }
   return (
     <>
-      <div className="sheet-title">
+      <SheetTitle>
         <h2>もう一度開く</h2>
-        <span className="slip">画面で練習</span>
-      </div>
+        <Badge>画面で練習</Badge>
+      </SheetTitle>
       {folder ? (
         <>
           <div className="directory">
             <FilePath place={folder} file="持ち物" />
             <div className="file-text">{(folder === '見本' ? original : copy).join('\n')}</div>
           </div>
-          <button className="secondary" onClick={close}>
+          <Button variant="secondary" onClick={close}>
             ファイルを閉じる
-          </button>
+          </Button>
         </>
       ) : (
         <>
           <p>二つのファイルを、順に開いて閉じます。最後の行を覚えておきましょう。</p>
           {(['見本', '練習'] as const).map((place) => (
-            <button className="secondary paired" key={place} onClick={() => open(place)}>
+            <Button variant="secondary" align="between" key={place} onClick={() => open(place)}>
               <FilePath place={place} file="持ち物" />
               <b>{seen.includes(place) ? '確認済み' : '開く'}</b>
-            </button>
+            </Button>
           ))}
           {seen.length === 2 && <Next onClick={done}>違いを答える</Next>}
         </>

@@ -1,7 +1,7 @@
 import { createRootRoute, HeadContent, Link, Scripts } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 
-import stylesheet from '../style.css?url'
+import stylesheet from '../styles/app.css?url'
 
 export const Route = createRootRoute({
   head: () => ({
@@ -23,13 +23,13 @@ export const Route = createRootRoute({
   }),
   shellComponent: Document,
   notFoundComponent: () => (
-    <main className="entry">
+    <main className="mx-auto my-[16vh] max-w-[34rem] p-6 [&_a]:text-entry-link [&_a]:decoration-auto">
       <h1>ページが見つかりません</h1>
       <Link to="/">教材を開く</Link>
     </main>
   ),
   errorComponent: () => (
-    <main className="entry">
+    <main className="mx-auto my-[16vh] max-w-[34rem] p-6 [&_a]:text-entry-link [&_a]:decoration-auto">
       <h1>教材を開けませんでした</h1>
       <p>インターネットに接続して、もう一度開いてください。</p>
       <a href="/">教材を開き直す</a>

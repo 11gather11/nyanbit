@@ -1,6 +1,10 @@
 import { MessageCircle, UserRound } from 'lucide-react'
 import { useState } from 'react'
 
+import { SheetTitle } from '@/components/sheet'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+
 import { Next, Hint } from '../../Frame'
 import { ObjectArt } from '../../part1/Items'
 import { KitLink } from '../../part1/Kit'
@@ -48,7 +52,7 @@ export function Interview({ done }: { done: (withPerson: boolean) => void }) {
     <>
       <h2>まず、何と聞きますか？</h2>
       <p>自分の言葉で一言。声に出すか、下の欄に書いてみてください。</p>
-      <label className="small">
+      <label className="text-caption text-muted-foreground">
         練習の質問（書かなくてもOK）
         <textarea
           value={question}
@@ -65,9 +69,9 @@ export function Interview({ done }: { done: (withPerson: boolean) => void }) {
       <Hint title="二人で話してみる">
         相手だけに「ユイさん役.txt」を読んでもらいます。相手が書類を閉じたら、自分で考えた質問を聞いてみましょう。
         <KitLink />
-        <button className="text-btn" onClick={() => done(true)}>
+        <Button variant="text" onClick={() => done(true)}>
           相手に聞けたので見本と比べる
-        </button>
+        </Button>
       </Hint>
     </>
   )
@@ -85,10 +89,10 @@ export function Conversation({ done }: { done: () => void }) {
   const both = spoken.length === lines.length
   return (
     <>
-      <div className="sheet-title">
+      <SheetTitle>
         <h2>ユイさんに聞く</h2>
-        <span className="slip">会話の見本</span>
-      </div>
+        <Badge>会話の見本</Badge>
+      </SheetTitle>
       <div className="chat" role="log" aria-label="質問と返事">
         {spoken.map((i) => {
           const line = lines[i]
@@ -107,14 +111,15 @@ export function Conversation({ done }: { done: () => void }) {
       )}
       {lines.map((line, i) =>
         spoken.includes(i) ? null : (
-          <button
-            className="secondary align-start"
+          <Button
+            variant="secondary"
+            align="start"
             key={line.ask}
             onClick={() => set([...spoken, i])}
           >
             <MessageCircle aria-hidden size={17} />
             {line.ask}
-          </button>
+          </Button>
         ),
       )}
       {both && <Next onClick={done}>直したい動きを言葉にする</Next>}

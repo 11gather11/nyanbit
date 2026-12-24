@@ -2,6 +2,10 @@ import type { ReactNode } from 'react'
 import { useState } from 'react'
 import * as v from 'valibot'
 
+import { SheetTitle } from '@/components/sheet'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+
 import { Frame, Hint, Next, NextChapter, Notice } from '../../Frame'
 import { device, PcGuide, SelectDevice, type PcStep } from '../../part1/Computer'
 import { CopyPractice, OpenBoth, TypePractice, original } from '../../part1/Kit'
@@ -33,14 +37,14 @@ function Answer({
   return (
     <>
       {Object.keys(answers).map((name) => (
-        <button
+        <Button
+          variant="secondary"
           key={name}
-          className="secondary"
           aria-pressed={picked === name}
           onClick={() => select(name)}
         >
           {name}
-        </button>
+        </Button>
       ))}
       {feedback === null ? (
         <>
@@ -195,10 +199,10 @@ export default function Files() {
           です。場所が違えば、同じ名前でも別々の書類を置けます。
         </>,
         <>
-          <div className="sheet-title">
+          <SheetTitle>
             <h2>「青い」が付いていたのは？</h2>
-            <span className="slip">{simulated ? '画面で練習' : 'PCを見て答える'}</span>
-          </div>
+            <Badge>{simulated ? '画面で練習' : 'PCを見て答える'}</Badge>
+          </SheetTitle>
           <Answer
             answers={{
               '見本 / 持ち物.txt':
@@ -211,14 +215,14 @@ export default function Files() {
             action="ファイルの中身を考える"
             done={() => go('names')}
           />
-          <button className="text-btn" onClick={() => go(simulated ? 'again' : 'check')}>
+          <Button variant="text" onClick={() => go(simulated ? 'again' : 'check')}>
             ファイルを見直す
-          </button>
+          </Button>
           <Hint title="もう一度やってみる">
             前のファイルはそのままで、別の場所に作りましょう。
-            <button className="text-btn" onClick={() => go('device')}>
+            <Button variant="text" onClick={() => go('device')}>
               練習方法を選び直す
-            </button>
+            </Button>
           </Hint>
         </>,
       )
@@ -265,9 +269,9 @@ export default function Files() {
           <h2>「残り」に出る物を予想</h2>
           <p>傘にも印を付けたら、何が「残り」に出るでしょうか。</p>
           {guesses.map((name) => (
-            <button key={name} className="secondary" onClick={() => go('mark', { guess: name })}>
+            <Button variant="secondary" key={name} onClick={() => go('mark', { guess: name })}>
               {name}
-            </button>
+            </Button>
           ))}
         </>,
       )
@@ -362,9 +366,9 @@ export default function Files() {
             です。画面だけでも続けられます。
           </p>
           <NextChapter id="request" />
-          <button className="secondary" onClick={() => go('device')}>
+          <Button variant="secondary" onClick={() => go('device')}>
             練習方法を選び直す
-          </button>
+          </Button>
         </>,
       )
     case 'receive':

@@ -1,6 +1,10 @@
 import { Check, Copy, ClipboardPaste, Undo2 } from 'lucide-react'
 import { useRef, useState } from 'react'
 
+import { Choices, SheetTitle } from '@/components/sheet'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+
 import note from '../../../../../docs/curriculum/part-1/練習/相談.txt?raw'
 import { MAX_TEXT } from '../../consult'
 import { Hint, Next, Notice } from '../../Frame'
@@ -17,17 +21,15 @@ export function WriteWhere({ done }: { done: (mode: DraftRoute) => void }) {
     <>
       <h2>どこに下書きする？</h2>
       <p>自分なら、AIにどう頼みますか。まずは頭の中で一言、考えてみましょう。</p>
-      <button className="primary" onClick={() => done('screen')}>
-        この画面で書く
-      </button>
-      <div className="choices">
-        <button className="secondary" onClick={() => done('Windows')}>
+      <Button onClick={() => done('screen')}>この画面で書く</Button>
+      <Choices>
+        <Button variant="secondary" onClick={() => done('Windows')}>
           Windowsで
-        </button>
-        <button className="secondary" onClick={() => done('Mac')}>
+        </Button>
+        <Button variant="secondary" onClick={() => done('Mac')}>
           Macで
-        </button>
-      </div>
+        </Button>
+      </Choices>
       <Hint title="PCで使うファイルは？">
         前の章で受け取った「練習」の中の「相談.txt」です。見当たらなければ、ここで受け取れます。
         <KitLink />
@@ -60,10 +62,10 @@ export function CopySentence({ done }: { done: () => void }) {
   }
   return (
     <>
-      <div className="sheet-title">
+      <SheetTitle>
         <h2>一文だけ写そう</h2>
-        <span className="slip">画面で練習</span>
-      </div>
+        <Badge>画面で練習</Badge>
+      </SheetTitle>
       <p role="status">{prompts[stage]}</p>
       <div className="directory">
         <FilePath place="練習" file="相談" />
@@ -89,8 +91,7 @@ export function CopySentence({ done }: { done: () => void }) {
         </div>
       </div>
       {stage === 'copy' && (
-        <button
-          className="primary"
+        <Button
           onClick={() => {
             copy(firstLine)
             go('point')
@@ -98,17 +99,17 @@ export function CopySentence({ done }: { done: () => void }) {
         >
           <Copy aria-hidden size={18} />
           コピー
-        </button>
+        </Button>
       )}
       {(stage === 'paste' || stage === 'duplicate') && (
-        <button className="primary" onClick={insert}>
+        <Button onClick={insert}>
           <ClipboardPaste aria-hidden size={18} />
           {stage === 'paste' ? '貼り付け' : 'もう一度貼り付け'}
-        </button>
+        </Button>
       )}
       {stage === 'undo' && (
-        <button
-          className="secondary"
+        <Button
+          variant="secondary"
           onClick={() => {
             paste(pasted.slice(0, -1))
             go('written')
@@ -116,7 +117,7 @@ export function CopySentence({ done }: { done: () => void }) {
         >
           <Undo2 aria-hidden size={18} />
           最後の貼り付けを取り消す
-        </button>
+        </Button>
       )}
       {stage === 'written' && <Next onClick={done}>依頼を書き足す</Next>}
       <small>コピーした文は教材の中だけで使います。</small>
@@ -156,10 +157,10 @@ export function PcSentence({ os, done }: { os: Exclude<DraftRoute, 'screen'>; do
   if (!step) return null
   return (
     <>
-      <div className="sheet-title">
+      <SheetTitle>
         <h2>相談.txt を開いて書く</h2>
-        <span className="slip">{os}で操作</span>
-      </div>
+        <Badge>{os}で操作</Badge>
+      </SheetTitle>
       <div className="directory">
         <FilePath place="練習" file="相談" />
         <div className="draft-editor">
@@ -203,7 +204,7 @@ export function Compose({
     <>
       <h2>{pc ? '下書きの文だけを使う' : 'あなたなら、どう頼む？'}</h2>
       {pc ? (
-        <ol className="transfer">
+        <ol className="grid gap-2 ps-list-indent marker:font-bold marker:text-list-marker">
           <li>「相談」を開き、「下書き」の下に書いた文だけを選びます。</li>
           <li>
             <Shortcut os={route} letter="C" /> でコピーします。
@@ -240,19 +241,19 @@ export function Compose({
       </Next>
       <Hint title="書き始めるヒント">
         「傘に印を付けたら…」に続けてみます。
-        <button
-          className="text-btn"
+        <Button
+          variant="text"
           onClick={() => {
             if (!hasOwn) setValue(firstLine + '傘に印を付けたら、')
             field.current?.focus()
           }}
         >
           入力欄で続ける
-        </button>
+        </Button>
       </Hint>
-      <button className="text-btn" onClick={() => done(true)}>
+      <Button variant="text" onClick={() => done(true)}>
         {hasOwn ? '下書きを残して、例文で続ける' : '声に出して、例文で続ける'}
-      </button>
+      </Button>
     </>
   )
 }
@@ -281,14 +282,14 @@ export function CompareWords({
       <Next onClick={() => done(Boolean(value))}>
         {value ? '自分の文で相談へ' : '例文で相談へ'}
       </Next>
-      <button className="secondary" onClick={edit}>
+      <Button variant="secondary" onClick={edit}>
         {value ? '下書きを直す' : '自分で書いてみる'}
-      </button>
+      </Button>
       {value && (
-        <button className="text-btn" onClick={() => done(false)}>
+        <Button variant="text" onClick={() => done(false)}>
           <Check size={16} aria-hidden />
           例文を使う
-        </button>
+        </Button>
       )}
     </>
   )
