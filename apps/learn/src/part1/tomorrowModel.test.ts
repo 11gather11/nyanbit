@@ -1,6 +1,7 @@
+import { safeParse } from 'valibot'
 import { expect, it } from 'vite-plus/test'
 
-import { begin, observe, ready, tomorrow } from './tomorrowModel'
+import { attempt, begin, observe, ready, tomorrow } from './tomorrowModel'
 it.each([
   ['daily', true, false],
   ['pair', false, false],
@@ -24,4 +25,10 @@ it('compares the entire request even when the prediction for one item holds', ()
   expect(observe('exceptBook', '今日だけ').mismatch).toEqual(['ハンカチ'])
   expect(observe('daily', '毎日').actual).toEqual(['鍵', '財布', 'ハンカチ'])
   expect(observe('daily', '今日だけ').actual).toEqual(['鍵', '財布'])
+})
+it('reads a saved experiment only when its predictions are a plain set of answers', () => {
+  const saved = { plan: 'daily', source: 'sample', first: '毎日' }
+  expect(safeParse(attempt, { ...saved, guesses: {} }).success).toBe(true)
+  expect(safeParse(attempt, { ...saved, guesses: [] }).success).toBe(false)
+  expect(safeParse(attempt, { ...saved, guesses: { 明日: '出る' } }).success).toBe(false)
 })

@@ -7,3 +7,4 @@
 - 検証には架空の値と見本の返事を使う。下書きを保存・記録せず、実際のAIに勝手に送信しない。テストで見た動きと、初めて使う人から得た結果を分けて報告する。
 - ルートで `pnpm install --frozen-lockfile`、`pnpm check`、`pnpm test`、`pnpm e2e` を実行できる。[テストの詳細](docs/testing.md)を参照する。リポジトリへの変更と本番反映の境界は[配信手順](docs/releasing.md)にある。
 - 書式と lint は Vite+（[vite.config.ts](vite.config.ts)）、自作の規則は [lint](lint)、使われていないコードは knip、綴りは typos、秘密情報は gitleaks で調べる。違反はコードを直してなくし、抑制コメントや例外を足さない。順番に待つ繰り返しには [forEachInOrder](scripts/in-order.ts) を使う。
+- 端末から読む記録は Valibot で確かめる。公開した保存の形を変えるときは、前の形の記録を開くテストを `apps/learn/e2e/navigation.spec.ts` に残す。

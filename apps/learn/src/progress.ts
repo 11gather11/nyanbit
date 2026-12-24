@@ -1,8 +1,8 @@
 import { useNavigate, useParams, useRouter, useLocation } from '@tanstack/react-router'
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
+import * as v from 'valibot'
 
 import { lessonPath, addressKey, type Chapter, progressKey } from './course'
-import { z } from './schema'
 
 declare module '@tanstack/react-router' {
   interface HistoryState {
@@ -15,9 +15,9 @@ type Mode = 'local' | 'memory' | 'conflict' | 'invalid'
 type Snapshot<T> = { data: T; raw: string | null; mode: Mode }
 const unsaved = new Map<string, Snapshot<unknown>>()
 
-function restore<T>(key: string, schema: z.ZodType<T>, initial: T): Snapshot<T> {
+function restore<T>(key: string, schema: v.GenericSchema<unknown, T>, initial: T): Snapshot<T> {
   const local = unsaved.get(key)
-  if (local) return { ...local, data: schema.parse(local.data) }
+  if (local) return { ...local, data: v.parse(schema, local.data) }
   let raw: string | null
   try {
     raw = localStorage.getItem(key)
@@ -26,7 +26,7 @@ function restore<T>(key: string, schema: z.ZodType<T>, initial: T): Snapshot<T> 
   }
   if (raw === null) return { data: initial, raw, mode: 'local' }
   try {
-    const data = schema.parse(JSON.parse(raw))
+    const data = v.parse(schema, JSON.parse(raw))
     return { data, raw, mode: 'local' }
   } catch {
     return { data: initial, raw, mode: 'invalid' }
@@ -35,7 +35,7 @@ function restore<T>(key: string, schema: z.ZodType<T>, initial: T): Snapshot<T> 
 
 export function useChapter<S extends string, T extends object>(
   { id, pages }: { id: Chapter; pages: readonly [S, ...S[]] },
-  schema: z.ZodType<T>,
+  schema: v.GenericSchema<unknown, T>,
   initial: T,
 ) {
   const key = progressKey(id)
@@ -47,14 +47,15 @@ export function useChapter<S extends string, T extends object>(
   const [snapshot, setSnapshot] = useState(() =>
     restore(
       key,
-      z.strictObject({
-        path: z
-          .array(z.enum(pages))
-          .min(1)
-          .max(pages.length)
-          .refine((path) => path[0] === pages[0] && new Set(path).size === path.length),
+      v.strictObject({
+        path: v.pipe(
+          v.array(v.picklist(pages)),
+          v.minLength(1),
+          v.maxLength(pages.length),
+          v.check((path) => path[0] === pages[0] && new Set(path).size === path.length),
+        ),
         data: schema,
-        at: z.enum(pages).optional(),
+        at: v.optional(v.picklist(pages)),
       }),
       first,
     ),

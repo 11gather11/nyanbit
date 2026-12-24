@@ -1,21 +1,21 @@
 import type { ReactNode } from 'react'
 import { useState } from 'react'
+import * as v from 'valibot'
 
 import { Frame, Hint, Next, NextChapter, Notice } from '../../Frame'
 import { device, PcGuide, SelectDevice, type PcStep } from '../../part1/Computer'
 import { CopyPractice, OpenBoth, TypePractice, original } from '../../part1/Kit'
 import { FirstLook, PackingTest } from '../../part1/Packing'
 import { useChapter } from '../../progress'
-import { z } from '../../schema'
 import { chapter, pcSteps } from './chapter'
 
 const guesses = ['財布', '財布と傘', 'まだ分からない'] as const
-const state = z.strictObject({
+const state = v.strictObject({
   os: device,
-  stored: z.enum(['傘', '青い傘']),
-  guess: z.enum(guesses),
+  stored: v.picklist(['傘', '青い傘']),
+  guess: v.picklist(guesses),
 })
-const initial: z.infer<typeof state> = { os: 'screen', stored: '傘', guess: 'まだ分からない' }
+const initial: v.InferOutput<typeof state> = { os: 'screen', stored: '傘', guess: 'まだ分からない' }
 
 function Answer({
   answers,
@@ -162,7 +162,9 @@ export default function Files() {
           <br />
           この教材の中で、文字の入力と取り消しを試せます。
         </>,
-        <TypePractice done={(text) => go('again', { stored: state.shape.stored.parse(text) })} />,
+        <TypePractice
+          done={(text) => go('again', { stored: v.parse(state.entries.stored, text) })}
+        />,
       )
     case 'again':
       return scene(

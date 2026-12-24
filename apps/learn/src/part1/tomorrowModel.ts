@@ -1,4 +1,5 @@
-import { z } from '../schema'
+import * as v from 'valibot'
+
 export const basic = ['鍵', '財布', '本'] as const
 export const items = [...basic, 'ハンカチ'] as const
 export type Item = (typeof items)[number]
@@ -11,25 +12,28 @@ export const settings: Record<(typeof basic)[number], When> = {
 }
 export const predictions = ['出る', '出ない', 'まだ分からない'] as const
 export type Prediction = (typeof predictions)[number]
-const plan = z.enum(['daily', 'exceptBook', 'pair', 'all'])
-export type Plan = z.infer<typeof plan>
+const plan = v.picklist(['daily', 'exceptBook', 'pair', 'all'])
+export type Plan = v.InferOutput<typeof plan>
 export const rules: Record<Plan, string> = {
   daily: '「毎日」の品だけを出す',
   exceptBook: '本以外の品を出す',
   pair: '鍵と財布だけを出す',
   all: 'すべての品を出す',
 }
-const source = z.enum(['sample', 'ai'])
-export const attempt = z.strictObject({
+const source = v.picklist(['sample', 'ai'])
+const guess = v.picklist([...predictions, '再試行'])
+export const attempt = v.strictObject({
   plan,
   source,
-  first: z.enum(options),
-  guesses: z.strictObject({
-    毎日: z.enum([...predictions, '再試行']).optional(),
-    今日だけ: z.enum([...predictions, '再試行']).optional(),
-  }),
+  first: v.picklist(options),
+  guesses: v.pipe(
+    v.unknown(),
+    // 中身がすべて省略できる strictObject は、空の配列も受け入れてしまう
+    v.check((value) => !Array.isArray(value)),
+    v.strictObject({ 毎日: v.optional(guess), 今日だけ: v.optional(guess) }),
+  ),
 })
-export type Attempt = z.infer<typeof attempt>
+export type Attempt = v.InferOutput<typeof attempt>
 
 export function tomorrow(rule: Plan, when?: When): Item[] {
   const condition = { ...settings, ハンカチ: when }
