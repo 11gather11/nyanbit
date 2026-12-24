@@ -1,10 +1,10 @@
 import { useState, type ReactNode } from 'react'
+import * as v from 'valibot'
 
 import { Frame, Next } from '../../Frame'
 import { Consult } from '../../part1/AskAI'
 import { device } from '../../part1/Computer'
 import { useChapter } from '../../progress'
-import { z } from '../../schema'
 import { chapter } from './chapter'
 import {
   Compose,
@@ -20,13 +20,13 @@ import { PhotoRequest, PhotoTrial } from './Photos'
 import { Reflection } from './Reflection'
 import { ChooseCopy, Inspect, Report, Reproduce, Rules, TakeOut, TwoCopies } from './Repair'
 
-const state = z.strictObject({
-  withPerson: z.boolean(),
+const state = v.strictObject({
+  withPerson: v.boolean(),
   route: device,
-  useMine: z.boolean(),
-  answer: z.enum(['sample', 'hide', 'delete']),
+  useMine: v.boolean(),
+  answer: v.picklist(['sample', 'hide', 'delete']),
 })
-const initial: z.infer<typeof state> = {
+const initial: v.InferOutput<typeof state> = {
   withPerson: false,
   route: 'screen',
   useMine: false,

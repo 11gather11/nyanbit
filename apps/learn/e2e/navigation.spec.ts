@@ -121,3 +121,35 @@ test('the preview can load and restore saved choices under its script policy', a
   expect(reloaded?.headers()['content-security-policy']).not.toContain(nonce)
   expect(await page.locator('html').getAttribute('data-blocked')).toBeNull()
 })
+
+const records = {
+  tomorrow:
+    '{"path":["pick","goal","tabs","scope","ask","copy","select","predict","one","predictOther","two","compare","why","retry","replay","reason","decide","original","end"],"data":{"initial":{"plan":"exceptBook","source":"sample","first":"今日だけ","guesses":{"今日だけ":"出る","毎日":"まだ分からない"}},"next":{"plan":"daily","source":"sample","first":"毎日","guesses":{"今日だけ":"再試行","毎日":"再試行"}},"earlierAI":false,"choice":"undo","previous":{"plan":"exceptBook","source":"sample","first":"今日だけ","guesses":{"今日だけ":"出る","毎日":"まだ分からない"}}},"at":"original"}',
+  files:
+    '{"path":["start","device","receive","unpack","find","copy","paste","open","type","undo","save","check","paths"],"data":{"os":"Windows","stored":"傘","guess":"まだ分からない"},"at":"paths"}',
+  request:
+    '{"path":["start","interview","dialogue","where","edit","compose","read","check","problem","trial","inspect","choose","rules","remove","report","photo","hide","removeOne","end"],"data":{"withPerson":false,"route":"screen","useMine":true,"answer":"sample"},"at":"end"}',
+}
+for (const [id, scene] of [
+  ['tomorrow', 'original'],
+  ['files', 'paths'],
+  ['request', 'end'],
+] as const) {
+  test(`a ${id} record saved in the earlier form still opens, unlike one with an unknown key`, async ({
+    page,
+  }) => {
+    const item = 'nyanbit:learn:v1:' + id
+    const save = (raw: string) =>
+      page.evaluate(([name, value]) => localStorage.setItem(name, value), [item, raw] as const)
+    await page.goto('/learn/missing')
+    await save(records[id])
+    await page.goto('/learn/' + id)
+    await expect(page).toHaveURL(new RegExp(`/learn/${id}/${scene}$`))
+    await expect(page.locator('.warning')).toHaveCount(0)
+    expect(await page.evaluate((name) => localStorage.getItem(name), item)).toBe(records[id])
+    await page.goto('/learn/missing')
+    await save(records[id].replace('"data":{', '"data":{"constructor":1,'))
+    await page.goto('/learn/' + id)
+    await expect(page.getByText(/前の記録を読み取れません/)).toBeVisible()
+  })
+}

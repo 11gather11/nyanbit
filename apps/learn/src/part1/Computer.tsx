@@ -1,13 +1,13 @@
 import { FolderClosed, Monitor, Laptop, PanelsTopLeft } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
+import * as v from 'valibot'
 
 import { pcSteps } from '../chapters/files/chapter'
 import { Hint, Next, Notice } from '../Frame'
-import { z } from '../schema'
 import { FilePath, KitLink } from './Kit'
 
-export const device = z.enum(['Windows', 'Mac', 'screen'])
-export type Device = z.infer<typeof device>
+export const device = v.picklist(['Windows', 'Mac', 'screen'])
+export type Device = v.InferOutput<typeof device>
 type OS = Exclude<Device, 'screen'>
 
 export type PcStep = (typeof pcSteps)[number]

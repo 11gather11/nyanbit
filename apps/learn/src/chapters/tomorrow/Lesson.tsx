@@ -1,5 +1,6 @@
 import { RotateCcw } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
+import * as v from 'valibot'
 
 import { Frame, Hint, Next, NextChapter } from '../../Frame'
 import { Consult } from '../../part1/AskAI'
@@ -17,7 +18,6 @@ import {
   type Plan,
 } from '../../part1/tomorrowModel'
 import { useChapter } from '../../progress'
-import { z } from '../../schema'
 import { chapter } from './chapter'
 import {
   Comparison,
@@ -31,14 +31,14 @@ import {
 } from './Experiment'
 import { ItemsLine, PickItems, Scope, TabPractice } from './Memo'
 
-const state = z.strictObject({
+const state = v.strictObject({
   initial: attempt,
-  next: attempt.nullable(),
-  previous: attempt.optional(),
-  earlierAI: z.boolean().optional(),
-  choice: z.enum(['use', 'hold', 'undo']),
+  next: v.nullable(attempt),
+  previous: v.optional(attempt),
+  earlierAI: v.optional(v.boolean()),
+  choice: v.picklist(['use', 'hold', 'undo']),
 })
-const initial: z.infer<typeof state> = {
+const initial: v.InferOutput<typeof state> = {
   initial: begin('exceptBook', 'sample'),
   next: null,
   choice: 'hold',
