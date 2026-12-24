@@ -3,12 +3,13 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "pnpm --filter @nyanbit/web dev",
-    "build": "pnpm --filter @nyanbit/web build",
-    "prototype": "pnpm --filter @nyanbit/web run prototype",
-    "test": "pnpm --filter @nyanbit/web test",
-    "check": "vp check && pnpm --filter @nyanbit/web typecheck",
-    "e2e": "pnpm --filter @nyanbit/web e2e"
+    "dev": "pnpm --filter @nyanbit/learn dev",
+    "build": "pnpm --filter @nyanbit/learn build",
+    "build:deploy": "pnpm --filter @nyanbit/learn build --mode deploy",
+    "preview": "pnpm --filter @nyanbit/learn preview",
+    "check": "vp check && pnpm build && pnpm --filter @nyanbit/learn typecheck && pnpm --filter @nyanbit/learn exec tsc -p ../../scripts/tsconfig.json",
+    "test": "pnpm --filter @nyanbit/learn test && node --test scripts/*.test.ts",
+    "e2e": "pnpm --filter @nyanbit/learn e2e"
   },
   "devDependencies": {
     "vite-plus": "catalog:"

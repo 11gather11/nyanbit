@@ -18,18 +18,7 @@
     schedule: ['* * * * 1'],
     automerge: true,
   },
-  customManagers: [
-    {
-      // peerDependencyRules.allowedVersions の値は依存として読まれないので、catalog の vite と同じ
-      // vite-plus-core の版として拾う。`>vite'` で終わるキーだけを見て、vite で始まる別の依存は拾わない
-      customType: 'regex',
-      managerFilePatterns: ['/^pnpm-workspace\\.yaml$/'],
-      matchStrings: ["'[^'\\n]+>vite':\\s*'(?<currentValue>\\d+\\.\\d+\\.\\d+)'"],
-      depNameTemplate: '@voidzero-dev/vite-plus-core',
-      datasourceTemplate: 'npm',
-      versioningTemplate: 'npm',
-    },
-  ],
+
   packageRules: [
     {
       matchUpdateTypes: ['minor', 'patch', 'pin', 'digest'],
@@ -41,19 +30,13 @@
       automerge: false,
     },
     {
-      // catalog の vite は vite-plus-core の別名で、peerDependencyRules もその版を指す。
-      // vite-plus 1.7.0 から core は vite の版番号（8.x）で出るので、vite-plus が minor でも core は major になる。
-      // major と minor を分けると別々の PR に割れるので、分けずに一つの PR で上げる
       matchPackageNames: ['vite-plus', '@voidzero-dev/vite-plus-core'],
       groupName: 'vite-plus',
       separateMajorMinor: false,
     },
     {
-      // scripts/runtime-assets.ts が python.wasm の sha256 を固定している。Renovate は書き直せないので、
-      // まとめの PR から外して人が hash と runtime-notices.txt を直してマージする
-      matchPackageNames: ['@antonz/python-wasi'],
-      groupName: '@antonz/python-wasi',
-      automerge: false,
+      matchPackageNames: ['@tanstack/react-start', '@tanstack/react-router'],
+      groupName: 'tanstack-start',
     },
   ],
 }

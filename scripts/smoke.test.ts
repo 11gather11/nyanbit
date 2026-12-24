@@ -1,115 +1,113 @@
 import assert from 'node:assert/strict'
-import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises'
-import { createServer, type Server } from 'node:http'
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
-import { after, before, describe, test } from 'node:test'
+import { join } from 'node:path'
+import { after, before, test } from 'node:test'
 
-import { runChecks, siteChecks } from './smoke.ts'
+import { checkSite } from './smoke.ts'
 
-const files: Record<string, string> = {
-  'index.html': '<!doctype html><title>Nyanbit</title>',
-  'ja/map/index.html': '<!doctype html><html lang="ja">',
-  'en/map/index.html': '<!doctype html><html lang="en">',
-  'ja/changelog/index.html': '<title>更新履歴</title>',
-  'en/changelog/index.html': '<title>What’s new</title>',
-  'ja/lessons/b.md': '# B',
-  'ja/lessons/a.md': '# A',
-  'en/lessons/a.md': '# A (en)',
-  '404.html': '<!doctype html><title>404</title>',
+const base = 'https://example.test'
+const revision = 'abc123'
+const client = await mkdtemp(join(tmpdir(), 'nyanbit-'))
+const assets = ['assets/app.js', 'assets/lesson.js', 'assets/style.css', 'part-1.zip', 'cat.svg']
+const pages = new Map([
+  ['/', 'Nyanbit<script src="/assets/app.js"></script>'],
+  ['/learn/tomorrow/pick', 'AIの案を試す'],
+  ['/learn/files', 'PCでファイルを扱う'],
+  ['/learn/request', '使う人に聞いて直す'],
+  ['/learn/unknown', 'ページが見つかりません'],
+])
+before(async () => {
+  await mkdir(join(client, 'assets'))
+  for (const file of assets) await writeFile(join(client, file), file)
+})
+after(async () => rm(client, { force: true, recursive: true }))
+
+const read = async ({ pathname }: URL) => {
+  if (pathname === '/api/ask')
+    return Response.json(
+      { available: false },
+      { headers: { 'Cache-Control': 'no-store', 'X-Nyanbit-Revision': revision } },
+    )
+  if (assets.includes(pathname.slice(1))) return new Response(pathname.slice(1))
+  return new Response(pages.get(pathname), {
+    status: pathname === '/learn/unknown' ? 404 : 200,
+    headers: {
+      'X-Nyanbit-Revision': revision,
+      'Content-Security-Policy': "script-src 'self' 'nonce-test'",
+    },
+  })
 }
 
-let dist: string
-let server: Server
-let base: string
-// What the fake deployment serves differently from dist, keyed by path.
-let overrides: Record<string, { status?: number; body?: string; type?: string }> = {}
-
-before(async () => {
-  dist = await mkdtemp(join(tmpdir(), 'nyanbit-smoke-'))
-  for (const [file, text] of Object.entries(files)) {
-    await mkdir(dirname(join(dist, file)), { recursive: true })
-    await writeFile(join(dist, file), text)
-  }
-  // Serves dist the way Workers static assets do with `not_found_handling: 404-page`.
-  server = createServer(async (req, res) => {
-    const path = new URL(req.url ?? '/', 'http://x').pathname
-    const file = path.endsWith('/') ? `${path.slice(1)}index.html` : path.slice(1)
-    const known = file in files
-    const override = overrides[path] ?? {}
-    const body = override.body ?? (await readFile(join(dist, known ? file : '404.html'), 'utf8'))
-    const type =
-      override.type ??
-      (file.endsWith('.md') ? 'text/markdown; charset=utf-8' : 'text/html; charset=utf-8')
-    res.writeHead(override.status ?? (known ? 200 : 404), { 'content-type': type })
-    res.end(body)
-  })
-  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
-  const address = server.address()
-  if (address === null || typeof address === 'string') throw new Error('no port')
-  base = `http://127.0.0.1:${address.port}`
+test('an exhausted AI budget does not break the sample route', async () => {
+  assert.deepEqual(await checkSite(base, client, revision, read), { files: 5, available: false })
 })
 
-after(() => server.close())
-
-const once = { attempts: 1, delayMs: 0 }
-const problems = async () =>
-  (await runChecks(base, dist, await siteChecks(dist), once))
-    .filter((o) => o.problem !== undefined)
-    .map((o) => `${o.check.path}: ${o.problem}`)
-
-describe('smoke checks', () => {
-  test('cover home, both course maps, a Markdown lesson per locale and the 404 page', async () => {
-    assert.deepEqual(
-      (await siteChecks(dist)).map((c) => `${c.status} ${c.path}`),
-      [
-        '200 /',
-        '200 /ja/map/',
-        '200 /ja/changelog/',
-        '200 /ja/lessons/a.md',
-        '200 /en/map/',
-        '200 /en/changelog/',
-        '200 /en/lessons/a.md',
-        '404 /nyanbit-smoke-test-missing-page/',
-      ],
+for (const key of [
+  '/learn/files',
+  '/learn/unknown',
+  '/api/ask',
+  '/assets/lesson.js',
+  '/part-1.zip',
+]) {
+  test('rejects incorrect content on ' + key, async () => {
+    await assert.rejects(
+      checkSite(base, client, revision, async (url) =>
+        url.pathname === key ? new Response('wrong') : read(url),
+      ),
     )
   })
+}
 
-  test('pass when the site serves exactly the deployed dist', async () => {
-    overrides = {}
-    assert.deepEqual(await problems(), [])
-  })
-
-  test('catch a page from another build, a soft 404 and Markdown served as HTML', async () => {
-    overrides = {
-      '/en/map/': { body: '<!doctype html><html lang="en"><!-- older build -->' },
-      '/nyanbit-smoke-test-missing-page/': { status: 200 },
-      '/ja/lessons/a.md': { type: 'text/html' },
+test('each URL can finish rolling out after the home page, without repeating successful requests', async () => {
+  const seen = new Map<string, number>()
+  let pauses = 0
+  const rolling = async (url: URL) => {
+    const n = (seen.get(url.pathname) ?? 0) + 1
+    seen.set(url.pathname, n)
+    if (n === 1) {
+      if (url.pathname === '/learn/files') return new Response('old version')
+      if (url.pathname === '/assets/lesson.js') return new Response('missing', { status: 404 })
+      if (url.pathname === '/api/ask') throw new Error('connection closed')
     }
-    assert.deepEqual(await problems(), [
-      '/ja/lessons/a.md: content-type text/html',
-      '/en/map/: body differs from dist/en/map/index.html',
-      '/nyanbit-smoke-test-missing-page/: status 200, expected 404',
-    ])
+    return read(url)
+  }
+  const result = await checkSite(base, client, revision, rolling, {
+    until: Date.now() + 60_000,
+    pause: async () => {
+      pauses++
+    },
   })
+  assert.deepEqual(result, { files: 5, available: false })
+  assert.equal(pauses, 3)
+  assert.equal(seen.get('/'), 1)
+  assert.equal(seen.get('/learn/files'), 2)
+  assert.equal(seen.get('/assets/lesson.js'), 2)
+  assert.equal(seen.get('/api/ask'), 2)
+})
 
-  test('wait for the new version to reach the edge', async () => {
-    let calls = 0
-    const request = (async (input: string | URL | Request, init?: RequestInit) => {
-      calls++
-      if (calls === 1)
-        return new Response('previous version', {
-          status: 200,
-          headers: { 'content-type': 'text/html' },
-        })
-      return fetch(input, init)
-    }) as typeof fetch
-    const [home] = await runChecks(base, dist, (await siteChecks(dist)).slice(0, 1), {
-      attempts: 3,
-      delayMs: 0,
-      request,
-    })
-    assert.equal(home?.problem, undefined)
-    assert.equal(calls, 2)
-  })
+test('the whole deployment shares one deadline and reports the last failing URL', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: 1000 })
+  let pauses = 0
+  await assert.rejects(
+    checkSite(
+      base,
+      client,
+      revision,
+      async (url) => {
+        if (url.pathname === '/learn/files' && pauses === 0) return new Response('old')
+        if (url.pathname === '/assets/lesson.js') return new Response('missing', { status: 404 })
+        return read(url)
+      },
+      {
+        until: 7000,
+        pause: async () => {
+          pauses++
+          t.mock.timers.tick(3000)
+        },
+      },
+    ),
+    /assets\/lesson\.js/,
+  )
+  assert.equal(pauses, 2)
 })
