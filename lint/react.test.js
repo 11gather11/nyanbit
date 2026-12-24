@@ -19,6 +19,30 @@ await test("React の Hook と同期処理を検査する", () => {
       code: "const useTheme = () => React.use(Theme); function useUser() { return use(User) }",
     },
     {
+      file: "callback.ts",
+      code: "import { useCallback as stable } from 'react'; const save = stable(() => put(id), [id])",
+      rule: "no-manual-memo",
+    },
+    {
+      file: "component.tsx",
+      code: "import { memo } from 'react'; export const Row = memo(View)",
+      rule: "no-manual-memo",
+    },
+    {
+      file: "default.tsx",
+      code: "import React from 'react'; const total = React.useMemo(() => sum(items), [items])",
+      rule: "no-manual-memo",
+    },
+    {
+      file: "opt-out.tsx",
+      code: "function Panel() { 'use no memo'; return null }",
+      rule: "no-manual-memo",
+    },
+    {
+      file: "unrelated.tsx",
+      code: "'use client'; import React, { useRef } from 'react'; import { memo } from './note'; const ref = React.useRef(memo('use no memo')); const run = (useMemo) => useMemo(ref)",
+    },
+    {
       file: "derived.tsx",
       code: "useEffect(() => setTotal(a+b), [a,b])",
       rule: "no-unreasoned-state-sync",
