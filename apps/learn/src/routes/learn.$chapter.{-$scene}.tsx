@@ -6,8 +6,12 @@ import { chapters } from '../course'
 export const Route = createFileRoute('/learn/$chapter/{-$scene}')({
   loader: ({ params }) => {
     const index = chapters.findIndex(
-      ({ id, pages }) =>
-        id === params.chapter && (!params.scene || pages.some((page) => page === params.scene)),
+      (chapter) =>
+        chapter.id === params.chapter &&
+        (!params.scene ||
+          [...chapter.pages, ...('retired' in chapter ? chapter.retired : [])].some(
+            (page) => page === params.scene,
+          )),
     )
     if (index === -1) notFound({ throw: true })
     return { index, title: chapters[index]?.title }

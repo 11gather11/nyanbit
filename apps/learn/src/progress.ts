@@ -15,7 +15,12 @@ type Mode = 'local' | 'memory' | 'conflict' | 'invalid'
 type Snapshot<T> = { data: T; raw: string | null; mode: Mode }
 const unsaved = new Map<string, Snapshot<unknown>>()
 
-function restore<T>(key: string, schema: v.GenericSchema<unknown, T>, initial: T): Snapshot<T> {
+function restore<T>(
+  key: string,
+  schema: v.GenericSchema<unknown, T>,
+  initial: T,
+  isRetired: (record: unknown) => boolean,
+): Snapshot<T> {
   const local = unsaved.get(key)
   if (local) return { ...local, data: v.parse(schema, local.data) }
   let raw: string | null
@@ -26,15 +31,20 @@ function restore<T>(key: string, schema: v.GenericSchema<unknown, T>, initial: T
   }
   if (raw === null) return { data: initial, raw, mode: 'local' }
   try {
-    const data = v.parse(schema, JSON.parse(raw))
-    return { data, raw, mode: 'local' }
+    const record: unknown = JSON.parse(raw)
+    if (isRetired(record)) return { data: initial, raw, mode: 'local' }
+    return { data: v.parse(schema, record), raw, mode: 'local' }
   } catch {
     return { data: initial, raw, mode: 'invalid' }
   }
 }
 
 export function useChapter<S extends string, T extends object>(
-  { id, pages }: { id: Chapter; pages: readonly [S, ...S[]] },
+  {
+    id,
+    pages,
+    retired = [],
+  }: { id: Chapter; pages: readonly [S, ...S[]]; retired?: readonly string[] },
   schema: v.GenericSchema<unknown, T>,
   initial: T,
 ) {
@@ -58,6 +68,9 @@ export function useChapter<S extends string, T extends object>(
         at: v.optional(v.picklist(pages)),
       }),
       first,
+      (record) =>
+        v.is(v.object({ path: v.array(v.string()) }), record) &&
+        retired.some((page) => page === record.path[0]),
     ),
   )
   const current = useRef(snapshot)

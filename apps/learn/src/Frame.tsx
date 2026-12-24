@@ -36,6 +36,9 @@ type Props = {
   title: ReactNode
   intro: ReactNode
   tip?: ReactNode
+  /** 見比べる物が多い場面で、左の説明を上に移して実習の幅を広げる */
+  wide?: boolean
+  pictureOnPhone?: boolean
   children: ReactNode
 }
 
@@ -143,7 +146,16 @@ function NavButton({
   )
 }
 
-export function Frame({ nav, stage, title, intro, tip, children }: Props) {
+export function Frame({
+  nav,
+  stage,
+  title,
+  intro,
+  tip,
+  wide = false,
+  pictureOnPhone = true,
+  children,
+}: Props) {
   const [iteration, setIteration] = useState(0)
   const [panel, setPanel] = useState<DialogName>('contents')
   const dialog = useRef<HTMLDialogElement>(null)
@@ -220,8 +232,20 @@ export function Frame({ nav, stage, title, intro, tip, children }: Props) {
           )}
         </aside>
       )}
-      <main className="mx-auto my-auto grid w-page grid-cols-[0.88fr_1.12fr] items-center gap-workspace pt-workspace-top pb-workspace-bottom tablet:my-0 tablet:grid-cols-[minmax(0,1fr)]">
-        <div className="min-w-0 pr-story-end pb-4 pl-story-start tablet:grid tablet:grid-cols-[minmax(0,1fr)_33%] tablet:items-center tablet:pb-0">
+      <main
+        className={cn(
+          'mx-auto my-auto grid w-page grid-cols-[0.88fr_1.12fr] items-center gap-workspace pt-workspace-top pb-workspace-bottom tablet:my-0 tablet:grid-cols-[minmax(0,1fr)]',
+          wide && 'my-0 grid-cols-[minmax(0,1fr)] gap-4 pt-0',
+        )}
+      >
+        <div
+          className={cn(
+            'min-w-0 pr-story-end pb-4 pl-story-start tablet:pb-0',
+            pictureOnPhone &&
+              'tablet:grid tablet:grid-cols-[minmax(0,1fr)_33%] tablet:items-center',
+            wide && 'pb-0',
+          )}
+        >
           <div
             className="flex items-center gap-kicker text-kicker font-bold text-primary tablet:col-span-full"
             data-slot="kicker"
@@ -234,10 +258,21 @@ export function Frame({ nav, stage, title, intro, tip, children }: Props) {
           <h1 className="tiny:col-span-full squeezed:col-span-full" ref={heading} tabIndex={-1}>
             {title}
           </h1>
-          <div className="max-w-[25em] text-intro font-medium text-foreground-soft tablet:col-span-full tablet:max-w-none phone:[&_br]:hidden">
-            {intro}
-          </div>
-          <Illustration chapter={nav.id} />
+          {intro && (
+            <div
+              className={cn(
+                'max-w-[25em] text-intro font-medium text-foreground-soft tablet:col-span-full tablet:max-w-none phone:[&_br]:hidden',
+                wide && 'max-w-none',
+              )}
+            >
+              {intro}
+            </div>
+          )}
+          {!wide && (
+            <div className={pictureOnPhone ? 'contents' : 'tablet:hidden'}>
+              <Illustration chapter={nav.id} />
+            </div>
+          )}
         </div>
         <div className="relative min-w-0">
           <div className="notebook">
@@ -304,7 +339,7 @@ export function Frame({ nav, stage, title, intro, tip, children }: Props) {
         </div>
         {panel === 'contents' && (
           <>
-            <p>PCやAIが初めての方は、第1章の絵を押すところから始めてみましょう。</p>
+            <p>PCやAIが初めての方は、第1章から始めてみましょう。</p>
             {parts.map((unit) => (
               <div key={unit.number}>
                 <h3 className="mt-[1.15rem] text-primary">

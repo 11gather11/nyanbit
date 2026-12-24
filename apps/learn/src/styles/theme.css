@@ -50,6 +50,8 @@
   --color-current-border: #77ac90;
   --color-input-border: #8fa99c;
   --color-table-head: #edf4eb;
+  --color-code: #193e39;
+  --color-code-foreground: #dcebe4;
   --color-list-marker: #006853;
   --color-entry-link: #076854;
 
@@ -145,6 +147,9 @@
   --spacing-object: 0.9rem;
   --spacing-object-x: 0.8rem;
   --spacing-object-y: 0.45rem;
+  --spacing-lab: 0.7rem;
+  --spacing-lab-x: 2.4rem;
+  --spacing-lab-y: 1.6rem;
   --spacing-choice-chapter: 0.62rem;
   --spacing-chapter: 0.74rem;
   --spacing-chapter-x: 0.7rem;

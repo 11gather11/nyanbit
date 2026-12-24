@@ -20,6 +20,7 @@ const pages = [
   'again',
   'paths',
   'names',
+  'tabs',
   'guess',
   'mark',
   'address',

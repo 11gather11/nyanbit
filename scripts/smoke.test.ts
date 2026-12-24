@@ -14,7 +14,7 @@ process.on('exit', () => rmSync(client, { force: true, recursive: true }))
 const assets = ['assets/app.js', 'assets/lesson.js', 'assets/style.css', 'part-1.zip', 'cat.svg']
 const pages = new Map([
   ['/', 'Nyanbit<script src="/assets/app.js"></script>'],
-  ['/learn/tomorrow/pick', 'AIの案を試す'],
+  ['/learn/tomorrow/memo', 'AIの案を試す'],
   ['/learn/files', 'PCでファイルを扱う'],
   ['/learn/request', '使う人に聞いて直す'],
   ['/learn/unknown', 'ページが見つかりません'],

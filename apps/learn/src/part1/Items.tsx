@@ -1,8 +1,6 @@
 import { useId, type ReactNode } from 'react'
 
-import type { Item } from './tomorrowModel'
-
-type ObjectName = Item | '傘' | '青い傘' | '手紙'
+type ObjectName = '鍵' | '財布' | '本' | 'ハンカチ' | '傘' | '青い傘' | '手紙'
 export function ObjectArt({ name }: { name: ObjectName }) {
   const pattern = useId()
   return (
