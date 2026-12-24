@@ -2,9 +2,9 @@
 
 [日本語](README.ja.md) · [Open the course](https://nyanbit.11gather11.workers.dev/) · [Contributing](CONTRIBUTING.md)
 
-Nyanbit is a hands-on course in Japanese for adults who are new to computers and AI. A library book has been returned, yet it still appears on tomorrow's packing list. Pick what should stay, try an AI suggestion on a copy, then decide whether you would use it.
+Nyanbit is a hands-on course in Japanese for adults who are new to computers and AI. A library book has been returned, yet it still appears on tomorrow's packing list. Choose how to ask an AI, read one short piece of the code it returns, try it on a copy, then decide whether you would use it.
 
-**Part 1 is playable.** All three chapters have prepared replies. No account or AI subscription is required. Use fictional examples if you choose to send a question to Workers AI. The site stores progress in your browser. You can download the practice files and your reflection.
+**Part 1 is playable.** All three chapters have prepared replies. No account or AI subscription is required. Chapter 3 can also send a question to Workers AI. Use fictional examples if you choose that. The site stores progress in your browser. You can download the practice files and your reflection.
 
 ## Run locally
 
