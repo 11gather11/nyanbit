@@ -70,7 +70,7 @@ export function useChapter<S extends string, T extends object>(
       first,
       (record) =>
         v.is(v.object({ path: v.array(v.string()) }), record) &&
-        record.path.some((page) => retired.includes(page)),
+        retired.some((page) => page === record.path[0]),
     ),
   )
   const current = useRef(snapshot)

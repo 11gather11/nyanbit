@@ -56,6 +56,7 @@ export function Lab({ done }: { done: () => void }) {
       say(`${item.name}は「${item.when}」なので、明日${result}。これは合っています。`)
     } else {
       find(item)
+      propose(undefined)
       say(`${item.name}は「${item.when}」なのに、明日${result}。AIに伝えましょう。`)
     }
   }

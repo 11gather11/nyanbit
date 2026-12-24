@@ -77,7 +77,18 @@ test('in the free trial the person finds the wrong result before asking the AI',
   await expect(page.locator('.lab-row').last()).toContainText("'手紙' !== '本'　当てはまる")
   await press(page, '手紙は明日出る')
   await expect(page.getByRole('status')).toContainText('「今日だけ」なのに、明日出ます')
-  await press(page, '手紙も消して', 'コピーに入れて試す', '手紙は明日出ない', '傘', '傘は明日出る')
+  await press(page, '手紙も消して', 'ハンカチ', 'ハンカチは明日出る')
+  await expect(button(page, 'コピーに入れて試す')).toHaveCount(0)
+  await expect(button(page, 'ハンカチも消して')).toBeVisible()
+  await press(
+    page,
+    '手紙は明日出る',
+    '手紙も消して',
+    'コピーに入れて試す',
+    '手紙は明日出ない',
+    '傘',
+    '傘は明日出る',
+  )
   await press(page, '名前に関係なく、「毎日」の物だけ出して', 'コピーに入れて試す')
   await expect(button(page, '手紙は明日出ない')).toBeVisible()
   await press(page, '手紙の設定　今日だけ')

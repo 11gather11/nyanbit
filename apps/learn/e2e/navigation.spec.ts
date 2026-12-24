@@ -169,7 +169,13 @@ test('a record and a link from the first edition of chapter 1 open the rebuilt c
   await expect(page).toHaveURL(/\/learn\/tomorrow\/memo$/)
   await expect(page.locator('aside[role=status]')).toHaveCount(0)
   await press(page, 'AIに直してもらう')
-  await page.reload()
-  await expect(page.getByText('送る文を選んでください')).toBeVisible()
+  await page.goto('/learn/tomorrow/compare')
+  await expect(page).toHaveURL(/\/learn\/tomorrow\/ask$/)
   await expect(page.locator('aside[role=status]')).toHaveCount(0)
+  await page.evaluate(
+    (name) => localStorage.setItem(name, '{"path":["memo","compare"],"data":{}}'),
+    key,
+  )
+  await page.reload()
+  await expect(page.getByText(/前の記録を読み取れません/)).toBeVisible()
 })
