@@ -1,105 +1,105 @@
-import { MessageCircle, Pencil, Send, ShieldCheck } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { MessageCircle, Pencil, Send, ShieldCheck } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 
-import { Button } from '@/components/ui/button'
+import { Button } from "@/components/ui/button";
 
-import { instruction, isRuleFor, MAX_TEXT, type Ask, type Rule } from '../consult'
-import { Hint, Next, Notice } from '../Frame'
+import { instruction, isRuleFor, MAX_TEXT, type Ask, type Rule } from "../consult";
+import { Hint, Next, Notice } from "../Frame";
 
 type Options = {
-  draft: string
-  onEdit: (value: string) => void
-  onSample: () => void
-  kind: 'packed'
-  onAnswer: (plan: 'hide' | 'delete') => void
-}
+  draft: string;
+  onEdit: (value: string) => void;
+  onSample: () => void;
+  kind: "packed";
+  onAnswer: (plan: "hide" | "delete") => void;
+};
 
-type Mode = 'choose' | 'check' | 'edit' | 'review' | 'waiting' | 'failure'
+type Mode = "choose" | "check" | "edit" | "review" | "waiting" | "failure";
 
 async function canAsk(check: AbortController): Promise<boolean> {
-  const timer = setTimeout(() => check.abort(), 6000)
+  const timer = setTimeout(() => check.abort(), 6000);
   try {
-    const response = await fetch('/api/ask', { signal: check.signal })
-    const data: unknown = await response.json()
+    const response = await fetch("/api/ask", { signal: check.signal });
+    const data: unknown = await response.json();
     return (
       response.ok &&
-      typeof data === 'object' &&
+      typeof data === "object" &&
       data !== null &&
-      'available' in data &&
+      "available" in data &&
       data.available === true
-    )
+    );
   } catch {
-    return false
+    return false;
   } finally {
-    clearTimeout(timer)
+    clearTimeout(timer);
   }
 }
 
-async function ask(question: Ask, request: AbortController): Promise<Rule | 'limit' | undefined> {
-  const timer = setTimeout(() => request.abort(), 20000)
+async function ask(question: Ask, request: AbortController): Promise<Rule | "limit" | undefined> {
+  const timer = setTimeout(() => request.abort(), 20000);
   try {
-    const response = await fetch('/api/ask', {
-      method: 'POST',
+    const response = await fetch("/api/ask", {
+      method: "POST",
       signal: request.signal,
-      headers: { 'Content-Type': 'application/json' },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify(question),
-    })
-    if (response.status === 429) return 'limit'
-    if (!response.ok) return undefined
-    const result: unknown = await response.json()
-    if (typeof result !== 'object' || result === null || !('rule' in result)) return undefined
-    const { rule } = result
-    return typeof rule === 'string' && isRuleFor(question.kind, rule) ? rule : undefined
+    });
+    if (response.status === 429) return "limit";
+    if (!response.ok) return undefined;
+    const result: unknown = await response.json();
+    if (typeof result !== "object" || result === null || !("rule" in result)) return undefined;
+    const { rule } = result;
+    return typeof rule === "string" && isRuleFor(question.kind, rule) ? rule : undefined;
   } catch {
-    return undefined
+    return undefined;
   } finally {
-    clearTimeout(timer)
+    clearTimeout(timer);
   }
 }
 
 export function Consult({ kind, draft, onEdit, onSample, onAnswer }: Options) {
-  const [mode, setMode] = useState<Mode>('choose')
-  const [message, setMessage] = useState('')
-  const latest = useRef<AbortController | null>(null)
-  const container = useRef<HTMLDivElement>(null)
-  useEffect(() => () => latest.current?.abort(), [])
+  const [mode, setMode] = useState<Mode>("choose");
+  const [message, setMessage] = useState("");
+  const latest = useRef<AbortController | null>(null);
+  const container = useRef<HTMLDivElement>(null);
+  useEffect(() => () => latest.current?.abort(), []);
   useEffect(() => {
-    if (mode === 'choose') return
-    container.current?.focus({ preventScroll: true })
-    container.current?.scrollIntoView({ block: 'nearest' })
-  }, [mode])
+    if (mode === "choose") return;
+    container.current?.focus({ preventScroll: true });
+    container.current?.scrollIntoView({ block: "nearest" });
+  }, [mode]);
   function failure(note: string) {
-    setMode('failure')
-    setMessage(note)
+    setMode("failure");
+    setMessage(note);
   }
   async function open() {
-    setMode('check')
-    const check = new AbortController()
-    latest.current = check
-    if (await canAsk(check)) setMode('edit')
-    else failure('今はAIを利用できません。文は送っていません。見本で同じように練習できます。')
+    setMode("check");
+    const check = new AbortController();
+    latest.current = check;
+    if (await canAsk(check)) setMode("edit");
+    else failure("今はAIを利用できません。文は送っていません。見本で同じように練習できます。");
   }
   async function send() {
-    if (mode !== 'review' || !draft.trim()) return
-    setMode('waiting')
-    const request = new AbortController()
-    latest.current = request
-    const rule = await ask({ kind, text: draft }, request)
-    if (rule === 'limit') {
-      failure('今日の相談回数の上限に達しました。ここからは見本を使えます。')
-    } else if (rule === 'unsure') {
-      failure('AIの返事は「この文では決められない」でした。書き直すか、見本で続けましょう。')
-    } else if (rule === 'hide' || rule === 'delete') {
-      onAnswer(rule)
+    if (mode !== "review" || !draft.trim()) return;
+    setMode("waiting");
+    const request = new AbortController();
+    latest.current = request;
+    const rule = await ask({ kind, text: draft }, request);
+    if (rule === "limit") {
+      failure("今日の相談回数の上限に達しました。ここからは見本を使えます。");
+    } else if (rule === "unsure") {
+      failure("AIの返事は「この文では決められない」でした。書き直すか、見本で続けましょう。");
+    } else if (rule === "hide" || rule === "delete") {
+      onAnswer(rule);
     } else {
       failure(
-        '試せる返事を受け取れませんでした。文は届いているかもしれません。見本で続けられます。',
-      )
+        "試せる返事を受け取れませんでした。文は届いているかもしれません。見本で続けられます。",
+      );
     }
   }
   return (
     <div className="flex min-w-0 flex-col gap-sheet small:text-sheet" ref={container} tabIndex={-1}>
-      {mode === 'choose' && (
+      {mode === "choose" && (
         <>
           <h2>相談に使う文</h2>
           {draft ? (
@@ -115,14 +115,14 @@ export function Consult({ kind, draft, onEdit, onSample, onAnswer }: Options) {
           </Button>
         </>
       )}
-      {(mode === 'check' || mode === 'waiting') && (
+      {(mode === "check" || mode === "waiting") && (
         <p role="status">
-          {mode === 'check'
-            ? '今、相談できるか確かめています。文はまだ送っていません。'
-            : '文を送りました。返事を待っています…'}
+          {mode === "check"
+            ? "今、相談できるか確かめています。文はまだ送っていません。"
+            : "文を送りました。返事を待っています…"}
         </p>
       )}
-      {mode === 'edit' && (
+      {mode === "edit" && (
         <>
           <h2>AIへの相談文</h2>
           <p>この練習の話だけにしましょう。本名や本当の予定は書かないでください。</p>
@@ -138,12 +138,12 @@ export function Consult({ kind, draft, onEdit, onSample, onAnswer }: Options) {
           {draft.length === MAX_TEXT && (
             <Notice>入力欄はここまでです。文の最後を確認してください。</Notice>
           )}
-          <Next disabled={!draft.trim()} onClick={() => setMode('review')}>
+          <Next disabled={!draft.trim()} onClick={() => setMode("review")}>
             何を送るか確かめる
           </Next>
         </>
       )}
-      {mode === 'review' && (
+      {mode === "review" && (
         <>
           <h2>
             <ShieldCheck size={23} aria-hidden />
@@ -168,7 +168,7 @@ export function Consult({ kind, draft, onEdit, onSample, onAnswer }: Options) {
             </a>
             を確認し、不明な点があれば見本を選びましょう。
           </p>
-          <Button variant="secondary" onClick={() => setMode('edit')}>
+          <Button variant="secondary" onClick={() => setMode("edit")}>
             <Pencil size={17} aria-hidden />
             文を直す
           </Button>
@@ -178,20 +178,20 @@ export function Consult({ kind, draft, onEdit, onSample, onAnswer }: Options) {
           </Button>
         </>
       )}
-      {mode === 'failure' && (
+      {mode === "failure" && (
         <>
           <Notice>{message}</Notice>
           <Next onClick={onSample}>見本の案を試す</Next>
-          <Button variant="text" onClick={() => setMode('choose')}>
+          <Button variant="text" onClick={() => setMode("choose")}>
             相談に戻る
           </Button>
         </>
       )}
-      {(mode === 'edit' || mode === 'review' || mode === 'check') && (
+      {(mode === "edit" || mode === "review" || mode === "check") && (
         <Button variant="secondary" onClick={onSample}>
           送らずに見本で続ける
         </Button>
       )}
     </div>
-  )
+  );
 }

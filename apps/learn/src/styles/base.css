@@ -94,7 +94,7 @@
     outline: 3px solid var(--color-ring);
     outline-offset: 4px;
   }
-  [tabindex='-1']:focus {
+  [tabindex="-1"]:focus {
     outline: none;
   }
   h1 {

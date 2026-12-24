@@ -56,10 +56,10 @@
   --color-entry-link: #076854;
 
   --font-sans:
-    'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic Medium', Meiryo, system-ui, sans-serif;
-  --font-heading: 'Hiragino Maru Gothic ProN', 'Hiragino Sans', 'Yu Gothic', Meiryo, sans-serif;
-  --font-logo: ui-rounded, 'Avenir Next', system-ui, sans-serif;
-  --font-part: 'Hiragino Sans', Meiryo, sans-serif;
+    "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic Medium", Meiryo, system-ui, sans-serif;
+  --font-heading: "Hiragino Maru Gothic ProN", "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif;
+  --font-logo: ui-rounded, "Avenir Next", system-ui, sans-serif;
+  --font-part: "Hiragino Sans", Meiryo, sans-serif;
   --font-weight-chapter: 750;
   --font-weight-brand: 850;
 

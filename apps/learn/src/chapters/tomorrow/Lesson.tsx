@@ -1,16 +1,16 @@
-import { useRef, useState, type ReactNode } from 'react'
-import * as v from 'valibot'
+import { useRef, useState, type ReactNode } from "react";
+import * as v from "valibot";
 
-import { SheetTitle } from '@/components/sheet'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
+import { SheetTitle } from "@/components/sheet";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 
-import { Frame, Next, NextChapter } from '../../Frame'
-import { ObjectArt, ObjectRow } from '../../part1/Items'
-import { useChapter } from '../../progress'
-import { chapter } from './chapter'
-import { Code, Meaning, MemoList } from './Code'
-import { Lab } from './Lab'
+import { Frame, Next, NextChapter } from "../../Frame";
+import { ObjectArt, ObjectRow } from "../../part1/Items";
+import { useChapter } from "../../progress";
+import { chapter } from "./chapter";
+import { Code, Meaning, MemoList } from "./Code";
+import { Lab } from "./Lab";
 import {
   basic,
   choices,
@@ -24,9 +24,9 @@ import {
   type Item,
   type Plan,
   type RequestId,
-} from './model'
+} from "./model";
 
-const guesses = ['出る', '出ない', '分からない'] as const
+const guesses = ["出る", "出ない", "分からない"] as const;
 const state = v.strictObject({
   sent: v.pipe(
     v.array(v.picklist(requestIds)),
@@ -35,15 +35,15 @@ const state = v.strictObject({
   ),
   guesses: v.pipe(v.array(v.picklist(guesses)), v.maxLength(3)),
   used: v.boolean(),
-})
-const initial: v.InferOutput<typeof state> = { sent: [], guesses: [], used: false }
+});
+const initial: v.InferOutput<typeof state> = { sent: [], guesses: [], used: false };
 
 /** 頼む、読む、予想する、動かす、を案ごとに繰り返す。場面の名前は回ごとに違う */
 const rounds = [
-  { ask: 'ask', reply: 'reply', predict: 'predict', result: 'result', everyday: 'everyday' },
-  { ask: 'ask2', reply: 'reply2', predict: 'predict2', result: 'result2', everyday: 'everyday2' },
-  { ask: 'ask3', reply: 'reply3', predict: 'predict3', result: 'result3', everyday: 'everyday3' },
-] as const
+  { ask: "ask", reply: "reply", predict: "predict", result: "result", everyday: "everyday" },
+  { ask: "ask2", reply: "reply2", predict: "predict2", result: "result2", everyday: "everyday2" },
+  { ask: "ask3", reply: "reply3", predict: "predict3", result: "result3", everyday: "everyday3" },
+] as const;
 
 function Said({ request }: { request: RequestId }) {
   return (
@@ -51,12 +51,12 @@ function Said({ request }: { request: RequestId }) {
       <small>あなた</small>
       <p>{requests[request].text}</p>
     </div>
-  )
+  );
 }
 
 function Reply({ plan, done }: { plan: Plan; done: () => void }) {
-  const [read, setRead] = useState(false)
-  const message = useRef<HTMLDivElement>(null)
+  const [read, setRead] = useState(false);
+  const message = useRef<HTMLDivElement>(null);
   return (
     <>
       <div className="message" ref={message} tabIndex={-1}>
@@ -66,8 +66,8 @@ function Reply({ plan, done }: { plan: Plan; done: () => void }) {
           plan={plan}
           {...(!read && {
             onRead: () => {
-              setRead(true)
-              message.current?.focus({ preventScroll: true })
+              setRead(true);
+              message.current?.focus({ preventScroll: true });
             },
           })}
         />
@@ -87,15 +87,15 @@ function Reply({ plan, done }: { plan: Plan; done: () => void }) {
         </>
       )}
     </>
-  )
+  );
 }
 
 export default function Tomorrow() {
-  const nav = useChapter(chapter, state, initial)
-  const { step, data, go } = nav
-  const { sent, used } = data
-  const last = sent.at(-1)
-  const adopted = last && requests[last].plan
+  const nav = useChapter(chapter, state, initial);
+  const { step, data, go } = nav;
+  const { sent, used } = data;
+  const last = sent.at(-1);
+  const adopted = last && requests[last].plan;
 
   function scene(stage: number, title: ReactNode, intro: ReactNode, content: ReactNode) {
     return (
@@ -104,22 +104,22 @@ export default function Tomorrow() {
         stage={stage}
         title={title}
         intro={intro}
-        wide={step === 'lab'}
-        pictureOnPhone={step === 'memo' || step === 'end'}
+        wide={step === "lab"}
+        pictureOnPhone={step === "memo" || step === "end"}
       >
         {content}
       </Frame>
-    )
+    );
   }
 
-  const index = rounds.findIndex((names) => Object.values(names).some((name) => name === step))
-  const round = rounds[index]
-  const request = sent[index]
-  const plan = request && requests[request].plan
-  const trial: Item = { name: trialItem(sent.slice(0, index + 1)), when: '今日だけ' }
+  const index = rounds.findIndex((names) => Object.values(names).some((name) => name === step));
+  const round = rounds[index];
+  const request = sent[index];
+  const plan = request && requests[request].plan;
+  const trial: Item = { name: trialItem(sent.slice(0, index + 1)), when: "今日だけ" };
 
   function ask() {
-    const before = sent[index - 1]
+    const before = sent[index - 1];
     return scene(
       2,
       !before ? (
@@ -128,7 +128,7 @@ export default function Tomorrow() {
           <br />
           <mark>何と頼みますか？</mark>
         </>
-      ) : before === 'handkerchief' ? (
+      ) : before === "handkerchief" ? (
         <>
           名前ではなく、
           <br />
@@ -146,7 +146,7 @@ export default function Tomorrow() {
           <strong>生成AI</strong>は、言葉で頼むと文章やコードを書いてくれる道具です。
         </>
       ) : (
-        before === 'handkerchief' && '名前を一つずつ外しても、別の物がまた出てしまいました。'
+        before === "handkerchief" && "名前を一つずつ外しても、別の物がまた出てしまいました。"
       ),
       <>
         <h2>送る文を選んでください</h2>
@@ -156,7 +156,7 @@ export default function Tomorrow() {
             align="start"
             key={id}
             onClick={() =>
-              go(rounds[index]?.reply ?? 'reply', {
+              go(rounds[index]?.reply ?? "reply", {
                 sent: [...sent.slice(0, index), id],
                 guesses: data.guesses.slice(0, index),
                 used: false,
@@ -168,18 +168,18 @@ export default function Tomorrow() {
         ))}
         <small>ここでは、教材が用意した返事の見本を使います。文は外に送りません。</small>
       </>,
-    )
+    );
   }
 
   switch (step) {
-    case 'ask':
-    case 'ask2':
-    case 'ask3':
-      return ask()
-    case 'reply':
-    case 'reply2':
-    case 'reply3':
-      if (!request || !plan || !round) return ask()
+    case "ask":
+    case "ask2":
+    case "ask3":
+      return ask();
+    case "reply":
+    case "reply2":
+    case "reply3":
+      if (!request || !plan || !round) return ask();
       return scene(
         2,
         <>
@@ -194,13 +194,13 @@ export default function Tomorrow() {
         ),
         <>
           <Said request={request} />
-          <Reply plan={plan} done={() => go(index === 0 ? 'copy' : round.predict)} />
+          <Reply plan={plan} done={() => go(index === 0 ? "copy" : round.predict)} />
         </>,
-      )
-    case 'predict':
-    case 'predict2':
-    case 'predict3':
-      if (!plan || !round) return ask()
+      );
+    case "predict":
+    case "predict2":
+    case "predict3":
+      if (!plan || !round) return ask();
       return scene(
         3,
         <>
@@ -230,22 +230,22 @@ export default function Tomorrow() {
             </Button>
           ))}
         </>,
-      )
-    case 'result':
-    case 'result2':
-    case 'result3': {
-      if (!plan || !round) return ask()
-      const good = fits(plan, trial)
-      const next = rounds[index + 1]
+      );
+    case "result":
+    case "result2":
+    case "result3": {
+      if (!plan || !round) return ask();
+      const good = fits(plan, trial);
+      const next = rounds[index + 1];
       return scene(
         3,
         <>
           {trial.name}
-          {good ? 'は' : 'が'}
+          {good ? "は" : "が"}
           <br />
-          <mark>{good ? '出ませんでした' : '出てしまいました'}</mark>
+          <mark>{good ? "出ませんでした" : "出てしまいました"}</mark>
         </>,
-        <>あなたの予想：{data.guesses[index] ?? '分からない'}</>,
+        <>あなたの予想：{data.guesses[index] ?? "分からない"}</>,
         <>
           <h2>コピーの「明日の持ち物」</h2>
           <MemoList items={[...basic, trial]} plan={plan} />
@@ -261,12 +261,12 @@ export default function Tomorrow() {
             </>
           )}
         </>,
-      )
+      );
     }
-    case 'everyday':
-    case 'everyday2':
-    case 'everyday3':
-      if (!plan) return ask()
+    case "everyday":
+    case "everyday2":
+    case "everyday3":
+      if (!plan) return ask();
       return scene(
         3,
         <>
@@ -277,11 +277,11 @@ export default function Tomorrow() {
         <>「今日だけ」なら出ず、「毎日」なら出ます。どちらも希望どおりです。</>,
         <>
           <h2>コピーの「明日の持ち物」</h2>
-          <MemoList items={[...basic, { ...trial, when: '毎日' }]} plan={plan} />
-          <Next onClick={() => go('decide')}>使うかどうか決める</Next>
+          <MemoList items={[...basic, { ...trial, when: "毎日" }]} plan={plan} />
+          <Next onClick={() => go("decide")}>使うかどうか決める</Next>
         </>,
-      )
-    case 'copy':
+      );
+    case "copy":
       return scene(
         3,
         <>
@@ -292,11 +292,11 @@ export default function Tomorrow() {
         <>鍵と財布は残りました。ほかの持ち物でも、うまくいくでしょうか。</>,
         <>
           <h2>コピーの「明日の持ち物」</h2>
-          <MemoList items={basic} plan={requests[sent[0] ?? 'book'].plan} />
-          <Next onClick={() => go('predict')}>ハンカチを足して試す</Next>
+          <MemoList items={basic} plan={requests[sent[0] ?? "book"].plan} />
+          <Next onClick={() => go("predict")}>ハンカチを足して試す</Next>
         </>,
-      )
-    case 'decide':
+      );
+    case "decide":
       return scene(
         4,
         <>
@@ -307,15 +307,15 @@ export default function Tomorrow() {
         <>「今日だけ」と「毎日」の両方で、希望どおりに動きました。</>,
         <>
           <h2>試したコード</h2>
-          <Code plan={adopted ?? 'daily'} />
-          <p>{meaning(adopted ?? 'daily')}コードです。</p>
-          <Next onClick={() => go('changes', { used: true })}>元のメモに使う</Next>
-          <Button variant="secondary" onClick={() => go('changes', { used: false })}>
+          <Code plan={adopted ?? "daily"} />
+          <p>{meaning(adopted ?? "daily")}コードです。</p>
+          <Next onClick={() => go("changes", { used: true })}>元のメモに使う</Next>
+          <Button variant="secondary" onClick={() => go("changes", { used: false })}>
             まだ使わない
           </Button>
         </>,
-      )
-    case 'changes':
+      );
+    case "changes":
       return scene(
         4,
         used ? (
@@ -332,25 +332,25 @@ export default function Tomorrow() {
           </>
         ),
         sent.length > 1
-          ? '頼む言葉を変えると、AIの書くコードも変わりました。'
-          : '最初から「毎日」を伝えたので、一度で希望どおりに動きました。',
+          ? "頼む言葉を変えると、AIの書くコードも変わりました。"
+          : "最初から「毎日」を伝えたので、一度で希望どおりに動きました。",
         <>
           <h2>明日の持ち物</h2>
           <MemoList items={basic} {...(used && adopted && { plan: adopted })} />
-          <h2>頼み方とコード{sent.length > 1 && 'の変化'}</h2>
+          <h2>頼み方とコード{sent.length > 1 && "の変化"}</h2>
           {sent.map((id) => (
             <div key={id}>
               <Said request={id} />
               <Code plan={requests[id].plan} />
             </div>
           ))}
-          <Next onClick={() => go('lab')}>自分で困る物を探す</Next>
-          <Button variant="text" onClick={() => go('end')}>
+          <Next onClick={() => go("lab")}>自分で困る物を探す</Next>
+          <Button variant="text" onClick={() => go("end")}>
             第1章を振り返る
           </Button>
         </>,
-      )
-    case 'lab':
+      );
+    case "lab":
       return scene(
         4,
         <>
@@ -361,9 +361,9 @@ export default function Tomorrow() {
         <>
           最初は「本」の名前だけを外すコードにしたコピーです。持ち物を足したり、「毎日」「今日だけ」を変えたりしてみてください。おかしな結果があれば、その「出る」「出ない」を押します。
         </>,
-        <Lab done={() => go('end')} />,
-      )
-    case 'end':
+        <Lab done={() => go("end")} />,
+      );
+    case "end":
       return scene(
         4,
         <>
@@ -371,17 +371,17 @@ export default function Tomorrow() {
           <br />
           <mark>ここまでです</mark>
         </>,
-        sent[0] === 'everyday'
-          ? '「毎日」を伝えたので、AIは名前に関係なく選ぶコードを書きました。'
-          : '本だけで試したときは、名前を見るコードでもうまくいきました。',
+        sent[0] === "everyday"
+          ? "「毎日」を伝えたので、AIは名前に関係なく選ぶコードを書きました。"
+          : "本だけで試したときは、名前を見るコードでもうまくいきました。",
         <>
           <h2>次にAIに頼むとき</h2>
           <p>うまくいった例のほかに、結果が変わりそうな物を一つ試してみてください。</p>
           <p>次は、雨の日の持ち物を使って、PCでコピーを作ります。</p>
           <NextChapter id="files" />
         </>,
-      )
-    case 'memo':
+      );
+    case "memo":
       return scene(
         1,
         <>
@@ -396,10 +396,10 @@ export default function Tomorrow() {
             <Badge>今のメモ</Badge>
           </SheetTitle>
           <MemoList items={basic} />
-          <Next onClick={() => go('ask')}>AIに直してもらう</Next>
+          <Next onClick={() => go("ask")}>AIに直してもらう</Next>
         </>,
-      )
+      );
     default:
-      return step satisfies never
+      return step satisfies never;
   }
 }

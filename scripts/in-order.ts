@@ -5,5 +5,5 @@ export async function forEachInOrder<T>(
   await Array.from(items).reduce<Promise<unknown>>(
     (previous, item, index) => previous.then(() => visit(item, index)),
     Promise.resolve(),
-  )
+  );
 }

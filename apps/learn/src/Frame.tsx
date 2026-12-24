@@ -1,4 +1,4 @@
-import { Link } from '@tanstack/react-router'
+import { Link } from "@tanstack/react-router";
 import {
   ArrowLeft,
   ArrowRight,
@@ -11,7 +11,7 @@ import {
   RotateCcw,
   X,
   type LucideIcon,
-} from 'lucide-react'
+} from "lucide-react";
 import {
   useLayoutEffect,
   useRef,
@@ -19,62 +19,62 @@ import {
   type MouseEvent,
   type ReactNode,
   type RefObject,
-} from 'react'
+} from "react";
 
-import { Button, buttonVariants } from '@/components/ui/button'
-import { Callout } from '@/components/ui/callout'
-import { cn } from '@/lib/utils'
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Callout } from "@/components/ui/callout";
+import { cn } from "@/lib/utils";
 
-import { lessonPath, chapters, parts, partOf, type Chapter } from './course'
-import { Illustration } from './Illustration'
-import type { Navigation } from './progress'
+import { lessonPath, chapters, parts, partOf, type Chapter } from "./course";
+import { Illustration } from "./Illustration";
+import type { Navigation } from "./progress";
 
-type DialogName = 'contents' | 'help' | 'restart' | 'replace'
+type DialogName = "contents" | "help" | "restart" | "replace";
 type Props = {
-  nav: Navigation
-  stage: number
-  title: ReactNode
-  intro: ReactNode
-  tip?: ReactNode
+  nav: Navigation;
+  stage: number;
+  title: ReactNode;
+  intro: ReactNode;
+  tip?: ReactNode;
   /** 見比べる物が多い場面で、左の説明を上に移して実習の幅を広げる */
-  wide?: boolean
-  pictureOnPhone?: boolean
-  children: ReactNode
-}
+  wide?: boolean;
+  pictureOnPhone?: boolean;
+  children: ReactNode;
+};
 
 export function Next({
   children,
   onClick,
   disabled = false,
 }: {
-  children: ReactNode
-  onClick: () => void
-  disabled?: boolean
+  children: ReactNode;
+  onClick: () => void;
+  disabled?: boolean;
 }) {
   return (
     <Button disabled={disabled} onClick={onClick}>
       {children}
       <ArrowRight aria-hidden size={21} />
     </Button>
-  )
+  );
 }
 
 export function NextChapter({ id }: { id: Chapter }) {
-  const index = chapters.findIndex((c) => c.id === id)
+  const index = chapters.findIndex((c) => c.id === id);
   return (
     <Link className={buttonVariants()} to={lessonPath} params={{ chapter: id, scene: undefined }}>
       第{index + 1}章へ
       <ArrowRight aria-hidden size={21} />
     </Link>
-  )
+  );
 }
 
 export function Hint({
   children,
-  title = 'ヒントを見る',
+  title = "ヒントを見る",
 }: {
-  children: ReactNode
-  title?: string
+  children: ReactNode;
+  title?: string;
 }) {
   return (
     <details className="group [&+*]:-mt-[0.2rem]">
@@ -87,35 +87,35 @@ export function Hint({
         {children}
       </div>
     </details>
-  )
+  );
 }
 
 export function Notice({ children, good = false }: { children: ReactNode; good?: boolean }) {
-  const ref = useRef<HTMLDivElement>(null)
+  const ref = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
-    const notice = ref.current
-    if (!notice || !children) return
-    const next = notice.nextElementSibling
+    const notice = ref.current;
+    if (!notice || !children) return;
+    const next = notice.nextElementSibling;
     const showNext =
       next &&
       next.matches('[data-variant="default"]') &&
-      next.getBoundingClientRect().bottom - notice.getBoundingClientRect().top < window.innerHeight
-    const target = showNext ? next : notice
-    target.scrollIntoView({ block: 'nearest' })
-  }, [children])
+      next.getBoundingClientRect().bottom - notice.getBoundingClientRect().top < window.innerHeight;
+    const target = showNext ? next : notice;
+    target.scrollIntoView({ block: "nearest" });
+  }, [children]);
   return (
-    <Callout ref={ref} variant={good ? 'success' : 'default'} role="status">
+    <Callout ref={ref} variant={good ? "success" : "default"} role="status">
       {children}
     </Callout>
-  )
+  );
 }
 
 function Arrival({ heading }: { heading: RefObject<HTMLHeadingElement | null> }) {
   useLayoutEffect(() => {
-    heading.current?.focus({ preventScroll: true })
-    window.scrollTo(0, 0)
-  }, [heading])
-  return null
+    heading.current?.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }, [heading]);
+  return null;
 }
 
 function NavButton({
@@ -125,25 +125,25 @@ function NavButton({
   children,
   onClick,
 }: {
-  icon: LucideIcon
-  size: number
-  divided?: boolean
-  children: ReactNode
-  onClick: () => void
+  icon: LucideIcon;
+  size: number;
+  divided?: boolean;
+  children: ReactNode;
+  onClick: () => void;
 }) {
   return (
     <button
       className={cn(
-        'flex items-center gap-nav-icon px-nav-item text-nav-size text-nav hover:text-primary-strong hover:underline squeezed:whitespace-nowrap',
+        "flex items-center gap-nav-icon px-nav-item text-nav-size text-nav hover:text-primary-strong hover:underline squeezed:whitespace-nowrap",
         divided &&
-          'before:relative before:-left-[1.06rem] before:h-[17px] before:w-px before:bg-nav-divider tablet:before:hidden',
+          "before:relative before:-left-[1.06rem] before:h-[17px] before:w-px before:bg-nav-divider tablet:before:hidden",
       )}
       onClick={onClick}
     >
       <Icon aria-hidden className="small:w-[17px]" size={size} />
       {children}
     </button>
-  )
+  );
 }
 
 export function Frame({
@@ -156,32 +156,32 @@ export function Frame({
   pictureOnPhone = true,
   children,
 }: Props) {
-  const [iteration, setIteration] = useState(0)
-  const [panel, setPanel] = useState<DialogName>('contents')
-  const dialog = useRef<HTMLDialogElement>(null)
-  const heading = useRef<HTMLHeadingElement>(null)
-  const currentIndex = chapters.findIndex((c) => c.id === nav.id)
-  const chapter = chapters[currentIndex] ?? chapters[0]
-  const last = useRef({ time: 0, x: 0, y: 0 })
-  const current = chapter.stages[stage - 1]
-  const part = partOf(nav.id)
+  const [iteration, setIteration] = useState(0);
+  const [panel, setPanel] = useState<DialogName>("contents");
+  const dialog = useRef<HTMLDialogElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const currentIndex = chapters.findIndex((c) => c.id === nav.id);
+  const chapter = chapters[currentIndex] ?? chapters[0];
+  const last = useRef({ time: 0, x: 0, y: 0 });
+  const current = chapter.stages[stage - 1];
+  const part = partOf(nav.id);
   function show(which: DialogName) {
-    setPanel(which)
-    dialog.current?.showModal()
+    setPanel(which);
+    dialog.current?.showModal();
   }
   function hide() {
-    dialog.current?.close()
+    dialog.current?.close();
   }
   function guard(e: MouseEvent) {
-    if (e.detail === 0 || !(e.target instanceof Element) || !e.target.closest('button,a,summary'))
-      return
-    const { time, x, y } = last.current
+    if (e.detail === 0 || !(e.target instanceof Element) || !e.target.closest("button,a,summary"))
+      return;
+    const { time, x, y } = last.current;
     if (e.timeStamp - time < 300 && Math.hypot(x - e.clientX, y - e.clientY) < 8 && time) {
-      e.stopPropagation()
-      e.preventDefault()
-      return
+      e.stopPropagation();
+      e.preventDefault();
+      return;
     }
-    last.current = { time: e.timeStamp, x: e.clientX, y: e.clientY }
+    last.current = { time: e.timeStamp, x: e.clientX, y: e.clientY };
   }
   return (
     <div
@@ -204,28 +204,28 @@ export function Frame({
           </span>
         </div>
         <div className="flex items-center gap-nav squeezed:ml-auto">
-          <NavButton icon={List} size={20} onClick={() => show('contents')}>
+          <NavButton icon={List} size={20} onClick={() => show("contents")}>
             もくじ
           </NavButton>
-          <NavButton icon={CircleHelp} size={19} divided onClick={() => show('help')}>
+          <NavButton icon={CircleHelp} size={19} divided onClick={() => show("help")}>
             使い方
           </NavButton>
         </div>
       </header>
-      {nav.mode !== 'local' && (
+      {nav.mode !== "local" && (
         <aside
           className="mx-auto w-page rounded-warning bg-warning px-4 py-warning-y text-warning-size"
           role="status"
         >
-          {nav.mode === 'memory' ? (
-            'この端末には保存できません。ページを閉じるか、読み込み直すと続きが消えます。'
+          {nav.mode === "memory" ? (
+            "この端末には保存できません。ページを閉じるか、読み込み直すと続きが消えます。"
           ) : (
             <>
-              {nav.mode === 'invalid'
-                ? '前の記録を読み取れません。'
-                : '別のタブで記録が変わりました。'}
+              {nav.mode === "invalid"
+                ? "前の記録を読み取れません。"
+                : "別のタブで記録が変わりました。"}
               今の続きはこの画面だけに残ります。
-              <Button variant="inline" onClick={() => show('replace')}>
+              <Button variant="inline" onClick={() => show("replace")}>
                 保存する内容を選ぶ
               </Button>
             </>
@@ -234,16 +234,16 @@ export function Frame({
       )}
       <main
         className={cn(
-          'mx-auto my-auto grid w-page grid-cols-[0.88fr_1.12fr] items-center gap-workspace pt-workspace-top pb-workspace-bottom tablet:my-0 tablet:grid-cols-[minmax(0,1fr)]',
-          wide && 'my-0 grid-cols-[minmax(0,1fr)] gap-4 pt-0',
+          "mx-auto my-auto grid w-page grid-cols-[0.88fr_1.12fr] items-center gap-workspace pt-workspace-top pb-workspace-bottom tablet:my-0 tablet:grid-cols-[minmax(0,1fr)]",
+          wide && "my-0 grid-cols-[minmax(0,1fr)] gap-4 pt-0",
         )}
       >
         <div
           className={cn(
-            'min-w-0 pr-story-end pb-4 pl-story-start tablet:pb-0',
+            "min-w-0 pr-story-end pb-4 pl-story-start tablet:pb-0",
             pictureOnPhone &&
-              'tablet:grid tablet:grid-cols-[minmax(0,1fr)_33%] tablet:items-center',
-            wide && 'pb-0',
+              "tablet:grid tablet:grid-cols-[minmax(0,1fr)_33%] tablet:items-center",
+            wide && "pb-0",
           )}
         >
           <div
@@ -261,15 +261,15 @@ export function Frame({
           {intro && (
             <div
               className={cn(
-                'max-w-[25em] text-intro font-medium text-foreground-soft tablet:col-span-full tablet:max-w-none phone:[&_br]:hidden',
-                wide && 'max-w-none',
+                "max-w-[25em] text-intro font-medium text-foreground-soft tablet:col-span-full tablet:max-w-none phone:[&_br]:hidden",
+                wide && "max-w-none",
               )}
             >
               {intro}
             </div>
           )}
           {!wide && (
-            <div className={pictureOnPhone ? 'contents' : 'tablet:hidden'}>
+            <div className={pictureOnPhone ? "contents" : "tablet:hidden"}>
               <Illustration chapter={nav.id} />
             </div>
           )}
@@ -284,19 +284,19 @@ export function Frame({
             <div
               className="stage"
               role="group"
-              aria-label={'第' + (currentIndex + 1) + '章の' + stage + '番目、' + current}
+              aria-label={"第" + (currentIndex + 1) + "章の" + stage + "番目、" + current}
             >
               <span>{current}</span>
               <div className="segments" aria-hidden>
                 {chapter.stages.map((name, i) => (
-                  <i key={name} className={i < stage ? 'filled' : ''} />
+                  <i key={name} className={i < stage ? "filled" : ""} />
                 ))}
               </div>
             </div>
             <div
               className="flex min-w-0 animate-appear flex-col gap-sheet small:text-sheet motion-reduce:animate-none"
               data-slot="sheet"
-              key={nav.step + ':' + iteration}
+              key={nav.step + ":" + iteration}
             >
               {children}
             </div>
@@ -309,7 +309,7 @@ export function Frame({
               </Button>
             ) : currentIndex > 0 ? (
               <Link
-                className={buttonVariants({ variant: 'back' })}
+                className={buttonVariants({ variant: "back" })}
                 to={lessonPath}
                 params={{ chapter: chapters[currentIndex - 1]?.id ?? nav.id, scene: undefined }}
               >
@@ -326,10 +326,10 @@ export function Frame({
           <h2 className="text-dialog-title" id="dialog-title">
             {
               {
-                contents: 'もくじ',
-                help: 'Nyanbitの使い方',
-                restart: 'この章をやり直す？',
-                replace: 'この章の記録',
+                contents: "もくじ",
+                help: "Nyanbitの使い方",
+                restart: "この章をやり直す？",
+                replace: "この章の記録",
               }[panel]
             }
           </h2>
@@ -337,7 +337,7 @@ export function Frame({
             <X aria-hidden size={21} />
           </Button>
         </div>
-        {panel === 'contents' && (
+        {panel === "contents" && (
           <>
             <p>PCやAIが初めての方は、第1章から始めてみましょう。</p>
             {parts.map((unit) => (
@@ -354,7 +354,7 @@ export function Frame({
                           key={item.id}
                           to={lessonPath}
                           params={{ chapter: item.id, scene: undefined }}
-                          aria-current={item === chapter ? 'page' : undefined}
+                          aria-current={item === chapter ? "page" : undefined}
                           onClick={hide}
                         >
                           <span className="px-1 text-chapter font-chapter text-primary">
@@ -378,13 +378,13 @@ export function Frame({
                 </nav>
               </div>
             ))}
-            <Button variant="text" onClick={() => setPanel('restart')}>
+            <Button variant="text" onClick={() => setPanel("restart")}>
               <RotateCcw size={16} aria-hidden />
               今の章を最初から
             </Button>
           </>
         )}
-        {panel === 'help' && (
+        {panel === "help" && (
           <div className="flex min-w-0 flex-col gap-sheet small:text-sheet">
             <h3>押すには</h3>
             <p>
@@ -398,9 +398,9 @@ export function Frame({
             </p>
             <h3>休むには</h3>
             <p>
-              {nav.mode === 'local'
-                ? '同じ端末の同じブラウザで開くと、今の場面から再開できます。場面の途中で閉じたら、その操作はもう一度試してください。'
-                : '今は保存できません。このページを開いたままにしてください。'}
+              {nav.mode === "local"
+                ? "同じ端末の同じブラウザで開くと、今の場面から再開できます。場面の途中で閉じたら、その操作はもう一度試してください。"
+                : "今は保存できません。このページを開いたままにしてください。"}
               書いた相談文は章を離れたり、読み込み直したりすると消えます。
             </p>
             <Button variant="secondary" onClick={hide}>
@@ -409,7 +409,7 @@ export function Frame({
             </Button>
           </div>
         )}
-        {panel === 'restart' && (
+        {panel === "restart" && (
           <div className="flex min-w-0 flex-col gap-sheet small:text-sheet">
             <p>
               このブラウザにある「{chapter.title}
@@ -417,9 +417,9 @@ export function Frame({
             </p>
             <Button
               onClick={() => {
-                hide()
-                nav.restart()
-                setIteration((n) => n + 1)
+                hide();
+                nav.restart();
+                setIteration((n) => n + 1);
               }}
             >
               <RotateCcw aria-hidden size={18} />第{currentIndex + 1}章をやり直す
@@ -429,20 +429,20 @@ export function Frame({
             </Button>
           </div>
         )}
-        {panel === 'replace' && (
+        {panel === "replace" && (
           <div className="flex min-w-0 flex-col gap-sheet small:text-sheet">
             <p>「今の続きで上書き」を押すと、前の記録がこの画面の内容に置き換わります。</p>
             <Button
               variant="secondary"
               onClick={() => {
-                hide()
-                nav.saveHere()
+                hide();
+                nav.saveHere();
               }}
             >
               今の続きで上書き
             </Button>
-            {nav.mode === 'conflict' && (
-              <Button variant="secondary" onClick={() => location.replace('/learn/' + nav.id)}>
+            {nav.mode === "conflict" && (
+              <Button variant="secondary" onClick={() => location.replace("/learn/" + nav.id)}>
                 <House aria-hidden size={18} />
                 今の続きは捨てて保存済みの場所へ
               </Button>
@@ -453,7 +453,7 @@ export function Frame({
           </div>
         )}
       </dialog>
-      <Arrival key={nav.id + ':' + nav.step + ':' + iteration} heading={heading} />
+      <Arrival key={nav.id + ":" + nav.step + ":" + iteration} heading={heading} />
     </div>
-  )
+  );
 }

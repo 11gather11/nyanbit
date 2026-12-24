@@ -1,10 +1,10 @@
-import { ClientOnly, createFileRoute, Navigate } from '@tanstack/react-router'
+import { ClientOnly, createFileRoute, Navigate } from "@tanstack/react-router";
 
-import { lessonPath, startAt } from '../course'
+import { lessonPath, startAt } from "../course";
 
-export const Route = createFileRoute('/')({
+export const Route = createFileRoute("/")({
   component: Home,
-})
+});
 
 function Home() {
   return (
@@ -18,9 +18,9 @@ function Home() {
     >
       <Resume />
     </ClientOnly>
-  )
+  );
 }
 
 function Resume() {
-  return <Navigate to={lessonPath} params={{ chapter: startAt() }} replace />
+  return <Navigate to={lessonPath} params={{ chapter: startAt() }} replace />;
 }

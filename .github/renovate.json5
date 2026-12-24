@@ -1,51 +1,51 @@
 {
-  $schema: 'https://docs.renovatebot.com/renovate-schema.json',
-  extends: ['config:recommended', 'group:allNonMajor', 'helpers:pinGitHubActionDigests'],
-  timezone: 'Asia/Tokyo',
-  semanticCommits: 'enabled',
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  extends: ["config:recommended", "group:allNonMajor", "helpers:pinGitHubActionDigests"],
+  timezone: "Asia/Tokyo",
+  semanticCommits: "enabled",
   // 週に 1 回。Renovate が走る時刻は決まっていないので、窓は月曜の 1 日を丸ごと取る
-  schedule: ['* * * * 1'],
+  schedule: ["* * * * 1"],
   // 公開直後に乗っ取られた版を引かないよう、出てから 3 日待つ。脆弱性の修正はこの待ちを飛ばす
-  minimumReleaseAge: '3 days',
+  minimumReleaseAge: "3 days",
   // ルールセットが main への直の push を断り、必須の web チェックが通るまでマージさせないので、PR で自動マージする
-  automergeType: 'pr',
+  automergeType: "pr",
   osvVulnerabilityAlerts: true,
   lockFileMaintenance: {
     enabled: true,
-    schedule: ['* * * * 1'],
+    schedule: ["* * * * 1"],
     automerge: true,
   },
 
   packageRules: [
     {
-      matchUpdateTypes: ['minor', 'patch', 'pin', 'digest'],
+      matchUpdateTypes: ["minor", "patch", "pin", "digest"],
       automerge: true,
     },
     {
-      matchUpdateTypes: ['major'],
+      matchUpdateTypes: ["major"],
       dependencyDashboardApproval: true,
       automerge: false,
     },
     {
       // vulnerabilityAlerts に automerge を書くと packageRules より強く、下の cf まで自動でマージされる
-      matchJsonata: ['isVulnerabilityAlert = true'],
+      matchJsonata: ["isVulnerabilityAlert = true"],
       automerge: true,
     },
     {
       // CI はビルドまでで、本番への配信は main に入ってから初めて動く。作者が確かめてからマージする
-      matchPackageNames: ['cf'],
+      matchPackageNames: ["cf"],
       groupName: null,
       dependencyDashboardApproval: true,
       automerge: false,
     },
     {
-      matchPackageNames: ['vite-plus', '@voidzero-dev/vite-plus-core'],
-      groupName: 'vite-plus',
+      matchPackageNames: ["vite-plus", "@voidzero-dev/vite-plus-core"],
+      groupName: "vite-plus",
       separateMajorMinor: false,
     },
     {
-      matchPackageNames: ['@tanstack/react-start', '@tanstack/react-router'],
-      groupName: 'tanstack-start',
+      matchPackageNames: ["@tanstack/react-start", "@tanstack/react-router"],
+      groupName: "tanstack-start",
     },
   ],
 }
