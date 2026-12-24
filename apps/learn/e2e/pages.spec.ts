@@ -1,6 +1,7 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
 
 import { forEachInOrder } from "../../../scripts/in-order.ts";
+import { inspect, test } from "./accessibility";
 import { button, press } from "./actions";
 
 test("the address and browser history follow pages, not individual choices", async ({ page }) => {
@@ -68,6 +69,7 @@ test("reopen a saved page after a chapter fails to download", async ({ page }) =
   await press(page, "もくじ");
   await page.getByRole("link", { name: /PCでファイルを扱う/ }).click();
   await expect(page.getByRole("heading", { name: "教材を開けませんでした" })).toBeVisible();
+  await inspect(page);
   await page.unroute("**/assets/*.js");
   await page.getByRole("link", { name: "教材を開き直す" }).click();
   await expect(page.getByText("送る文を選んでください")).toBeVisible();

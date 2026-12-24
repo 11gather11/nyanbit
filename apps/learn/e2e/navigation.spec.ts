@@ -1,5 +1,6 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 
+import { test } from "./accessibility";
 import { button, press } from "./actions";
 
 async function first(page: Page) {
@@ -66,7 +67,7 @@ test("keep unreadable data intact unless explicitly replaced", async ({ page }) 
   await expect(page.getByText(/前の記録を読み取れません/)).toBeVisible();
   await press(page, "AIに直してもらう");
   expect(await page.evaluate((name) => localStorage.getItem(name), key)).toBe("unreadable");
-  await button(page, "保存する内容を選ぶ").press("Enter");
+  await press(page, "保存する内容を選ぶ");
   await button(page, "今の続きで上書き").press("Enter");
   await page.reload();
   await expect(page.getByText("送る文を選んでください")).toBeVisible();
@@ -80,7 +81,7 @@ test("keep the edited chapter from a second tab untouched", async ({ page, conte
   await press(page, "ひとつ戻る");
   await second.reload();
   await expect(second.getByText("AIの返事（見本）")).toBeVisible();
-  await button(page, "保存する内容を選ぶ").press("Enter");
+  await press(page, "保存する内容を選ぶ");
   await button(page, "今の続きは捨てて保存済みの場所へ").press("Enter");
   await expect(page.getByText("AIの返事（見本）")).toBeVisible();
 });
@@ -147,7 +148,7 @@ for (const [id, scene] of [
     await save(records[id]);
     await page.goto("/learn/" + id);
     await expect(page).toHaveURL(new RegExp(`/learn/${id}/${scene}$`));
-    await expect(page.locator("aside[role=status]")).toHaveCount(0);
+    await expect(page.locator("[data-slot=record-status]")).toHaveCount(0);
     expect(await page.evaluate((name) => localStorage.getItem(name), item)).toBe(records[id]);
     await page.goto("/learn/missing");
     await save(records[id].replace('"data":{', '"data":{"constructor":1,'));
@@ -167,11 +168,11 @@ test("a record and a link from the first edition of chapter 1 open the rebuilt c
   const response = await page.goto("/learn/tomorrow/compare");
   expect(response?.status()).toBe(200);
   await expect(page).toHaveURL(/\/learn\/tomorrow\/memo$/);
-  await expect(page.locator("aside[role=status]")).toHaveCount(0);
+  await expect(page.locator("[data-slot=record-status]")).toHaveCount(0);
   await press(page, "AIに直してもらう");
   await page.goto("/learn/tomorrow/compare");
   await expect(page).toHaveURL(/\/learn\/tomorrow\/ask$/);
-  await expect(page.locator("aside[role=status]")).toHaveCount(0);
+  await expect(page.locator("[data-slot=record-status]")).toHaveCount(0);
   await page.evaluate(
     (name) => localStorage.setItem(name, '{"path":["memo","compare"],"data":{}}'),
     key,
