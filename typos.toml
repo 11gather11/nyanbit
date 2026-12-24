@@ -1,6 +1,2 @@
-[default]
-# 引用した論文の URL は、綴りが違っていても直せない
-extend-ignore-re = ['https?://[^\s)]+']
-
 [default.extend-identifiers]
 xdescribe = "xdescribe"

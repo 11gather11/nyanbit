@@ -10,6 +10,7 @@ import { checkSite } from './smoke.ts'
 const base = 'https://example.test'
 const revision = 'abc123'
 const client = await mkdtemp(join(tmpdir(), 'nyanbit-'))
+process.on('exit', () => rmSync(client, { force: true, recursive: true }))
 const assets = ['assets/app.js', 'assets/lesson.js', 'assets/style.css', 'part-1.zip', 'cat.svg']
 const pages = new Map([
   ['/', 'Nyanbit<script src="/assets/app.js"></script>'],
@@ -20,7 +21,6 @@ const pages = new Map([
 ])
 await mkdir(join(client, 'assets'))
 await Promise.all(assets.map((file) => writeFile(join(client, file), file)))
-process.on('exit', () => rmSync(client, { force: true, recursive: true }))
 
 const read = async ({ pathname }: URL) => {
   if (pathname === '/api/ask')
@@ -75,6 +75,7 @@ await test('each URL can finish rolling out after the home page, without repeati
     until: 60_000,
     pause: async () => {
       pauses++
+      t.mock.timers.tick(3000)
     },
   })
   assert.deepEqual(result, { files: 5, available: false })
