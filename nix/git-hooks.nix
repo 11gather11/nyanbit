@@ -21,7 +21,7 @@ let
                   # フックはすべての作業場所で共有するので、この設定がまだ無いブランチのコミットは止めない
                   grep -q '^  staged:' vite.config.ts || exit 0
                   # 型を使う検査は、git に入れない生成物を読む
-                  if [ ! -f apps/learn/src/.tanstack/routeTree.gen.ts ] || [ ! -f apps/learn/.wrangler/runtime.d.ts ]; then
+                  if [ ! -f apps/learn/src/.tanstack/routeTree.gen.ts ] || [ ! -f apps/learn/.cloudflare/types/index.d.ts ]; then
                     pnpm build && pnpm --filter @nyanbit/learn types || exit 1
                   fi
                   exec vp staged

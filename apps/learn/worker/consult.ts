@@ -9,7 +9,7 @@ type Budget = {
 }
 
 export type Env = {
-  AI?: { run(model: string, input: Record<string, unknown>): Promise<unknown> }
+  AI?: { run(model: string, input: Record<string, unknown>): Promise<unknown> } | undefined
   BUDGET?: { getByName(name: string): Budget }
 }
 

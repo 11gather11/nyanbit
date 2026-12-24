@@ -10,10 +10,10 @@ export default defineConfig({
     singleQuote: true,
     sortPackageJson: true,
     sortImports: true,
-    ignorePatterns: ['**/dist/**', '**/test-results/**', 'CHANGELOG.md'],
+    ignorePatterns: ['**/.cloudflare/**', '**/test-results/**', 'CHANGELOG.md'],
   },
   lint: {
-    ignorePatterns: ['**/dist/**', '**/test-results/**', '**/.tanstack/**', '**/.wrangler/**'],
+    ignorePatterns: ['**/.cloudflare/**', '**/test-results/**', '**/.tanstack/**'],
     // react は既定で無効。有効にしないと hooks のルールが一切効かない
     plugins: ['react', 'typescript', 'unicorn', 'oxc', 'import', 'promise'],
     categories: {
