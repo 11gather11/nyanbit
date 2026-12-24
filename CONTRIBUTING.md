@@ -4,7 +4,7 @@
 
 ## 最初の起動
 
-Node.js 24 と pnpm 12 を用意し、リポジトリのルートで実行します。Nixを使う場合は `nix develop` で開発環境に入れます。
+Node.js 24 と pnpm 12 を用意し、リポジトリのルートで実行します。Nixを使う場合は `nix develop` で開発環境に入れます。このとき、コミットの前に書式とlintを確かめて直すフックも入ります。
 
 ```sh
 pnpm install --frozen-lockfile
