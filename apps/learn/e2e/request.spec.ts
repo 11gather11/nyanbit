@@ -185,3 +185,24 @@ test('a beginner can copy a line across apps and return to the wording sent to A
   await press(page, '例文を使う')
   await expect(page.getByRole('heading', { level: 1 })).toBeFocused()
 })
+
+test('when the AI cannot answer, do not submit twice and allow a sample', async ({ page }) => {
+  let attempts = 0
+  await page.route('**/api/ask', (route) => {
+    if (route.request().method() === 'GET') return route.fulfill({ json: { available: true } })
+    attempts++
+    return route.abort()
+  })
+  await askYui(page)
+  await write(page)
+  await page.getByRole('textbox').fill(own)
+  await press(page, '自分の文を例文と比べる', '自分の文で相談へ', '実際のAIに相談するには')
+  await press(page, '何を送るか確かめる')
+  await expect(page.getByText('CloudflareのWorkers AI')).toBeVisible()
+  expect(attempts).toBe(0)
+  await press(page, 'この文をAIに送る')
+  await expect(page.getByRole('status')).toContainText('届いているかも')
+  await press(page, '見本の案を試す')
+  await expect(page.getByText('教材の見本')).toBeVisible()
+  expect(attempts).toBe(1)
+})

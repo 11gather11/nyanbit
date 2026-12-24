@@ -1,0 +1,164 @@
+@layer components {
+  .code {
+    margin: 0.45rem 0 0.2rem;
+    padding: 0.7rem 0.85rem;
+    border-radius: var(--radius-panel);
+    background: var(--color-code);
+    color: var(--color-code-foreground);
+    font:
+      0.92rem/1.9 ui-monospace,
+      Menlo,
+      monospace;
+  }
+  .code mark,
+  .code button {
+    padding: 0.16rem 0.45rem;
+    border-radius: var(--radius-tag);
+    background: var(--color-marker);
+    color: var(--color-code);
+  }
+  .code mark {
+    display: inline-block;
+    line-height: 1.6;
+  }
+  .code button {
+    white-space: pre-wrap;
+    text-align: left;
+    vertical-align: middle;
+  }
+  .code button:hover {
+    text-decoration: underline;
+  }
+  .words {
+    display: grid;
+    gap: 0.25rem;
+  }
+  .words > div {
+    display: grid;
+    grid-template-columns: 6.6em minmax(0, 1fr);
+    gap: 0.7rem;
+  }
+  .words dt,
+  .lab-row code {
+    font-family: ui-monospace, Menlo, monospace;
+  }
+  .words dt {
+    color: var(--color-primary);
+    font-weight: 700;
+  }
+  .memo-list {
+    list-style: none;
+    padding: 0;
+  }
+  .memo-list > li + li {
+    border-top: 1px dashed var(--color-border);
+  }
+  .memo-row {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding-block: 0.4rem;
+  }
+  .memo-row > .object-art {
+    width: 3.4rem;
+    max-height: 2.95rem;
+  }
+  .memo-row > b {
+    flex: 1;
+    min-width: 0;
+  }
+  .memo-row > span {
+    font-size: 0.87rem;
+    color: var(--color-muted-foreground);
+  }
+  .left-out > .object-art {
+    opacity: 0.4;
+  }
+  .left-out > b {
+    color: var(--color-muted-foreground);
+    font-weight: 500;
+  }
+  .lab {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.6rem 2.4rem;
+    align-items: start;
+  }
+  .lab > section {
+    display: grid;
+    gap: 0.7rem;
+    min-width: 0;
+  }
+  .lab-row {
+    padding-bottom: 0.4rem;
+  }
+  .lab-row .memo-row {
+    padding-bottom: 0;
+  }
+  .lab-row small {
+    display: block;
+  }
+  .outcome {
+    min-width: 4.4rem;
+    padding: 0.4rem 0.6rem;
+    border: 1.5px solid var(--color-success-border);
+    background: var(--color-success);
+    color: var(--color-success-foreground);
+    font-size: 0.95rem;
+    font-weight: 700;
+  }
+  .outcome[data-shows='false'] {
+    border-color: var(--color-border);
+    background: var(--color-object);
+    color: var(--color-muted-foreground);
+  }
+  .outcome[data-found='true'] {
+    border-color: var(--color-quote-border);
+    background: var(--color-notice);
+    color: var(--color-badge-foreground);
+  }
+  .outcome:hover {
+    border-color: var(--color-primary);
+  }
+  @variant tablet {
+    .lab {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @variant small {
+    .memo-row {
+      gap: 0.35rem;
+    }
+    .memo-row > .object-art {
+      width: 2.7rem;
+    }
+  }
+  @variant squeezed {
+    .memo-row {
+      flex-wrap: wrap;
+    }
+    .words > div {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+    }
+  }
+
+  /* いちばん小さい画面でも、最初のメモと進むボタンを一度に見せる */
+  @media (max-width: 380px) and (max-height: 635px) {
+    [data-chapter='tomorrow'] {
+      --spacing-workspace-top: 0.1rem;
+      --spacing-workspace: 1.33rem;
+      --text-kicker: 0.82rem;
+      [data-slot='sheet'] {
+        --spacing-sheet: 0.5rem;
+      }
+      .stage {
+        padding-bottom: 0.28rem;
+        margin-bottom: 0.48rem;
+      }
+      .memo-row {
+        padding-block: 0.18rem;
+      }
+    }
+  }
+}

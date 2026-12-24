@@ -1,499 +1,405 @@
-import { RotateCcw } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import * as v from 'valibot'
 
 import { SheetTitle } from '@/components/sheet'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 
-import { Frame, Hint, Next, NextChapter } from '../../Frame'
-import { Consult } from '../../part1/AskAI'
+import { Frame, Next, NextChapter } from '../../Frame'
 import { ObjectArt, ObjectRow } from '../../part1/Items'
-import {
-  attempt,
-  basic,
-  begin,
-  options,
-  other,
-  ready,
-  rules,
-  tomorrow,
-  type Attempt,
-  type Plan,
-} from '../../part1/tomorrowModel'
 import { useChapter } from '../../progress'
 import { chapter } from './chapter'
+import { Code, Meaning, MemoList } from './Code'
+import { Lab } from './Lab'
 import {
-  Comparison,
-  Explain,
-  Predict,
-  Reason,
-  Replay,
-  Result,
-  SourceLabel,
-  Three,
-} from './Experiment'
-import { ItemsLine, PickItems, Scope, TabPractice } from './Memo'
+  basic,
+  choices,
+  connected,
+  fits,
+  meaning,
+  reply,
+  requestIds,
+  requests,
+  trialItem,
+  type Item,
+  type Plan,
+  type RequestId,
+} from './model'
 
+const guesses = ['出る', '出ない', '分からない'] as const
 const state = v.strictObject({
-  initial: attempt,
-  next: v.nullable(attempt),
-  previous: v.optional(attempt),
-  earlierAI: v.optional(v.boolean()),
-  choice: v.picklist(['use', 'hold', 'undo']),
+  sent: v.pipe(
+    v.array(v.picklist(requestIds)),
+    v.maxLength(3),
+    v.check((sent) => connected(sent)),
+  ),
+  guesses: v.pipe(v.array(v.picklist(guesses)), v.maxLength(3)),
+  used: v.boolean(),
 })
-const initial: v.InferOutput<typeof state> = {
-  initial: begin('exceptBook', 'sample'),
-  next: null,
-  choice: 'hold',
-}
-const example =
-  '「毎日」の物だけを明日のメモに出してください。たとえば「今日だけ」の本は出しません。今日の記録はそのままです。'
+const initial: v.InferOutput<typeof state> = { sent: [], guesses: [], used: false }
 
-function sourceSummary(first: Attempt, last: Attempt | null) {
-  const source = { ai: 'AIの返事', sample: '教材の見本' }
-  if (!last) return source[first.source] + 'をコピーで試しました。'
-  if (first.source === last.source)
-    return '最初と最後に、' + source[first.source] + 'を試しました。'
+/** 頼む、読む、予想する、動かす、を案ごとに繰り返す。場面の名前は回ごとに違う */
+const rounds = [
+  { ask: 'ask', reply: 'reply', predict: 'predict', result: 'result', everyday: 'everyday' },
+  { ask: 'ask2', reply: 'reply2', predict: 'predict2', result: 'result2', everyday: 'everyday2' },
+  { ask: 'ask3', reply: 'reply3', predict: 'predict3', result: 'result3', everyday: 'everyday3' },
+] as const
+
+function Said({ request }: { request: RequestId }) {
   return (
-    '最初の案は' + source[first.source] + 'です。最後に試したのは' + source[last.source] + 'です。'
+    <div className="your-line">
+      <small>あなた</small>
+      <p>{requests[request].text}</p>
+    </div>
   )
 }
 
-function requestAgain(first: Attempt) {
-  const saw = {
-    exceptBook: '「今日だけ」のハンカチが、明日も出ました。',
-    all: '「今日だけ」の本もハンカチも残りました。',
-    pair: '「毎日」のハンカチが、明日出ませんでした。',
-    daily: 'ハンカチは「毎日」のときだけ出ました。',
-  }
-  return saw[first.plan] + '品名に関係なく、「毎日」の物だけを明日に出してください。'
+function Reply({ plan, done }: { plan: Plan; done: () => void }) {
+  const [read, setRead] = useState(false)
+  const message = useRef<HTMLDivElement>(null)
+  return (
+    <>
+      <div className="message" ref={message} tabIndex={-1}>
+        <small>AIの返事（見本）</small>
+        <p>{reply(plan)}</p>
+        <Code
+          plan={plan}
+          {...(!read && {
+            onRead: () => {
+              setRead(true)
+              message.current?.focus({ preventScroll: true })
+            },
+          })}
+        />
+      </div>
+      {read ? (
+        <div className="grid gap-sheet" role="status">
+          <h2>黄色いところの意味</h2>
+          <Meaning plan={plan} />
+        </div>
+      ) : (
+        <p>読むのは黄色いところだけです。押すと、意味が分かります。</p>
+      )}
+      {read && (
+        <>
+          <Next onClick={done}>コピーで動かす</Next>
+          <small>コピーは、元のメモと同じものです。何を試しても、元のメモは変わりません。</small>
+        </>
+      )}
+    </>
+  )
 }
 
 export default function Tomorrow() {
   const nav = useChapter(chapter, state, initial)
-  const [request, setRequest] = useState(example)
-  const [followUp, setFollowUp] = useState<{ plan: Plan; text: string }>()
   const { step, data, go } = nav
-  const { initial: first, next, choice } = data
-  const previous = data.previous ?? first
-  const run = next ?? first
-  const adopted = choice === 'use' && ready(run)
-  const then = other(first.first)
-  function scene(
-    stage: number,
-    title: ReactNode,
-    intro: ReactNode,
-    content: ReactNode,
-    tip?: ReactNode,
-  ) {
+  const { sent, used } = data
+  const last = sent.at(-1)
+  const adopted = last && requests[last].plan
+
+  function scene(stage: number, title: ReactNode, intro: ReactNode, content: ReactNode) {
     return (
       <Frame
-        nav={{
-          ...nav,
-          restart: () => {
-            setRequest(example)
-            setFollowUp(undefined)
-            nav.restart()
-          },
-        }}
+        nav={nav}
         stage={stage}
         title={title}
         intro={intro}
-        tip={tip}
+        wide={step === 'lab'}
+        pictureOnPhone={step === 'memo' || step === 'end'}
       >
         {content}
       </Frame>
     )
   }
-  function reconsider(current: Attempt) {
-    go('retry', {
-      previous: current,
-      next: null,
-      choice: 'hold',
-      earlierAI: data.earlierAI || current.source === 'ai',
-    })
-  }
-  function judgeFirst() {
-    go('reason', { next: null, previous: undefined, choice: 'hold' })
-  }
-  function ask(retry: boolean) {
-    const receive = (result: Attempt) =>
-      retry
-        ? go('replay', { next: result })
-        : go('copy', {
-            initial: result,
-            previous: undefined,
-            next: null,
-            choice: 'hold',
-            earlierAI: false,
-          })
-    const followUpText = followUp?.plan === previous.plan ? followUp.text : requestAgain(previous)
-    return (
-      <Consult
-        kind="tomorrow"
-        draft={retry ? followUpText : request}
-        onEdit={retry ? (text) => setFollowUp({ plan: previous.plan, text }) : setRequest}
-        onSample={() => receive(begin(retry ? 'daily' : 'exceptBook', 'sample'))}
-        sampleLabel={retry ? '新しい見本を試す' : '送らずに見本で試す'}
-        onAnswer={(plan) => receive(begin(plan, 'ai'))}
-      />
-    )
-  }
-  function decide() {
-    return (
+
+  const index = rounds.findIndex((names) => Object.values(names).some((name) => name === step))
+  const round = rounds[index]
+  const request = sent[index]
+  const plan = request && requests[request].plan
+  const trial: Item = { name: trialItem(sent.slice(0, index + 1)), when: '今日だけ' }
+
+  function ask() {
+    const before = sent[index - 1]
+    return scene(
+      2,
+      !before ? (
+        <>
+          AIに
+          <br />
+          <mark>何と頼みますか？</mark>
+        </>
+      ) : before === 'handkerchief' ? (
+        <>
+          名前ではなく、
+          <br />
+          <mark>何を伝えますか？</mark>
+        </>
+      ) : (
+        <>
+          今の結果を、
+          <br />
+          <mark>どう伝えますか？</mark>
+        </>
+      ),
+      !before ? (
+        <>
+          <strong>生成AI</strong>は、言葉で頼むと文章やコードを書いてくれる道具です。
+        </>
+      ) : (
+        before === 'handkerchief' && '名前を一つずつ外しても、別の物がまた出てしまいました。'
+      ),
       <>
-        <SheetTitle>
-          <h2>この案、どうする？</h2>
-          <SourceLabel run={run} />
-        </SheetTitle>
-        <blockquote>{rules[run.plan]}</blockquote>
-        <p>
-          {ready(run)
-            ? 'ハンカチの設定を変えても、希望と合いました。元のメモに移すのは決まりだけです。'
-            : 'まだ希望と違う結果があります。元のメモはそのままにしておきましょう。'}
-        </p>
-        {ready(run) && (
-          <Next onClick={() => go('original', { choice: 'use' })}>元のメモでこの決まりを使う</Next>
-        )}
-        <Button variant={ready(run) ? 'secondary' : 'default'} onClick={() => reconsider(run)}>
-          頼み直す
-        </Button>
-        <Button variant="secondary" onClick={() => go('original', { choice: 'hold' })}>
-          いったん保留する
-        </Button>
-      </>
+        <h2>送る文を選んでください</h2>
+        {choices(before).map((id) => (
+          <Button
+            variant="secondary"
+            align="start"
+            key={id}
+            onClick={() =>
+              go(rounds[index]?.reply ?? 'reply', {
+                sent: [...sent.slice(0, index), id],
+                guesses: data.guesses.slice(0, index),
+                used: false,
+              })
+            }
+          >
+            {requests[id].text}
+          </Button>
+        ))}
+        <small>ここでは、教材が用意した返事の見本を使います。文は外に送りません。</small>
+      </>,
     )
   }
+
   switch (step) {
-    case 'pick':
-      return scene(
-        1,
-        <>
-          返した本が、
-          <br />
-          <mark>明日のメモ</mark>に。
-        </>,
-        <>
-          図書館で本を返しました。
-          <br />
-          「毎日」と「今日だけ」は今朝選んだ目印です。
-        </>,
-        <PickItems done={() => go('goal')} />,
-        <>もう一度押すと、選び直せます。</>,
-      )
-    case 'goal':
-      return scene(
-        1,
-        <>
-          今日の記録は、
-          <br />
-          <mark>そのまま</mark>に。
-        </>,
-        <>
-          明日も持っていくのは、鍵と財布。
-          <br />
-          今日の本は、あとで見返せるように残します。
-        </>,
-        <>
-          <h2>こうなったらうれしい</h2>
-          <ItemsLine label="今日の記録" names={basic} />
-          <ItemsLine label="明日の希望" names={tomorrow('daily')} />
-          <p>
-            直したいのは、<strong>明日も出す物を選ぶ決まり</strong>です。
-          </p>
-          <Next onClick={() => go('tabs')}>メモのページを探す</Next>
-        </>,
-      )
-    case 'tabs':
-      return scene(
-        1,
-        <>
-          メモのページは
-          <br />
-          <mark>どこだろう？</mark>
-        </>,
-        <>
-          Webページを見るアプリを<strong>ブラウザ</strong>
-          といいます。一つの窓で、いくつものページを開けます。
-        </>,
-        <TabPractice done={() => go('scope')} />,
-      )
-    case 'scope':
-      return scene(
-        2,
-        <>
-          直し方を、
-          <br />
-          <mark>AIに相談。</mark>
-        </>,
-        <>
-          <strong>生成AI</strong>
-          は、言葉で頼むと文章やコンピューターへの指示を作ってくれる道具です。今回は、明日の物を選ぶ決まりを考えてもらいます。
-        </>,
-        <Scope done={() => go('ask')} />,
-      )
     case 'ask':
+    case 'ask2':
+    case 'ask3':
+      return ask()
+    case 'reply':
+    case 'reply2':
+    case 'reply3':
+      if (!request || !plan || !round) return ask()
       return scene(
         2,
         <>
-          こんなふうに
+          AIの返事を
           <br />
-          <mark>頼んでみよう。</mark>
+          <mark>読んでみる</mark>
         </>,
+        index === 0 && (
+          <>
+            <strong>コード</strong>は、コンピューターへの指示を決まった書き方で表したものです。
+          </>
+        ),
         <>
-          まずは教材の見本で試せます。実際のAIにも相談できます。どちらの案も、使う前に自分で確かめましょう。
+          <Said request={request} />
+          <Reply plan={plan} done={() => go(index === 0 ? 'copy' : round.predict)} />
         </>,
-        ask(false),
+      )
+    case 'predict':
+    case 'predict2':
+    case 'predict3':
+      if (!plan || !round) return ask()
+      return scene(
+        3,
+        <>
+          {trial.name}は、
+          <br />
+          <mark>明日も出ますか？</mark>
+        </>,
+        <>{trial.name}は今日だけ使います。明日は持っていきません。</>,
+        <>
+          <ObjectRow>
+            <ObjectArt name={trial.name} />
+            <b>{trial.name}</b>
+            <span>{trial.when}</span>
+          </ObjectRow>
+          <Code plan={plan} />
+          <p>{meaning(plan)}コードです。</p>
+          <h2>このコードで動かすと、どうなりそうですか。</h2>
+          {guesses.map((guess) => (
+            <Button
+              variant="secondary"
+              key={guess}
+              onClick={() =>
+                go(round.result, { guesses: [...data.guesses.slice(0, index), guess] })
+              }
+            >
+              {guess}
+            </Button>
+          ))}
+        </>,
+      )
+    case 'result':
+    case 'result2':
+    case 'result3': {
+      if (!plan || !round) return ask()
+      const good = fits(plan, trial)
+      const next = rounds[index + 1]
+      return scene(
+        3,
+        <>
+          {trial.name}
+          {good ? 'は' : 'が'}
+          <br />
+          <mark>{good ? '出ませんでした' : '出てしまいました'}</mark>
+        </>,
+        <>あなたの予想：{data.guesses[index] ?? '分からない'}</>,
+        <>
+          <h2>コピーの「明日の持ち物」</h2>
+          <MemoList items={[...basic, trial]} plan={plan} />
+          {good ? (
+            <>
+              <p>希望どおりです。{trial.name}を「毎日」に変えたら、どうなるでしょう。</p>
+              <Next onClick={() => go(round.everyday)}>「毎日」に変えて試す</Next>
+            </>
+          ) : (
+            <>
+              <p>明日は使わない{trial.name}が出ています。コードが見ているのは名前だけです。</p>
+              {next && <Next onClick={() => go(next.ask)}>AIに伝える</Next>}
+            </>
+          )}
+        </>,
+      )
+    }
+    case 'everyday':
+    case 'everyday2':
+    case 'everyday3':
+      if (!plan) return ask()
+      return scene(
+        3,
+        <>
+          「毎日」なら
+          <br />
+          <mark>出ました</mark>
+        </>,
+        <>「今日だけ」なら出ず、「毎日」なら出ます。どちらも希望どおりです。</>,
+        <>
+          <h2>コピーの「明日の持ち物」</h2>
+          <MemoList items={[...basic, { ...trial, when: '毎日' }]} plan={plan} />
+          <Next onClick={() => go('decide')}>使うかどうか決める</Next>
+        </>,
       )
     case 'copy':
       return scene(
         3,
         <>
-          まずは<mark>3品</mark>で<br />
-          試してみよう。
-        </>,
-        <>鍵と財布は「毎日」、本は「今日だけ」。明日のメモには、鍵と財布が残るはずです。</>,
-        <Three run={first} done={() => go('select')} />,
-      )
-    case 'select':
-      return scene(
-        3,
-        <>
-          ハンカチは、
+          本は
           <br />
-          <mark>明日も</mark>使う？
+          <mark>消えました</mark>
         </>,
+        <>鍵と財布は残りました。ほかの持ち物でも、うまくいくでしょうか。</>,
         <>
-          コピーにハンカチを1枚足します。
-          <br />
-          今日は持っていきました。明日は、あなたの好きなほうを選んでください。
+          <h2>コピーの「明日の持ち物」</h2>
+          <MemoList items={basic} plan={requests[sent[0] ?? 'book'].plan} />
+          <Next onClick={() => go('predict')}>ハンカチを足して試す</Next>
         </>,
-        <>
-          <h2>どちらから試す？</h2>
-          <ObjectRow>
-            <ObjectArt name="ハンカチ" />
-            <b>ハンカチ</b>
-          </ObjectRow>
-          {options.map((when) => (
-            <Button
-              variant="secondary"
-              align="between"
-              key={when}
-              onClick={() =>
-                go('predict', { initial: { ...first, first: when, guesses: {} }, next: null })
-              }
-            >
-              {when === '毎日' ? '明日も持っていく' : '明日は持っていかない'}
-              <b>{when}</b>
-            </Button>
-          ))}
-        </>,
-      )
-    case 'predict':
-    case 'predictOther': {
-      const isFirst = step === 'predict'
-      const when = isFirst ? first.first : then
-      return scene(
-        3,
-        isFirst ? (
-          <>
-            明日のメモに
-            <br />
-            <mark>出るかな？</mark>
-          </>
-        ) : (
-          <>
-            今度は
-            <br />
-            <mark>逆の設定</mark>で。
-          </>
-        ),
-        <>
-          鍵と財布と本は同じまま。ハンカチだけ「{when}」にします。
-          <br />
-          予想が外れても大丈夫です。
-        </>,
-        <Predict
-          key={when}
-          run={first}
-          when={when}
-          onPick={(answer) =>
-            go(isFirst ? 'one' : 'two', {
-              initial: { ...first, guesses: { ...(isFirst ? {} : first.guesses), [when]: answer } },
-              next: null,
-            })
-          }
-        />,
-      )
-    }
-    case 'one':
-    case 'two':
-      return scene(
-        3,
-        <>
-          予想と<mark>実際</mark>を<br />
-          見てみよう。
-        </>,
-        <>「こうなりそう」と「こうなってほしい」。同じことも、違うこともあります。</>,
-        <Result
-          run={first}
-          when={step === 'one' ? first.first : then}
-          first={step === 'one'}
-          done={() => go(step === 'one' ? 'predictOther' : 'compare')}
-        />,
-      )
-    case 'compare':
-      return scene(
-        3,
-        <>
-          頼んだとおりに
-          <br />
-          <mark>動いたかな？</mark>
-        </>,
-        <>予想が当たっていても、希望と違うことがあります。横に見比べましょう。</>,
-        <Comparison run={first} done={() => go('why', { next: null })} />,
-      )
-    case 'why':
-      return scene(
-        3,
-        <>
-          何を見て
-          <br />
-          <mark>選んだの？</mark>
-        </>,
-        <>同じハンカチで設定を変えてみると、どんな決まりで選んでいるかが見えてきます。</>,
-        <>
-          <Explain run={first} />
-          {ready(first) ? (
-            <Next onClick={judgeFirst}>この案で考える</Next>
-          ) : (
-            <>
-              <Next onClick={() => reconsider(first)}>結果を伝えて頼み直す</Next>
-              <Button variant="text" onClick={judgeFirst}>
-                いったん保留したい
-              </Button>
-            </>
-          )}
-        </>,
-      )
-    case 'retry':
-      return scene(
-        3,
-        <>
-          試して分かった
-          <br />
-          <mark>事実を添えて。</mark>
-        </>,
-        <>使った設定と、実際に出た物を伝えます。次の案も、同じ条件で確かめます。</>,
-        ask(true),
-      )
-    case 'replay':
-      return scene(
-        3,
-        <>
-          もう一度、
-          <br />
-          <mark>同じ条件</mark>で。
-        </>,
-        <>直したかったところと、初めからうまくいったところ。どちらも確かめましょう。</>,
-        <Replay
-          previous={previous}
-          run={run}
-          onTry={(when) =>
-            nav.change({ next: { ...run, guesses: { ...run.guesses, [when]: '再試行' } } })
-          }
-          done={() => go('reason')}
-        />,
-      )
-    case 'reason':
-      return scene(
-        4,
-        <>
-          どの結果を
-          <br />
-          <mark>手がかり</mark>にする？
-        </>,
-        <>鍵や財布と同じように、ほかの物でも使えそうですか。試して分かったことを一つ選びます。</>,
-        <Reason run={run} done={() => go('decide')} />,
       )
     case 'decide':
       return scene(
         4,
         <>
-          ここからは
+          元のメモに
           <br />
-          <mark>あなたの判断。</mark>
+          <mark>使いますか？</mark>
         </>,
+        <>「今日だけ」と「毎日」の両方で、希望どおりに動きました。</>,
         <>
-          見本でもAIの返事でも、試した結果が判断の材料です。気になることがあれば、今は決めずにおけます。
+          <h2>試したコード</h2>
+          <Code plan={adopted ?? 'daily'} />
+          <p>{meaning(adopted ?? 'daily')}コードです。</p>
+          <Next onClick={() => go('changes', { used: true })}>元のメモに使う</Next>
+          <Button variant="secondary" onClick={() => go('changes', { used: false })}>
+            まだ使わない
+          </Button>
         </>,
-        decide(),
       )
-    case 'original':
+    case 'changes':
+      return scene(
+        4,
+        used ? (
+          <>
+            明日のメモが
+            <br />
+            <mark>直りました</mark>
+          </>
+        ) : (
+          <>
+            元のメモは
+            <br />
+            <mark>そのままです</mark>
+          </>
+        ),
+        sent.length > 1
+          ? '頼む言葉を変えると、AIの書くコードも変わりました。'
+          : '最初から「毎日」を伝えたので、一度で希望どおりに動きました。',
+        <>
+          <h2>明日の持ち物</h2>
+          <MemoList items={basic} {...(used && adopted && { plan: adopted })} />
+          <h2>頼み方とコード{sent.length > 1 && 'の変化'}</h2>
+          {sent.map((id) => (
+            <div key={id}>
+              <Said request={id} />
+              <Code plan={requests[id].plan} />
+            </div>
+          ))}
+          <Next onClick={() => go('lab')}>自分で困る物を探す</Next>
+          <Button variant="text" onClick={() => go('end')}>
+            第1章を振り返る
+          </Button>
+        </>,
+      )
+    case 'lab':
       return scene(
         4,
         <>
-          元のメモを
-          <br />
-          <mark>見てみよう。</mark>
+          困る物を、
+          <br className="hidden phone:inline" />
+          <mark>自分で探す</mark>
         </>,
-        <>ハンカチは実験に使ったコピーだけ。今日の本は、元のメモに残っています。</>,
         <>
-          <h2>
-            {adopted
-              ? '決まりを使った後'
-              : choice === 'undo'
-                ? '前の決まりに戻しました'
-                : '今回は保留しました'}
-          </h2>
-          <ItemsLine label="今日の記録" names={basic} />
-          <ItemsLine label="明日のメモ" names={adopted ? tomorrow(run.plan) : basic} />
-          <Next onClick={() => go('end')}>第1章を振り返る</Next>
-          {adopted ? (
-            <Button variant="secondary" onClick={() => nav.change({ choice: 'undo' })}>
-              <RotateCcw size={18} aria-hidden />
-              前の決まりに戻す
-            </Button>
-          ) : (
-            <Button variant="secondary" onClick={() => go('decide')}>
-              もう一度決める
-            </Button>
-          )}
+          「本」の名前だけを外すコードにしたコピーです。持ち物を足したり、「毎日」「今日だけ」を変えたりしてみてください。おかしな結果があれば、その「出る」「出ない」を押します。
         </>,
+        <Lab done={() => go('end')} />,
       )
     case 'end':
       return scene(
         4,
         <>
-          第1章
+          第1章は
           <br />
-          <mark>ここでひと休み。</mark>
+          <mark>ここまでです</mark>
         </>,
-        next ? (
-          <>ハンカチの設定を変えて試しました。次の案も同じ条件で確かめました。</>
-        ) : (
-          <>3品で試した後、ハンカチを足して「毎日」と「今日だけ」を比べました。</>
-        ),
+        sent[0] === 'everyday'
+          ? '「毎日」を伝えたので、AIは名前に関係なく選ぶコードを書きました。'
+          : '本だけで試したときは、名前を見るコードでもうまくいきました。',
         <>
-          <h2>今回、確かめたこと</h2>
-          <p>
-            {sourceSummary(first, next)}
-            {data.earlierAI &&
-              first.source === 'sample' &&
-              run.source === 'sample' &&
-              '途中でAIの返事も受け取りました。'}
-            {adopted
-              ? '「毎日」の物を出す決まりを使いました。'
-              : choice === 'undo'
-                ? '一度試し、前の決まりに戻しました。'
-                : '今回は元のメモを変えずに保留しました。'}
-          </p>
-          <Hint title="どの結果が決め手だった？">
-            「私が選んだのは〇〇。なぜなら、ハンカチを〇〇にしたら…」と声に出すか、紙に一言書いてみましょう。
-          </Hint>
+          <h2>次にAIに頼むとき</h2>
+          <p>うまくいった例のほかに、結果が変わりそうな物を一つ試してみてください。</p>
           <p>次は、雨の日の持ち物を使って、PCでコピーを作ります。</p>
           <NextChapter id="files" />
         </>,
       )
+    case 'memo':
+      return scene(
+        1,
+        <>
+          返した本がまだ
+          <br />
+          <mark>メモにあります</mark>
+        </>,
+        <>図書館で本を返しました。けれど、明日の持ち物メモには本が残っています。</>,
+        <>
+          <SheetTitle>
+            <h2>明日の持ち物</h2>
+            <Badge>今のメモ</Badge>
+          </SheetTitle>
+          <MemoList items={basic} />
+          <Next onClick={() => go('ask')}>AIに直してもらう</Next>
+        </>,
+      )
+    default:
+      return step satisfies never
   }
 }

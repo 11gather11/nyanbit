@@ -5,17 +5,14 @@ import { Button } from '@/components/ui/button'
 
 import { instruction, isRuleFor, MAX_TEXT, type Ask, type Rule } from '../consult'
 import { Hint, Next, Notice } from '../Frame'
-import type { Plan } from './tomorrowModel'
 
 type Options = {
   draft: string
   onEdit: (value: string) => void
   onSample: () => void
-  sampleLabel?: string
-} & (
-  | { kind: 'tomorrow'; onAnswer: (plan: Plan) => void }
-  | { kind: 'packed'; onAnswer: (plan: 'hide' | 'delete') => void }
-)
+  kind: 'packed'
+  onAnswer: (plan: 'hide' | 'delete') => void
+}
 
 type Mode = 'choose' | 'check' | 'edit' | 'review' | 'waiting' | 'failure'
 
@@ -60,8 +57,7 @@ async function ask(question: Ask, request: AbortController): Promise<Rule | 'lim
   }
 }
 
-export function Consult(props: Options) {
-  const { kind, draft, onEdit, onSample, sampleLabel = '返事の見本を試す' } = props
+export function Consult({ kind, draft, onEdit, onSample, onAnswer }: Options) {
   const [mode, setMode] = useState<Mode>('choose')
   const [message, setMessage] = useState('')
   const latest = useRef<AbortController | null>(null)
@@ -93,10 +89,8 @@ export function Consult(props: Options) {
       failure('今日の相談回数の上限に達しました。ここからは見本を使えます。')
     } else if (rule === 'unsure') {
       failure('AIの返事は「この文では決められない」でした。書き直すか、見本で続けましょう。')
-    } else if (props.kind === 'packed' && (rule === 'hide' || rule === 'delete')) {
-      props.onAnswer(rule)
-    } else if (props.kind === 'tomorrow' && rule && rule !== 'hide' && rule !== 'delete') {
-      props.onAnswer(rule)
+    } else if (rule === 'hide' || rule === 'delete') {
+      onAnswer(rule)
     } else {
       failure(
         '試せる返事を受け取れませんでした。文は届いているかもしれません。見本で続けられます。',
@@ -114,7 +108,7 @@ export function Consult(props: Options) {
             <p>相談文は空です。実際に相談するなら、次の画面で書けます。</p>
           )}
           <p>見本は教材が用意した返事です。外に送らず、最後まで試せます。</p>
-          <Next onClick={onSample}>{sampleLabel}</Next>
+          <Next onClick={onSample}>返事の見本を試す</Next>
           <Button variant="secondary" onClick={() => void open()}>
             <MessageCircle aria-hidden size={19} />
             実際のAIに相談するには

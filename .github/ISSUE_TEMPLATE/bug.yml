@@ -10,7 +10,7 @@ body:
     id: page
     attributes:
       label: どのページで起きましたか
-      placeholder: 例 /learn/tomorrow/pick
+      placeholder: 例 /learn/tomorrow/memo
   - type: textarea
     id: what
     attributes:

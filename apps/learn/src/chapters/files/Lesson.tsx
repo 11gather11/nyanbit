@@ -12,6 +12,7 @@ import { CopyPractice, OpenBoth, TypePractice, original } from '../../part1/Kit'
 import { FirstLook, PackingTest } from '../../part1/Packing'
 import { useChapter } from '../../progress'
 import { chapter, pcSteps } from './chapter'
+import { TabPractice } from './Tabs'
 
 const guesses = ['財布', '財布と傘', 'まだ分からない'] as const
 const state = v.strictObject({
@@ -252,9 +253,23 @@ export default function Files() {
             }}
             explain="名前は写しましたが、入れた印は写していません。元のメモを見に行きましょう。"
             action="持ち物メモに戻る"
-            done={() => go('guess')}
+            done={() => go('tabs')}
           />
         </>,
+      )
+    case 'tabs':
+      return scene(
+        4,
+        <>
+          メモのページを
+          <br />
+          <mark>開いてみる</mark>
+        </>,
+        <>
+          Webページを見るアプリを<strong>ブラウザ</strong>
+          といいます。一つの窓で、いくつものページを開けます。
+        </>,
+        <TabPractice done={() => go('guess')} />,
       )
     case 'guess':
       return scene(
