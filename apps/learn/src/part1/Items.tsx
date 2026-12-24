@@ -1,8 +1,8 @@
-import { useId, type ReactNode } from 'react'
+import { useId, type ReactNode } from "react";
 
-type ObjectName = '鍵' | '財布' | '本' | 'ハンカチ' | '傘' | '青い傘' | '手紙'
+type ObjectName = "鍵" | "財布" | "本" | "ハンカチ" | "傘" | "青い傘" | "手紙";
 export function ObjectArt({ name }: { name: ObjectName }) {
-  const pattern = useId()
+  const pattern = useId();
   return (
     <svg
       className="object-art"
@@ -16,7 +16,7 @@ export function ObjectArt({ name }: { name: ObjectName }) {
     >
       <Shape name={name} pattern={pattern} />
     </svg>
-  )
+  );
 }
 
 export function ObjectRow({ children }: { children: ReactNode }) {
@@ -24,12 +24,12 @@ export function ObjectRow({ children }: { children: ReactNode }) {
     <div className="flex items-center gap-object rounded-object bg-object px-object-x py-object-y [&_small]:mt-[0.17rem] [&_small]:block [&_svg]:w-1/4">
       {children}
     </div>
-  )
+  );
 }
 
 function Shape({ name, pattern }: { name: ObjectName; pattern: string }) {
   switch (name) {
-    case '鍵':
+    case "鍵":
       return (
         <>
           <ellipse cx="70" cy="90" rx="48" ry="5" fill="var(--art-yellow-95b)" stroke="none" />
@@ -48,8 +48,8 @@ function Shape({ name, pattern }: { name: ObjectName; pattern: string }) {
           </g>
           <path d="M64 28C44 17 63 1 78 10Q89 16 79 27" strokeWidth="3" />
         </>
-      )
-    case '財布':
+      );
+    case "財布":
       return (
         <>
           <ellipse cx="69" cy="89" rx="51" ry="6" fill="var(--art-yellow-95b)" stroke="none" />
@@ -72,8 +72,8 @@ function Shape({ name, pattern }: { name: ObjectName; pattern: string }) {
             <circle cx="96" cy="60" r="4" fill="var(--art-yellow-89)" />
           </g>
         </>
-      )
-    case '本':
+      );
+    case "本":
       return (
         <>
           <ellipse cx="71" cy="90" rx="46" ry="5" fill="var(--art-yellow-95b)" stroke="none" />
@@ -86,8 +86,8 @@ function Shape({ name, pattern }: { name: ObjectName; pattern: string }) {
             <path d="M74 85v15l6-5 6 5V85" fill="var(--art-red-72)" />
           </g>
         </>
-      )
-    case 'ハンカチ':
+      );
+    case "ハンカチ":
       return (
         <>
           <defs>
@@ -105,7 +105,7 @@ function Shape({ name, pattern }: { name: ObjectName; pattern: string }) {
           <ellipse cx="70" cy="92" rx="49" ry="5" fill="var(--art-yellow-95b)" stroke="none" />
           <path d="M25 23 99 19 109 83 35 93Z" fill="var(--art-red-81)" />
           <g transform="rotate(8 70 52)">
-            <rect x="34" y="15" width="75" height="73" rx="4" fill={'url(#' + pattern + ')'} />
+            <rect x="34" y="15" width="75" height="73" rx="4" fill={"url(#" + pattern + ")"} />
             <path
               d="M39 20H104V82H39Z"
               strokeDasharray="2 4"
@@ -115,8 +115,8 @@ function Shape({ name, pattern }: { name: ObjectName; pattern: string }) {
             <path d="M109 62Q100 71 83 68Q89 78 83 88Z" fill="var(--art-yellow-96b)" />
           </g>
         </>
-      )
-    case '手紙':
+      );
+    case "手紙":
       return (
         <g transform="rotate(-7 70 50)">
           <rect x="22" y="26" width="96" height="62" rx="4" fill="var(--art-yellow-82)" />
@@ -124,24 +124,24 @@ function Shape({ name, pattern }: { name: ObjectName; pattern: string }) {
           <path d="m23 28 43 31q4 3 8 0l43-31" fill="var(--art-yellow-97d)" />
           <circle cx="70" cy="60" r="10" fill="var(--art-red-68)" />
         </g>
-      )
-    case '傘':
-    case '青い傘':
+      );
+    case "傘":
+    case "青い傘":
       return (
         <g transform="rotate(15 70 54)">
           <path d="M70 9v73c0 17-22 17-22 1" strokeWidth="5" />
           <path
             d="M17 61Q23 17 70 15q46 2 53 46Q108 48 94 61q-23-15-48 0-11-13-29 0Z"
-            fill={name === '青い傘' ? 'var(--art-blue-65)' : 'var(--art-red-75)'}
+            fill={name === "青い傘" ? "var(--art-blue-65)" : "var(--art-red-75)"}
           />
           <path
             d="M46 61Q47 24 70 15q22 10 24 46-23-15-48 0"
-            fill={name === '青い傘' ? 'var(--art-blue-78)' : 'var(--art-red-84)'}
+            fill={name === "青い傘" ? "var(--art-blue-78)" : "var(--art-red-84)"}
           />
           <path d="M31 42q6-12 16-15" stroke="var(--art-yellow-96)" strokeWidth="4" />
         </g>
-      )
+      );
     default:
-      return name satisfies never
+      return name satisfies never;
   }
 }

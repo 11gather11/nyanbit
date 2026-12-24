@@ -1,22 +1,22 @@
-import { CloudSun, LibraryBig, Notebook, RotateCw } from 'lucide-react'
-import { useState } from 'react'
+import { CloudSun, LibraryBig, Notebook, RotateCw } from "lucide-react";
+import { useState } from "react";
 
-import { Next, Notice } from '../../Frame'
+import { Next, Notice } from "../../Frame";
 
 const tabs = [
-  { label: '天気予報', address: 'weather', image: CloudSun, content: '今日は雨、明日は晴れです。' },
+  { label: "天気予報", address: "weather", image: CloudSun, content: "今日は雨、明日は晴れです。" },
   {
-    label: '持ち物メモ',
-    address: 'memo',
+    label: "持ち物メモ",
+    address: "memo",
     image: Notebook,
-    content: '今日の持ち物　鍵（入れた）・財布・傘',
+    content: "今日の持ち物　鍵（入れた）・財布・傘",
   },
-  { label: '図書館', address: 'library', image: LibraryBig, content: '本の返却を受け付けました。' },
-] as const
+  { label: "図書館", address: "library", image: LibraryBig, content: "本の返却を受け付けました。" },
+] as const;
 export function TabPractice({ done }: { done: () => void }) {
-  const [index, select] = useState(2)
-  const [pressed, setPressed] = useState(false)
-  const active = tabs[index] ?? tabs[2]
+  const [index, select] = useState(2);
+  const [pressed, setPressed] = useState(false);
+  const active = tabs[index] ?? tabs[2];
   return (
     <>
       <h2>「持ち物メモ」を開くには？</h2>
@@ -30,8 +30,8 @@ export function TabPractice({ done }: { done: () => void }) {
               key={label}
               aria-pressed={i === index}
               onClick={() => {
-                select(i)
-                setPressed(true)
+                select(i);
+                setPressed(true);
               }}
             >
               {label}
@@ -47,7 +47,7 @@ export function TabPractice({ done }: { done: () => void }) {
           {active.content}
         </div>
       </div>
-      {active.address === 'memo' ? (
+      {active.address === "memo" ? (
         <>
           <Notice good>
             メモが手前に出ました。「https://」で始まるところが、このページの住所、
@@ -60,5 +60,5 @@ export function TabPractice({ done }: { done: () => void }) {
       ) : null}
       <small>これは練習用の画面です。URLも架空のものです。</small>
     </>
-  )
+  );
 }

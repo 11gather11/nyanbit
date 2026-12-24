@@ -1,4 +1,4 @@
-import { type Chapter } from './course'
+import { type Chapter } from "./course";
 
 export function Illustration({ chapter }: { chapter: Chapter }) {
   return (
@@ -17,7 +17,7 @@ export function Illustration({ chapter }: { chapter: Chapter }) {
         stroke="none"
         d="M44 216C20 171 48 132 91 125 90 32 182 22 217 65 262-13 377 37 355 126 421 131 417 204 381 216Z"
       />
-      {chapter === 'tomorrow' ? (
+      {chapter === "tomorrow" ? (
         <g stroke="var(--art-green-75)" strokeWidth="2">
           <path d="M221 214v-114h143v114M236 215v-88h112v88" fill="var(--art-lime-97)" />
           <path d="m206 96 86-49 88 49v8H206Zm47-8 39-22 40 22Z" fill="var(--art-green-85)" />
@@ -31,7 +31,7 @@ export function Illustration({ chapter }: { chapter: Chapter }) {
             strokeWidth="2.5"
           />
         </g>
-      ) : chapter === 'files' ? (
+      ) : chapter === "files" ? (
         <g stroke="var(--art-blue-69)" strokeWidth="3">
           <path d="m50 114 11-20m43-8 8-16m22-21 6-12m37 16 14-23m-96 121 9-16M315 43l9-19m43 99 7-12m-66 41 10-20M45 172l8-15m185-116 8-14m25 51 8-18" />
           <path d="M188 198h163m-140 9h70m46 20h42" />
@@ -105,7 +105,7 @@ export function Illustration({ chapter }: { chapter: Chapter }) {
           fill="var(--art-yellow-98)"
         />
       </g>
-      {chapter === 'files' ? (
+      {chapter === "files" ? (
         <g>
           <path d="M284 50v138q1 21-15 21-13 0-12-12" strokeWidth="5" />
           <path
@@ -144,5 +144,5 @@ export function Illustration({ chapter }: { chapter: Chapter }) {
         strokeWidth="1.7"
       />
     </svg>
-  )
+  );
 }

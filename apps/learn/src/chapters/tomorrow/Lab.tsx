@@ -1,12 +1,12 @@
-import { Plus } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { Plus } from "lucide-react";
+import { useRef, useState } from "react";
 
-import { Choices } from '@/components/sheet'
-import { Button } from '@/components/ui/button'
+import { Choices } from "@/components/sheet";
+import { Button } from "@/components/ui/button";
 
-import { Next, Notice } from '../../Frame'
-import { ObjectArt } from '../../part1/Items'
-import { Code, Meaning } from './Code'
+import { Next, Notice } from "../../Frame";
+import { ObjectArt } from "../../part1/Items";
+import { Code, Meaning } from "./Code";
 import {
   basic,
   filledIn,
@@ -17,64 +17,64 @@ import {
   type Item,
   type ItemName,
   type Plan,
-} from './model'
+} from "./model";
 
-const extras: readonly ItemName[] = ['ハンカチ', '傘', '手紙']
+const extras: readonly ItemName[] = ["ハンカチ", "傘", "手紙"];
 
 export function Lab({ done }: { done: () => void }) {
-  const [items, setItems] = useState(basic)
-  const [plan, setPlan] = useState<Plan>(['本'])
-  const [proposal, propose] = useState<{ plan: Plan; read: boolean }>()
-  const [found, find] = useState<Item>()
-  const [note, say] = useState('')
+  const [items, setItems] = useState(basic);
+  const [plan, setPlan] = useState<Plan>(["本"]);
+  const [proposal, propose] = useState<{ plan: Plan; read: boolean }>();
+  const [found, find] = useState<Item>();
+  const [note, say] = useState("");
   // 押したボタンが消える操作の後も、キーボードの位置を結果のそばに残す
-  const outcome = useRef<HTMLElement>(null)
-  const stay = () => outcome.current?.focus({ preventScroll: true })
-  const rest = extras.filter((name) => items.every((item) => item.name !== name))
+  const outcome = useRef<HTMLElement>(null);
+  const stay = () => outcome.current?.focus({ preventScroll: true });
+  const rest = extras.filter((name) => items.every((item) => item.name !== name));
 
-  const outcomeOf = (item: Item) => (shows(plan, item) ? '出る' : '出ない')
+  const outcomeOf = (item: Item) => (shows(plan, item) ? "出る" : "出ない");
   function add(name: ItemName) {
-    const item: Item = { name, when: '今日だけ' }
-    setItems([...items, item])
+    const item: Item = { name, when: "今日だけ" };
+    setItems([...items, item]);
     say(
       `${name}を足しました。明日は使わないので「今日だけ」です。右の「${outcomeOf(item)}」を押して、合っているか確かめてください。`,
-    )
-    stay()
+    );
+    stay();
   }
   function flip({ name, when }: Item) {
-    const changed: Item = { name, when: when === '毎日' ? '今日だけ' : '毎日' }
-    setItems(items.map((item) => (item.name === name ? changed : item)))
-    find(undefined)
-    propose(undefined)
+    const changed: Item = { name, when: when === "毎日" ? "今日だけ" : "毎日" };
+    setItems(items.map((item) => (item.name === name ? changed : item)));
+    find(undefined);
+    propose(undefined);
     say(
       `${name}を「${changed.when}」に変えました。右の「${outcomeOf(changed)}」を押して、合っているか確かめてください。`,
-    )
+    );
   }
   function judge(item: Item) {
-    const result = shows(plan, item) ? '出ます' : '出ません'
+    const result = shows(plan, item) ? "出ます" : "出ません";
     if (fits(plan, item)) {
-      say(`${item.name}は「${item.when}」なので、明日${result}。これは合っています。`)
+      say(`${item.name}は「${item.when}」なので、明日${result}。これは合っています。`);
     } else {
-      find(item)
-      propose(undefined)
-      say(`${item.name}は「${item.when}」なのに、明日${result}。AIに伝えましょう。`)
+      find(item);
+      propose(undefined);
+      say(`${item.name}は「${item.when}」なのに、明日${result}。AIに伝えましょう。`);
     }
   }
   function ask(next: Plan) {
-    propose({ plan: next, read: false })
-    say('')
-    stay()
+    propose({ plan: next, read: false });
+    say("");
+    stay();
   }
   function read(next: Plan) {
-    propose({ plan: next, read: true })
-    stay()
+    propose({ plan: next, read: true });
+    stay();
   }
   function apply(next: Plan) {
-    setPlan(next)
-    propose(undefined)
-    find(undefined)
-    say('新しいコードでコピーを動かしました。同じ持ち物の結果を見てください。')
-    stay()
+    setPlan(next);
+    propose(undefined);
+    find(undefined);
+    say("新しいコードでコピーを動かしました。同じ持ち物の結果を見てください。");
+    stay();
   }
   return (
     <>
@@ -83,7 +83,7 @@ export function Lab({ done }: { done: () => void }) {
           <h2>コピーしたメモ</h2>
           <ul className="memo-list">
             {items.map((item) => {
-              const out = shows(plan, item)
+              const out = shows(plan, item);
               return (
                 <li key={item.name} className="lab-row">
                   <div className="memo-row">
@@ -107,10 +107,10 @@ export function Lab({ done }: { done: () => void }) {
                     </button>
                   </div>
                   <small>
-                    <code>{filledIn(plan, item)}</code>　{out ? '当てはまる' : '当てはまらない'}
+                    <code>{filledIn(plan, item)}</code>　{out ? "当てはまる" : "当てはまらない"}
                   </small>
                 </li>
-              )
+              );
             })}
           </ul>
           {rest.length > 0 && (
@@ -126,7 +126,7 @@ export function Lab({ done }: { done: () => void }) {
         </section>
         <section className="grid min-w-0 gap-lab" ref={outcome} tabIndex={-1}>
           {note && <Notice>{note}</Notice>}
-          <h2>{proposal ? 'AIの返事（見本）' : 'このコピーを動かすコード'}</h2>
+          <h2>{proposal ? "AIの返事（見本）" : "このコピーを動かすコード"}</h2>
           {proposal ? (
             <>
               <p>{reply(proposal.plan)}</p>
@@ -164,9 +164,9 @@ export function Lab({ done }: { done: () => void }) {
           )}
         </section>
       </div>
-      <Button variant={plan === 'daily' ? 'default' : 'text'} onClick={done}>
+      <Button variant={plan === "daily" ? "default" : "text"} onClick={done}>
         第1章を振り返る
       </Button>
     </>
-  )
+  );
 }

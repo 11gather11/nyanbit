@@ -1,54 +1,54 @@
-import { Download } from 'lucide-react'
-import { useState } from 'react'
+import { Download } from "lucide-react";
+import { useState } from "react";
 
-import { Button } from '@/components/ui/button'
-import { Callout } from '@/components/ui/callout'
+import { Button } from "@/components/ui/button";
+import { Callout } from "@/components/ui/callout";
 
-import { Hint, Notice } from '../../Frame'
+import { Hint, Notice } from "../../Frame";
 
 export function Reflection({
   withPerson,
   ai,
   pc,
 }: {
-  withPerson: boolean
-  ai: boolean
-  pc: boolean
+  withPerson: boolean;
+  ai: boolean;
+  pc: boolean;
 }) {
-  const [first, writeFirst] = useState('')
-  const [next, writeNext] = useState('')
-  const [saved, save] = useState(false)
+  const [first, writeFirst] = useState("");
+  const [next, writeNext] = useState("");
+  const [saved, save] = useState(false);
   const who = withPerson
-    ? '相手に質問してから、会話の見本も試した（自己申告）。'
-    : '用意された会話で、ユイさんの希望を聞いた。'
+    ? "相手に質問してから、会話の見本も試した（自己申告）。"
+    : "用意された会話で、ユイさんの希望を聞いた。";
   const via = ai
-    ? 'AIから返事を受け取り、教材のコピーで二つの案を試した。'
-    : '教材の見本で二つの案を試した。'
+    ? "AIから返事を受け取り、教材のコピーで二つの案を試した。"
+    : "教材の見本で二つの案を試した。";
   const where = pc
-    ? 'PCの案内で依頼を書いた（自己申告）。'
-    : '画面の中でコピーと取り消しを練習した。'
+    ? "PCの案内で依頼を書いた（自己申告）。"
+    : "画面の中でコピーと取り消しを練習した。";
   function download() {
     const summary = [
-      'Nyanbit　第1部　持ち物メモ',
-      '第3章で通ったところ',
+      "Nyanbit　第1部　持ち物メモ",
+      "第3章で通ったところ",
       who,
       where,
       via,
-      '',
-      '自分で試したこと',
-      first.trim() || '（あとで書く）',
-      '',
-      '次に試したいこと',
-      next.trim() || '（あとで書く）',
-      '',
-    ].join('\n')
-    const url = URL.createObjectURL(new Blob([summary], { type: 'text/plain;charset=utf-8' }))
-    const a = document.createElement('a')
-    a.href = url
-    a.download = 'Nyanbit-振り返り.txt'
-    a.click()
-    setTimeout(() => URL.revokeObjectURL(url), 60000)
-    save(true)
+      "",
+      "自分で試したこと",
+      first.trim() || "（あとで書く）",
+      "",
+      "次に試したいこと",
+      next.trim() || "（あとで書く）",
+      "",
+    ].join("\n");
+    const url = URL.createObjectURL(new Blob([summary], { type: "text/plain;charset=utf-8" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "Nyanbit-振り返り.txt";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    save(true);
   }
   return (
     <>
@@ -66,8 +66,8 @@ export function Reflection({
         <textarea
           value={first}
           onChange={(e) => {
-            save(false)
-            writeFirst(e.target.value)
+            save(false);
+            writeFirst(e.target.value);
           }}
           rows={2}
           maxLength={400}
@@ -78,8 +78,8 @@ export function Reflection({
         <textarea
           value={next}
           onChange={(e) => {
-            save(false)
-            writeNext(e.target.value)
+            save(false);
+            writeNext(e.target.value);
           }}
           rows={2}
           maxLength={400}
@@ -102,5 +102,5 @@ export function Reflection({
         Code」で、持ち物メモの決まりを探します。
       </Hint>
     </>
-  )
+  );
 }

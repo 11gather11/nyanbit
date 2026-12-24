@@ -1,13 +1,13 @@
-import { MessageCircle, UserRound } from 'lucide-react'
-import { useState } from 'react'
+import { MessageCircle, UserRound } from "lucide-react";
+import { useState } from "react";
 
-import { SheetTitle } from '@/components/sheet'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
+import { SheetTitle } from "@/components/sheet";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 
-import { Next, Hint } from '../../Frame'
-import { ObjectArt } from '../../part1/Items'
-import { KitLink } from '../../part1/Kit'
+import { Next, Hint } from "../../Frame";
+import { ObjectArt } from "../../part1/Items";
+import { KitLink } from "../../part1/Kit";
 
 export function Yui({ children }: { children: string }) {
   return (
@@ -20,7 +20,7 @@ export function Yui({ children }: { children: string }) {
       </div>
       <p>{children}</p>
     </div>
-  )
+  );
 }
 
 export function Concern({ done }: { done: () => void }) {
@@ -43,11 +43,11 @@ export function Concern({ done }: { done: () => void }) {
       </div>
       <Next onClick={done}>ユイさんに聞いてみる</Next>
     </>
-  )
+  );
 }
 
 export function Interview({ done }: { done: (withPerson: boolean) => void }) {
-  const [question, write] = useState('')
+  const [question, write] = useState("");
   return (
     <>
       <h2>まず、何と聞きますか？</h2>
@@ -74,19 +74,19 @@ export function Interview({ done }: { done: (withPerson: boolean) => void }) {
         </Button>
       </Hint>
     </>
-  )
+  );
 }
 
 const lines = [
-  { ask: '荷造りのときは、何を見たい？', answer: '「残り」で、まだ入れていない物だけを見たいの。' },
+  { ask: "荷造りのときは、何を見たい？", answer: "「残り」で、まだ入れていない物だけを見たいの。" },
   {
-    ask: 'そのあと、どうするの？',
-    answer: '玄関で「全部」を開いて、傘に「入れた」の印があるか確かめたいな。',
+    ask: "そのあと、どうするの？",
+    answer: "玄関で「全部」を開いて、傘に「入れた」の印があるか確かめたいな。",
   },
-] as const
+] as const;
 export function Conversation({ done }: { done: () => void }) {
-  const [spoken, set] = useState<number[]>([])
-  const both = spoken.length === lines.length
+  const [spoken, set] = useState<number[]>([]);
+  const both = spoken.length === lines.length;
   return (
     <>
       <SheetTitle>
@@ -95,7 +95,7 @@ export function Conversation({ done }: { done: () => void }) {
       </SheetTitle>
       <div className="chat" role="log" aria-label="質問と返事">
         {spoken.map((i) => {
-          const line = lines[i]
+          const line = lines[i];
           return (
             line && (
               <div key={line.ask}>
@@ -103,11 +103,11 @@ export function Conversation({ done }: { done: () => void }) {
                 <Yui>{line.answer}</Yui>
               </div>
             )
-          )
+          );
         })}
       </div>
       {!both && (
-        <p>{spoken.length ? 'もう一つ聞いてみましょう。' : '先に聞きたい方を選んでください。'}</p>
+        <p>{spoken.length ? "もう一つ聞いてみましょう。" : "先に聞きたい方を選んでください。"}</p>
       )}
       {lines.map((line, i) =>
         spoken.includes(i) ? null : (
@@ -124,5 +124,5 @@ export function Conversation({ done }: { done: () => void }) {
       )}
       {both && <Next onClick={done}>直したい動きを言葉にする</Next>}
     </>
-  )
+  );
 }

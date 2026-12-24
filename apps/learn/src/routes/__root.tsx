@@ -1,24 +1,24 @@
-import { createRootRoute, HeadContent, Link, Scripts } from '@tanstack/react-router'
-import type { ReactNode } from 'react'
+import { createRootRoute, HeadContent, Link, Scripts } from "@tanstack/react-router";
+import type { ReactNode } from "react";
 
-import stylesheet from '../styles/app.css?url'
+import stylesheet from "../styles/app.css?url";
 
 export const Route = createRootRoute({
   head: () => ({
     meta: [
-      { charSet: 'utf-8' },
-      { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-      { name: 'theme-color', content: '#f8f7f0' },
-      { title: 'Nyanbit｜持ち物メモで学ぶ、はじめてのPCとAI' },
+      { charSet: "utf-8" },
+      { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { name: "theme-color", content: "#f8f7f0" },
+      { title: "Nyanbit｜持ち物メモで学ぶ、はじめてのPCとAI" },
       {
-        name: 'description',
+        name: "description",
         content:
-          'AIの提案を自分で試して、使うかどうか決める。持ち物メモを直しながら、PCとAIの基礎を学べます。',
+          "AIの提案を自分で試して、使うかどうか決める。持ち物メモを直しながら、PCとAIの基礎を学べます。",
       },
     ],
     links: [
-      { rel: 'icon', href: '/cat.svg' },
-      { rel: 'stylesheet', href: stylesheet },
+      { rel: "icon", href: "/cat.svg" },
+      { rel: "stylesheet", href: stylesheet },
     ],
   }),
   shellComponent: Document,
@@ -35,7 +35,7 @@ export const Route = createRootRoute({
       <a href="/">教材を開き直す</a>
     </main>
   ),
-})
+});
 
 function Document({ children }: { children: ReactNode }) {
   return (
@@ -49,5 +49,5 @@ function Document({ children }: { children: ReactNode }) {
         <Scripts />
       </body>
     </html>
-  )
+  );
 }
