@@ -1,5 +1,7 @@
 import { defineConfig } from '@playwright/test'
-const baseURL = process.env.LEARN_URL ?? 'http://127.0.0.1:4365'
+const port = Number(process.env.LEARN_PORT ?? 4365)
+if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('Invalid LEARN_PORT')
+const baseURL = process.env.LEARN_URL ?? `http://127.0.0.1:${port}`
 export default defineConfig({
   testDir: './e2e',
   workers: 2,
@@ -13,7 +15,7 @@ export default defineConfig({
     ? {}
     : {
         webServer: {
-          command: 'pnpm exec vp preview --host 127.0.0.1 --port 4365 --strictPort',
+          command: `pnpm exec vp preview --host 127.0.0.1 --port ${port} --strictPort`,
           url: baseURL,
         },
       }),
