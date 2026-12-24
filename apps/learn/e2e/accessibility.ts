@@ -36,7 +36,7 @@ export async function inspect(page: Page) {
   if (page.context().browser()?.browserType().name() !== "chromium") return;
   const screen = await page.evaluate(() =>
     (document.querySelector("dialog[open]") ?? document.body).outerHTML.replaceAll(
-      />[^<]+/g,
+      />\s*[^<\s][^<]*/g,
       ">文",
     ),
   );

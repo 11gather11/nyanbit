@@ -67,7 +67,7 @@ test("keep unreadable data intact unless explicitly replaced", async ({ page }) 
   await expect(page.getByText(/前の記録を読み取れません/)).toBeVisible();
   await press(page, "AIに直してもらう");
   expect(await page.evaluate((name) => localStorage.getItem(name), key)).toBe("unreadable");
-  await button(page, "保存する内容を選ぶ").press("Enter");
+  await press(page, "保存する内容を選ぶ");
   await button(page, "今の続きで上書き").press("Enter");
   await page.reload();
   await expect(page.getByText("送る文を選んでください")).toBeVisible();
@@ -81,7 +81,7 @@ test("keep the edited chapter from a second tab untouched", async ({ page, conte
   await press(page, "ひとつ戻る");
   await second.reload();
   await expect(second.getByText("AIの返事（見本）")).toBeVisible();
-  await button(page, "保存する内容を選ぶ").press("Enter");
+  await press(page, "保存する内容を選ぶ");
   await button(page, "今の続きは捨てて保存済みの場所へ").press("Enter");
   await expect(page.getByText("AIの返事（見本）")).toBeVisible();
 });
