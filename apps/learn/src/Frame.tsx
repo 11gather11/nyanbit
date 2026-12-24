@@ -213,8 +213,9 @@ export function Frame({
         </div>
       </header>
       {nav.mode !== "local" && (
-        <aside
+        <div
           className="mx-auto w-page rounded-warning bg-warning px-4 py-warning-y text-warning-size"
+          data-slot="record-status"
           role="status"
         >
           {nav.mode === "memory" ? (
@@ -230,7 +231,7 @@ export function Frame({
               </Button>
             </>
           )}
-        </aside>
+        </div>
       )}
       <main
         className={cn(

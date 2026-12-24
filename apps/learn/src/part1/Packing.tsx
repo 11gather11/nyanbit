@@ -46,7 +46,7 @@ export function PackList({
             {item === "傘" && toggle ? (
               <button
                 className="pack-row"
-                aria-label={packed ? "傘の印を外す" : "傘に印を付ける"}
+                aria-label={packed ? "傘　入れた　印を外す" : "傘　まだ　印を付ける"}
                 onClick={toggle}
               >
                 {content}

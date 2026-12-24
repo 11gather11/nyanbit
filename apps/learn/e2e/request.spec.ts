@@ -36,7 +36,7 @@ async function write(page: Page) {
 const own = "持ち物メモを直したいです。入れた物は出発前にも見返せるように。";
 
 async function chooseA(page: Page) {
-  await press(page, "傘に印を付ける", "残り");
+  await press(page, "傘　まだ　印を付ける", "残り");
   await expect(page.locator(".pack-list")).toHaveText("財布まだ傘入れた");
   await press(page, "二つの案で直してみる", "財布だけ", "イの傘に印を付ける");
   await expect(button(page, "これで直ったと言える？")).toHaveCount(0);
@@ -67,7 +67,7 @@ test("hear the request, try the symptom and two repairs before advising a person
   await expect(page.getByRole("textbox")).toHaveValue(own);
   await press(page, "自分の文を例文と比べる", "自分の文で相談へ", "返事の見本を試す");
   await chooseA(page);
-  await press(page, "取り出したときも試す", "財布だけ", "傘の印を外す", "残り");
+  await press(page, "取り出したときも試す", "財布だけ", "傘　入れた　印を外す", "残り");
   await expect(page.locator(".pack-list")).toHaveText("財布まだ傘まだ");
   await press(page, "ユイさんに伝える", "伝え方の例を見る", "別の相談で試す");
   await expect(page.locator("main")).not.toContainText("保存した写真");

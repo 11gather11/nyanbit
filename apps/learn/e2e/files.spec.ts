@@ -73,11 +73,11 @@ test("screen copy can be changed, undone, saved and compared with the original",
     "持ち物メモ",
     "メモの続きを見る",
     "財布と傘",
-    "傘に印を付ける",
+    "傘　まだ　印を付ける",
     "残り",
   );
   await expect(page.locator(".pack-list")).toHaveText("財布まだ");
-  await press(page, "全部", "傘の印を外す", "残り");
+  await press(page, "全部", "傘　入れた　印を外す", "残り");
   await expect(page.locator(".pack-list")).toContainText("財布まだ傘まだ");
   await press(
     page,

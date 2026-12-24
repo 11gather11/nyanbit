@@ -147,7 +147,7 @@ for (const [id, scene] of [
     await save(records[id]);
     await page.goto("/learn/" + id);
     await expect(page).toHaveURL(new RegExp(`/learn/${id}/${scene}$`));
-    await expect(page.locator("aside[role=status]")).toHaveCount(0);
+    await expect(page.locator("[data-slot=record-status]")).toHaveCount(0);
     expect(await page.evaluate((name) => localStorage.getItem(name), item)).toBe(records[id]);
     await page.goto("/learn/missing");
     await save(records[id].replace('"data":{', '"data":{"constructor":1,'));
@@ -167,11 +167,11 @@ test("a record and a link from the first edition of chapter 1 open the rebuilt c
   const response = await page.goto("/learn/tomorrow/compare");
   expect(response?.status()).toBe(200);
   await expect(page).toHaveURL(/\/learn\/tomorrow\/memo$/);
-  await expect(page.locator("aside[role=status]")).toHaveCount(0);
+  await expect(page.locator("[data-slot=record-status]")).toHaveCount(0);
   await press(page, "AIに直してもらう");
   await page.goto("/learn/tomorrow/compare");
   await expect(page).toHaveURL(/\/learn\/tomorrow\/ask$/);
-  await expect(page.locator("aside[role=status]")).toHaveCount(0);
+  await expect(page.locator("[data-slot=record-status]")).toHaveCount(0);
   await page.evaluate(
     (name) => localStorage.setItem(name, '{"path":["memo","compare"],"data":{}}'),
     key,
