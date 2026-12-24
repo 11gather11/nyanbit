@@ -1,12 +1,73 @@
 import { defineConfig } from 'vite-plus'
 
 export default defineConfig({
+  staged: {
+    '*': 'vp check --fix',
+  },
   fmt: {
     printWidth: 100,
     semi: false,
     singleQuote: true,
+    sortPackageJson: true,
     sortImports: true,
     ignorePatterns: ['**/dist/**', '**/test-results/**', 'CHANGELOG.md'],
   },
-  lint: { ignorePatterns: ['**/dist/**', '**/test-results/**'] },
+  lint: {
+    ignorePatterns: ['**/dist/**', '**/test-results/**', '**/.tanstack/**', '**/.wrangler/**'],
+    // react は既定で無効。有効にしないと hooks のルールが一切効かない
+    plugins: ['react', 'typescript', 'unicorn', 'oxc', 'import', 'promise'],
+    categories: {
+      correctness: 'error',
+      suspicious: 'error',
+      perf: 'warn',
+    },
+    jsPlugins: [
+      { name: 'vite-plus', specifier: 'vite-plus/oxlint-plugin' },
+      { name: 'nyanbit', specifier: './lint/plugin.js' },
+    ],
+    rules: {
+      'vite-plus/prefer-vite-plus-imports': 'error',
+      'nyanbit/no-real-time-wait-in-tests': 'error',
+      'nyanbit/no-polling-loop-in-tests': 'error',
+      'nyanbit/no-wall-clock-in-tests': 'error',
+      'nyanbit/no-frame-waits-in-browser-tests': 'error',
+      'nyanbit/no-test-in-loop': 'error',
+      'nyanbit/no-test-timeout-or-unreasoned-skip': 'error',
+      'nyanbit/require-suppression-reason': 'error',
+      // 次へ進むかが前の結果で決まるループは並列にできないのに止めるので、一覧を 1 件ずつ待つ形だけを見る規則に替える
+      'no-await-in-loop': 'off',
+      'nyanbit/no-await-per-item': 'error',
+      'react/react-in-jsx-scope': 'off',
+      'react/rules-of-hooks': 'error',
+      'react/todo': 'error',
+      'react/unsupported-syntax': 'error',
+      'react/invariant': 'error',
+      'no-console': ['error', { allow: ['warn', 'error'] }],
+      'no-debugger': 'error',
+      // default があっても、型にある種類の書き忘れは落とす。外から来る文字列には、知らない種類の扱いを default で書かせる
+      'typescript/switch-exhaustiveness-check': [
+        'error',
+        { considerDefaultExhaustiveForUnions: false, requireDefaultForNonUnion: true },
+      ],
+      'typescript/no-misused-promises': 'error',
+      'typescript/no-explicit-any': 'error',
+      'typescript/only-throw-error': 'error',
+      // 型だけの import はビルドで消え、読み込みの順番を壊さない
+      'import/no-cycle': ['error', { ignoreTypes: true }],
+      eqeqeq: ['error', 'always', { null: 'ignore' }],
+      // 空行・コメント・テストも数える。超えたら例外を足さず、役割の切れ目で分ける
+      'max-lines': ['error', { max: 500 }],
+      'import/no-unassigned-import': ['error', { allow: ['**/*.css'] }],
+    },
+    overrides: [
+      {
+        files: ['apps/learn/src/**/*.{ts,tsx}'],
+        rules: {
+          'nyanbit/no-hookless-use-function': 'error',
+          'nyanbit/no-unreasoned-state-sync': 'error',
+        },
+      },
+    ],
+    options: { typeAware: true, typeCheck: true, reportUnusedDisableDirectives: 'error' },
+  },
 })

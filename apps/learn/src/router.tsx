@@ -5,7 +5,7 @@ import { setResponseHeader } from '@tanstack/react-start/server'
 import { routeTree } from './.tanstack/routeTree.gen'
 
 const pagePolicy = createIsomorphicFn().server(() => {
-  if (import.meta.env.DEV) return
+  if (import.meta.env.DEV) return undefined
   const nonce = crypto.randomUUID()
   setResponseHeader(
     'Content-Security-Policy',

@@ -19,7 +19,7 @@ export const rules: Record<Plan, string> = {
   pair: '鍵と財布だけを出す',
   all: 'すべての品を出す',
 }
-export const source = z.enum(['sample', 'ai'])
+const source = z.enum(['sample', 'ai'])
 export const attempt = z.strictObject({
   plan,
   source,
@@ -44,6 +44,8 @@ export function tomorrow(rule: Plan, when?: When): Item[] {
         return item === '鍵' || item === '財布'
       case 'all':
         return true
+      default:
+        return rule satisfies never
     }
   })
 }
@@ -59,7 +61,7 @@ export function ready(run: Attempt) {
   return options.every((when) => run.guesses[when] && !observe(run.plan, when).mismatch.length)
 }
 
-export function begin(plan: Plan, source: Attempt['source']): Attempt {
-  return { plan, source, first: '毎日', guesses: {} }
+export function begin(rule: Plan, from: Attempt['source']): Attempt {
+  return { plan: rule, source: from, first: '毎日', guesses: {} }
 }
 export const other = (when: When): When => (when === '毎日' ? '今日だけ' : '毎日')

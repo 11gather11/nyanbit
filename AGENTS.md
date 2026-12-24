@@ -6,3 +6,4 @@
 - 実装は `apps/learn`。章ごとの画面と設定は `src/chapters/<id>/`。新しい章のID、保存形式、共有ファイルを変更する場合の手順は[アプリの案内](apps/learn/README.md)を参照する。TanStack StartのルートとWorker型は自動生成される。
 - 検証には架空の値と見本の返事を使う。下書きを保存・記録せず、実際のAIに勝手に送信しない。テストで見た動きと、初めて使う人から得た結果を分けて報告する。
 - ルートで `pnpm install --frozen-lockfile`、`pnpm check`、`pnpm test`、`pnpm e2e` を実行できる。[テストの詳細](docs/testing.md)を参照する。リポジトリへの変更と本番反映の境界は[配信手順](docs/releasing.md)にある。
+- 書式と lint は Vite+（[vite.config.ts](vite.config.ts)）、自作の規則は [lint](lint)、使われていないコードは knip、綴りは typos、秘密情報は gitleaks で調べる。違反はコードを直してなくし、抑制コメントや例外を足さない。順番に待つ繰り返しには [forEachInOrder](scripts/in-order.ts) を使う。

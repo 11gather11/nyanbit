@@ -169,10 +169,12 @@ export function TypePractice({ done }: { done: (text: string) => void }) {
   const [again, undo] = useState(false)
   const [tip, say] = useState('')
   function pick(line: string) {
-    if (line !== '傘')
-      return say('ここは「' + line + '」の行です。色を書き足したいのはどの行ですか？')
-    say('')
-    go('kana')
+    if (line === '傘') {
+      say('')
+      go('kana')
+    } else {
+      say('ここは「' + line + '」の行です。色を書き足したいのはどの行ですか？')
+    }
   }
   const value = stage === 'convert' ? 'あおい' : stage === 'kana' ? '' : '青い'
   return (

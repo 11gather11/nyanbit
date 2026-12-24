@@ -5,16 +5,17 @@ import { chapters } from '../course'
 
 export const Route = createFileRoute('/learn/$chapter/{-$scene}')({
   loader: ({ params }) => {
-    const index = chapters.findIndex((chapter) => chapter.id === params.chapter)
-    const chapter = chapters[index]
-    if (!chapter || (params.scene && !chapter.pages.some((page) => page === params.scene)))
-      throw notFound()
-    return { index, title: chapter.title }
+    const index = chapters.findIndex(
+      ({ id, pages }) =>
+        id === params.chapter && (!params.scene || pages.some((page) => page === params.scene)),
+    )
+    if (index === -1) notFound({ throw: true })
+    return { index, title: chapters[index]?.title }
   },
   head: ({ loaderData }) => ({
     meta: [
       {
-        title: loaderData
+        title: loaderData?.title
           ? loaderData.title + '｜第' + (loaderData.index + 1) + '章 · Nyanbit'
           : 'Nyanbit',
       },
@@ -26,7 +27,7 @@ export const Route = createFileRoute('/learn/$chapter/{-$scene}')({
 function Learn() {
   const { index } = Route.useLoaderData()
   const chapter = chapters[index]
-  if (!chapter) throw notFound()
+  if (!chapter) return null
   const Lesson = chapter.component
   const opening = (
     <div className="entry">

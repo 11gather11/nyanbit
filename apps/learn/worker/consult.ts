@@ -1,12 +1,16 @@
 import { type Ask, instruction, isRuleFor, type Rule } from '../src/consult.ts'
 import { readAsk } from './ask.ts'
-import type { DailyBudget } from './budget.ts'
 
 const MODEL = '@cf/meta/llama-3.1-8b-instruct-fp8-fast'
 
+type Budget = {
+  hasRoom(): boolean | Promise<boolean>
+  reserve(): boolean | Promise<boolean>
+}
+
 export type Env = {
   AI?: { run(model: string, input: Record<string, unknown>): Promise<unknown> }
-  BUDGET?: Pick<DurableObjectNamespace<DailyBudget>, 'getByName'>
+  BUDGET?: { getByName(name: string): Budget }
 }
 
 export async function handleAsk(request: Request, env: Env): Promise<Response> {
@@ -51,8 +55,8 @@ async function isAvailable(env: Env): Promise<boolean> {
 }
 
 function readRule(kind: Ask['kind'], answer: unknown): Rule | undefined {
-  if (typeof answer !== 'object' || answer === null || !('response' in answer)) return
-  if (typeof answer.response !== 'string') return
+  if (typeof answer !== 'object' || answer === null || !('response' in answer)) return undefined
+  if (typeof answer.response !== 'string') return undefined
   const word = answer.response.trim()
   return isRuleFor(kind, word) ? word : undefined
 }

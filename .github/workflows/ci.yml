@@ -15,6 +15,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # gitleaks reads every commit, not only the checked-out files.
+          fetch-depth: 0
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version: 24
@@ -22,6 +24,10 @@ jobs:
       - run: npm install --prefix "$RUNNER_TEMP/tools" "pnpm@$(node -p 'require("./package.json").devEngines.packageManager.version')"
       - run: echo "$RUNNER_TEMP/tools/node_modules/.bin" >> "$GITHUB_PATH"
       - run: pnpm install --frozen-lockfile
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+      - run: nix profile add --inputs-from . nixpkgs#gitleaks nixpkgs#typos
+      - run: gitleaks git . --no-banner --redact
+      - run: typos
       - run: pnpm check
       - run: pnpm test
       - run: pnpm build:deploy

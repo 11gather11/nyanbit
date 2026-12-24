@@ -20,10 +20,10 @@ export async function readAsk(request: Request): Promise<Ask | 400 | 413> {
 }
 
 function parseAsk(value: unknown): Ask | undefined {
-  if (typeof value !== 'object' || value === null) return
-  if (Object.keys(value).length !== 2 || !('kind' in value) || !('text' in value)) return
+  if (typeof value !== 'object' || value === null) return undefined
+  if (Object.keys(value).length !== 2 || !('kind' in value) || !('text' in value)) return undefined
   const { kind, text } = value
-  if (!isKind(kind) || typeof text !== 'string') return
-  if (text.trim() === '' || text.length > MAX_TEXT) return
+  if (!isKind(kind) || typeof text !== 'string') return undefined
+  if (text.trim() === '' || text.length > MAX_TEXT) return undefined
   return { kind, text }
 }

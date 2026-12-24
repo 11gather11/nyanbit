@@ -61,11 +61,11 @@ test('blocked storage: keep chapter positions in this tab until reload', async (
 test('keep unreadable data intact unless explicitly replaced', async ({ page }) => {
   await page.goto('/')
   await expect(button(page, '選んだ物を確かめる')).toBeVisible()
-  await page.evaluate((key) => localStorage.setItem(key, 'unreadable'), key)
+  await page.evaluate((name) => localStorage.setItem(name, 'unreadable'), key)
   await page.reload()
   await expect(page.getByText(/前の記録を読み取れません/)).toBeVisible()
   await press(page, /鍵 毎日/, /財布 毎日/, '選んだ物を確かめる')
-  expect(await page.evaluate((key) => localStorage.getItem(key), key)).toBe('unreadable')
+  expect(await page.evaluate((name) => localStorage.getItem(name), key)).toBe('unreadable')
   await button(page, '保存する内容を選ぶ').press('Enter')
   await button(page, '今の続きで上書き').press('Enter')
   await page.reload()

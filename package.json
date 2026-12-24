@@ -7,12 +7,14 @@
     "build": "pnpm --filter @nyanbit/learn build",
     "build:deploy": "pnpm --filter @nyanbit/learn build --mode deploy",
     "preview": "pnpm --filter @nyanbit/learn preview",
-    "check": "vp check && pnpm build && pnpm --filter @nyanbit/learn typecheck && pnpm --filter @nyanbit/learn exec tsc -p ../../scripts/tsconfig.json",
-    "test": "pnpm --filter @nyanbit/learn test && node --test scripts/*.test.ts",
+    "check": "pnpm build && pnpm --filter @nyanbit/learn typecheck && pnpm --filter @nyanbit/learn exec tsc -p ../../scripts/tsconfig.json && vp check --deny-warnings && knip",
+    "test": "pnpm --filter @nyanbit/learn test && node --test scripts/*.test.ts lint/*.test.js",
     "e2e": "pnpm --filter @nyanbit/learn e2e"
   },
   "devDependencies": {
-    "vite-plus": "catalog:"
+    "knip": "^6.57.0",
+    "vite-plus": "catalog:",
+    "yaml": "2.9.1"
   },
   "devEngines": {
     "packageManager": {

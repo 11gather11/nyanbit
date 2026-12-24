@@ -25,12 +25,9 @@ function site(answer: () => unknown = () => ({ response: 'daily' })) {
     get: (key: string) => stored.get(key),
     put: (key: string, value: unknown) => stored.set(key, value),
   }
-  const budget = new DailyBudget({ storage: { kv } } as never, {} as never)
+  const budget: DailyBudget = Reflect.construct(DailyBudget, [{ storage: { kv } }])
   const run = vi.fn(async (_model: string, _input: Record<string, unknown>) => answer())
-  const env = {
-    AI: { run },
-    BUDGET: { getByName: () => budget },
-  } as unknown as Env
+  const env: Env = { AI: { run }, BUDGET: { getByName: () => budget } }
   return { env, run, stored }
 }
 
@@ -72,14 +69,17 @@ it.each([
   ['tomorrow', ['daily', 'exceptBook', 'pair', 'all', 'unsure']],
   ['packed', ['hide', 'delete', 'unsure']],
 ] as const)('accepts exactly the %s rules', async (kind, allowed) => {
-  const accepted: string[] = []
-  for (const word of ['daily', 'exceptBook', 'pair', 'all', 'hide', 'delete', 'unsure']) {
-    const { env } = site(() => ({ response: ` ${word}\n` }))
-    const response = await handleAsk(post({ kind, text: '傘も消して' }), env)
-    if (response.status === 200) accepted.push(((await response.json()) as { rule: string }).rule)
-    else expect(response.status).toBe(502)
-  }
-  expect(accepted).toEqual(allowed)
+  const words = ['daily', 'exceptBook', 'pair', 'all', 'hide', 'delete', 'unsure']
+  const answers = await Promise.all(
+    words.map(async (word) => {
+      const { env } = site(() => ({ response: ` ${word}\n` }))
+      const response = await handleAsk(post({ kind, text: '傘も消して' }), env)
+      if (response.status === 200) return (await response.json<{ rule: string }>()).rule
+      expect(response.status).toBe(502)
+      return []
+    }),
+  )
+  expect(answers.flat()).toEqual(allowed)
   for (const word of allowed) expect(instruction(kind)).toContain(`${word}: `)
 })
 
@@ -184,10 +184,11 @@ it('answers 503 once when the AI fails, and keeps the reservation', async () => 
   expect([...stored.values()]).toEqual([{ day: '2026-09-01', count: 1 }])
 })
 
+const failing = () => Promise.reject(new Error('down'))
+
 it('does not call the AI when the budget cannot be read', async () => {
   const { env, run } = site()
-  const failing = () => Promise.reject(new Error('down'))
-  env.BUDGET = { getByName: () => ({ reserve: failing, hasRoom: failing }) } as never
+  env.BUDGET = { getByName: () => ({ reserve: failing, hasRoom: failing }) }
 
   expect((await handleAsk(post(tomorrow), env)).status).toBe(503)
   expect(await (await handleAsk(get(), env)).json()).toEqual({ available: false })

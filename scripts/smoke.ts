@@ -3,6 +3,8 @@ import { readFile, readdir } from 'node:fs/promises'
 import { join, relative } from 'node:path'
 import { setTimeout } from 'node:timers/promises'
 
+import { forEachInOrder } from './in-order.ts'
+
 type Read = (url: URL) => Promise<Response>
 
 export async function checkSite(
@@ -40,12 +42,13 @@ export async function checkSite(
     assert.match(text, /\/assets\/[^"\s]+\.js/)
     return text
   })
-  for (const [path, title] of [
+  const pages = [
     ['/learn/tomorrow/pick', 'AIの案を試す'],
     ['/learn/files', 'PCでファイルを扱う'],
     ['/learn/request', '使う人に聞いて直す'],
     ['/learn/unknown', 'ページが見つかりません'],
-  ] as const) {
+  ] as const
+  await forEachInOrder(pages, async ([path, title]) => {
     await verify(path, async (page) => {
       assert.equal(page.status, path === '/learn/unknown' ? 404 : 200, path)
       assert.equal(page.headers.get('X-Nyanbit-Revision'), revision, path)
@@ -55,7 +58,7 @@ export async function checkSite(
       )
       assert.ok((await page.text()).includes(title), path)
     })
-  }
+  })
   const files = ['cat.svg', 'part-1.zip']
   for (const path of await readdir(join(client, 'assets'), {
     recursive: true,
@@ -69,7 +72,7 @@ export async function checkSite(
     files.some((path) => path.endsWith('.js') && html.includes('/' + path)),
     'No matching client script',
   )
-  for (const file of files) {
+  await forEachInOrder(files, async (file) => {
     const bytes = await readFile(join(client, file))
     await verify('/' + file, async (response) => {
       assert.equal(response.status, 200, file)
@@ -78,7 +81,7 @@ export async function checkSite(
         file + ' differs from CI build',
       )
     })
-  }
+  })
   return verify('/api/ask', async (availability) => {
     assert.equal(availability.status, 200)
     assert.equal(availability.headers.get('X-Nyanbit-Revision'), revision)
@@ -102,13 +105,13 @@ if (import.meta.main) {
     until: Date.now() + 60_000,
     pause: () => setTimeout(3000),
   })
-  console.log(
+  process.stdout.write(
     'Verified home, three chapters, 404 and ' +
       result.files +
       ' assets for ' +
       revision +
       '. AI available: ' +
       result.available +
-      '. No message was sent.',
+      '. No message was sent.\n',
   )
 }

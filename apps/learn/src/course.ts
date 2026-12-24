@@ -14,7 +14,7 @@ export function partOf(id: Chapter) {
 export const addressKey = 'nyanbit:learn:last'
 export const progressKey = (id: Chapter) => 'nyanbit:learn:v1:' + id
 
-export function findChapter(value: unknown): Chapter | undefined {
+function findChapter(value: unknown): Chapter | undefined {
   return chapters.find((chapter) => chapter.id === value)?.id
 }
 

@@ -275,6 +275,8 @@ export function PcGuide({
             <Next onClick={finished}>二つとも開き直した</Next>
           </>
         )
+      default:
+        return step satisfies never
     }
   }
   return (
