@@ -147,7 +147,7 @@ for (const [id, scene] of [
     await save(records[id])
     await page.goto('/learn/' + id)
     await expect(page).toHaveURL(new RegExp(`/learn/${id}/${scene}$`))
-    await expect(page.getByText(/前の記録を読み取れません|別のタブで記録/)).toHaveCount(0)
+    await expect(page.locator('aside[role=status]')).toHaveCount(0)
     expect(await page.evaluate((name) => localStorage.getItem(name), item)).toBe(records[id])
     await page.goto('/learn/missing')
     await save(records[id].replace('"data":{', '"data":{"constructor":1,'))
