@@ -25,7 +25,10 @@ after(async () => rm(client, { force: true, recursive: true }))
 
 const read = async ({ pathname }: URL) => {
   if (pathname === '/api/ask')
-    return Response.json({ available: false }, { headers: { 'Cache-Control': 'no-store' } })
+    return Response.json(
+      { available: false },
+      { headers: { 'Cache-Control': 'no-store', 'X-Nyanbit-Revision': revision } },
+    )
   if (assets.includes(pathname.slice(1))) return new Response(pathname.slice(1))
   return new Response(pages.get(pathname), {
     status: pathname === '/learn/unknown' ? 404 : 200,
@@ -55,3 +58,56 @@ for (const key of [
     )
   })
 }
+
+test('each URL can finish rolling out after the home page, without repeating successful requests', async () => {
+  const seen = new Map<string, number>()
+  let pauses = 0
+  const rolling = async (url: URL) => {
+    const n = (seen.get(url.pathname) ?? 0) + 1
+    seen.set(url.pathname, n)
+    if (n === 1) {
+      if (url.pathname === '/learn/files') return new Response('old version')
+      if (url.pathname === '/assets/lesson.js') return new Response('missing', { status: 404 })
+      if (url.pathname === '/api/ask') throw new Error('connection closed')
+    }
+    return read(url)
+  }
+  const result = await checkSite(base, client, revision, rolling, {
+    until: Date.now() + 60_000,
+    pause: async () => {
+      pauses++
+    },
+  })
+  assert.deepEqual(result, { files: 5, available: false })
+  assert.equal(pauses, 3)
+  assert.equal(seen.get('/'), 1)
+  assert.equal(seen.get('/learn/files'), 2)
+  assert.equal(seen.get('/assets/lesson.js'), 2)
+  assert.equal(seen.get('/api/ask'), 2)
+})
+
+test('the whole deployment shares one deadline and reports the last failing URL', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: 1000 })
+  let pauses = 0
+  await assert.rejects(
+    checkSite(
+      base,
+      client,
+      revision,
+      async (url) => {
+        if (url.pathname === '/learn/files' && pauses === 0) return new Response('old')
+        if (url.pathname === '/assets/lesson.js') return new Response('missing', { status: 404 })
+        return read(url)
+      },
+      {
+        until: 7000,
+        pause: async () => {
+          pauses++
+          t.mock.timers.tick(3000)
+        },
+      },
+    ),
+    /assets\/lesson\.js/,
+  )
+  assert.equal(pauses, 2)
+})

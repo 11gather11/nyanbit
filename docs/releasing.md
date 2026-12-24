@@ -13,10 +13,10 @@ pnpm --filter @nyanbit/learn exec wrangler deploy --dry-run --config dist/server
 
 `build:deploy` はWorkers AIの接続先を含むため、実際の相談を送ると利用料が発生する可能性があります。[上限と送信内容](../apps/learn/README.md)を確認してください。画面の確認だけなら見本で進めます。
 
-外部プレビューの公開が必要なときだけ、権限のある人が下の例の `<name>` を担当ごとに決めた名前に置き換えて実行します。同じ名前は同じプレビューを更新します。公開してよい原稿と架空のデータだけを使ってください。
+外部プレビューの公開が必要なときだけ、権限のある人が下の例の `PREVIEW_NAME` に担当ごとに決めた名前を設定して実行します。同じ名前は同じプレビューを更新します。公開してよい原稿と架空のデータだけを使ってください。
 
 ```sh
-pnpm --filter @nyanbit/learn exec wrangler preview --config dist/server/wrangler.json --worker-name nyanbit --name <name> --ignore-base-config
+pnpm --filter @nyanbit/learn exec wrangler preview --config dist/server/wrangler.json --worker-name nyanbit --name "$PREVIEW_NAME" --ignore-base-config
 ```
 
 本番への切り替えはmainのCIで行います。プレビューと本番にはそれぞれ独立した相談回数の上限があります。
@@ -32,7 +32,7 @@ pnpm --filter @nyanbit/learn exec wrangler preview --config dist/server/wrangler
 
 ## 配信と復旧の確認
 
-[配信チェック](../scripts/smoke.ts)はトップの `X-Nyanbit-Revision` が対象コミットになるまで最大60秒待ち、各章の直リンク、存在しないページ、画像、練習用ZIP、JavaScriptとCSS、相談の受付状態を確認します。AIへの質問は送りません。手元で再確認する場合は、その実行の成果物を展開し、下の引数にサイトURL、展開先のclientディレクトリ、コミットの完全なSHAを渡します。
+[配信チェック](../scripts/smoke.ts)はトップと各章の `X-Nyanbit-Revision` が対象コミットと一致するかを調べ、存在しないページ、画像、練習用ZIP、JavaScriptとCSS、相談の受付状態も確認します。配信直後はURLごとに反映時刻が異なることがあります。全体で60秒の猶予を取り、未反映や取得失敗があったURLだけを再確認します。AIへの質問は送りません。手元で再確認する場合は、その実行の成果物を展開し、下の引数にサイトURL、展開先のclientディレクトリ、コミットの完全なSHAを渡します。
 
 ```sh
 node scripts/smoke.ts "$SITE_URL" "$CLIENT_DIRECTORY" "$COMMIT_SHA"
