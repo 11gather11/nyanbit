@@ -1,0 +1,26 @@
+import { ClientOnly, createFileRoute, Navigate } from '@tanstack/react-router'
+
+import { lessonPath, startAt } from '../course'
+
+export const Route = createFileRoute('/')({
+  component: Home,
+})
+
+function Home() {
+  return (
+    <ClientOnly
+      fallback={
+        <div className="entry">
+          <h1>Nyanbit</h1>
+          <p>持ち物メモで学ぶ、はじめてのPCとAI</p>
+        </div>
+      }
+    >
+      <Resume />
+    </ClientOnly>
+  )
+}
+
+function Resume() {
+  return <Navigate to={lessonPath} params={{ chapter: startAt() }} replace />
+}

@@ -1,128 +1,95 @@
-// Compare the deployed pages byte for byte with the build that passed CI.
-// Prints a Markdown table for the job summary and exits non-zero if any check fails.
-//
-//   node scripts/smoke.ts BASE_URL DIST_DIR
+import assert from 'node:assert/strict'
+import { readFile, readdir } from 'node:fs/promises'
+import { join, relative } from 'node:path'
+import { setTimeout } from 'node:timers/promises'
 
-import { readdir, readFile } from 'node:fs/promises'
-import { join } from 'node:path'
+type Read = (url: URL) => Promise<Response>
 
-export type Check = {
-  readonly name: string
-  readonly path: string
-  readonly status: number
-  readonly file: string
-  readonly contentType: RegExp
-}
-
-export type Outcome = { readonly check: Check; readonly problem: string | undefined }
-
-export async function siteChecks(dist: string): Promise<Check[]> {
-  const html = /^text\/html\b/
-  const checks: Check[] = [
-    { name: 'home', path: '/', status: 200, file: 'index.html', contentType: html },
-  ]
-  for (const locale of ['ja', 'en']) {
-    checks.push({
-      name: `${locale} course map`,
-      path: `/${locale}/map/`,
-      status: 200,
-      file: `${locale}/map/index.html`,
-      contentType: html,
-    })
-    checks.push({
-      name: `${locale} changelog`,
-      path: `/${locale}/changelog/`,
-      status: 200,
-      file: `${locale}/changelog/index.html`,
-      contentType: html,
-    })
-    const markdown = (await readdir(join(dist, locale, 'lessons')))
-      .filter((name) => name.endsWith('.md'))
-      .sort()[0]
-    if (!markdown) throw new Error(`${dist}/${locale}/lessons has no Markdown lesson`)
-    checks.push({
-      name: `${locale} lesson Markdown`,
-      path: `/${locale}/lessons/${markdown}`,
-      status: 200,
-      file: `${locale}/lessons/${markdown}`,
-      contentType: /^text\/markdown\b/,
-    })
-  }
-  checks.push({
-    name: 'not found',
-    path: '/nyanbit-smoke-test-missing-page/',
-    status: 404,
-    file: '404.html',
-    contentType: html,
-  })
-  return checks
-}
-
-export async function runChecks(
+export async function checkSite(
   base: string,
-  dist: string,
-  checks: readonly Check[],
-  options: { readonly attempts: number; readonly delayMs: number; readonly request?: typeof fetch },
-): Promise<Outcome[]> {
-  const request = options.request ?? fetch
-  const outcomes: Outcome[] = []
-  for (const check of checks) {
-    const expected = await readFile(join(dist, check.file))
-    let problem: string | undefined
-    // Workers static assets reach every location a short while after `wrangler deploy` returns,
-    // so the first requests may still see the previous version.
-    for (let attempt = 1; attempt <= options.attempts; attempt++) {
-      problem = await compare(request, new URL(check.path, base), check, expected)
-      if (problem === undefined || attempt === options.attempts) break
-      await new Promise((resolve) => setTimeout(resolve, options.delayMs))
-    }
-    outcomes.push({ check, problem })
+  client: string,
+  revision: string,
+  read: Read = (url) => fetch(url, { redirect: 'manual', signal: AbortSignal.timeout(12000) }),
+) {
+  const get = (path: string) => read(new URL(path, base))
+  const deadline = Date.now() + 60_000
+  let home = await get('/')
+  while (home.headers.get('X-Nyanbit-Revision') !== revision && Date.now() < deadline) {
+    await home.body?.cancel()
+    await setTimeout(3000)
+    home = await get('/')
   }
-  return outcomes
-}
-
-async function compare(
-  request: typeof fetch,
-  url: URL,
-  check: Check,
-  expected: Buffer,
-): Promise<string | undefined> {
-  let response: Response
-  try {
-    response = await request(url, { headers: { 'cache-control': 'no-cache' }, redirect: 'manual' })
-  } catch (error) {
-    return `request failed: ${error instanceof Error ? error.message : String(error)}`
-  }
-  const body = Buffer.from(await response.arrayBuffer())
-  if (response.status !== check.status) return `status ${response.status}, expected ${check.status}`
-  const type = response.headers.get('content-type') ?? ''
-  if (!check.contentType.test(type)) return `content-type ${type || '(none)'}`
-  if (!body.equals(expected)) return `body differs from dist/${check.file}`
-  return undefined
-}
-
-export function summary(base: string, outcomes: readonly Outcome[]): string {
-  const rows = outcomes.map(
-    ({ check, problem }) =>
-      `| ${check.name} | \`${check.path}\` | ${check.status} | ${problem === undefined ? 'ok' : `**failed**: ${problem}`} |`,
+  assert.equal(
+    home.headers.get('X-Nyanbit-Revision'),
+    revision,
+    'The current Worker does not serve this revision',
   )
-  return [
-    `### Smoke test of ${base}`,
-    '',
-    '| Check | Path | Expected | Result |',
-    '| --- | --- | --- | --- |',
-    ...rows,
-    '',
-  ].join('\n')
+  assert.equal(home.status, 200)
+  const html = await home.text()
+  assert.match(html, /Nyanbit/)
+  assert.match(html, /\/assets\/[^"\s]+\.js/)
+  for (const [path, title] of [
+    ['/learn/tomorrow/pick', 'AIの案を試す'],
+    ['/learn/files', 'PCでファイルを扱う'],
+    ['/learn/request', '使う人に聞いて直す'],
+    ['/learn/unknown', 'ページが見つかりません'],
+  ] as const) {
+    const page = await get(path)
+    assert.equal(page.status, path === '/learn/unknown' ? 404 : 200, path)
+    assert.equal(page.headers.get('X-Nyanbit-Revision'), revision, path)
+    assert.match(
+      page.headers.get('Content-Security-Policy') ?? '',
+      /script-src 'self' 'nonce-[^']+'/,
+    )
+    assert.ok((await page.text()).includes(title), path)
+  }
+  const files = ['cat.svg', 'part-1.zip']
+  for (const path of await readdir(join(client, 'assets'), {
+    recursive: true,
+    withFileTypes: true,
+  })) {
+    if (path.isFile() && /\.(js|css)$/.test(path.name)) {
+      files.push(relative(client, join(path.parentPath, path.name)))
+    }
+  }
+  assert.ok(
+    files.some((path) => path.endsWith('.js') && html.includes('/' + path)),
+    'No matching client script',
+  )
+  for (const file of files) {
+    const response = await get('/' + file)
+    assert.equal(response.status, 200, file)
+    const bytes = await readFile(join(client, file))
+    assert.ok(
+      bytes.equals(Buffer.from(await response.arrayBuffer())),
+      file + ' differs from CI build',
+    )
+  }
+  const availability = await get('/api/ask')
+  assert.equal(availability.status, 200)
+  assert.equal(availability.headers.get('cache-control'), 'no-store')
+  const body = await availability.json()
+  assert.ok(
+    typeof body === 'object' &&
+      body !== null &&
+      'available' in body &&
+      typeof body.available === 'boolean',
+    'Unexpected AI availability',
+  )
+  return { files: files.length, available: body.available }
 }
 
 if (import.meta.main) {
-  const [base, dist] = process.argv.slice(2)
-  if (!base || !dist) throw new Error('usage: node scripts/smoke.ts BASE_URL DIST_DIR')
-  const outcomes = await runChecks(base, dist, await siteChecks(dist), {
-    attempts: 12,
-    delayMs: 5000,
-  })
-  console.log(summary(base, outcomes))
-  if (outcomes.some((o) => o.problem !== undefined)) process.exitCode = 1
+  const [, , site, directory, revision] = process.argv
+  assert.ok(site && directory && revision, 'Expected SITE_URL CLIENT_DIST COMMIT_SHA')
+  const result = await checkSite(site, directory, revision)
+  console.log(
+    'Verified home, three chapters, 404 and ' +
+      result.files +
+      ' assets for ' +
+      revision +
+      '. AI available: ' +
+      result.available +
+      '. No message was sent.',
+  )
 }

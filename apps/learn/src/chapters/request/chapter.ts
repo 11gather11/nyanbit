@@ -1,0 +1,31 @@
+import { lazy } from 'react'
+const pages = [
+  'start',
+  'interview',
+  'dialogue',
+  'where',
+  'edit',
+  'compose',
+  'read',
+  'check',
+  'problem',
+  'trial',
+  'inspect',
+  'choose',
+  'rules',
+  'remove',
+  'report',
+  'photo',
+  'hide',
+  'removeOne',
+  'end',
+] as const
+export const chapter = {
+  id: 'request',
+  pages,
+  part: 1,
+  title: '使う人に聞いて直す',
+  goal: '「傘も消して」の意味を聞いて、直し方を比べます。',
+  stages: ['話を聞く', '依頼を書く', '二案を試す', '別の相談'],
+  component: lazy(() => import('./Lesson')),
+} as const

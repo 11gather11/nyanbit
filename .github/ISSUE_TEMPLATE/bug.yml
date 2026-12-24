@@ -10,14 +10,14 @@ body:
     id: page
     attributes:
       label: どのページで起きましたか
-      placeholder: 例 /ja/lessons/loops/
+      placeholder: 例 /learn/tomorrow/pick
   - type: textarea
     id: what
     attributes:
       label: 何をしたら、何が起きましたか
-      description: 期待したことと、実際に起きたことを書いてください。スクリーンショットも歓迎です。
+      description: 期待したことと、実際に起きたことを書いてください。画像を添えるときは相談文や個人情報を隠してください。
       placeholder: |
-        「実行」を押したら猫が動くと思ったが、何も起きなかった
+        鍵と財布を選んだあと、次に何を押せばいいか分からなかった
     validations:
       required: true
   - type: input

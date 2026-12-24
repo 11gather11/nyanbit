@@ -9,12 +9,12 @@ body:
     id: lesson
     attributes:
       label: どのレッスンですか
-      placeholder: 例 変数、/ja/lessons/variables/
+      placeholder: 例 第2章「PCでファイルを扱う」、/learn/files/device
   - type: textarea
     id: feedback
     attributes:
       label: どこで、どう感じましたか
       placeholder: |
-        2つ目の説明で「代入」の意味がわからなかった
+        「コピーする」と言われたけれど、何を選ぶか分からなかった
     validations:
       required: true
