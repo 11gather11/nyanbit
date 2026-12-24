@@ -45,6 +45,7 @@ export default defineConfig({
       "nyanbit/no-await-per-item": "error",
       "react/react-in-jsx-scope": "off",
       "react/rules-of-hooks": "error",
+      // React Compiler が変換を諦めた部品は、何も言わずにメモ化されないまま配られる
       "react/todo": "error",
       "react/unsupported-syntax": "error",
       "react/invariant": "error",
@@ -78,6 +79,7 @@ export default defineConfig({
         rules: {
           "nyanbit/no-hookless-use-function": "error",
           "nyanbit/no-unreasoned-state-sync": "error",
+          "nyanbit/no-manual-memo": "error",
         },
       },
     ],

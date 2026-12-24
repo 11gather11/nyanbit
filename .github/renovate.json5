@@ -27,7 +27,7 @@
       automerge: false,
     },
     {
-      // vulnerabilityAlerts に automerge を書くと packageRules より強く、下の cf まで自動でマージされる
+      // vulnerabilityAlerts に automerge を書くと packageRules より強く、下の cf や react-compiler まで自動でマージされる
       matchJsonata: ["isVulnerabilityAlert = true"],
       automerge: true,
     },
@@ -35,6 +35,15 @@
       // CI はビルドまでで、本番への配信は main に入ってから初めて動く。作者が確かめてからマージする
       matchPackageNames: ["cf"],
       groupName: null,
+      dependencyDashboardApproval: true,
+      automerge: false,
+    },
+    {
+      // plugin-react が受け付ける oxc-transform-react の範囲は版ごとに違い、外れても pnpm は入れてしまう。
+      // React Compiler の Rust 版は実験扱いで、画面のコードを書き換えるので、1 つの PR にまとめて作者が確かめる
+      matchPackageNames: ["@vitejs/plugin-react", "oxc-transform-react"],
+      groupName: "react-compiler",
+      separateMajorMinor: false,
       dependencyDashboardApproval: true,
       automerge: false,
     },
