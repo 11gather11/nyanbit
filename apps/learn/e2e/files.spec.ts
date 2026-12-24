@@ -1,6 +1,7 @@
-import { test, expect, type Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 import { unzipSync, strFromU8 } from "fflate";
 
+import { test } from "./accessibility";
 import { button, press } from "./actions";
 
 async function enter(page: Page, where: string) {
