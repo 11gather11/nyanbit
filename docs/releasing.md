@@ -19,10 +19,10 @@ pnpm --filter @nyanbit/learn exec cf deploy --prebuilt --no-provision --dry-run
 VITE_BUILD_REVISION="$(git rev-parse HEAD)" pnpm --filter @nyanbit/learn exec cf previews deploy --preview-name "$PREVIEW_NAME"
 ```
 
-確認が終わったら消します。
+新しく作った直後は、相談回数の保存先が整うまで「AIを利用できません」と出ることがあります。確認が終わったら消します。
 
 ```sh
-pnpm --filter @nyanbit/learn exec cf previews delete "$PREVIEW_NAME"
+pnpm --filter @nyanbit/learn exec cf previews delete "$PREVIEW_NAME" --worker nyanbit
 ```
 
 本番への切り替えはmainのCIで行います。プレビューと本番にはそれぞれ独立した相談回数の上限があります。[設定](../apps/learn/cloudflare.config.ts)の `env` に `DailyBudget` をつなぐと、プレビューも本番の回数を使ってしまいます。
