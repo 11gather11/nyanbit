@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Hint, Next, Notice } from '../../Frame'
 
 type Scene = '海' | '駅' | '山'
+type Photo = { id: number; name: Scene }
 function Picture({ name }: { name: Scene }) {
   return (
     <div className="picture">
@@ -48,11 +49,11 @@ function Picture({ name }: { name: Scene }) {
     </div>
   )
 }
-function Album({ photos }: { photos: readonly Scene[] }) {
+function Album({ photos }: { photos: readonly Photo[] }) {
   return (
     <div className="album">
-      {photos.map((name, index) => (
-        <Picture key={name + index} name={name} />
+      {photos.map(({ id, name }) => (
+        <Picture key={id} name={name} />
       ))}
     </div>
   )
@@ -60,11 +61,20 @@ function Album({ photos }: { photos: readonly Scene[] }) {
 
 const situations = {
   hide: {
-    photos: ['海', '駅', '山'],
+    photos: [
+      { id: 1, name: '海' },
+      { id: 2, name: '駅' },
+      { id: 3, name: '山' },
+    ],
     reply: '家族に見せるときだけ飛ばしたい。待ち合わせの目印だから、自分ではまた見たいんだ。',
   },
   remove: {
-    photos: ['海', '駅', '駅', '山'],
+    photos: [
+      { id: 1, name: '海' },
+      { id: 2, name: '駅' },
+      { id: 3, name: '駅' },
+      { id: 4, name: '山' },
+    ],
     reply: '同じ駅の写真が2枚あるんだ。保存してある分も、1枚だけでいいよ。',
   },
 } as const
@@ -89,10 +99,11 @@ export function PhotoTrial({ want, done }: { want: Want; done: () => void }) {
   const [decision, act] = useState<Want>()
   const [album, open] = useState(false)
   const situation = situations[want]
-  const before: readonly Scene[] = situation.photos
-  const less = before.filter((_, index) => index !== before.indexOf('駅'))
+  const before: readonly Photo[] = situation.photos
+  const station = before.find(({ name }) => name === '駅')
+  const less = before.filter((photo) => photo !== station)
   const saved = decision === 'remove' ? less : before
-  const ok = saved.filter((name) => name === '駅').length === 1
+  const ok = saved.filter(({ name }) => name === '駅').length === 1
   return (
     <>
       <div className="sheet-title">

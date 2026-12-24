@@ -11,7 +11,14 @@ import {
   RotateCcw,
   X,
 } from 'lucide-react'
-import { useLayoutEffect, useRef, useState, type ReactNode, type MouseEvent } from 'react'
+import {
+  useLayoutEffect,
+  useRef,
+  useState,
+  type MouseEvent,
+  type ReactNode,
+  type RefObject,
+} from 'react'
 
 import { lessonPath, chapters, parts, partOf, type Chapter } from './course'
 import { Illustration } from './Illustration'
@@ -77,7 +84,7 @@ export function Notice({ children, good = false }: { children: ReactNode; good?:
   const ref = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
     const notice = ref.current
-    if (!notice) return
+    if (!notice || !children) return
     const next = notice.nextElementSibling
     const showNext =
       next &&
@@ -93,6 +100,14 @@ export function Notice({ children, good = false }: { children: ReactNode; good?:
   )
 }
 
+function Arrival({ heading }: { heading: RefObject<HTMLHeadingElement | null> }) {
+  useLayoutEffect(() => {
+    heading.current?.focus({ preventScroll: true })
+    window.scrollTo(0, 0)
+  }, [heading])
+  return null
+}
+
 export function Frame({ nav, stage, title, intro, tip, children }: Props) {
   const [iteration, setIteration] = useState(0)
   const [panel, setPanel] = useState<DialogName>('contents')
@@ -103,10 +118,6 @@ export function Frame({ nav, stage, title, intro, tip, children }: Props) {
   const last = useRef({ time: 0, x: 0, y: 0 })
   const current = chapter.stages[stage - 1]
   const part = partOf(nav.id)
-  useLayoutEffect(() => {
-    heading.current?.focus({ preventScroll: true })
-    window.scrollTo(0, 0)
-  }, [chapter, currentIndex, nav.step, iteration])
   function show(which: DialogName) {
     setPanel(which)
     dialog.current?.showModal()
@@ -191,8 +202,8 @@ export function Frame({ nav, stage, title, intro, tip, children }: Props) {
             >
               <span>{current}</span>
               <div className="segments" aria-hidden>
-                {chapter.stages.map((part, i) => (
-                  <i key={part} className={i < stage ? 'filled' : ''} />
+                {chapter.stages.map((name, i) => (
+                  <i key={name} className={i < stage ? 'filled' : ''} />
                 ))}
               </div>
             </div>
@@ -344,6 +355,7 @@ export function Frame({ nav, stage, title, intro, tip, children }: Props) {
           </div>
         )}
       </dialog>
+      <Arrival key={nav.id + ':' + nav.step + ':' + iteration} heading={heading} />
     </div>
   )
 }

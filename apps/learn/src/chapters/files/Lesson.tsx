@@ -365,7 +365,16 @@ export default function Files() {
           </button>
         </>,
       )
-    default: {
+    case 'receive':
+    case 'unpack':
+    case 'find':
+    case 'copy':
+    case 'paste':
+    case 'open':
+    case 'type':
+    case 'undo':
+    case 'save':
+    case 'check': {
       const [title, intro] = pc[step]
       return scene(
         pcSteps.indexOf(step) < 5 ? 2 : 3,

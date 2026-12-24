@@ -1,7 +1,7 @@
 import { MessageCircle, Pencil, Send, ShieldCheck } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
-import { instruction, isRuleFor, MAX_TEXT, type Ask } from '../consult'
+import { instruction, isRuleFor, MAX_TEXT, type Ask, type Rule } from '../consult'
 import { Hint, Next, Notice } from '../Frame'
 import type { Plan } from './tomorrowModel'
 
@@ -16,6 +16,48 @@ type Options = {
 )
 
 type Mode = 'choose' | 'check' | 'edit' | 'review' | 'waiting' | 'failure'
+
+async function canAsk(check: AbortController): Promise<boolean> {
+  const timer = setTimeout(() => check.abort(), 6000)
+  try {
+    const response = await fetch('/api/ask', { signal: check.signal })
+    const data: unknown = await response.json()
+    return (
+      response.ok &&
+      typeof data === 'object' &&
+      data !== null &&
+      'available' in data &&
+      data.available === true
+    )
+  } catch {
+    return false
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+async function ask(question: Ask, request: AbortController): Promise<Rule | 'limit' | undefined> {
+  const timer = setTimeout(() => request.abort(), 20000)
+  try {
+    const response = await fetch('/api/ask', {
+      method: 'POST',
+      signal: request.signal,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(question),
+    })
+    if (response.status === 429) return 'limit'
+    if (!response.ok) return undefined
+    const result: unknown = await response.json()
+    if (typeof result !== 'object' || result === null || !('rule' in result)) return undefined
+    const { rule } = result
+    return typeof rule === 'string' && isRuleFor(question.kind, rule) ? rule : undefined
+  } catch {
+    return undefined
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
 export function Consult(props: Options) {
   const { kind, draft, onEdit, onSample, sampleLabel = '返事の見本を試す' } = props
   const [mode, setMode] = useState<Mode>('choose')
@@ -36,66 +78,28 @@ export function Consult(props: Options) {
     setMode('check')
     const check = new AbortController()
     latest.current = check
-    const timer = setTimeout(() => check.abort(), 6000)
-    try {
-      const response = await fetch('/api/ask', { signal: check.signal })
-      const data: unknown = await response.json()
-      if (
-        response.ok &&
-        data &&
-        typeof data === 'object' &&
-        'available' in data &&
-        data.available === true
-      ) {
-        setMode('edit')
-        return
-      }
-    } catch {
-    } finally {
-      clearTimeout(timer)
-    }
-    failure('今はAIを利用できません。文は送っていません。見本で同じように練習できます。')
+    if (await canAsk(check)) setMode('edit')
+    else failure('今はAIを利用できません。文は送っていません。見本で同じように練習できます。')
   }
   async function send() {
     if (mode !== 'review' || !draft.trim()) return
     setMode('waiting')
     const request = new AbortController()
     latest.current = request
-    const timer = setTimeout(() => request.abort(), 20000)
-    try {
-      const response = await fetch('/api/ask', {
-        method: 'POST',
-        signal: request.signal,
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ kind, text: draft } satisfies Ask),
-      })
-      if (response.status === 429)
-        return failure('今日の相談回数の上限に達しました。ここからは見本を使えます。')
-      if (response.ok) {
-        const result: unknown = await response.json()
-        if (
-          result &&
-          typeof result === 'object' &&
-          'rule' in result &&
-          typeof result.rule === 'string' &&
-          isRuleFor(kind, result.rule)
-        ) {
-          const rule = result.rule
-          if (rule === 'unsure')
-            return failure(
-              'AIの返事は「この文では決められない」でした。書き直すか、見本で続けましょう。',
-            )
-          if (props.kind === 'packed' && (rule === 'hide' || rule === 'delete'))
-            return props.onAnswer(rule)
-          if (props.kind === 'tomorrow' && rule !== 'hide' && rule !== 'delete')
-            return props.onAnswer(rule)
-        }
-      }
-    } catch {
-    } finally {
-      clearTimeout(timer)
+    const rule = await ask({ kind, text: draft }, request)
+    if (rule === 'limit') {
+      failure('今日の相談回数の上限に達しました。ここからは見本を使えます。')
+    } else if (rule === 'unsure') {
+      failure('AIの返事は「この文では決められない」でした。書き直すか、見本で続けましょう。')
+    } else if (props.kind === 'packed' && (rule === 'hide' || rule === 'delete')) {
+      props.onAnswer(rule)
+    } else if (props.kind === 'tomorrow' && rule && rule !== 'hide' && rule !== 'delete') {
+      props.onAnswer(rule)
+    } else {
+      failure(
+        '試せる返事を受け取れませんでした。文は届いているかもしれません。見本で続けられます。',
+      )
     }
-    failure('試せる返事を受け取れませんでした。文は届いているかもしれません。見本で続けられます。')
   }
   return (
     <div className="consult stack" ref={container} tabIndex={-1}>
@@ -109,7 +113,7 @@ export function Consult(props: Options) {
           )}
           <p>見本は教材が用意した返事です。外に送らず、最後まで試せます。</p>
           <Next onClick={onSample}>{sampleLabel}</Next>
-          <button className="secondary" onClick={open}>
+          <button className="secondary" onClick={() => void open()}>
             <MessageCircle aria-hidden size={19} />
             実際のAIに相談するには
           </button>
@@ -172,7 +176,7 @@ export function Consult(props: Options) {
             <Pencil size={17} aria-hidden />
             文を直す
           </button>
-          <button className="primary" onClick={send}>
+          <button className="primary" onClick={() => void send()}>
             <Send size={18} aria-hidden />
             この文をAIに送る
           </button>

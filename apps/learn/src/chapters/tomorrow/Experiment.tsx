@@ -329,16 +329,16 @@ export function Replay({
 export function Reason({ run, done }: { run: Attempt; done: () => void }) {
   const [answer, setAnswer] = useState<string>()
   const yes = ready(run)
-  const options = [
+  const reasons = [
     '3品で試すと、鍵と財布が残った',
     'ハンカチは「毎日」のときだけ残った',
     'まだ希望と違うところがあった',
   ]
   const feedback =
-    answer === options[0]
+    answer === reasons[0]
       ? '3品だけでは、ほかの品も選べるか分かりません。ハンカチの結果はどうでしたか。'
       : 'ハンカチは「毎日」で出て、「今日だけ」で消えたでしょうか。'
-  const correct = answer === options[yes ? 1 : 2]
+  const correct = answer === reasons[yes ? 1 : 2]
   return (
     <>
       <div className="sheet-title">
@@ -354,7 +354,7 @@ export function Reason({ run, done }: { run: Attempt; done: () => void }) {
           </div>
         ))}
       </div>
-      {options.map((option) => (
+      {reasons.map((option) => (
         <button
           className="secondary align-start"
           key={option}

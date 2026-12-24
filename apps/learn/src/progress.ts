@@ -1,5 +1,5 @@
 import { useNavigate, useParams, useRouter, useLocation } from '@tanstack/react-router'
-import { useLayoutEffect, useEffect, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
 
 import { lessonPath, addressKey, type Chapter, progressKey } from './course'
 import { z } from './schema'
@@ -66,11 +66,15 @@ export function useChapter<S extends string, T extends object>(
   const index = path.indexOf(step)
   const prior = path[index - 1]
 
+  const rememberScene = useEffectEvent(() => {
+    if (current.current.data.at !== step) write({ ...current.current.data, at: step })
+  })
+
   useLayoutEffect(() => {
     if (step !== scene) {
       void navigate({ to: lessonPath, params: { chapter: id, scene: step }, replace: true })
-    } else if (current.current.data.at !== step) {
-      write({ ...current.current.data, at: step })
+    } else {
+      rememberScene()
     }
   }, [scene, step, id, navigate])
 
@@ -95,9 +99,9 @@ export function useChapter<S extends string, T extends object>(
     let { raw, mode } = current.current
     if (mode === 'local' || replace) {
       try {
-        const prior = localStorage.getItem(key)
+        const stored = localStorage.getItem(key)
         const encoded = JSON.stringify(next)
-        if (!replace && prior !== raw && prior !== encoded) mode = 'conflict'
+        if (!replace && stored !== raw && stored !== encoded) mode = 'conflict'
         else {
           localStorage.setItem(key, encoded)
           raw = encoded
@@ -123,11 +127,11 @@ export function useChapter<S extends string, T extends object>(
   function go(target: S, patch?: Partial<T>) {
     const previous = current.current.data
     const position = pages.indexOf(target)
-    const path = [
+    const visited = [
       ...previous.path.slice(0, index + 1).filter((page) => pages.indexOf(page) < position),
       target,
     ]
-    write({ path, data: { ...previous.data, ...patch }, at: target })
+    write({ path: visited, data: { ...previous.data, ...patch }, at: target })
     void navigate({
       to: lessonPath,
       params: { chapter: id, scene: target },

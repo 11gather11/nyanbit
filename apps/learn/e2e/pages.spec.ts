@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 
+import { forEachInOrder } from '../../../scripts/in-order.ts'
 import { button, press } from './actions'
 
 test('the address and browser history follow pages, not individual choices', async ({ page }) => {
@@ -52,12 +53,12 @@ test('the table of contents links to separate chapters, and Back restores the pa
 })
 
 test('unknown chapters and scenes return a useful 404 page', async ({ page }) => {
-  for (const path of ['/learn/missing', '/learn/files/unknown', '/ja/first/']) {
+  await forEachInOrder(['/learn/missing', '/learn/files/unknown', '/ja/first/'], async (path) => {
     const response = await page.goto(path)
     expect(response?.status()).toBe(404)
     await expect(page.getByRole('heading', { name: 'ページが見つかりません' })).toBeVisible()
     await expect(page.getByRole('link', { name: '教材を開く' })).toHaveAttribute('href', '/')
-  }
+  })
 })
 
 test('reopen a saved page after a chapter fails to download', async ({ page }) => {

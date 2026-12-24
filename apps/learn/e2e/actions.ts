@@ -1,9 +1,11 @@
 import { expect, type Page } from '@playwright/test'
 
+import { forEachInOrder } from '../../../scripts/in-order.ts'
+
 export const button = (page: Page, name: string | RegExp) =>
   page.getByRole('button', { name, exact: typeof name === 'string' })
-export async function press(page: Page, ...names: (string | RegExp)[]) {
-  for (const name of names) {
+export function press(page: Page, ...names: (string | RegExp)[]) {
+  return forEachInOrder(names, async (name) => {
     const control = button(page, name)
     await expect(control).toBeVisible()
     await expect(control).toBeEnabled()
@@ -12,5 +14,5 @@ export async function press(page: Page, ...names: (string | RegExp)[]) {
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
     ).toBe(true)
-  }
+  })
 }

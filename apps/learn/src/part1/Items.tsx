@@ -113,7 +113,8 @@ function Shape({ name, pattern }: { name: ObjectName; pattern: string }) {
           <circle cx="70" cy="60" r="10" fill="#db7952" />
         </g>
       )
-    default:
+    case '傘':
+    case '青い傘':
       return (
         <g transform="rotate(15 70 54)">
           <path d="M70 9v73c0 17-22 17-22 1" strokeWidth="5" />
@@ -128,5 +129,7 @@ function Shape({ name, pattern }: { name: ObjectName; pattern: string }) {
           <path d="M31 42q6-12 16-15" stroke="#fff2d6" strokeWidth="4" />
         </g>
       )
+    default:
+      return name satisfies never
   }
 }

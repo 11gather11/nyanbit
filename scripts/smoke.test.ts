@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { rmSync } from 'node:fs'
+import { mkdir, mkdtemp, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { after, before, test } from 'node:test'
+import { test } from 'node:test'
 
 import { checkSite } from './smoke.ts'
 
@@ -17,11 +18,9 @@ const pages = new Map([
   ['/learn/request', '使う人に聞いて直す'],
   ['/learn/unknown', 'ページが見つかりません'],
 ])
-before(async () => {
-  await mkdir(join(client, 'assets'))
-  for (const file of assets) await writeFile(join(client, file), file)
-})
-after(async () => rm(client, { force: true, recursive: true }))
+await mkdir(join(client, 'assets'))
+await Promise.all(assets.map((file) => writeFile(join(client, file), file)))
+process.on('exit', () => rmSync(client, { force: true, recursive: true }))
 
 const read = async ({ pathname }: URL) => {
   if (pathname === '/api/ask')
@@ -39,27 +38,27 @@ const read = async ({ pathname }: URL) => {
   })
 }
 
-test('an exhausted AI budget does not break the sample route', async () => {
+await test('an exhausted AI budget does not break the sample route', async () => {
   assert.deepEqual(await checkSite(base, client, revision, read), { files: 5, available: false })
 })
 
-for (const key of [
-  '/learn/files',
-  '/learn/unknown',
-  '/api/ask',
-  '/assets/lesson.js',
-  '/part-1.zip',
-]) {
-  test('rejects incorrect content on ' + key, async () => {
-    await assert.rejects(
-      checkSite(base, client, revision, async (url) =>
-        url.pathname === key ? new Response('wrong') : read(url),
+await test('rejects incorrect content', async (t) => {
+  const paths = ['/learn/files', '/learn/unknown', '/api/ask', '/assets/lesson.js', '/part-1.zip']
+  await Promise.all(
+    paths.map((path) =>
+      t.test('on ' + path, () =>
+        assert.rejects(
+          checkSite(base, client, revision, async (url) =>
+            url.pathname === path ? new Response('wrong') : read(url),
+          ),
+        ),
       ),
-    )
-  })
-}
+    ),
+  )
+})
 
-test('each URL can finish rolling out after the home page, without repeating successful requests', async () => {
+await test('each URL can finish rolling out after the home page, without repeating successful requests', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: 0 })
   const seen = new Map<string, number>()
   let pauses = 0
   const rolling = async (url: URL) => {
@@ -73,7 +72,7 @@ test('each URL can finish rolling out after the home page, without repeating suc
     return read(url)
   }
   const result = await checkSite(base, client, revision, rolling, {
-    until: Date.now() + 60_000,
+    until: 60_000,
     pause: async () => {
       pauses++
     },
@@ -86,7 +85,7 @@ test('each URL can finish rolling out after the home page, without repeating suc
   assert.equal(seen.get('/api/ask'), 2)
 })
 
-test('the whole deployment shares one deadline and reports the last failing URL', async (t) => {
+await test('the whole deployment shares one deadline and reports the last failing URL', async (t) => {
   t.mock.timers.enable({ apis: ['Date'], now: 1000 })
   let pauses = 0
   await assert.rejects(

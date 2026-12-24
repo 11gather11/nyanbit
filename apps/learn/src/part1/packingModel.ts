@@ -1,6 +1,6 @@
 export type View = '全部' | '残り'
 export type Treatment = 'broken' | 'hide' | 'delete'
-export type PackingItem = '鍵' | '財布' | '傘'
+type PackingItem = '鍵' | '財布' | '傘'
 type Entry = { item: PackingItem; packed: boolean }
 
 export function packedItems(rule: Treatment, marked: boolean, view: View): Entry[] {

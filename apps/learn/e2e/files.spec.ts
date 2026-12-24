@@ -20,12 +20,12 @@ test('practice kit contains real, separate, correctly named text files', async (
   const contents = Object.fromEntries(
     Object.entries(kit).map(([path, bytes]) => [path, strFromU8(bytes).trim()]),
   )
-  expect(Object.keys(contents).sort()).toEqual(
+  expect(Object.keys(contents).toSorted()).toEqual(
     [
       'Nyanbit-第1部/ユイさん役.txt',
       'Nyanbit-第1部/練習/相談.txt',
       'Nyanbit-第1部/見本/持ち物.txt',
-    ].sort(),
+    ].toSorted(),
   )
   expect(contents['Nyanbit-第1部/見本/持ち物.txt']).toBe('鍵\n財布\n傘')
   expect(contents['Nyanbit-第1部/練習/相談.txt']).toBe('持ち物メモを直したいです。\n\n下書き')
