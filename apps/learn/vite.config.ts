@@ -18,18 +18,12 @@ function practiceKit() {
   return zipSync(Object.fromEntries(entries), { mtime: new Date(2026, 0, 1) })
 }
 
-export default defineConfig(({ mode }) => ({
+export default defineConfig({
   resolve: { tsconfigPaths: true },
   plugins: process.env.VITEST
     ? []
     : [
-        cloudflare({
-          viteEnvironment: { name: 'ssr' },
-          remoteBindings: false,
-          config(config) {
-            if (mode !== 'deploy') config.ai = undefined
-          },
-        }),
+        cloudflare({ viteEnvironment: { name: 'ssr' }, remoteBindings: false }),
         tanstackStart({
           router: { generatedRouteTree: './.tanstack/routeTree.gen.ts', routeTreeFileHeader: [] },
         }),
@@ -50,4 +44,4 @@ export default defineConfig(({ mode }) => ({
         },
       ],
   test: { include: ['src/**/*.test.ts', 'worker/**/*.test.ts'] },
-}))
+})

@@ -9,7 +9,7 @@
     "test": "vp test run",
     "typecheck": "pnpm types && tsc --noEmit",
     "e2e": "playwright test",
-    "types": "wrangler types .wrangler/runtime.d.ts"
+    "types": "cf workers types"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",
@@ -25,16 +25,16 @@
     "valibot": "1.6.0"
   },
   "devDependencies": {
-    "@cloudflare/vite-plugin": "1.72.3",
+    "@cloudflare/vite-plugin": "2.2.0",
     "@playwright/test": "1.66.1",
     "@types/node": "^24",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@vitejs/plugin-react": "6.3.1",
+    "cf": "1.2.0",
     "fflate": "0.8.4",
     "typescript": "~7.1.0",
     "vite": "catalog:",
-    "vite-plus": "catalog:",
-    "wrangler": "^4.175.0"
+    "vite-plus": "catalog:"
   }
 }
