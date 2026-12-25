@@ -44,7 +44,7 @@
   "ch1_lab_result_hidden": "出ません",
   "ch1_lab_judge_fits": "{name}は「{when}」なので、明日{result}。これは合っています。",
   "ch1_lab_judge_mismatch": "{name}は「{when}」なのに、明日{result}。AIに伝えましょう。",
-  "ch1_lab_applied": "新しいコードでコピーを動かしました。同じ持ち物の結果を見てください。",
+  "ch1_lab_applied": "新しいコードでコピーを動かしました。持ち物の結果がどう変わったか見てください。",
   "ch1_lab_memo_heading": "コピーしたメモ",
   "ch1_lab_when_aria": "{name}の設定　{when}",
   "ch1_lab_outcome_aria": "{name}は明日{outcome}",
@@ -116,7 +116,7 @@
   "ch1_changes_lab_button": "自分で困る物を探す",
   "ch1_lab_title_lead": "困る物を、",
   "ch1_lab_title_mark": "自分で探す",
-  "ch1_lab_intro": "最初は「本」の名前だけを外すコードにしたコピーです。持ち物を足したり、「毎日」「今日だけ」を変えたりしてみてください。おかしな結果があれば、その「出る」「出ない」を押します。",
+  "ch1_lab_intro": "最初は「本」だけを外すコードが入ったコピーです。持ち物を足したり、「毎日」「今日だけ」を切り替えたりしてみてください。おかしな結果を見つけたら、右の「出る」「出ない」を押します。",
   "ch1_own_title_lead": "本物のAIに",
   "ch1_own_title_mark": "頼んでみる",
   "ch1_own_intro": "今度は、返事が決まっていません。同じ文でも、違うコードが返ることがあります。",
@@ -128,8 +128,8 @@
   "ch1_end_tip": "うまくいった例のほかに、結果が変わりそうな物を一つ試してみてください。",
   "ch1_end_next_chapter": "次は、雨の日の持ち物を使って、PCでコピーを作ります。",
   "ch1_memo_title_lead": "返した本がまだ",
-  "ch1_memo_title_mark": "メモにあります",
-  "ch1_memo_intro": "図書館で本を返しました。けれど、明日の持ち物メモには本が残っています。",
+  "ch1_memo_title_mark": "残っています",
+  "ch1_memo_intro": "本は図書館に返したのに、明日の持ち物メモには「今日だけ」の本がまだ残っています。",
   "ch1_memo_badge": "今のメモ",
   "ch1_memo_next_button": "AIに直してもらう"
 }
