@@ -116,7 +116,7 @@ export function OnComputer({
           <p>こう見えたら成功です。</p>
           <MemoList items={basic} shown={(item) => shows("daily", item)} />
           <p>
-            「足す物」に「ハンカチ」と入れて足してください。第1章と同じように、明日の持ち物には出ませんか？
+            「足す物」に「ハンカチ」と入力して足します。第1章と同じように、明日の持ち物に出ないか確かめます。
           </p>
           <Next onClick={done}>ハンカチは出なかった</Next>
           <Hint title="ハンカチが出た、画面が違う">

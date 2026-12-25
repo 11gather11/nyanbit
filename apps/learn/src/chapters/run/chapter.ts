@@ -21,7 +21,7 @@ export const chapter = {
   pages,
   part: 2,
   title: "PCでアプリを動かす",
-  goal: "VS Codeでメモのアプリを動かし、見出しを変えて、止めます。",
+  goal: "VS Codeでメモのアプリを動かし、見出しを変えてから止めます。",
   stages: ["準備する", "動かす", "見出しを変える", "止めて確かめる"],
   component: lazy(() => import("./Lesson")),
 } as const;
