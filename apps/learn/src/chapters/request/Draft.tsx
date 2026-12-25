@@ -19,21 +19,21 @@ export type DraftRoute = "Windows" | "Mac" | "screen";
 export function WriteWhere({ done }: { done: (mode: DraftRoute) => void }) {
   return (
     <>
-      <h2>どこに下書きする？</h2>
-      <p>自分なら、AIにどう頼みますか。まずは頭の中で一言、考えてみましょう。</p>
+      <h2>下書きをする場所を選ぶ</h2>
+      <p>AIにどう頼むか、まず頭の中で考えてみてください。</p>
       <Button onClick={() => done("screen")}>この画面で書く</Button>
       <Choices>
         <Button variant="secondary" onClick={() => done("Windows")}>
-          Windowsで
+          Windowsで書く
         </Button>
         <Button variant="secondary" onClick={() => done("Mac")}>
-          Macで
+          Macで書く
         </Button>
       </Choices>
       <Hint title="PCで使うファイルは？">
         前の章で受け取った「練習」の中の「相談.txt」です。見当たらなければ、ここで受け取れます。
         <KitLink />
-        ZIPを開くところは第2章の「練習の道具を用意する」で確認できます。
+        ZIPを開く手順は第2章の「練習用の書類を用意する」で確認できます。
       </Hint>
     </>
   );
@@ -42,9 +42,9 @@ export function WriteWhere({ done }: { done: (mode: DraftRoute) => void }) {
 type EditStep = "select" | "copy" | "point" | "paste" | "duplicate" | "undo" | "written";
 const prompts: Record<EditStep, string> = {
   select: "点線で囲まれた最初の一文を、1回押して選びます。",
-  copy: "色が付いた部分をコピーします。",
+  copy: "「コピー」を押します。",
   point: "「下書き」の下の空いた行を押します。",
-  paste: "線が移りました。ここに貼り付けます。",
+  paste: "「貼り付け」を押して文を入れます。",
   duplicate: "もう一度貼り付けて、取り消しを練習します。",
   undo: "最後の貼り付けだけを取り消して、一文に戻します。",
   written: "上に元の文を残して、下書きに一文だけ残せました。",
@@ -63,7 +63,7 @@ export function CopySentence({ done }: { done: () => void }) {
   return (
     <>
       <SheetTitle>
-        <h2>一文だけ写そう</h2>
+        <h2>一文をコピーする</h2>
         <Badge>画面で練習</Badge>
       </SheetTitle>
       <p role="status">{prompts[stage]}</p>
@@ -120,7 +120,7 @@ export function CopySentence({ done }: { done: () => void }) {
         </Button>
       )}
       {stage === "written" && <Next onClick={done}>依頼を書き足す</Next>}
-      <small>コピーした文は教材の中だけで使います。</small>
+      <small>コピーした文は教材だけで使います。</small>
     </>
   );
 }
@@ -202,7 +202,7 @@ export function Compose({
   const pc = route !== "screen";
   return (
     <>
-      <h2>{pc ? "下書きの文だけを使う" : "あなたなら、どう頼む？"}</h2>
+      <h2>{pc ? "下書きの文を貼り付ける" : "AIに頼む文を書く"}</h2>
       {pc ? (
         <ol className="grid gap-2 ps-list-indent marker:font-bold marker:text-list-marker">
           <li>「相談」を開き、「下書き」の下に書いた文だけを選びます。</li>
@@ -220,7 +220,7 @@ export function Compose({
       ) : value.includes(firstLine) ? (
         <p>最初の文の後に、希望を書き足します。</p>
       ) : (
-        <p>「傘に印を付けたら…」に続けて、自分の言葉で書いてみましょう。</p>
+        <p>「傘に印を付けたら…」に続けて、希望を書いてください。</p>
       )}
       <label>
         AIに相談する文
@@ -232,9 +232,9 @@ export function Compose({
           onChange={(e) => setValue(e.target.value)}
         />
       </label>
-      <small>本名や本当の予定は書かずに。文はまだ送られず、章を離れると消えます。</small>
+      <small>本名や本当の予定は書かないでください。送られず、章を離れると消えます。</small>
       {value.length === MAX_TEXT && (
-        <Notice>欄に入るのはここまでです。文の終わりを確認しましょう。</Notice>
+        <Notice>入力はここまでです。文の終わりを確認してください。</Notice>
       )}
       <Next disabled={!hasOwn} onClick={() => done(false)}>
         自分の文を例文と比べる
@@ -269,7 +269,7 @@ export function CompareWords({
 }) {
   return (
     <>
-      <h2>玄関での希望も伝わる？</h2>
+      <h2>希望が伝わるか見比べる</h2>
       {value && (
         <>
           <b>あなたの文</b>
@@ -278,9 +278,9 @@ export function CompareWords({
       )}
       <b>依頼の例文</b>
       <blockquote>{sample}</blockquote>
-      <p>言い方は自由です。人の名前や、本当の予定が混ざっていないかも確かめましょう。</p>
+      <p>言い方は自由です。人の名前や本当の予定がないかも確かめてください。</p>
       <Next onClick={() => done(Boolean(value))}>
-        {value ? "自分の文で相談へ" : "例文で相談へ"}
+        {value ? "自分の文で相談する" : "例文で相談する"}
       </Next>
       <Button variant="secondary" onClick={edit}>
         {value ? "下書きを直す" : "自分で書いてみる"}

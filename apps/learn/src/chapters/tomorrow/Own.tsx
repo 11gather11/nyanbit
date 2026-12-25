@@ -86,7 +86,7 @@ export function Own({ done }: { done: () => void }) {
               <p>あなたの希望どおりになりましたか？　返事が正しいかは、自分で決めます。</p>
               <Next onClick={done}>希望どおりになった</Next>
               <Button variant="secondary" onClick={() => setStage("ask")}>
-                頼み方を変えて、もう一度
+                頼み方を変えて試す
               </Button>
             </>
           )}

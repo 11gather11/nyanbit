@@ -41,7 +41,7 @@ test("the table of contents links to separate chapters, and Back restores the pa
   page,
 }) => {
   await page.goto("/learn/files");
-  await press(page, "残り", "傘の色をメモする");
+  await press(page, "残り", "傘の色を書き足す");
   await expect(page).toHaveURL(/\/learn\/files\/device$/);
   await press(page, "もくじ");
   await page.getByRole("link", { name: /使う人に聞いて直す/ }).press("Enter");

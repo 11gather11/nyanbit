@@ -68,17 +68,17 @@ export function CopyPractice({ done }: { done: () => void }) {
   const isSource = folder === "見本";
   const steps = () => {
     if (isRoot)
-      return !copied ? "「見本」のフォルダを開きましょう。" : "次は「練習」のフォルダを開きます。";
+      return !copied ? "「見本」フォルダを押して開きます。" : "次は「練習」のフォルダを開きます。";
     if (isSource)
       return copied
-        ? "コピーしても、ここは同じ見た目です。上の「第1部に戻る」を押しましょう。"
+        ? "コピーしても見た目は変わりません。「第1部に戻る」を押してください。"
         : selected
           ? "「コピー」を押します。"
           : "「持ち物.txt」を1回押して、選びます。";
-    if (!copied) return "ここには「相談」だけ。第1部に戻り、「見本」を開いてみましょう。";
+    if (!copied) return "ここには「相談」だけです。第1部に戻り、「見本」を開きます。";
     return pasted
       ? "「練習」にも「持ち物」ができました。"
-      : "「貼り付け」で「持ち物」のコピーを置きます。";
+      : "「貼り付け」を押してコピーを置きます。";
   };
   return (
     <>
@@ -161,11 +161,11 @@ export function CopyPractice({ done }: { done: () => void }) {
 type EditState = "place" | "kana" | "convert" | "fix" | "undo" | "save";
 const prompt: Record<EditState, string> = {
   place: "「傘」の左に文字を足します。書き足したい行を押してください。",
-  kana: "細い線のところに文字が入ります。「あおい」を入力します。",
-  convert: "ひらがなが入りました。変換を押して漢字にしましょう。",
-  fix: "選んだ漢字を確定しましょう。",
-  undo: "一度「青い」を取り消してみましょう。",
-  save: "上から、鍵・財布・青い傘ですね。保存して閉じましょう。",
+  kana: "細い線のところに文字が入ります。「あおい」を押します。",
+  convert: "ひらがなが入りました。「変換」を押して漢字にします。",
+  fix: "選んだ漢字を確定します。",
+  undo: "一度、入力を取り消してみます。",
+  save: "上から鍵・財布・青い傘になりました。保存して閉じます。",
 };
 export function TypePractice({ done }: { done: (text: string) => void }) {
   const [stage, go] = useState<EditState>("place");
@@ -267,7 +267,7 @@ export function OpenBoth({ copy, done }: { copy: readonly string[]; done: () => 
         </>
       ) : (
         <>
-          <p>二つのファイルを、順に開いて閉じます。最後の行を覚えておきましょう。</p>
+          <p>二つのファイルを順に開いて閉じます。最後の行を見比べてください。</p>
           {(["見本", "練習"] as const).map((place) => (
             <Button variant="secondary" align="between" key={place} onClick={() => open(place)}>
               <FilePath place={place} file="持ち物" />

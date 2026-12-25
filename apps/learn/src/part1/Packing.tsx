@@ -66,14 +66,14 @@ export function FirstLook({ done }: { done: () => void }) {
   const [view, choose] = useState<View>("全部");
   return (
     <>
-      <h2>まだ入れていない物は？</h2>
-      <p>「残り」を押してみましょう。</p>
+      <h2>まだ入れていない物を見る</h2>
+      <p>「残り」を押してください。</p>
       <ViewSwitch view={view} setView={choose} />
       <PackList view={view} rule="hide" marked={false} />
       {view === "残り" && (
         <>
           <Notice good>財布と傘です。鍵の印は「全部」に残っています。</Notice>
-          <Next onClick={done}>傘の色をメモする</Next>
+          <Next onClick={done}>傘の色を書き足す</Next>
         </>
       )}
     </>
@@ -103,13 +103,13 @@ export function PackingTest({ done }: { done: () => void }) {
   }
   const instruction = marked
     ? !checked
-      ? "「残り」を押して、予想と比べてみましょう。"
+      ? "「残り」を押して、予想と比べてください。"
       : !found
         ? "財布だけです。「全部」を開いて、傘の印があるか確かめてください。"
-        : "傘を取り出したら？　「全部」で傘を押して印を外します。"
+        : "傘を取り出す練習です。「全部」で傘の印を外します。"
     : returned
-      ? "「残り」を押して、傘が戻ったか見てみましょう。"
-      : "青い傘をかばんに入れました。「傘」の行を押して印を付けます。";
+      ? "「残り」を押して、傘が戻ったか見てください。"
+      : "青い傘をかばんに入れました。「傘」を押して印を付けます。";
   return (
     <>
       <h2>雨の日のメモ</h2>

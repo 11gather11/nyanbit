@@ -57,8 +57,8 @@ export function TwoCopies({ done }: { done: (guess: string) => void }) {
   if (!guess)
     return (
       <>
-        <h2>「残り」に何が出てほしい？</h2>
-        <p>今から試すのは、鍵と傘に印を付け、財布には付けていないときです。</p>
+        <h2>「残り」に出てほしい物を選ぶ</h2>
+        <p>鍵と傘に印を付け、財布には付けていない状態です。</p>
         {["財布だけ", "財布と傘", "まだ分からない"].map((value) => (
           <Button variant="secondary" key={value} onClick={() => predict(value)}>
             {value}
@@ -70,12 +70,8 @@ export function TwoCopies({ done }: { done: (guess: string) => void }) {
     <>
       <h2>両方の傘に印を付ける</h2>
       <p>
-        どちらも、鍵だけ入れたところから試します。
-        {guess === "まだ分からない" ? (
-          "何が残るか、見てみましょう。"
-        ) : (
-          <>あなたの希望は「{guess}」。</>
-        )}
+        どちらも鍵だけ入れた状態です。
+        {guess === "まだ分からない" ? "何が残るか確かめます。" : <>あなたの希望：{guess}</>}
       </p>
       {copies.map((copy) => (
         <div className="copy" key={copy}>
@@ -97,7 +93,7 @@ export function TwoCopies({ done }: { done: (guess: string) => void }) {
           )}
         </div>
       ))}
-      {marked.length === 2 && <Next onClick={() => done(guess)}>これで直ったと言える？</Next>}
+      {marked.length === 2 && <Next onClick={() => done(guess)}>直ったか確かめる</Next>}
     </>
   );
 }
@@ -106,7 +102,7 @@ export function Inspect({ done }: { done: () => void }) {
   const [what, choose] = useState<View>();
   return (
     <>
-      <h2>もう一か所、見るなら？</h2>
+      <h2>ほかに確かめる場所を選ぶ</h2>
       <Callout variant="success">
         <p>印を付けた後の「残り」</p>
         {copies.map((copy) => (
@@ -116,7 +112,7 @@ export function Inspect({ done }: { done: () => void }) {
           </CalloutRow>
         ))}
       </Callout>
-      <p>何を確かめるか、考えてから選びましょう。</p>
+      <p>どこを確かめるか選んでください。</p>
       <Button variant="secondary" onClick={() => choose("残り")}>
         「残り」をもう一度見る
       </Button>
@@ -130,7 +126,7 @@ export function Inspect({ done }: { done: () => void }) {
         「全部」を開いてみる
       </Button>
       {what === "残り" && (
-        <Notice>やっぱり両方とも財布だけでした。ユイさんは玄関でどこを開くのでしょう。</Notice>
+        <Notice>両方とも財布だけでした。ユイさんは玄関でどこを開くでしょうか。</Notice>
       )}
       <Hint title="もう一度ユイさんに聞く">
         <Yui>玄関では「全部」で、傘を入れたか確かめたいな。</Yui>
@@ -172,7 +168,7 @@ export function ChooseCopy({ done }: { done: () => void }) {
   const [choice, choose] = useState<Copy>();
   return (
     <>
-      <h2>どちらをユイさんに見せる？</h2>
+      <h2>ユイさんに合う案を選ぶ</h2>
       <ViewSwitch view={view} setView={look} />
       <SideBySide view={view} marked />
       <Choices>
@@ -191,7 +187,7 @@ export function ChooseCopy({ done }: { done: () => void }) {
         (meetsRequest(approach[choice]) ? (
           <>
             <Notice good>
-              アには傘も「入れた」の印も残っています。理由を一言、声に出してみましょう。
+              アには傘と「入れた」の印が残ります。理由を一言、声に出してみてください。
             </Notice>
             <Next onClick={done}>二つの決まりを読む</Next>
           </>
@@ -205,7 +201,7 @@ export function ChooseCopy({ done }: { done: () => void }) {
 export function Rules({ answer, done }: { answer: Answer; done: () => void }) {
   return (
     <>
-      <h2>「消す」には二つの意味</h2>
+      <h2>二つの直し方を比べる</h2>
       {copies.map((copy) => (
         <Callout variant="success" key={copy}>
           <b>コピー {copy}</b>　{reply[approach[copy]]}
@@ -231,7 +227,7 @@ export function TakeOut({ done }: { done: () => void }) {
       {!guess ? (
         <>
           <Yui>ごめん、傘がぬれてたから、いったん出したよ。また入れ忘れそう。</Yui>
-          <h2>印を外したら「残り」は？</h2>
+          <h2>印を外したら何が出る？</h2>
           {["財布だけ", "財布と傘", "まだ分からない"].map((value) => (
             <Button variant="secondary" key={value} onClick={() => choose(value)}>
               {value}
@@ -271,8 +267,8 @@ export function Report({ done }: { done: () => void }) {
   const [read, show] = useState(false);
   return (
     <>
-      <h2>何を試して、どうなった？</h2>
-      <p>自分の言葉で一言、伝える練習をしましょう。声に出すか、紙に書いてみてください。</p>
+      <h2>試した結果を伝える</h2>
+      <p>自分の言葉で伝える練習です。声に出すか、紙に書いてみてください。</p>
       {read ? (
         <>
           <div className="message">

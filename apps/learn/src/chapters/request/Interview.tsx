@@ -51,7 +51,7 @@ export function Interview({ done }: { done: (withPerson: boolean) => void }) {
   return (
     <>
       <h2>まず、何と聞きますか？</h2>
-      <p>自分の言葉で一言。声に出すか、下の欄に書いてみてください。</p>
+      <p>自分の言葉で、声に出すか下の欄に書いてみてください。</p>
       <label className="text-caption text-muted-foreground">
         練習の質問（書かなくてもOK）
         <textarea
@@ -63,11 +63,11 @@ export function Interview({ done }: { done: (withPerson: boolean) => void }) {
       </label>
       <small>入力した質問は送信・保存されません。</small>
       <Hint title="聞き方のヒント">
-        傘が画面から消えた<strong>後</strong>に、ユイさんは何をするのでしょう。
+        傘が消えた<strong>後</strong>に、ユイさんは何をするのでしょうか。
       </Hint>
       <Next onClick={() => done(false)}>会話の見本を試す</Next>
       <Hint title="二人で話してみる">
-        相手だけに「ユイさん役.txt」を読んでもらいます。相手が書類を閉じたら、自分で考えた質問を聞いてみましょう。
+        相手だけに「ユイさん役.txt」を読んでもらいます。書類を閉じたら、考えた質問を聞いてみてください。
         <KitLink />
         <Button variant="text" onClick={() => done(true)}>
           相手に聞けたので見本と比べる
@@ -107,7 +107,7 @@ export function Conversation({ done }: { done: () => void }) {
         })}
       </div>
       {!both && (
-        <p>{spoken.length ? "もう一つ聞いてみましょう。" : "先に聞きたい方を選んでください。"}</p>
+        <p>{spoken.length ? "もう一つも選んでください。" : "先に聞きたい方を選んでください。"}</p>
       )}
       {lines.map((line, i) =>
         spoken.includes(i) ? null : (

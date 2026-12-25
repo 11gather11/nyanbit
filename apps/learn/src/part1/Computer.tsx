@@ -41,11 +41,9 @@ export function SelectDevice({ select }: { select: (os: Device) => void }) {
       </Choices>
       <Button onClick={() => select("screen")}>
         <PanelsTopLeft aria-hidden size={20} />
-        この画面の中で練習
+        この画面で練習する
       </Button>
-      <small>
-        スマホや、PCの種類が分からないときは画面の中で。ファイルを受け取らずに進めます。
-      </small>
+      <small>スマホや種類が分からないときは、この画面で練習できます。ファイルは不要です。</small>
       <Hint title="スマホで読んで、PCでやってみる">
         このページのアドレスをPCで開き、もくじの第2章を選びます。進んだ場所は端末ごとに記録されます。
         <p className="url">{location.origin}/learn/files</p>
@@ -139,7 +137,7 @@ export function PcGuide({
             <p>ZIPは、いくつかの書類をひとまとめにしたものです。</p>
             <p>
               {windows
-                ? "受け取ったZIPをマウスの右ボタンで押して「すべて展開」を選び、画面に沿って中身を取り出します。"
+                ? "ZIPをマウスの右ボタンで押して「すべて展開」を選び、画面に沿って中身を取り出します。"
                 : "ZIPを素早く2回押します。すでに同じ名前のフォルダがあれば、そちらを開きます。"}
             </p>
             <div className="directory">
@@ -147,7 +145,7 @@ export function PcGuide({
               <FilePath place="練習" />
             </div>
             <Hint title="フォルダが一つしかない">
-              同じ名前のフォルダが中にもあるときは、もう一つ先まで開きましょう。置き換えを聞かれたら中止し、別の空の場所に取り出します。
+              同じ名前のフォルダが中にもあるときは、もう一つ先まで開いてください。置き換えを聞かれたら中止し、別の空の場所に取り出します。
             </Hint>
             <Next onClick={() => go("copy")}>見本と練習が並んでいる</Next>
           </>
@@ -155,10 +153,10 @@ export function PcGuide({
       case "copy":
         return (
           <>
-            <h2>「見本」から一つコピー</h2>
+            <h2>「見本」からコピーする</h2>
             <p>
-              「見本」を素早く2回押して開きます。これが<strong>ダブルクリック</strong>
-              。中の「持ち物」か「持ち物.txt」を<strong>1回だけ</strong>押して選びます。
+              「見本」を素早く2回押して開きます（<strong>ダブルクリック</strong>
+              ）。中の「持ち物」か「持ち物.txt」を<strong>1回だけ</strong>押して選びます。
             </p>
             <FilePath place="見本" file="持ち物" />
             {action("C", "コピー")}
@@ -190,15 +188,15 @@ export function PcGuide({
           <>
             <h2>開く場所を確かめる</h2>
             <p>
-              どのフォルダをたどって開くかを表すのが<strong>パス</strong>
-              です。今から直すのはこちら。
+              フォルダをたどる場所の表し方が<strong>パス</strong>
+              です。今から下のファイルを開きます。
             </p>
             <FilePath place="練習" file="持ち物" />
             <p>
               「練習」の中で「持ち物」をダブルクリックします。{editor}などで、3行の文字が見えます。
             </p>
             <Hint title="見本のほうを開いていたら">
-              そのまま書類を閉じます。左上の戻る矢印で一つ戻り、「練習」を開きましょう。
+              そのまま書類を閉じます。左上の戻る矢印で一つ戻り、「練習」を開きます。
             </Hint>
             <Next onClick={() => go("type")}>練習のコピーを開いた</Next>
           </>
@@ -219,11 +217,11 @@ export function PcGuide({
               と打ちます。「あおい」が出たらスペースキーで「青い」を選び、{enter}で確定します。
             </p>
             <Hint title="aoi と出たら">
-              いったん <Shortcut os={os} letter="Z" /> で英字を取り消します。
+              まず <Shortcut os={os} letter="Z" /> で英字を取り消します。
               {windows
                 ? "「半角/全角」を押すか、画面右下の「A」を「あ」に切り替えます。"
                 : "「かな」キーか、画面上の入力メニューで「ひらがな」を選びます。"}
-              かな入力なら「あ」「お」「い」。すでに「青い」なら確定だけで大丈夫です。
+              かな入力は「あ」「お」「い」と打ちます。「青い」が出たら確定します。
             </Hint>
             <Next onClick={() => go("undo")}>青い傘になった</Next>
           </>
@@ -258,7 +256,7 @@ export function PcGuide({
               です。保存できたら「ファイル」から「閉じる」か「タブを閉じる」を選びます。
             </p>
             <Hint title="名前を付けて保存、と出たら">
-              いったんキャンセル。まだ書類は閉じず、「練習」のコピーを開いているか確認します。ZIPの中なら、中身を取り出してから開きましょう。
+              いったんキャンセルします。書類は閉じずに「練習」のコピーか確認します。ZIPの中なら、中身を取り出してから開きます。
             </Hint>
             <Next onClick={() => go("check")}>保存して閉じた</Next>
           </>
@@ -269,7 +267,7 @@ export function PcGuide({
             <h2>開き直して確かめる</h2>
             <p>
               {explorer}
-              で、二つの「持ち物」を一つずつ開きます。最後の行を見たら、閉じてから次のファイルへ。
+              で二つの「持ち物」を順に開きます。最後の行を見たら、閉じてからもう一方を開きます。
             </p>
             <div className="directory">
               <FilePath place="見本" file="持ち物" />

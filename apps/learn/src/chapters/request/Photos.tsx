@@ -92,7 +92,7 @@ export function PhotoRequest({ done }: { done: () => void }) {
     <>
       <h2>まず、どうしますか？</h2>
       <blockquote>駅の写真が途中に出てくるんだ。あの1枚、消してくれる？</blockquote>
-      <p>一つ、頭に浮かんだことを紙か下の欄に残してから進みましょう。</p>
+      <p>まず何を聞くか、紙か下の欄に書いてから進んでください。</p>
       <label className="text-caption text-muted-foreground">
         自分の案（送信・保存はされません）
         <textarea rows={2} value={thought} onChange={(e) => set(e.target.value)} maxLength={160} />
@@ -131,7 +131,7 @@ export function PhotoTrial({ want, done }: { want: Want; done: () => void }) {
         </>
       ) : !album ? (
         <>
-          <p>見せる枚数は1枚減りました。まだ確かめていないのはどこでしょう。</p>
+          <p>見せる枚数は1枚減りました。保存した写真も確かめてください。</p>
           <Next onClick={() => open(true)}>保存した写真を開く</Next>
         </>
       ) : ok ? (

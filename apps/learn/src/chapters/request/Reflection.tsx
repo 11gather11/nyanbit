@@ -52,7 +52,7 @@ export function Reflection({
   }
   return (
     <>
-      <h2>自分のために、一言残す</h2>
+      <h2>振り返りを残す</h2>
       <Callout variant="success">
         <b>第3章で通ったところ</b>
         <ul className="ps-callout-indent text-callout-list [&>li]:mt-[0.4rem]">

@@ -30,7 +30,7 @@ test("resume on this browser, focus the heading, preserve unrelated records and 
   await page.keyboard.press("Escape");
   await expect(button(page, "使い方")).toBeFocused();
   await move(page, "PCでファイルを扱う");
-  await press(page, "残り", "傘の色をメモする");
+  await press(page, "残り", "傘の色を書き足す");
   await page.goto("/");
   await expect(page.getByText("どこで練習しますか？")).toBeVisible();
   await move(page, "AIの案を試す");

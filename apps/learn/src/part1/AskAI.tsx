@@ -93,7 +93,7 @@ export function Consult({ kind, real = false, draft, onEdit, onSample, onAnswer 
     if (answer === LIMIT) {
       failure("今日の相談回数の上限に達しました。ここからは見本を使えます。");
     } else if (answer === UNSURE) {
-      failure("AIの返事は「この文では決められない」でした。書き直すか、見本で続けましょう。");
+      failure("AIの返事は「この文では決められない」でした。書き直すか、見本で続けます。");
     } else if (answer) {
       onAnswer(answer);
     } else {
@@ -116,7 +116,7 @@ export function Consult({ kind, real = false, draft, onEdit, onSample, onAnswer 
           {!real && <Next onClick={onSample}>返事の見本を試す</Next>}
           <Button variant={real ? "default" : "secondary"} onClick={() => void open()}>
             <MessageCircle aria-hidden size={19} />
-            {real ? "自分の文でAIに頼む" : "実際のAIに相談するには"}
+            {real ? "自分の文でAIに頼む" : "実際のAIに相談する"}
           </Button>
           {real && (
             <Button variant="secondary" onClick={onSample}>
@@ -135,7 +135,7 @@ export function Consult({ kind, real = false, draft, onEdit, onSample, onAnswer 
       {mode === "edit" && (
         <>
           <h2>AIへの相談文</h2>
-          <p>この練習の話だけにしましょう。本名や本当の予定は書かないでください。</p>
+          <p>この練習の話だけを書きます。本名や本当の予定は書かないでください。</p>
           <label>
             このままでも、書き直してもOKです。
             <textarea
@@ -176,7 +176,7 @@ export function Consult({ kind, real = false, draft, onEdit, onSample, onAnswer 
             >
               Cloudflareの説明（英語・別タブ）
             </a>
-            を確認し、不明な点があれば見本を選びましょう。
+            を確認し、不明な点があれば見本を選んでください。
           </p>
           <Button variant="secondary" onClick={() => setMode("edit")}>
             <Pencil size={17} aria-hidden />
