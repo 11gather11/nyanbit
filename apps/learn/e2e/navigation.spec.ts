@@ -133,28 +133,56 @@ const records = {
     '{"path":["start","device","receive","unpack","find","copy","paste","open","type","undo","save","check","paths"],"data":{"os":"Windows","stored":"傘","guess":"まだ分からない"},"at":"paths"}',
   request:
     '{"path":["start","interview","dialogue","where","edit","compose","read","check","problem","trial","inspect","choose","rules","remove","report","photo","hide","removeOne","end"],"data":{"withPerson":false,"route":"screen","useMine":true,"answer":"sample"},"at":"end"}',
+  runOnWindows:
+    '{"path":["start","tools","receive","open","script","run","browse","address","edit","saved","reload","stop","stale","again","end"],"data":{"os":"Windows","heading":"明日のかばん"},"at":"reload"}',
+  runOnMac:
+    '{"path":["start","tools","receive","open","script","run","browse","address","edit","saved","reload"],"data":{"os":"Mac","heading":"明日のかばん"},"at":"reload"}',
+  runOnScreen:
+    '{"path":["start","script","run","browse","address","edit","saved","reload"],"data":{"os":"screen","heading":"わたしの持ち物"},"at":"reload"}',
 };
-for (const [id, scene] of [
-  ["tomorrow", "changes"],
-  ["files", "paths"],
-  ["request", "end"],
+for (const [record, id, scene] of [
+  ["tomorrow", "tomorrow", "changes"],
+  ["files", "files", "paths"],
+  ["request", "request", "end"],
+  ["runOnWindows", "run", "reload"],
+  ["runOnMac", "run", "reload"],
+  ["runOnScreen", "run", "reload"],
 ] as const) {
-  test(`a ${id} record saved in the earlier form still opens, unlike one with an unknown key`, async ({
+  test(`a ${record} record saved in the earlier form still opens, unlike one with an unknown key`, async ({
     page,
   }) => {
     const item = "nyanbit:learn:v1:" + id;
     const save = (raw: string) =>
       page.evaluate(([name, value]) => localStorage.setItem(name, value), [item, raw] as const);
     await page.goto("/learn/missing");
-    await save(records[id]);
+    await save(records[record]);
     await page.goto("/learn/" + id);
     await expect(page).toHaveURL(new RegExp(`/learn/${id}/${scene}$`));
     await expect(page.locator("[data-slot=record-status]")).toHaveCount(0);
-    expect(await page.evaluate((name) => localStorage.getItem(name), item)).toBe(records[id]);
+    expect(await page.evaluate((name) => localStorage.getItem(name), item)).toBe(records[record]);
     await page.goto("/learn/missing");
-    await save(records[id].replace('"data":{', '"data":{"constructor":1,'));
+    await save(records[record].replace('"data":{', '"data":{"constructor":1,'));
     await page.goto("/learn/" + id);
     await expect(page.getByText(/前の記録を読み取れません/)).toBeVisible();
+  });
+}
+
+for (const [record, action, result] of [
+  ["runOnWindows", "見出しが変わった", "Ctrl ＋ C"],
+  ["runOnMac", "見出しが変わった", "control ＋ C"],
+  ["runOnScreen", "再読み込みする", "「わたしの持ち物」に変わりました"],
+] as const) {
+  test(`a ${record} record saved in the earlier form continues with the learner's own choices`, async ({
+    page,
+  }) => {
+    await page.goto("/learn/missing");
+    await page.evaluate(
+      (raw) => localStorage.setItem("nyanbit:learn:v1:run", raw),
+      records[record],
+    );
+    await page.goto("/learn/run");
+    await press(page, action);
+    await expect(page.getByRole("main")).toContainText(result);
   });
 }
 
