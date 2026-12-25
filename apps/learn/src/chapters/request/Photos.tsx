@@ -131,7 +131,7 @@ export function PhotoTrial({ want, done }: { want: Want; done: () => void }) {
         </>
       ) : !album ? (
         <>
-          <p>見せる枚数は1枚減りました。保存した写真も確かめてください。</p>
+          <p>見せる枚数は1枚減りました。ほかに確かめる所はどこでしょうか。</p>
           <Next onClick={() => open(true)}>保存した写真を開く</Next>
         </>
       ) : ok ? (

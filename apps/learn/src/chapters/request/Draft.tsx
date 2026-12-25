@@ -232,7 +232,7 @@ export function Compose({
           onChange={(e) => setValue(e.target.value)}
         />
       </label>
-      <small>本名や本当の予定は書かないでください。送られず、章を離れると消えます。</small>
+      <small>本名や本当の予定は書かないでください。文はまだ送られず、章を離れると消えます。</small>
       {value.length === MAX_TEXT && (
         <Notice>入力はここまでです。文の終わりを確認してください。</Notice>
       )}

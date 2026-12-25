@@ -93,7 +93,7 @@ export function Consult({ kind, real = false, draft, onEdit, onSample, onAnswer 
     if (answer === LIMIT) {
       failure("今日の相談回数の上限に達しました。ここからは見本を使えます。");
     } else if (answer === UNSURE) {
-      failure("AIの返事は「この文では決められない」でした。書き直すか、見本で続けます。");
+      failure("AIの返事は「この文では決められない」でした。書き直すか、見本を選んでください。");
     } else if (answer) {
       onAnswer(answer);
     } else {
