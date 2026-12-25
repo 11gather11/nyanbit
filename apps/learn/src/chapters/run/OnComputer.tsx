@@ -35,6 +35,7 @@ export function OnComputer({
   done: () => void;
 }) {
   const enter = os === "Mac" ? "return" : "Enter";
+  const control = os === "Mac" ? "control" : "Ctrl";
   switch (step) {
     case "receive":
       return (
@@ -101,8 +102,8 @@ export function OnComputer({
               </p>
             )}
             <p>
-              「もう使われています」と出たら、前に動かしたサーバーが残っています。そのターミナルで
-              Ctrl を押しながら C を押して止めます。
+              「もう使われています」と出たら、前に動かしたサーバーが残っています。そのターミナルで{" "}
+              {control} を押しながら C を押して止めます。
             </p>
           </Hint>
           <Next onClick={done}>URLが出た</Next>
@@ -114,7 +115,7 @@ export function OnComputer({
           <p>ブラウザの上にあるURLの欄に、次の文字を打って開きます。</p>
           <Command>http://localhost:3000</Command>
           <p>こう見えたら成功です。</p>
-          <MemoList items={basic} shown={(item) => shows("daily", item)} />
+          <MemoList items={basic.filter((item) => shows("daily", item))} />
           <p>
             「足す物」に「ハンカチ」と入力して足します。第1章と同じように、明日の持ち物に出ないか確かめます。
           </p>
@@ -169,7 +170,7 @@ export function OnComputer({
           <div className="key-action">
             <b>止める</b>
             <span className="shortcut">
-              <kbd>{os === "Mac" ? "control" : "Ctrl"}</kbd> ＋ <kbd>C</kbd>
+              <kbd>{control}</kbd> ＋ <kbd>C</kbd>
             </span>
           </div>
           {os === "Mac" && <p>コピーのときの ⌘ ではなく、control を使います。</p>}

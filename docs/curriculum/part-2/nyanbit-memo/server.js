@@ -39,13 +39,13 @@ const server = createServer((request, response) => {
 server.on("error", (error) => {
   if (error.code !== "EADDRINUSE") throw error;
   console.error(
-    `${port} 番は、もう使われています。前に動かしたサーバーがあれば、そのターミナルで Ctrl + C を押して止めてください。`,
+    `${port} 番は、もう使われています。前に動かしたサーバーがあれば、そのターミナルで Ctrl + C（Macは control + C）を押して止めてください。`,
   );
   process.exitCode = 1;
 });
 
 server.listen(port, host, () => {
   process.stdout.write(
-    `メモを開けます: http://localhost:${server.address().port}\n止めるときは Ctrl + C を押します。\n`,
+    `メモを開けます: http://localhost:${server.address().port}\n止めるときは Ctrl + C（Macは control + C）を押します。\n`,
   );
 });

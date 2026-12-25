@@ -108,7 +108,7 @@ if (import.meta.main) {
     pause: () => setTimeout(3000),
   });
   process.stdout.write(
-    "Verified home, three chapters, 404 and " +
+    "Verified home, course, four chapters, 404 and " +
       result.files +
       " assets for " +
       revision +
