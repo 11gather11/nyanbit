@@ -62,6 +62,8 @@ jobs:
           VITE_BUILD_REVISION: ${{ github.sha }}
       - id: digest
         working-directory: apps/learn/.cloudflare/output
+        # Unlike the default shell, `bash` turns on pipefail.
+        shell: bash
         run: |
           digest=$(find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum | cut -d ' ' -f 1)
           echo "build_${{ matrix.shard }}=$digest" >> "$GITHUB_OUTPUT"
