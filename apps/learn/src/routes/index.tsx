@@ -81,7 +81,7 @@ function Home() {
           <li className="grid min-w-0 content-start gap-lab">
             <h3>3　試して決める</h3>
             <p>コピーで動かして確かめます。本は消えました。ほかの物でも、うまくいくでしょうか。</p>
-            <MemoList items={basic.slice(1)} shown={(item) => shows(plan, item)} />
+            <MemoList items={basic} shown={(item) => shows(plan, item)} />
           </li>
         </ol>
       </section>
