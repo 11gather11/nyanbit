@@ -1,3 +1,4 @@
+import { m } from "$paraglide/messages";
 import { Check, ChevronRight } from "lucide-react";
 import { useState } from "react";
 
@@ -5,12 +6,23 @@ import { Next, Notice } from "../Frame";
 import { ObjectArt } from "./Items";
 import { packedItems, type Treatment, type View } from "./packingModel";
 
+const viewLabel: Record<View, () => string> = {
+  全部: m.part1_packing_view_all,
+  残り: m.part1_packing_view_remaining,
+};
+
+const itemLabel = {
+  鍵: m.part1_item_key,
+  財布: m.part1_item_wallet,
+  傘: m.part1_item_umbrella,
+} as const;
+
 export function ViewSwitch({ view, setView }: { view: View; setView: (value: View) => void }) {
   return (
-    <div className="view-switch" role="group" aria-label="メモの見方">
+    <div className="view-switch" role="group" aria-label={m.part1_packing_view_label()}>
       {(["全部", "残り"] as const).map((name) => (
         <button key={name} aria-pressed={view === name} onClick={() => setView(name)}>
-          {name}
+          {viewLabel[name]()}
         </button>
       ))}
     </div>
@@ -34,10 +46,10 @@ export function PackList({
         const content = (
           <>
             <ObjectArt name={item === "傘" ? "青い傘" : item} />
-            <b>{item}</b>
+            <b>{itemLabel[item]()}</b>
             <span className={packed ? "packed" : ""}>
               <i>{packed && <Check aria-hidden size={15} strokeWidth={3} />}</i>
-              {packed ? "入れた" : "まだ"}
+              {packed ? m.part1_packing_packed() : m.part1_packing_unpacked()}
             </span>
           </>
         );
@@ -46,7 +58,9 @@ export function PackList({
             {item === "傘" && toggle ? (
               <button
                 className="pack-row"
-                aria-label={packed ? "傘　入れた　印を外す" : "傘　まだ　印を付ける"}
+                aria-label={
+                  packed ? m.part1_packing_umbrella_unmark() : m.part1_packing_umbrella_mark()
+                }
                 onClick={toggle}
               >
                 {content}
@@ -66,14 +80,14 @@ export function FirstLook({ done }: { done: () => void }) {
   const [view, choose] = useState<View>("全部");
   return (
     <>
-      <h2>まだ入れていない物を見る</h2>
-      <p>「残り」を押してください。</p>
+      <h2>{m.part1_first_look_title()}</h2>
+      <p>{m.part1_first_look_instruction()}</p>
       <ViewSwitch view={view} setView={choose} />
       <PackList view={view} rule="hide" marked={false} />
       {view === "残り" && (
         <>
-          <Notice good>財布と傘です。鍵の印は「全部」に残っています。</Notice>
-          <Next onClick={done}>傘の色を書き足す</Next>
+          <Notice good>{m.part1_first_look_notice()}</Notice>
+          <Next onClick={done}>{m.part1_first_look_next()}</Next>
         </>
       )}
     </>
@@ -103,18 +117,18 @@ export function PackingTest({ done }: { done: () => void }) {
   }
   const instruction = marked
     ? !checked
-      ? "「残り」を押して、予想と比べてください。"
+      ? m.part1_packing_test_step_check()
       : !found
-        ? "財布だけです。「全部」を開いて、傘の印があるか確かめてください。"
-        : "傘を取り出す練習です。「全部」で傘の印を外します。"
+        ? m.part1_packing_test_step_find()
+        : m.part1_packing_test_step_unmark()
     : returned
-      ? "「残り」を押して、傘が戻ったか見てください。"
-      : "青い傘をかばんに入れました。「傘」を押して印を付けます。";
+      ? m.part1_packing_test_step_return()
+      : m.part1_packing_test_step_mark();
   return (
     <>
-      <h2>雨の日のメモ</h2>
+      <h2>{m.part1_packing_test_title()}</h2>
       <div role="status">
-        {returned && view === "残り" ? "傘が「残り」に戻りました。" : instruction}
+        {returned && view === "残り" ? m.part1_packing_test_done_status() : instruction}
       </div>
       <ViewSwitch view={view} setView={look} />
       <PackList
@@ -124,9 +138,9 @@ export function PackingTest({ done }: { done: () => void }) {
         {...(view === "全部" && (!marked || found) ? { toggle } : {})}
       />
       {!marked && view === "残り" && !returned && (
-        <Notice>「全部」を開くと、傘の印を付けられます。</Notice>
+        <Notice>{m.part1_packing_test_notice_all()}</Notice>
       )}
-      {returned && view === "残り" && <Next onClick={done}>ファイルとメモを比べる</Next>}
+      {returned && view === "残り" && <Next onClick={done}>{m.part1_packing_test_next()}</Next>}
     </>
   );
 }

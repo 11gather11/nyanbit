@@ -1,3 +1,4 @@
+import { m } from "$paraglide/messages";
 import { ClientOnly, createFileRoute, notFound } from "@tanstack/react-router";
 import { Suspense } from "react";
 
@@ -20,8 +21,8 @@ export const Route = createFileRoute("/learn/$chapter/{-$scene}")({
     meta: [
       {
         title: loaderData?.title
-          ? loaderData.title + "｜第" + (loaderData.index + 1) + "章 · Nyanbit"
-          : "Nyanbit",
+          ? m.route_learn_page_title({ title: loaderData.title, number: loaderData.index + 1 })
+          : m.site_name(),
       },
     ],
   }),

@@ -1,3 +1,4 @@
+import { m } from "$paraglide/messages";
 import { Link } from "@tanstack/react-router";
 import {
   ArrowLeft,
@@ -64,7 +65,7 @@ export function NextChapter({ id }: { id: Chapter }) {
   const index = chapters.findIndex((c) => c.id === id);
   return (
     <Link className={buttonVariants()} to={lessonPath} params={{ chapter: id, scene: undefined }}>
-      第{index + 1}章へ
+      {m.frame_next_chapter({ number: index + 1 })}
       <ArrowRight aria-hidden size={21} />
     </Link>
   );
@@ -72,7 +73,7 @@ export function NextChapter({ id }: { id: Chapter }) {
 
 export function Hint({
   children,
-  title = "ヒントを見る",
+  title = m.frame_hint_default_title(),
 }: {
   children: ReactNode;
   title?: string;
@@ -194,15 +195,15 @@ export function Frame({
         <div className="flex items-center">
           <Brand />
           <span className="ml-[0.8rem] border-l-1 border-part-divider pl-5 font-part text-part font-semibold tracking-part text-muted-foreground tablet:hidden">
-            第{part.number}部　{part.title}
+            {m.course_part_heading({ number: part.number, title: part.title })}
           </span>
         </div>
         <div className="flex items-center gap-nav squeezed:ml-auto">
           <NavButton icon={List} size={20} onClick={() => show("contents")}>
-            もくじ
+            {m.frame_nav_contents()}
           </NavButton>
           <NavButton icon={CircleHelp} size={19} divided onClick={() => show("help")}>
-            使い方
+            {m.frame_nav_help()}
           </NavButton>
         </div>
       </header>
@@ -213,15 +214,12 @@ export function Frame({
           role="status"
         >
           {nav.mode === "memory" ? (
-            "この端末には保存できません。ページを閉じるか、読み込み直すと続きが消えます。"
+            m.frame_record_memory()
           ) : (
             <>
-              {nav.mode === "invalid"
-                ? "前の記録を読み取れません。"
-                : "別のタブで記録が変わりました。"}
-              今の続きはこの画面だけに残ります。
+              {nav.mode === "invalid" ? m.frame_record_invalid() : m.frame_record_conflict()}
               <Button variant="inline" onClick={() => show("replace")}>
-                保存する内容を選ぶ
+                {m.frame_record_choose()}
               </Button>
             </>
           )}
@@ -246,7 +244,7 @@ export function Frame({
             data-slot="kicker"
           >
             <BookOpen aria-hidden size={18} />
-            <span>第{currentIndex + 1}章</span>
+            <span>{m.frame_chapter_number({ number: currentIndex + 1 })}</span>
             <i className="mx-[0.08rem] size-[4px] rounded-full bg-current" />
             {chapter.title}
           </div>
@@ -279,7 +277,11 @@ export function Frame({
             <div
               className="stage"
               role="group"
-              aria-label={"第" + (currentIndex + 1) + "章の" + stage + "番目、" + current}
+              aria-label={m.frame_stage_label({
+                chapter: currentIndex + 1,
+                stage,
+                name: current ?? "",
+              })}
             >
               <span>{current}</span>
               <div className="segments" aria-hidden>
@@ -300,7 +302,7 @@ export function Frame({
             {nav.back ? (
               <Button variant="back" onClick={nav.back}>
                 <ArrowLeft aria-hidden size={17} />
-                ひとつ戻る
+                {m.frame_back()}
               </Button>
             ) : currentIndex > 0 ? (
               <Link
@@ -309,7 +311,7 @@ export function Frame({
                 params={{ chapter: chapters[currentIndex - 1]?.id ?? nav.id, scene: undefined }}
               >
                 <ArrowLeft aria-hidden size={17} />
-                前の章へ
+                {m.frame_prev_chapter()}
               </Link>
             ) : null}
             {tip && <div className="mx-auto text-tip">{tip}</div>}
@@ -321,29 +323,29 @@ export function Frame({
           <h2 className="text-dialog-title" id="dialog-title">
             {
               {
-                contents: "もくじ",
-                help: "Nyanbitの使い方",
-                restart: "この章をやり直す？",
-                replace: "この章の記録",
+                contents: m.frame_dialog_contents(),
+                help: m.frame_dialog_help(),
+                restart: m.frame_dialog_restart(),
+                replace: m.frame_dialog_replace(),
               }[panel]
             }
           </h2>
-          <Button variant="close" aria-label="閉じる" onClick={hide}>
+          <Button variant="close" aria-label={m.frame_dialog_close()} onClick={hide}>
             <X aria-hidden size={21} />
           </Button>
         </div>
         {panel === "contents" && (
           <>
-            <p>PCやAIが初めての方は、第1章から始めてみましょう。</p>
+            <p>{m.frame_contents_lead()}</p>
             {parts
               .filter((unit) => chaptersIn(unit.number).length > 0)
               .map((unit) => (
                 <div key={unit.number}>
                   <h3 className="mt-[1.15rem] text-primary">
-                    第{unit.number}部　{unit.title}
+                    {m.course_part_heading({ number: unit.number, title: unit.title })}
                   </h3>
                   <nav
-                    aria-label={`第${unit.number}部の章`}
+                    aria-label={m.course_part_chapters_label({ number: unit.number })}
                     className="mt-[0.59rem] mb-[0.9rem] grid gap-choice-chapter"
                   >
                     {chapters.map(
@@ -364,7 +366,7 @@ export function Frame({
                               <b>{item.title}</b>
                               {item === chapter && (
                                 <em className="ml-[0.6em] inline-block text-chapter-now text-primary not-italic">
-                                  今ここ
+                                  {m.frame_contents_current()}
                                 </em>
                               )}
                               <small className="mt-[0.2em] block text-chapter-goal">
@@ -379,45 +381,35 @@ export function Frame({
                 </div>
               ))}
             <Link className={buttonVariants({ variant: "back" })} to="/course">
-              全6部の学習内容を見る
+              {m.frame_contents_all_course()}
             </Link>
             <Button variant="text" onClick={() => setPanel("restart")}>
               <RotateCcw size={16} aria-hidden />
-              今の章を最初から
+              {m.frame_contents_restart()}
             </Button>
           </>
         )}
         {panel === "help" && (
           <div className="flex min-w-0 flex-col gap-sheet small:text-sheet">
-            <h3>押すには</h3>
+            <h3>{m.frame_help_click_title()}</h3>
+            <p>{m.frame_help_click_body()}</p>
+            <h3>{m.frame_help_scroll_title()}</h3>
+            <p>{m.frame_help_scroll_body()}</p>
+            <h3>{m.frame_help_lost_title()}</h3>
+            <p>{m.frame_help_lost_body()}</p>
+            <h3>{m.frame_help_pause_title()}</h3>
             <p>
-              マウスの矢印をボタンの上に重ねて、左側を一度押します。スマホなら指で一度触れます。
-            </p>
-            <h3>下の続きを見るには</h3>
-            <p>マウスの真ん中の輪を手前に回します。スマホでは、画面に指を置いて上に動かします。</p>
-            <h3>迷ったときは</h3>
-            <p>
-              「ひとつ戻る」で前の場面に戻れます。「もくじ」では好きな章を開いたり、今の章をやり直したりできます。
-            </p>
-            <h3>休むには</h3>
-            <p>
-              {nav.mode === "local"
-                ? "同じ端末の同じブラウザで開くと、今の場面から再開できます。場面の途中で閉じたら、その操作はもう一度試してください。"
-                : "今は保存できません。このページを開いたままにしてください。"}
-              書いた相談文は章を離れたり、読み込み直したりすると消えます。
+              {nav.mode === "local" ? m.frame_help_pause_local() : m.frame_help_pause_ephemeral()}
             </p>
             <Button variant="secondary" onClick={hide}>
               <Check aria-hidden size={18} />
-              学習に戻る
+              {m.frame_help_back()}
             </Button>
           </div>
         )}
         {panel === "restart" && (
           <div className="flex min-w-0 flex-col gap-sheet small:text-sheet">
-            <p>
-              このブラウザにある「{chapter.title}
-              」の続きと選択を消して、初めに戻ります。ほかの章やPCのファイルはそのままです。
-            </p>
+            <p>{m.frame_restart_body({ title: chapter.title })}</p>
             <Button
               onClick={() => {
                 hide();
@@ -425,16 +417,17 @@ export function Frame({
                 setIteration((n) => n + 1);
               }}
             >
-              <RotateCcw aria-hidden size={18} />第{currentIndex + 1}章をやり直す
+              <RotateCcw aria-hidden size={18} />
+              {m.frame_restart_confirm({ number: currentIndex + 1 })}
             </Button>
             <Button variant="secondary" onClick={hide}>
-              今のまま続ける
+              {m.frame_restart_cancel()}
             </Button>
           </div>
         )}
         {panel === "replace" && (
           <div className="flex min-w-0 flex-col gap-sheet small:text-sheet">
-            <p>「今の続きで上書き」を押すと、前の記録がこの画面の内容に置き換わります。</p>
+            <p>{m.frame_replace_body()}</p>
             <Button
               variant="secondary"
               onClick={() => {
@@ -442,16 +435,16 @@ export function Frame({
                 nav.saveHere();
               }}
             >
-              今の続きで上書き
+              {m.frame_replace_overwrite()}
             </Button>
             {nav.mode === "conflict" && (
               <Button variant="secondary" onClick={() => location.replace("/learn/" + nav.id)}>
                 <House aria-hidden size={18} />
-                今の続きは捨てて保存済みの場所へ
+                {m.frame_replace_discard()}
               </Button>
             )}
             <Button variant="text" onClick={hide}>
-              上書きせずに閉じる
+              {m.frame_replace_cancel()}
             </Button>
           </div>
         )}
