@@ -7,7 +7,7 @@
 - 検証には架空の値と見本の返事を使う。下書きを保存・記録せず、実際のAIに勝手に送信しない。テストで見た動きと、初めて使う人から得た結果を分けて報告する。
 - ルートで `pnpm install --frozen-lockfile`、`pnpm check`、`pnpm test`、`pnpm e2e` を実行できる。[テストの詳細](docs/testing.md)を参照する。リポジトリへの変更と本番反映の境界は[配信手順](docs/releasing.md)にある。
 - lint などの違反はコードを直してなくし、抑制コメントや例外を足さない。長くなったファイルは役割の切れ目で分ける。順番に待つ繰り返しには [forEachInOrder](scripts/in-order.ts) を使う。
-- 端末から読む記録は Valibot で確かめる。公開した保存の形を変えるときは、前の形の記録を開くテストを `apps/learn/e2e/navigation.spec.ts` に残す。
+- 端末から読む記録は Valibot で確かめる。章を公開するときと保存の形を変えるときは、保存された記録をそのまま写してテストに足し、前の記録も消さない。
 - 画面は Tailwind CSS 4 で書く。色・文字・余白・角丸は [theme.css](apps/learn/src/styles/theme.css) の変数にし、画面の幅で変わる値もそこで変える。繰り返す部品は [components/ui](apps/learn/src/components/ui)（shadcn/ui の Base UI 版）に置き、使うものだけ足す。部品の見た目は variant に足す。クラスの結合は `@/lib/utils` の `cn`。`text-` で始まる大きさを部品で使うときは、そこにも名前を足す。
 - 教材の小道具（ノート、品物、フォルダなど）だけは [lesson.css](apps/learn/src/styles/lesson.css) に残す。CSS は必ず `@layer` に入れる。入れないと Tailwind のクラスより優先される。
 
@@ -29,7 +29,7 @@
 | 画面のコードに、`theme.css` にない色、`text-[13px]` のような任意の値（置き場所と大きさは除く）、`style` での見た目の指定、Tailwind にないクラスを書かない | `shadcn/*`（`vp check --deny-warnings`）                                                            |
 | `components/ui` の部品を使う側からは、置き場所と大きさのクラスだけを渡す                                                                                  | `shadcn/no-restyle`（`vp check --deny-warnings`）                                                   |
 | 読みにくい色、名前のないボタン、見出しの順番の乱れ、スマホの幅での横はみ出しを残さない                                                                    | `apps/learn/e2e/accessibility.ts`・`apps/learn/e2e/actions.ts`（`pnpm e2e`）                        |
-| 第1〜3章の前の形の記録を開けるようにし、読めない記録は本人が選ぶまで上書きしない                                                                          | `apps/learn/e2e/navigation.spec.ts`                                                                 |
+| 第1〜4章の前の形の記録を開けるようにし、読めない記録は本人が選ぶまで上書きしない                                                                          | `apps/learn/e2e/navigation.spec.ts`                                                                 |
 | 相談の下書きを `localStorage` に入れず、AIには固定の指示と本人が送った文だけを渡す                                                                        | `apps/learn/e2e/request.spec.ts`・`apps/learn/worker/consult.test.ts`                               |
 | AI相談は一つの予算でUTCの1日に50回までにし、失敗しても自動で送り直さない                                                                                  | `apps/learn/worker/consult.test.ts`                                                                 |
 | 外部の GitHub Actions はコミット SHA で固定し、Vite+ と `vite-plus-core` の版を揃える                                                                     | `lint/repository.test.js`                                                                           |
