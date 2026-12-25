@@ -1,3 +1,4 @@
+import { m } from "$paraglide/messages";
 import { Download } from "lucide-react";
 import { useState } from "react";
 
@@ -18,43 +19,37 @@ export function Reflection({
   const [first, writeFirst] = useState("");
   const [next, writeNext] = useState("");
   const [saved, save] = useState(false);
-  const who = withPerson
-    ? "相手に質問してから、会話の見本も試した（自己申告）。"
-    : "用意された会話で、ユイさんの希望を聞いた。";
-  const via = ai
-    ? "AIから返事を受け取り、教材のコピーで二つの案を試した。"
-    : "教材の見本で二つの案を試した。";
-  const where = pc
-    ? "PCの案内で依頼を書いた（自己申告）。"
-    : "画面の中でコピーと取り消しを練習した。";
+  const who = withPerson ? m.ch3_reflection_who_person() : m.ch3_reflection_who_sample();
+  const via = ai ? m.ch3_reflection_via_ai() : m.ch3_reflection_via_sample();
+  const where = pc ? m.ch3_reflection_where_pc() : m.ch3_reflection_where_screen();
   function download() {
     const summary = [
-      "Nyanbit　第1部　持ち物メモ",
-      "第3章で通ったところ",
+      m.ch3_reflection_file_header(),
+      m.ch3_reflection_section_path(),
       who,
       where,
       via,
       "",
-      "自分で試したこと",
-      first.trim() || "（あとで書く）",
+      m.ch3_reflection_section_tried(),
+      first.trim() || m.ch3_reflection_later(),
       "",
-      "次に試したいこと",
-      next.trim() || "（あとで書く）",
+      m.ch3_reflection_section_next(),
+      next.trim() || m.ch3_reflection_later(),
       "",
     ].join("\n");
     const url = URL.createObjectURL(new Blob([summary], { type: "text/plain;charset=utf-8" }));
     const a = document.createElement("a");
     a.href = url;
-    a.download = "Nyanbit-振り返り.txt";
+    a.download = m.ch3_reflection_filename();
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 60000);
     save(true);
   }
   return (
     <>
-      <h2>振り返りを残す</h2>
+      <h2>{m.ch3_reflection_heading()}</h2>
       <Callout variant="success">
-        <b>第3章で通ったところ</b>
+        <b>{m.ch3_reflection_section_path()}</b>
         <ul className="ps-callout-indent text-callout-list [&>li]:mt-[0.4rem]">
           <li>{who}</li>
           <li>{where}</li>
@@ -62,7 +57,7 @@ export function Reflection({
         </ul>
       </Callout>
       <label>
-        自分で試したこと
+        {m.ch3_reflection_section_tried()}
         <textarea
           value={first}
           onChange={(e) => {
@@ -74,7 +69,7 @@ export function Reflection({
         />
       </label>
       <label>
-        次に試したいこと
+        {m.ch3_reflection_section_next()}
         <textarea
           value={next}
           onChange={(e) => {
@@ -87,17 +82,11 @@ export function Reflection({
       </label>
       <Button onClick={download}>
         <Download size={19} aria-hidden />
-        振り返りをファイルにする
+        {m.ch3_reflection_download()}
       </Button>
-      {saved && (
-        <Notice good>
-          ダウンロードした場所に「Nyanbit-振り返り.txt」があるか確認してください。
-        </Notice>
-      )}
-      <small>
-        書いた文は送信されません。ここを離れると消えるので、紙に書き留めても大丈夫です。
-      </small>
-      <p>次は、第1章で直したメモを自分のPCで動かします。</p>
+      {saved && <Notice good>{m.ch3_reflection_downloaded_notice()}</Notice>}
+      <small>{m.ch3_reflection_note()}</small>
+      <p>{m.ch3_reflection_next_chapter()}</p>
       <NextChapter id="run" />
     </>
   );

@@ -1,3 +1,4 @@
+import { m } from "$paraglide/messages";
 import { MessageCircle, UserRound } from "lucide-react";
 import { useState } from "react";
 
@@ -16,7 +17,7 @@ export function Yui({ children }: { children: string }) {
         <span>
           <UserRound size={19} aria-hidden />
         </span>
-        ユイさん
+        {m.ch3_interview_yui_name()}
       </div>
       <p>{children}</p>
     </div>
@@ -26,22 +27,21 @@ export function Yui({ children }: { children: string }) {
 export function Concern({ done }: { done: () => void }) {
   return (
     <>
-      <Yui>
-        鍵と傘は、かばんに入れたよ。両方に印を付けたのに、まだここに傘が出てるの。傘も消してくれる？
-      </Yui>
+      <Yui>{m.ch3_interview_concern_yui()}</Yui>
       <div className="items-line">
-        <b>残り</b>
+        <b>{m.ch3_interview_concern_remaining()}</b>
         <span className="mini-list">
           <span>
             <ObjectArt name="財布" />
-            財布
+            {m.ch3_interview_item_wallet()}
           </span>
           <span>
-            <ObjectArt name="青い傘" />傘
+            <ObjectArt name="青い傘" />
+            {m.ch3_interview_item_umbrella()}
           </span>
         </span>
       </div>
-      <Next onClick={done}>ユイさんに聞いてみる</Next>
+      <Next onClick={done}>{m.ch3_interview_concern_next()}</Next>
     </>
   );
 }
@@ -50,10 +50,10 @@ export function Interview({ done }: { done: (withPerson: boolean) => void }) {
   const [question, write] = useState("");
   return (
     <>
-      <h2>まず、何と聞きますか？</h2>
-      <p>自分の言葉で、声に出すか下の欄に書いてみてください。</p>
+      <h2>{m.ch3_interview_heading()}</h2>
+      <p>{m.ch3_interview_lead()}</p>
       <label className="text-caption text-muted-foreground">
-        練習の質問（書かなくてもOK）
+        {m.ch3_interview_question_label()}
         <textarea
           value={question}
           onChange={(e) => write(e.target.value)}
@@ -61,16 +61,18 @@ export function Interview({ done }: { done: (withPerson: boolean) => void }) {
           maxLength={180}
         />
       </label>
-      <small>入力した質問は送信・保存されません。</small>
-      <Hint title="聞き方のヒント">
-        傘が消えた<strong>後</strong>に、ユイさんは何をするのでしょうか。
+      <small>{m.ch3_interview_question_note()}</small>
+      <Hint title={m.ch3_interview_hint_title()}>
+        {m.ch3_interview_hint_before()}
+        <strong>{m.ch3_interview_hint_emphasis()}</strong>
+        {m.ch3_interview_hint_after()}
       </Hint>
-      <Next onClick={() => done(false)}>会話の見本を試す</Next>
-      <Hint title="二人で話してみる">
-        相手だけに「ユイさん役.txt」を読んでもらいます。書類を閉じたら、考えた質問を聞いてみてください。
+      <Next onClick={() => done(false)}>{m.ch3_interview_next()}</Next>
+      <Hint title={m.ch3_interview_pair_hint_title()}>
+        {m.ch3_interview_pair_hint_body()}
         <KitLink />
         <Button variant="text" onClick={() => done(true)}>
-          相手に聞けたので見本と比べる
+          {m.ch3_interview_pair_done()}
         </Button>
       </Hint>
     </>
@@ -78,10 +80,15 @@ export function Interview({ done }: { done: (withPerson: boolean) => void }) {
 }
 
 const lines = [
-  { ask: "荷造りのときは、何を見たい？", answer: "「残り」で、まだ入れていない物だけを見たいの。" },
   {
-    ask: "そのあと、どうするの？",
-    answer: "玄関で「全部」を開いて、傘に「入れた」の印があるか確かめたいな。",
+    id: "packing",
+    ask: () => m.ch3_interview_line1_ask(),
+    answer: () => m.ch3_interview_line1_answer(),
+  },
+  {
+    id: "entrance",
+    ask: () => m.ch3_interview_line2_ask(),
+    answer: () => m.ch3_interview_line2_answer(),
   },
 ] as const;
 export function Conversation({ done }: { done: () => void }) {
@@ -90,39 +97,43 @@ export function Conversation({ done }: { done: () => void }) {
   return (
     <>
       <SheetTitle>
-        <h2>ユイさんに聞く</h2>
-        <Badge>会話の見本</Badge>
+        <h2>{m.ch3_interview_conv_heading()}</h2>
+        <Badge>{m.ch3_interview_conv_badge()}</Badge>
       </SheetTitle>
-      <div className="chat" role="log" aria-label="質問と返事">
+      <div className="chat" role="log" aria-label={m.ch3_interview_conv_log_label()}>
         {spoken.map((i) => {
           const line = lines[i];
           return (
             line && (
-              <div key={line.ask}>
-                <p className="your-line">{line.ask}</p>
-                <Yui>{line.answer}</Yui>
+              <div key={line.id}>
+                <p className="your-line">{line.ask()}</p>
+                <Yui>{line.answer()}</Yui>
               </div>
             )
           );
         })}
       </div>
       {!both && (
-        <p>{spoken.length ? "もう一つも選んでください。" : "先に聞きたい方を選んでください。"}</p>
+        <p>
+          {spoken.length
+            ? m.ch3_interview_conv_prompt_second()
+            : m.ch3_interview_conv_prompt_first()}
+        </p>
       )}
       {lines.map((line, i) =>
         spoken.includes(i) ? null : (
           <Button
             variant="secondary"
             align="start"
-            key={line.ask}
+            key={line.id}
             onClick={() => set([...spoken, i])}
           >
             <MessageCircle aria-hidden size={17} />
-            {line.ask}
+            {line.ask()}
           </Button>
         ),
       )}
-      {both && <Next onClick={done}>直したい動きを言葉にする</Next>}
+      {both && <Next onClick={done}>{m.ch3_interview_conv_next()}</Next>}
     </>
   );
 }

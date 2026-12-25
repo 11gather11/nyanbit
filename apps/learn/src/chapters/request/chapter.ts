@@ -1,3 +1,4 @@
+import { m } from "$paraglide/messages";
 import { lazy } from "react";
 const pages = [
   "start",
@@ -24,8 +25,8 @@ export const chapter = {
   id: "request",
   pages,
   part: 1,
-  title: "使う人に聞いて直す",
-  goal: "「傘も消して」の意味を聞いて、直し方を比べます。",
-  stages: ["話を聞く", "依頼を書く", "二案を試す", "別の相談"],
+  title: m.ch3_title(),
+  goal: m.ch3_goal(),
+  stages: [m.ch3_stage_1(), m.ch3_stage_2(), m.ch3_stage_3(), m.ch3_stage_4()],
   component: lazy(() => import("./Lesson")),
 } as const;
