@@ -21,7 +21,7 @@ const assets = [
 ];
 const pages = new Map([
   ["/", 'Nyanbit<script src="/assets/app.js"></script>'],
-  ["/course", "学習内容"],
+  ["/course", "学習内容 · Nyanbit"],
   ["/learn/tomorrow/memo", "AIの案を試す"],
   ["/learn/files", "PCでファイルを扱う"],
   ["/learn/request", "使う人に聞いて直す"],
