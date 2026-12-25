@@ -7,7 +7,7 @@
   schedule: ["* * * * 1"],
   // 公開直後に乗っ取られた版を引かないよう、出てから 3 日待つ。脆弱性の修正はこの待ちを飛ばす
   minimumReleaseAge: "3 days",
-  // ルールセットが main への直の push を断り、必須の web チェックが通るまでマージさせないので、PR で自動マージする
+  // ルールセットが main への直の push を断り、必須の Check が通るまでマージさせないので、PR で自動マージする
   automergeType: "pr",
   osvVulnerabilityAlerts: true,
   lockFileMaintenance: {

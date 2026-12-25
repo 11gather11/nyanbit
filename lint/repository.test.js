@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { globSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { resolve } from "node:path";
@@ -17,7 +18,7 @@ await test("Vite+ とバンドルされた vite-plus-core の版が揃う", () =
 });
 
 await test("外部の Actions はコミットで固定し、更新用に版を残す", () => {
-  const paths = globSync(".github/workflows/*.{yaml,yml}");
+  const paths = globSync(".github/{workflows,actions/*}/*.{yaml,yml}");
   assert.ok(paths.length);
   for (const path of paths) {
     const doc = parseDocument(read(path));
@@ -27,6 +28,7 @@ await test("外部の Actions はコミットで固定し、更新用に版を�
         if (!isScalar(key) || key.value !== "uses") return;
         assert.ok(isScalar(value), path);
         const action = value.value;
+        if (action.startsWith("./")) return;
         assert.match(action, /@[0-9a-f]{40}$/u, path + " " + action);
         assert.match(value.comment?.trim() ?? "", /^v?\d/u, path + " " + action);
       },
@@ -34,16 +36,48 @@ await test("外部の Actions はコミットで固定し、更新用に版を�
   }
 });
 
-await test("GitHub が必須にしている web が通った後にだけ、本番の鍵を使う", () => {
+await test("本番の鍵は、すべての検査をまとめた Check が通った後にだけ使う", () => {
   const { jobs } = parse(read(".github/workflows/ci.yml"));
-  assert.equal(jobs.web.name ?? "web", "web");
-  assert.equal(jobs.web.if, undefined);
-  assert.equal(jobs.web.environment, undefined);
-  for (const key of ["deploy", "release"]) {
-    assert.deepEqual([jobs[key].needs].flat(), ["web"]);
-    assert.ok(jobs[key].environment, key);
-    assert.doesNotMatch(jobs[key].if, /always|failure|cancelled/u);
+  const { check, deploy, release, ...checks } = jobs;
+  assert.equal(check.name, "Check");
+  assert.equal(check.if, "always()");
+  assert.deepEqual(check.needs.toSorted(), Object.keys(checks).toSorted());
+  for (const [key, job] of Object.entries({ ...checks, check })) {
+    assert.equal(job.environment, undefined, key);
   }
+  for (const [key, job] of Object.entries({ deploy, release })) {
+    assert.deepEqual([job.needs].flat(), ["check"]);
+    assert.ok(job.environment, key);
+    assert.doesNotMatch(job.if, /always|failure|cancelled/u);
+  }
+});
+
+await test("Check は、成功していない検査や、別のビルドを調べた分割があれば落ちる", () => {
+  const { check, test_web } = parse(read(".github/workflows/ci.yml")).jobs;
+  const { shard } = test_web.strategy.matrix;
+  const names = shard.map((number) => "build_" + number);
+  assert.deepEqual(Object.keys(test_web.outputs), names);
+
+  const exitCode = (result, digests) =>
+    spawnSync("bash", ["-e", "-c", check.steps[0].run], {
+      env: {
+        ...process.env,
+        RESULTS: JSON.stringify({
+          lint: { result, outputs: {} },
+          test_web: {
+            result: "success",
+            outputs: Object.fromEntries(names.map((name, index) => [name, digests[index]])),
+          },
+        }),
+      },
+    }).status;
+  assert.equal(exitCode("success", ["a", "a"]), 0);
+  for (const result of ["failure", "cancelled", "skipped"]) {
+    assert.equal(exitCode(result, ["a", "a"]), 1, result);
+  }
+  assert.equal(exitCode("success", ["a", "b"]), 1);
+  assert.equal(exitCode("success", ["", ""]), 1);
+  assert.equal(exitCode("success", []), 1);
 });
 
 await test("React Compiler が、画面のどの部品と Hook も諦めずに変換する", () => {

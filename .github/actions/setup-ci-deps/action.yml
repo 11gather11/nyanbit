@@ -1,0 +1,23 @@
+name: Setup CI dependencies
+description: Install Node.js, pnpm and the workspace dependencies.
+inputs:
+  install-args:
+    description: Arguments for `pnpm install`, such as filters. Empty installs the whole workspace.
+    required: false
+    default: ""
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+      with:
+        node-version: 24
+        package-manager-cache: false
+    - shell: bash
+      run: |
+        npm install --prefix "$RUNNER_TEMP/tools" "pnpm@$(node -p 'require("./package.json").devEngines.packageManager.version')"
+        echo "$RUNNER_TEMP/tools/node_modules/.bin" >> "$GITHUB_PATH"
+    - shell: bash
+      env:
+        INSTALL_ARGS: ${{ inputs.install-args }}
+      # Unquoted so that each filter is its own argument.
+      run: pnpm install --frozen-lockfile $INSTALL_ARGS
