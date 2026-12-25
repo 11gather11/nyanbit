@@ -1,51 +1,47 @@
+import { readCode } from "./condition.ts";
+
 export type Ask = { kind: "tomorrow" | "packed"; text: string };
 
-export type Rule = "daily" | "exceptBook" | "pair" | "all" | "hide" | "delete" | "unsure";
-
 export const MAX_TEXT = 240;
+/** 相談文だけでは決められない、というAIの返事 */
+export const UNSURE = "unsure";
 
-const memo = {
+const kinds: Record<
+  Ask["kind"],
+  { instruction: string; read: (reply: string) => string | undefined }
+> = {
   tomorrow: {
-    format:
-      "持ち物メモの品には「品名」と「いつ持っていくか」があります。「いつ持っていくか」は「毎日」か「今日だけ」です。",
-    question: "相談文を読み、明日の一覧に出す品の決まりを、次から一つ選んでください。",
-    rules: {
-      daily: "「毎日」の品だけを出す",
-      exceptBook: "品名が「本」の品だけを除き、ほかは出す",
-      pair: "品名が「鍵」と「財布」の品だけを出す",
-      all: "すべての品を出す",
-      unsure: "相談文からは決められない、またはどれにも当てはまらない",
-    },
+    instruction: [
+      "持ち物メモの品は item です。item.name は品名、item.when は「毎日」か「今日だけ」です。",
+      "相談文を読み、明日の持ち物に出す品の条件を、JavaScriptの式一つで書いてください。",
+      "使えるのは item.name、item.when、===、!==、&&、||、かっこ、'' で囲んだ文字だけです。",
+      "例えば、品名が「水筒」の品だけを出す条件は item.name === '水筒' です。",
+      "相談文に書かれていないことを補わないでください。条件を決められないときは unsure と書いてください。",
+      "返事は式か unsure だけにしてください。説明は付けないでください。",
+    ].join("\n"),
+    read: readCode,
   },
   packed: {
-    format:
+    instruction: [
       "持ち物メモの品には「品名」と「かばんに入れた印」があります。「残り」には印のない品、「全部」には記録のあるすべての品が出ます。",
-    question: "相談文を読み、かばんに入れた品の扱いを、次から一つ選んでください。",
-    rules: {
-      hide: "「残り」から隠し、「全部」には印を付けて残す",
-      delete: "品の記録ごと消し、「全部」にも出さない",
-      unsure: "相談文からは決められない、またはどれにも当てはまらない",
-    },
+      "相談文を読み、かばんに入れた品の扱いを、次から一つ選んでください。",
+      "hide: 「残り」から隠し、「全部」には印を付けて残す",
+      "delete: 品の記録ごと消し、「全部」にも出さない",
+      "unsure: 相談文からは決められない、またはどれにも当てはまらない",
+      "返事は、選んだ英単語一つだけにしてください。説明や記号は付けないでください。",
+    ].join("\n"),
+    read: (reply) => ["hide", "delete"].find((rule) => rule === reply),
   },
-} satisfies Record<
-  Ask["kind"],
-  { format: string; question: string; rules: Partial<Record<Rule, string>> }
->;
+};
 
-export function instruction(kind: Ask["kind"]): string {
-  const { format, question, rules } = memo[kind];
-  return [
-    format,
-    question,
-    ...Object.entries(rules).map(([rule, meaning]) => `${rule}: ${meaning}`),
-    "返事は、選んだ英単語一つだけにしてください。説明や記号は付けないでください。",
-  ].join("\n");
+export const instruction = (kind: Ask["kind"]) => kinds[kind].instruction;
+
+/** AIの返事のうち、教材で試せるものだけを通す */
+export function readAnswer(kind: Ask["kind"], reply: string): string | undefined {
+  const text = reply.trim();
+  return text === UNSURE ? UNSURE : kinds[kind].read(text);
 }
 
 export function isKind(value: unknown): value is Ask["kind"] {
-  return typeof value === "string" && Object.hasOwn(memo, value);
-}
-
-export function isRuleFor(kind: Ask["kind"], value: string): value is Rule {
-  return Object.hasOwn(memo[kind].rules, value);
+  return typeof value === "string" && Object.hasOwn(kinds, value);
 }

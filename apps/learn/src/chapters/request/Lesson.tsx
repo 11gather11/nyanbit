@@ -222,7 +222,9 @@ export default function RequestLesson() {
             if (data.useMine) setDraft(text);
           }}
           onSample={() => go("problem", { answer: "sample" })}
-          onAnswer={(answer) => go("problem", { answer })}
+          onAnswer={(answer) => {
+            if (answer === "hide" || answer === "delete") go("problem", { answer });
+          }}
         />,
       );
     case "problem":

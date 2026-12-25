@@ -3,16 +3,21 @@ import { useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 
-import { instruction, isRuleFor, MAX_TEXT, type Ask, type Rule } from "../consult";
+import { instruction, MAX_TEXT, readAnswer, UNSURE, type Ask } from "../consult";
 import { Hint, Next, Notice } from "../Frame";
 
 type Options = {
+  kind: Ask["kind"];
   draft: string;
   onEdit: (value: string) => void;
   onSample: () => void;
-  kind: "packed";
-  onAnswer: (plan: "hide" | "delete") => void;
+  /** 見本ではなく、実際のAIへの相談を先に勧める */
+  real?: boolean;
+  /** 教材で試せると確かめたAIの返事 */
+  onAnswer: (answer: string) => void;
 };
+
+const LIMIT = "limit";
 
 type Mode = "choose" | "check" | "edit" | "review" | "waiting" | "failure";
 
@@ -35,7 +40,7 @@ async function canAsk(check: AbortController): Promise<boolean> {
   }
 }
 
-async function ask(question: Ask, request: AbortController): Promise<Rule | "limit" | undefined> {
+async function ask(question: Ask, request: AbortController): Promise<string | undefined> {
   const timer = setTimeout(() => request.abort(), 20000);
   try {
     const response = await fetch("/api/ask", {
@@ -44,12 +49,12 @@ async function ask(question: Ask, request: AbortController): Promise<Rule | "lim
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(question),
     });
-    if (response.status === 429) return "limit";
+    if (response.status === 429) return LIMIT;
     if (!response.ok) return undefined;
     const result: unknown = await response.json();
-    if (typeof result !== "object" || result === null || !("rule" in result)) return undefined;
-    const { rule } = result;
-    return typeof rule === "string" && isRuleFor(question.kind, rule) ? rule : undefined;
+    if (typeof result !== "object" || result === null || !("answer" in result)) return undefined;
+    const { answer } = result;
+    return typeof answer === "string" ? readAnswer(question.kind, answer) : undefined;
   } catch {
     return undefined;
   } finally {
@@ -57,7 +62,7 @@ async function ask(question: Ask, request: AbortController): Promise<Rule | "lim
   }
 }
 
-export function Consult({ kind, draft, onEdit, onSample, onAnswer }: Options) {
+export function Consult({ kind, real = false, draft, onEdit, onSample, onAnswer }: Options) {
   const [mode, setMode] = useState<Mode>("choose");
   const [message, setMessage] = useState("");
   const latest = useRef<AbortController | null>(null);
@@ -84,13 +89,13 @@ export function Consult({ kind, draft, onEdit, onSample, onAnswer }: Options) {
     setMode("waiting");
     const request = new AbortController();
     latest.current = request;
-    const rule = await ask({ kind, text: draft }, request);
-    if (rule === "limit") {
+    const answer = await ask({ kind, text: draft }, request);
+    if (answer === LIMIT) {
       failure("今日の相談回数の上限に達しました。ここからは見本を使えます。");
-    } else if (rule === "unsure") {
+    } else if (answer === UNSURE) {
       failure("AIの返事は「この文では決められない」でした。書き直すか、見本で続けましょう。");
-    } else if (rule === "hide" || rule === "delete") {
-      onAnswer(rule);
+    } else if (answer) {
+      onAnswer(answer);
     } else {
       failure(
         "試せる返事を受け取れませんでした。文は届いているかもしれません。見本で続けられます。",
@@ -108,11 +113,16 @@ export function Consult({ kind, draft, onEdit, onSample, onAnswer }: Options) {
             <p>相談文は空です。実際に相談するなら、次の画面で書けます。</p>
           )}
           <p>見本は教材が用意した返事です。外に送らず、最後まで試せます。</p>
-          <Next onClick={onSample}>返事の見本を試す</Next>
-          <Button variant="secondary" onClick={() => void open()}>
+          {!real && <Next onClick={onSample}>返事の見本を試す</Next>}
+          <Button variant={real ? "default" : "secondary"} onClick={() => void open()}>
             <MessageCircle aria-hidden size={19} />
-            実際のAIに相談するには
+            {real ? "自分の文でAIに頼む" : "実際のAIに相談するには"}
           </Button>
+          {real && (
+            <Button variant="secondary" onClick={onSample}>
+              返事の見本を試す
+            </Button>
+          )}
         </>
       )}
       {(mode === "check" || mode === "waiting") && (
@@ -151,7 +161,7 @@ export function Consult({ kind, draft, onEdit, onSample, onAnswer }: Options) {
           </h2>
           <blockquote>{draft}</blockquote>
           <p>
-            この文と、メモの仕組み・答えの候補を<strong>CloudflareのWorkers AI</strong>
+            この文と、教材が付ける指示を<strong>CloudflareのWorkers AI</strong>
             に渡します。画面やファイルは送りません。
           </p>
           <Hint title="一緒に送る指示の全文">

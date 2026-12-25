@@ -9,7 +9,7 @@ import { Frame, Next, NextChapter } from "../../Frame";
 import { ObjectArt, ObjectRow } from "../../part1/Items";
 import { useChapter } from "../../progress";
 import { chapter } from "./chapter";
-import { Code, Meaning, MemoList } from "./Code";
+import { MemoList, PlanCode, PlanMeaning } from "./Code";
 import { Lab } from "./Lab";
 import {
   basic,
@@ -20,11 +20,13 @@ import {
   reply,
   requestIds,
   requests,
+  shows,
   trialItem,
   type Item,
   type Plan,
   type RequestId,
 } from "./model";
+import { Own } from "./Own";
 
 const guesses = ["出る", "出ない", "分からない"] as const;
 const state = v.strictObject({
@@ -62,7 +64,7 @@ function Reply({ plan, done }: { plan: Plan; done: () => void }) {
       <div className="message" ref={message} tabIndex={-1}>
         <small>AIの返事（見本）</small>
         <p>{reply(plan)}</p>
-        <Code
+        <PlanCode
           plan={plan}
           {...(!read && {
             onRead: () => {
@@ -75,7 +77,7 @@ function Reply({ plan, done }: { plan: Plan; done: () => void }) {
       {read ? (
         <div className="grid gap-sheet" role="status">
           <h2>黄色いところの意味</h2>
-          <Meaning plan={plan} />
+          <PlanMeaning plan={plan} />
         </div>
       ) : (
         <p>読むのは黄色いところだけです。押すと、意味が分かります。</p>
@@ -215,7 +217,7 @@ export default function Tomorrow() {
             <b>{trial.name}</b>
             <span>{trial.when}</span>
           </ObjectRow>
-          <Code plan={plan} />
+          <PlanCode plan={plan} />
           <p>{meaning(plan)}コードです。</p>
           <h2>このコードで動かすと、どうなりそうですか。</h2>
           {guesses.map((guess) => (
@@ -248,7 +250,7 @@ export default function Tomorrow() {
         <>あなたの予想：{data.guesses[index] ?? "分からない"}</>,
         <>
           <h2>コピーの「明日の持ち物」</h2>
-          <MemoList items={[...basic, trial]} plan={plan} />
+          <MemoList items={[...basic, trial]} shown={(item) => shows(plan, item)} />
           {good ? (
             <>
               <p>希望どおりです。{trial.name}を「毎日」に変えたら、どうなるでしょう。</p>
@@ -277,7 +279,10 @@ export default function Tomorrow() {
         <>「今日だけ」なら出ず、「毎日」なら出ます。どちらも希望どおりです。</>,
         <>
           <h2>コピーの「明日の持ち物」</h2>
-          <MemoList items={[...basic, { ...trial, when: "毎日" }]} plan={plan} />
+          <MemoList
+            items={[...basic, { ...trial, when: "毎日" }]}
+            shown={(item) => shows(plan, item)}
+          />
           <Next onClick={() => go("decide")}>使うかどうか決める</Next>
         </>,
       );
@@ -292,7 +297,7 @@ export default function Tomorrow() {
         <>鍵と財布は残りました。ほかの持ち物でも、うまくいくでしょうか。</>,
         <>
           <h2>コピーの「明日の持ち物」</h2>
-          <MemoList items={basic} plan={requests[sent[0] ?? "book"].plan} />
+          <MemoList items={basic} shown={(item) => shows(requests[sent[0] ?? "book"].plan, item)} />
           <Next onClick={() => go("predict")}>ハンカチを足して試す</Next>
         </>,
       );
@@ -307,7 +312,7 @@ export default function Tomorrow() {
         <>「今日だけ」と「毎日」の両方で、希望どおりに動きました。</>,
         <>
           <h2>試したコード</h2>
-          <Code plan={adopted ?? "daily"} />
+          <PlanCode plan={adopted ?? "daily"} />
           <p>{meaning(adopted ?? "daily")}コードです。</p>
           <Next onClick={() => go("changes", { used: true })}>元のメモに使う</Next>
           <Button variant="secondary" onClick={() => go("changes", { used: false })}>
@@ -336,12 +341,15 @@ export default function Tomorrow() {
           : "最初から「毎日」を伝えたので、一度で希望どおりに動きました。",
         <>
           <h2>明日の持ち物</h2>
-          <MemoList items={basic} {...(used && adopted && { plan: adopted })} />
+          <MemoList
+            items={basic}
+            {...(used && adopted && { shown: (item) => shows(adopted, item) })}
+          />
           <h2>頼み方とコード{sent.length > 1 && "の変化"}</h2>
           {sent.map((id) => (
             <div key={id}>
               <Said request={id} />
-              <Code plan={requests[id].plan} />
+              <PlanCode plan={requests[id].plan} />
             </div>
           ))}
           <Next onClick={() => go("lab")}>自分で困る物を探す</Next>
@@ -361,7 +369,23 @@ export default function Tomorrow() {
         <>
           最初は「本」の名前だけを外すコードにしたコピーです。持ち物を足したり、「毎日」「今日だけ」を変えたりしてみてください。おかしな結果があれば、その「出る」「出ない」を押します。
         </>,
-        <Lab done={() => go("end")} />,
+        <Lab done={() => go("own")} />,
+      );
+    case "own":
+      return scene(
+        4,
+        <>
+          本物のAIに
+          <br />
+          <mark>頼んでみる</mark>
+        </>,
+        <>今度は、返事が決まっていません。同じ文でも、違うコードが返ることがあります。</>,
+        <>
+          <Own done={() => go("end")} />
+          <Button variant="text" onClick={() => go("end")}>
+            第1章を振り返る
+          </Button>
+        </>,
       );
     case "end":
       return scene(

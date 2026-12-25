@@ -19,7 +19,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-function site(answer: () => unknown = () => ({ response: "daily" })) {
+function site(answer: () => unknown = () => ({ response: "item.when === '毎日'" })) {
   const stored = new Map<string, unknown>();
   const kv = {
     get: (key: string) => stored.get(key),
@@ -47,7 +47,7 @@ it("sends the AI the shown instruction and the unchanged text, and nothing else"
   const response = await handleAsk(post(tomorrow), env);
 
   expect(response.status).toBe(200);
-  expect(await response.json()).toEqual({ rule: "daily" });
+  expect(await response.json()).toEqual({ answer: "item.when === '毎日'" });
   expect(response.headers.get("Cache-Control")).toBe("no-store");
   expect(response.headers.get("Access-Control-Allow-Origin")).toBeNull();
   expect(run.mock.calls).toEqual([
@@ -58,7 +58,7 @@ it("sends the AI the shown instruction and the unchanged text, and nothing else"
           { role: "system", content: instruction("tomorrow") },
           { role: "user", content: " 毎日の物だけ残したいです。\n" },
         ],
-        max_tokens: 32,
+        max_tokens: 128,
         temperature: 0,
       },
     ],
@@ -66,28 +66,26 @@ it("sends the AI the shown instruction and the unchanged text, and nothing else"
 });
 
 it.each([
-  ["tomorrow", ["daily", "exceptBook", "pair", "all", "unsure"]],
-  ["packed", ["hide", "delete", "unsure"]],
-] as const)("accepts exactly the %s rules", async (kind, allowed) => {
-  const words = ["daily", "exceptBook", "pair", "all", "hide", "delete", "unsure"];
-  const answers = await Promise.all(
-    words.map(async (word) => {
-      const { env } = site(() => ({ response: ` ${word}\n` }));
-      const response = await handleAsk(post({ kind, text: "傘も消して" }), env);
-      if (response.status === 200) return (await response.json<{ rule: string }>()).rule;
-      expect(response.status).toBe(502);
-      return [];
-    }),
-  );
-  expect(answers.flat()).toEqual(allowed);
-  for (const word of allowed) expect(instruction(kind)).toContain(`${word}: `);
+  ["packed", "hide", "hide"],
+  ["packed", " delete\n", "delete"],
+  ["packed", "unsure", "unsure"],
+  ["packed", "item.when === '毎日'", undefined],
+  ["tomorrow", "```js\nitem.name !== '本'\n```", "item.name !== '本'"],
+  ["tomorrow", "unsure", "unsure"],
+  ["tomorrow", "hide", undefined],
+  ["tomorrow", "fetch('/')", undefined],
+] as const)("for %s, turns the reply %j into %j", async (kind, reply, answer) => {
+  const { env } = site(() => ({ response: reply }));
+  const response = await handleAsk(post({ kind, text: "傘も消して" }), env);
+  expect(response.status).toBe(answer ? 200 : 502);
+  if (answer) expect(await response.json()).toEqual({ answer });
 });
 
 it.each([
   { response: "daily です" },
   { response: "toString" },
   { response: "" },
-  { response: { rule: "daily" } },
+  { response: { answer: "hide" } },
   {},
   "daily",
   null,

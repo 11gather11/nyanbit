@@ -20,6 +20,7 @@ const pages = [
   "decide",
   "changes",
   "lab",
+  "own",
   "end",
 ] as const;
 /** 作り直す前の場面。前の記録は最初から始め、前のリンクは今の続きを開く */
