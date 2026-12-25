@@ -70,7 +70,7 @@ export function TwoCopies({ done }: { done: (guess: string) => void }) {
     <>
       <h2>両方の傘に印を付ける</h2>
       <p>
-        どちらも鍵だけ入れた状態です。
+        どちらも鍵だけ入れた状態から試します。
         {guess === "まだ分からない" ? "何が残るか確かめます。" : <>あなたの希望：{guess}</>}
       </p>
       {copies.map((copy) => (
@@ -227,7 +227,7 @@ export function TakeOut({ done }: { done: () => void }) {
       {!guess ? (
         <>
           <Yui>ごめん、傘がぬれてたから、いったん出したよ。また入れ忘れそう。</Yui>
-          <h2>印を外したら何が出る？</h2>
+          <h2>印を外したら「残り」に何が出る？</h2>
           {["財布だけ", "財布と傘", "まだ分からない"].map((value) => (
             <Button variant="secondary" key={value} onClick={() => choose(value)}>
               {value}
