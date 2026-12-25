@@ -94,3 +94,21 @@ await test("React Compiler が、画面のどの部品と Hook も諦めずに�
   );
   assert.deepEqual(skipped, []);
 });
+
+await test("自前の CSS は、要素に当たる規則をすべて @layer に入れる", () => {
+  const vite = createRequire(resolve("apps/learn/package.json")).resolve("vite");
+  const postcss = createRequire(vite)("postcss");
+  // layer のほかは、中のセレクタに見えるものが要素に直接当たらないか、Tailwind が層に入れる
+  const allowed = new Set(["layer", "theme", "utility", "custom-variant", "keyframes"]);
+  const unlayered = (node) => {
+    if (node.type === "rule") return [node.selector];
+    if (node.type === "atrule" && allowed.has(node.name)) return [];
+    return (node.nodes ?? []).flatMap(unlayered);
+  };
+  const paths = globSync("apps/learn/src/**/*.css");
+  assert.ok(paths.length);
+  const found = paths.flatMap((path) =>
+    unlayered(postcss.parse(read(path))).map((selector) => path + " " + selector),
+  );
+  assert.deepEqual(found, []);
+});
