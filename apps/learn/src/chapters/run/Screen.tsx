@@ -1,3 +1,4 @@
+import { m } from "$paraglide/messages";
 import { Play, RotateCw, Save, Square } from "lucide-react";
 import { useReducer, type ReactNode } from "react";
 
@@ -27,12 +28,12 @@ export function Screen({
   return (
     <>
       <SheetTitle>
-        <h2>画面の中のPC</h2>
-        <Badge>画面で練習</Badge>
+        <h2>{m.ch4_screen_heading()}</h2>
+        <Badge>{m.ch4_screen_badge()}</Badge>
       </SheetTitle>
       {tools.includes("editor") && (
-        <section className="desk-pane" aria-label="VS Codeで開いたファイル">
-          <b className="desk-name">index.html{draft !== file && "　●　保存していません"}</b>
+        <section className="desk-pane" aria-label={m.ch4_screen_editor_aria()}>
+          <b className="desk-name">index.html{draft !== file && m.ch4_screen_editor_unsaved()}</b>
           <pre className="code">
             {"<h1>"}
             <mark>{draft}</mark>
@@ -46,55 +47,55 @@ export function Screen({
                 key={heading}
                 onClick={() => act({ type: "write", to: heading })}
               >
-                「{heading}」に書き換える
+                {m.ch4_screen_editor_rewrite({ heading })}
               </Button>
             ))}
           {draft !== file && (
             <Button variant="secondary" onClick={() => act({ type: "save" })}>
               <Save aria-hidden size={18} />
-              保存する
+              {m.ch4_screen_editor_save()}
             </Button>
           )}
         </section>
       )}
       {tools.includes("terminal") && (
-        <section className="desk-pane" aria-label="ターミナル">
-          <b className="desk-name">ターミナル</b>
+        <section className="desk-pane" aria-label={m.ch4_screen_terminal_label()}>
+          <b className="desk-name">{m.ch4_screen_terminal_label()}</b>
           <pre className="code" role="status">
-            {running ? "$ npm run dev\nメモを開けます:\nhttp://localhost:3000" : "nyanbit-memo $"}
+            {running ? m.ch4_screen_terminal_running() : "nyanbit-memo $"}
           </pre>
           <Button variant="secondary" onClick={() => act({ type: running ? "stop" : "run" })}>
             {running ? (
               <>
                 <Square aria-hidden size={18} />
-                Ctrl + C で止める
+                {m.ch4_screen_terminal_stop()}
               </>
             ) : (
               <>
                 <Play aria-hidden size={18} />
-                npm run dev を実行する
+                {m.ch4_screen_terminal_run()}
               </>
             )}
           </Button>
         </section>
       )}
       {(tools.includes("browser") || tools.includes("page")) && (
-        <section className="desk-pane" aria-label="ブラウザ">
+        <section className="desk-pane" aria-label={m.ch4_screen_browser_aria()}>
           <b className="desk-name">http://localhost:3000</b>
           <div className="desk-page" role="status">
-            {tab === "empty" && <p>まだ何も開いていません。</p>}
-            {tab === "refused" && <p>このサイトにアクセスできません</p>}
+            {tab === "empty" && <p>{m.ch4_screen_browser_empty()}</p>}
+            {tab === "refused" && <p>{m.ch4_screen_browser_refused()}</p>}
             {tab !== "empty" && tab !== "refused" && (
               <>
                 <strong>{tab}</strong>
-                <p>鍵　財布</p>
+                <p>{m.ch4_screen_browser_items()}</p>
               </>
             )}
           </div>
           {tools.includes("browser") && (
             <Button variant="secondary" onClick={() => act({ type: "load" })}>
               <RotateCw aria-hidden size={18} />
-              {tab === "empty" ? "このURLを開く" : "再読み込みする"}
+              {tab === "empty" ? m.ch4_screen_browser_open() : m.ch4_screen_browser_reload()}
             </Button>
           )}
         </section>
