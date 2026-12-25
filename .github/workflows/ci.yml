@@ -8,7 +8,8 @@ permissions:
   contents: read
 
 jobs:
-  web:
+  check:
+    name: Check
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -45,7 +46,8 @@ jobs:
           retention-days: 14
 
   deploy:
-    needs: web
+    name: Deploy production site
+    needs: check
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -116,7 +118,8 @@ jobs:
           node scripts/smoke.ts "$SITE_URL" apps/learn/.cloudflare/output/v1/workers/default/assets "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
 
   release:
-    needs: web
+    name: Prepare and publish release
+    needs: check
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -142,7 +145,7 @@ jobs:
             echo "current=false" >> "$GITHUB_OUTPUT"
             echo "Skipped: main moved on to \`$main\`; its own run releases it." >> "$GITHUB_STEP_SUMMARY"
           fi
-      # PRs opened with GITHUB_TOKEN would require manual approval to run web CI.
+      # PRs opened with GITHUB_TOKEN would require manual approval to run CI.
       - id: app
         if: steps.head.outputs.current == 'true'
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0

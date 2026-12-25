@@ -34,13 +34,13 @@ await test("外部の Actions はコミットで固定し、更新用に版を�
   }
 });
 
-await test("GitHub が必須にしている web が通った後にだけ、本番の鍵を使う", () => {
+await test("GitHub が必須にしている Check が通った後にだけ、本番の鍵を使う", () => {
   const { jobs } = parse(read(".github/workflows/ci.yml"));
-  assert.equal(jobs.web.name ?? "web", "web");
-  assert.equal(jobs.web.if, undefined);
-  assert.equal(jobs.web.environment, undefined);
+  assert.equal(jobs.check.name, "Check");
+  assert.equal(jobs.check.if, undefined);
+  assert.equal(jobs.check.environment, undefined);
   for (const key of ["deploy", "release"]) {
-    assert.deepEqual([jobs[key].needs].flat(), ["web"]);
+    assert.deepEqual([jobs[key].needs].flat(), ["check"]);
     assert.ok(jobs[key].environment, key);
     assert.doesNotMatch(jobs[key].if, /always|failure|cancelled/u);
   }

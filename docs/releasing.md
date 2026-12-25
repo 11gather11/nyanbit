@@ -29,10 +29,10 @@ pnpm --filter @nyanbit/learn exec cf previews delete "$PREVIEW_NAME" --worker ny
 
 ## GitHub Actionsでの流れ
 
-1. PRの `web` はNode.js 24とリポジトリ指定のpnpmを使い、依存を固定してインストールします。静的検査、単体試験、配信用ビルド、Chromiumでの操作試験を実行します。同じリポジトリのPRとmainでは、検査した `apps/learn/.cloudflare/output` を `nyanbit-output` に保存します。
-2. mainに入ると、そのコミットでも `web` が走ります。成功したら `deploy` と `release` が別々に進みます。後からmainが更新された場合、両ジョブは開始時の照合で古いコミットを見送ります。
-3. `deploy` は `production` 環境の `CLOUDFLARE_ACCOUNT_ID` と `CLOUDFLARE_API_TOKEN` を使います。ビルド済みの成果物を `cf deploy --prebuilt` で配信し、実際のURLを確かめます。Summaryにはコミット、Workerのバージョン、確認結果が残ります。
-4. `release` は `release` 環境の `RELEASE_APP_CLIENT_ID` と `RELEASE_APP_PRIVATE_KEY` でRelease Pleaseを実行します。リリース用PRの作成・更新と、そのマージ後のタグやGitHub Releaseの作成を担当します。サイトはリリース用PRのマージを待たずに更新されます。
+1. PRの `Check` はNode.js 24とリポジトリ指定のpnpmを使い、依存を固定してインストールします。静的検査、単体試験、配信用ビルド、Chromiumでの操作試験を実行します。同じリポジトリのPRとmainでは、検査した `apps/learn/.cloudflare/output` を `nyanbit-output` に保存します。
+2. mainに入ると、そのコミットでも `Check` が走ります。成功したら `Deploy production site` と `Prepare and publish release` が別々に進みます。後からmainが更新された場合、両ジョブは開始時の照合で古いコミットを見送ります。
+3. `Deploy production site` は `production` 環境の `CLOUDFLARE_ACCOUNT_ID` と `CLOUDFLARE_API_TOKEN` を使います。ビルド済みの成果物を `cf deploy --prebuilt` で配信し、実際のURLを確かめます。Summaryにはコミット、Workerのバージョン、確認結果が残ります。
+4. `Prepare and publish release` は `release` 環境の `RELEASE_APP_CLIENT_ID` と `RELEASE_APP_PRIVATE_KEY` でRelease Pleaseを実行します。リリース用PRの作成・更新と、そのマージ後のタグやGitHub Releaseの作成を担当します。サイトはリリース用PRのマージを待たずに更新されます。
 
 両環境へのアクセスはmainに制限します。設定値をローカルのファイルやPR本文に書かないでください。
 
