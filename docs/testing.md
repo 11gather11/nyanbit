@@ -10,7 +10,7 @@ pnpm e2e
 ```
 
 - `pnpm check` は配信用のファイルとルート定義を生成して、アプリ、Worker、配信チェックの型を検査し、書式、静的解析、使われていないコードを確認します。このビルドのAI相談には見本を使えます。
-- `pnpm test` は保存や教材の決まり、相談の受付と上限をVitestで、配信チェックと自作のlintの規則、CIの決まり、React Compilerがすべての部品を変換できることをNode.jsで確かめます。CIの決まりの試験にはBashと `jq` が要ります。`nix develop` の開発環境には `jq` が入っています。
+- `pnpm test` は保存や教材の決まり、相談の受付と上限をVitestで、配信チェックと自作のlintの規則、CIの決まり、CSSを `@layer` に入れる決まり、React Compilerがすべての部品を変換できることをNode.jsで確かめます。CIの決まりの試験にはBashと `jq` が要ります。`nix develop` の開発環境には `jq` が入っています。
 - `pnpm e2e` は直前のビルドをローカルで配信してChromiumで操作します。AIの返事はテストで用意します。画面や設定を変えたらビルドし直します。
 - `pnpm e2e` は、[axe-core](https://github.com/dequelabs/axe-core) で読みにくい色、名前のないボタン、見出しの順番の乱れなども、スマホとPCの幅で調べます。決まりは [accessibility.ts](../apps/learn/e2e/accessibility.ts) にまとめ、Chromiumだけで動かします。
 
