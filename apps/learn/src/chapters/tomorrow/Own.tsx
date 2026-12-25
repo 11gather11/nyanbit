@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 
@@ -17,27 +17,33 @@ const items: readonly Item[] = [
 type Answer = { text: string; code: string; sample: boolean };
 type Stage = "ask" | "reply" | "read" | "tried";
 
+/** 場面が変わるのと同時に焦点を移す。描いた後に移すと、その間に押したキーが消える */
+function Panel({ arrive, children }: { arrive: boolean; children: ReactNode }) {
+  const panel = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (!arrive) return;
+    panel.current?.focus({ preventScroll: true });
+    panel.current?.scrollIntoView({ block: "nearest" });
+  }, [arrive]);
+  return (
+    <div className="grid min-w-0 gap-sheet" ref={panel} tabIndex={-1}>
+      {children}
+    </div>
+  );
+}
+
 export function Own({ done }: { done: () => void }) {
   const [draft, setDraft] = useState(requests.book.text);
   const [answer, setAnswer] = useState<Answer>();
   const [stage, setStage] = useState<Stage>("ask");
-  const top = useRef<HTMLDivElement>(null);
-
-  function show(next: Stage) {
-    setStage(next);
-    requestAnimationFrame(() => {
-      top.current?.focus({ preventScroll: true });
-      top.current?.scrollIntoView({ block: "nearest" });
-    });
-  }
   function receive(next: Answer) {
     setAnswer(next);
-    show("reply");
+    setStage("reply");
   }
   const condition = answer && parse(answer.code);
 
   return (
-    <div className="grid min-w-0 gap-sheet" ref={top} tabIndex={-1}>
+    <Panel key={stage} arrive={answer !== undefined}>
       {stage === "ask" || !answer || !condition ? (
         <Consult
           kind="tomorrow"
@@ -63,14 +69,14 @@ export function Own({ done }: { done: () => void }) {
             <small>{answer.sample ? "AIの返事（見本）" : "本物のAIが書いたコード"}</small>
             <Code
               lines={linesOf(answer.code)}
-              {...(stage === "reply" && { onRead: () => show("read") })}
+              {...(stage === "reply" && { onRead: () => setStage("read") })}
             />
           </div>
           {stage === "reply" && <p>黄色いところを押すと、意味が分かります。</p>}
           {stage === "read" && (
             <>
               <Meaning terms={wordsIn(answer.code)} summary={inWords(condition) + "物を出す"} />
-              <Next onClick={() => show("tried")}>コピーで動かす</Next>
+              <Next onClick={() => setStage("tried")}>コピーで動かす</Next>
             </>
           )}
           {stage === "tried" && (
@@ -79,13 +85,13 @@ export function Own({ done }: { done: () => void }) {
               <MemoList items={items} shown={(item) => holds(condition, item)} />
               <p>あなたの希望どおりになりましたか？　返事が正しいかは、自分で決めます。</p>
               <Next onClick={done}>希望どおりになった</Next>
-              <Button variant="secondary" onClick={() => show("ask")}>
+              <Button variant="secondary" onClick={() => setStage("ask")}>
                 頼み方を変えて、もう一度
               </Button>
             </>
           )}
         </>
       )}
-    </div>
+    </Panel>
   );
 }

@@ -157,6 +157,24 @@ test("the code the AI wrote is read and run on a copy, and the person asks again
   expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain("毎日の物だけ");
 });
 
+test("a late animation frame does not take the focus from the next button", async ({ page }) => {
+  await openOwn(page);
+  await press(page, "返事の見本を試す");
+  await page.evaluate(() => {
+    const held: FrameRequestCallback[] = [];
+    window.requestAnimationFrame = (run) => held.push(run);
+    window.addEventListener("late-frame", () => {
+      for (const run of held) run(0);
+    });
+  });
+  await button(page, "item.when === '毎日'").press("Enter");
+  await button(page, "コピーで動かす").focus();
+  await page.evaluate(() => window.dispatchEvent(new Event("late-frame")));
+  await expect(button(page, "コピーで動かす")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(button(page, "希望どおりになった")).toBeVisible();
+});
+
 test("a reply that is not a condition is never run, and the sample finishes the lesson", async ({
   page,
 }) => {
