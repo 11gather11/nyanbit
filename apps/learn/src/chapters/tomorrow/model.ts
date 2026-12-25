@@ -1,3 +1,5 @@
+import { m } from "$paraglide/messages";
+
 type When = "毎日" | "今日だけ";
 export type ItemName = "鍵" | "財布" | "本" | "ハンカチ" | "傘" | "手紙";
 export type Item = { name: ItemName; when: When };
@@ -30,30 +32,33 @@ export function filledIn(plan: Plan, item: Item) {
 }
 
 export function reply(plan: Plan) {
-  if (plan === "daily") return "「毎日」の物だけを、明日の持ち物に出すように直しました。";
+  if (plan === "daily") return m.ch1_reply_daily();
   return plan.length === 1
-    ? `明日の持ち物から「${plan[0]}」を外すように直しました。`
-    : `「${plan.at(-1)}」も外すように直しました。`;
+    ? m.ch1_reply_remove_one({ name: plan[0] })
+    : m.ch1_reply_remove_also({ name: plan.at(-1) ?? plan[0] });
 }
 export function meaning(plan: Plan) {
-  if (plan === "daily") return "「毎日」の物を出す";
-  const names = plan.map((name) => `「${name}」`).join("でも");
-  return `名前が${names}${plan.length === 1 ? "では" : "でも"}ない物を出す`;
+  if (plan === "daily") return m.ch1_meaning_daily();
+  if (plan.length === 1) return m.ch1_meaning_not_one({ name: plan[0] });
+  const names = plan
+    .map((name) => m.ch1_meaning_name_quote({ name }))
+    .join(m.ch1_meaning_name_join());
+  return m.ch1_meaning_not_many({ names });
 }
 export function words(plan: Plan): [word: string, meaning: string][] {
   if (plan === "daily") {
     return [
-      ["item.when", "いつ使うか"],
-      ["===", "〜と同じ"],
-      ["'毎日'", "「毎日」という文字"],
+      ["item.when", m.ch1_word_item_when()],
+      ["===", m.ch1_word_equals()],
+      ["'毎日'", m.ch1_word_daily_literal()],
     ];
   }
   return [
-    ["item.name", "持ち物の名前"],
-    ["!==", "〜ではない"],
+    ["item.name", m.ch1_word_item_name()],
+    ["!==", m.ch1_word_not_equals()],
     plan.length === 1
-      ? [`'${plan[0]}'`, `「${plan[0]}」という文字`]
-      : ["&&", "どちらにも当てはまる"],
+      ? [`'${plan[0]}'`, m.ch1_word_name_literal({ name: plan[0] })]
+      : ["&&", m.ch1_word_and()],
   ];
 }
 
@@ -61,11 +66,11 @@ export const requestIds = ["book", "everyday", "handkerchief", "when", "regardle
 export type RequestId = (typeof requestIds)[number];
 export type Request = { text: string; plan: Plan };
 export const requests: Record<RequestId, Request> = {
-  book: { text: "返した本を、明日の持ち物から消して", plan: ["本"] },
-  everyday: { text: "明日は、毎日使う物だけ出して", plan: "daily" },
-  handkerchief: { text: "ハンカチも消して", plan: ["本", "ハンカチ"] },
-  when: { text: "「今日だけ」の物が出ています。「毎日」の物だけ出して", plan: "daily" },
-  regardless: { text: "名前に関係なく、「毎日」の物だけ出して", plan: "daily" },
+  book: { text: m.ch1_request_book(), plan: ["本"] },
+  everyday: { text: m.ch1_request_everyday(), plan: "daily" },
+  handkerchief: { text: m.ch1_request_handkerchief(), plan: ["本", "ハンカチ"] },
+  when: { text: m.ch1_request_when(), plan: "daily" },
+  regardless: { text: m.ch1_request_regardless(), plan: "daily" },
 };
 const following: Record<RequestId, readonly RequestId[]> = {
   book: ["handkerchief", "when"],
@@ -91,6 +96,9 @@ export function trialItem(sent: readonly RequestId[]): ItemName {
 export function repairs(plan: Plan, found: Item): Request[] {
   if (plan === "daily") return [];
   return shows(plan, found)
-    ? [{ text: `${found.name}も消して`, plan: [...plan, found.name] }, requests.regardless]
+    ? [
+        { text: m.ch1_repair_remove_also({ name: found.name }), plan: [...plan, found.name] },
+        requests.regardless,
+      ]
     : [requests.regardless];
 }

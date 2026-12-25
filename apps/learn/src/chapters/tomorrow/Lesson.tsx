@@ -1,3 +1,4 @@
+import { m } from "$paraglide/messages";
 import { useRef, useState, type ReactNode } from "react";
 import * as v from "valibot";
 
@@ -50,7 +51,7 @@ const rounds = [
 function Said({ request }: { request: RequestId }) {
   return (
     <div className="your-line">
-      <small>あなた</small>
+      <small>{m.ch1_speaker_you()}</small>
       <p>{requests[request].text}</p>
     </div>
   );
@@ -62,7 +63,7 @@ function Reply({ plan, done }: { plan: Plan; done: () => void }) {
   return (
     <>
       <div className="message" ref={message} tabIndex={-1}>
-        <small>AIの返事（見本）</small>
+        <small>{m.ch1_ai_reply_sample()}</small>
         <p>{reply(plan)}</p>
         <PlanCode
           plan={plan}
@@ -76,16 +77,16 @@ function Reply({ plan, done }: { plan: Plan; done: () => void }) {
       </div>
       {read ? (
         <div className="grid gap-sheet" role="status">
-          <h2>黄色いところの意味</h2>
+          <h2>{m.ch1_reply_meaning_heading()}</h2>
           <PlanMeaning plan={plan} />
         </div>
       ) : (
-        <p>読むのは黄色いところだけです。押すと、意味が分かります。</p>
+        <p>{m.ch1_reply_tap_yellow_hint()}</p>
       )}
       {read && (
         <>
-          <Next onClick={done}>コピーで動かす</Next>
-          <small>コピーは、元のメモと同じものです。何を試しても、元のメモは変わりません。</small>
+          <Next onClick={done}>{m.ch1_run_in_copy()}</Next>
+          <small>{m.ch1_reply_copy_note()}</small>
         </>
       )}
     </>
@@ -126,32 +127,33 @@ export default function Tomorrow() {
       2,
       !before ? (
         <>
-          AIに
+          {m.ch1_ask_first_title_lead()}
           <br />
-          <mark>何と頼みますか？</mark>
+          <mark>{m.ch1_ask_first_title_mark()}</mark>
         </>
       ) : before === "handkerchief" ? (
         <>
-          名前ではなく、
+          {m.ch1_ask_third_title_lead()}
           <br />
-          <mark>何を伝えますか？</mark>
+          <mark>{m.ch1_ask_third_title_mark()}</mark>
         </>
       ) : (
         <>
-          今の結果を、
+          {m.ch1_ask_second_title_lead()}
           <br />
-          <mark>どう伝えますか？</mark>
+          <mark>{m.ch1_ask_second_title_mark()}</mark>
         </>
       ),
       !before ? (
         <>
-          <strong>生成AI</strong>は、言葉で頼むと文章やコードを書いてくれる道具です。
+          <strong>{m.ch1_ask_first_intro_term()}</strong>
+          {m.ch1_ask_first_intro_body()}
         </>
       ) : (
-        before === "handkerchief" && "名前を一つずつ外しても、別の物がまた出てしまいました。"
+        before === "handkerchief" && m.ch1_ask_third_intro()
       ),
       <>
-        <h2>送る文を選んでください</h2>
+        <h2>{m.ch1_ask_choose_heading()}</h2>
         {choices(before).map((id) => (
           <Button
             variant="secondary"
@@ -168,7 +170,7 @@ export default function Tomorrow() {
             {requests[id].text}
           </Button>
         ))}
-        <small>ここでは、教材が用意した返事の見本を使います。文は外に送りません。</small>
+        <small>{m.ch1_ask_sample_note()}</small>
       </>,
     );
   }
@@ -185,13 +187,14 @@ export default function Tomorrow() {
       return scene(
         2,
         <>
-          AIの返事を
+          {m.ch1_reply_title_lead()}
           <br />
-          <mark>読んでみる</mark>
+          <mark>{m.ch1_reply_title_mark()}</mark>
         </>,
         index === 0 && (
           <>
-            <strong>コード</strong>は、コンピューターへの指示を決まった書き方で表したものです。
+            <strong>{m.ch1_reply_intro_term()}</strong>
+            {m.ch1_reply_intro_body()}
           </>
         ),
         <>
@@ -206,11 +209,11 @@ export default function Tomorrow() {
       return scene(
         3,
         <>
-          {trial.name}は、
+          {m.ch1_predict_title_lead({ name: trial.name })}
           <br />
-          <mark>明日も出ますか？</mark>
+          <mark>{m.ch1_predict_title_mark()}</mark>
         </>,
-        <>{trial.name}は今日だけ使います。明日は持っていきません。</>,
+        <>{m.ch1_predict_intro({ name: trial.name })}</>,
         <>
           <ObjectRow>
             <ObjectArt name={trial.name} />
@@ -218,8 +221,8 @@ export default function Tomorrow() {
             <span>{trial.when}</span>
           </ObjectRow>
           <PlanCode plan={plan} />
-          <p>{meaning(plan)}コードです。</p>
-          <h2>このコードで動かすと、どうなりそうですか。</h2>
+          <p>{m.ch1_code_meaning_sentence({ meaning: meaning(plan) })}</p>
+          <h2>{m.ch1_predict_question_heading()}</h2>
           {guesses.map((guess) => (
             <Button
               variant="secondary"
@@ -242,24 +245,25 @@ export default function Tomorrow() {
       return scene(
         3,
         <>
-          {trial.name}
-          {good ? "は" : "が"}
+          {good
+            ? m.ch1_result_good_title_lead({ name: trial.name })
+            : m.ch1_result_bad_title_lead({ name: trial.name })}
           <br />
-          <mark>{good ? "出ませんでした" : "出てしまいました"}</mark>
+          <mark>{good ? m.ch1_result_good_title_mark() : m.ch1_result_bad_title_mark()}</mark>
         </>,
-        <>あなたの予想：{data.guesses[index] ?? "分からない"}</>,
+        <>{m.ch1_result_your_guess({ guess: data.guesses[index] ?? "分からない" })}</>,
         <>
-          <h2>コピーの「明日の持ち物」</h2>
+          <h2>{m.ch1_copy_memo_heading()}</h2>
           <MemoList items={[...basic, trial]} shown={(item) => shows(plan, item)} />
           {good ? (
             <>
-              <p>希望どおりです。{trial.name}を「毎日」に変えたら、どうなるでしょう。</p>
-              <Next onClick={() => go(round.everyday)}>「毎日」に変えて試す</Next>
+              <p>{m.ch1_result_good_body({ name: trial.name })}</p>
+              <Next onClick={() => go(round.everyday)}>{m.ch1_result_try_daily_button()}</Next>
             </>
           ) : (
             <>
-              <p>明日は使わない{trial.name}が出ています。コードが見ているのは名前だけです。</p>
-              {next && <Next onClick={() => go(next.ask)}>AIに伝える</Next>}
+              <p>{m.ch1_result_bad_body({ name: trial.name })}</p>
+              {next && <Next onClick={() => go(next.ask)}>{m.ch1_result_tell_ai_button()}</Next>}
             </>
           )}
         </>,
@@ -272,51 +276,51 @@ export default function Tomorrow() {
       return scene(
         3,
         <>
-          「毎日」なら
+          {m.ch1_everyday_title_lead()}
           <br />
-          <mark>出ました</mark>
+          <mark>{m.ch1_everyday_title_mark()}</mark>
         </>,
-        <>「今日だけ」なら出ず、「毎日」なら出ます。どちらも希望どおりです。</>,
+        <>{m.ch1_everyday_intro()}</>,
         <>
-          <h2>コピーの「明日の持ち物」</h2>
+          <h2>{m.ch1_copy_memo_heading()}</h2>
           <MemoList
             items={[...basic, { ...trial, when: "毎日" }]}
             shown={(item) => shows(plan, item)}
           />
-          <Next onClick={() => go("decide")}>使うかどうか決める</Next>
+          <Next onClick={() => go("decide")}>{m.ch1_everyday_next_button()}</Next>
         </>,
       );
     case "copy":
       return scene(
         3,
         <>
-          本は
+          {m.ch1_copy_title_lead()}
           <br />
-          <mark>消えました</mark>
+          <mark>{m.ch1_copy_title_mark()}</mark>
         </>,
-        <>鍵と財布は残りました。ほかの持ち物でも、うまくいくでしょうか。</>,
+        <>{m.ch1_copy_intro()}</>,
         <>
-          <h2>コピーの「明日の持ち物」</h2>
+          <h2>{m.ch1_copy_memo_heading()}</h2>
           <MemoList items={basic} shown={(item) => shows(requests[sent[0] ?? "book"].plan, item)} />
-          <Next onClick={() => go("predict")}>ハンカチを足して試す</Next>
+          <Next onClick={() => go("predict")}>{m.ch1_copy_next_button()}</Next>
         </>,
       );
     case "decide":
       return scene(
         4,
         <>
-          元のメモに
+          {m.ch1_decide_title_lead()}
           <br />
-          <mark>使いますか？</mark>
+          <mark>{m.ch1_decide_title_mark()}</mark>
         </>,
-        <>「今日だけ」と「毎日」の両方で、希望どおりに動きました。</>,
+        <>{m.ch1_decide_intro()}</>,
         <>
-          <h2>試したコード</h2>
+          <h2>{m.ch1_decide_code_heading()}</h2>
           <PlanCode plan={adopted ?? "daily"} />
-          <p>{meaning(adopted ?? "daily")}コードです。</p>
-          <Next onClick={() => go("changes", { used: true })}>元のメモに使う</Next>
+          <p>{m.ch1_code_meaning_sentence({ meaning: meaning(adopted ?? "daily") })}</p>
+          <Next onClick={() => go("changes", { used: true })}>{m.ch1_decide_use_button()}</Next>
           <Button variant="secondary" onClick={() => go("changes", { used: false })}>
-            まだ使わない
+            {m.ch1_decide_not_yet_button()}
           </Button>
         </>,
       );
@@ -325,36 +329,38 @@ export default function Tomorrow() {
         4,
         used ? (
           <>
-            明日のメモが
+            {m.ch1_changes_used_title_lead()}
             <br />
-            <mark>直りました</mark>
+            <mark>{m.ch1_changes_used_title_mark()}</mark>
           </>
         ) : (
           <>
-            元のメモは
+            {m.ch1_changes_kept_title_lead()}
             <br />
-            <mark>そのままです</mark>
+            <mark>{m.ch1_changes_kept_title_mark()}</mark>
           </>
         ),
-        sent.length > 1
-          ? "頼む言葉を変えると、AIの書くコードも変わりました。"
-          : "最初から「毎日」を伝えたので、一度で希望どおりに動きました。",
+        sent.length > 1 ? m.ch1_changes_intro_multiple() : m.ch1_changes_intro_single(),
         <>
-          <h2>明日の持ち物</h2>
+          <h2>{m.ch1_memo_heading()}</h2>
           <MemoList
             items={basic}
             {...(used && adopted && { shown: (item) => shows(adopted, item) })}
           />
-          <h2>頼み方とコード{sent.length > 1 && "の変化"}</h2>
+          <h2>
+            {sent.length > 1
+              ? m.ch1_changes_history_heading_multiple()
+              : m.ch1_changes_history_heading_single()}
+          </h2>
           {sent.map((id) => (
             <div key={id}>
               <Said request={id} />
               <PlanCode plan={requests[id].plan} />
             </div>
           ))}
-          <Next onClick={() => go("lab")}>自分で困る物を探す</Next>
+          <Next onClick={() => go("lab")}>{m.ch1_changes_lab_button()}</Next>
           <Button variant="text" onClick={() => go("end")}>
-            第1章を振り返る
+            {m.ch1_review_chapter_button()}
           </Button>
         </>,
       );
@@ -362,28 +368,26 @@ export default function Tomorrow() {
       return scene(
         4,
         <>
-          困る物を、
+          {m.ch1_lab_title_lead()}
           <br className="hidden phone:inline" />
-          <mark>自分で探す</mark>
+          <mark>{m.ch1_lab_title_mark()}</mark>
         </>,
-        <>
-          最初は「本」の名前だけを外すコードにしたコピーです。持ち物を足したり、「毎日」「今日だけ」を変えたりしてみてください。おかしな結果があれば、その「出る」「出ない」を押します。
-        </>,
+        <>{m.ch1_lab_intro()}</>,
         <Lab done={() => go("own")} />,
       );
     case "own":
       return scene(
         4,
         <>
-          本物のAIに
+          {m.ch1_own_title_lead()}
           <br />
-          <mark>頼んでみる</mark>
+          <mark>{m.ch1_own_title_mark()}</mark>
         </>,
-        <>今度は、返事が決まっていません。同じ文でも、違うコードが返ることがあります。</>,
+        <>{m.ch1_own_intro()}</>,
         <>
           <Own done={() => go("end")} />
           <Button variant="text" onClick={() => go("end")}>
-            第1章を振り返る
+            {m.ch1_review_chapter_button()}
           </Button>
         </>,
       );
@@ -391,17 +395,15 @@ export default function Tomorrow() {
       return scene(
         4,
         <>
-          第1章は
+          {m.ch1_end_title_lead()}
           <br />
-          <mark>ここまでです</mark>
+          <mark>{m.ch1_end_title_mark()}</mark>
         </>,
-        sent[0] === "everyday"
-          ? "「毎日」を伝えたので、AIは名前に関係なく選ぶコードを書きました。"
-          : "本だけで試したときは、名前を見るコードでもうまくいきました。",
+        sent[0] === "everyday" ? m.ch1_end_intro_everyday() : m.ch1_end_intro_book(),
         <>
-          <h2>次にAIに頼むとき</h2>
-          <p>うまくいった例のほかに、結果が変わりそうな物を一つ試してみてください。</p>
-          <p>次は、雨の日の持ち物を使って、PCでコピーを作ります。</p>
+          <h2>{m.ch1_end_next_heading()}</h2>
+          <p>{m.ch1_end_tip()}</p>
+          <p>{m.ch1_end_next_chapter()}</p>
           <NextChapter id="files" />
         </>,
       );
@@ -409,18 +411,18 @@ export default function Tomorrow() {
       return scene(
         1,
         <>
-          返した本がまだ
+          {m.ch1_memo_title_lead()}
           <br />
-          <mark>メモにあります</mark>
+          <mark>{m.ch1_memo_title_mark()}</mark>
         </>,
-        <>図書館で本を返しました。けれど、明日の持ち物メモには本が残っています。</>,
+        <>{m.ch1_memo_intro()}</>,
         <>
           <SheetTitle>
-            <h2>明日の持ち物</h2>
-            <Badge>今のメモ</Badge>
+            <h2>{m.ch1_memo_heading()}</h2>
+            <Badge>{m.ch1_memo_badge()}</Badge>
           </SheetTitle>
           <MemoList items={basic} />
-          <Next onClick={() => go("ask")}>AIに直してもらう</Next>
+          <Next onClick={() => go("ask")}>{m.ch1_memo_next_button()}</Next>
         </>,
       );
     default:
