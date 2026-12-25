@@ -25,9 +25,10 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
 import { cn } from "@/lib/utils";
 
-import { lessonPath, chapters, parts, partOf, type Chapter } from "./course";
+import { lessonPath, chapters, chaptersIn, parts, partOf, type Chapter } from "./course";
 import { Illustration } from "./Illustration";
 import type { Navigation } from "./progress";
+import { Brand } from "./Site";
 
 type DialogName = "contents" | "help" | "restart" | "replace";
 type Props = {
@@ -190,15 +191,8 @@ export function Frame({
       onClickCapture={guard}
     >
       <header className="mx-auto flex min-h-[98px] w-page items-center justify-between gap-3 tablet:min-h-[72px] phone:min-h-[64px] small:min-h-[54px] tiny:flex-wrap tiny:gap-0 squeezed:flex-wrap squeezed:gap-topbar-squeezed squeezed:py-topbar-squeezed-y">
-        <div className="flex items-center gap-brand font-logo text-brand font-brand tracking-brand squeezed:whitespace-nowrap">
-          <img
-            className="-rotate-5 tablet:size-[34px] small:size-[30px]"
-            width="38"
-            height="38"
-            src="/cat.svg"
-            alt=""
-          />
-          Nyanbit
+        <div className="flex items-center">
+          <Brand />
           <span className="ml-[0.8rem] border-l-1 border-part-divider pl-5 font-part text-part font-semibold tracking-part text-muted-foreground tablet:hidden">
             第{part.number}部　{part.title}
           </span>
@@ -341,44 +335,49 @@ export function Frame({
         {panel === "contents" && (
           <>
             <p>PCやAIが初めての方は、第1章から始めてみましょう。</p>
-            {parts.map((unit) => (
-              <div key={unit.number}>
-                <h3 className="mt-[1.15rem] text-primary">
-                  第{unit.number}部　{unit.title}
-                </h3>
-                <nav className="mt-[0.59rem] mb-[0.9rem] grid gap-choice-chapter">
-                  {chapters.map(
-                    (item, index) =>
-                      item.part === unit.number && (
-                        <Link
-                          className="flex items-center gap-chapter rounded-control border border-border px-chapter-x py-chapter-y text-inherit no-underline hover:border-primary hover:bg-secondary-hover aria-[current]:border-current-border aria-[current]:bg-current-page aria-[current]:hover:border-primary aria-[current]:hover:bg-secondary-hover"
-                          key={item.id}
-                          to={lessonPath}
-                          params={{ chapter: item.id, scene: undefined }}
-                          aria-current={item === chapter ? "page" : undefined}
-                          onClick={hide}
-                        >
-                          <span className="px-1 text-chapter font-chapter text-primary">
-                            {index + 1}
-                          </span>
-                          <span>
-                            <b>{item.title}</b>
-                            {item === chapter && (
-                              <em className="ml-[0.6em] inline-block text-chapter-now text-primary not-italic">
-                                今ここ
-                              </em>
-                            )}
-                            <small className="mt-[0.2em] block text-chapter-goal">
-                              {item.goal}
-                            </small>
-                          </span>
-                          <ChevronRight aria-hidden className="ml-auto" size={18} />
-                        </Link>
-                      ),
-                  )}
-                </nav>
-              </div>
-            ))}
+            {parts
+              .filter((unit) => chaptersIn(unit.number).length > 0)
+              .map((unit) => (
+                <div key={unit.number}>
+                  <h3 className="mt-[1.15rem] text-primary">
+                    第{unit.number}部　{unit.title}
+                  </h3>
+                  <nav className="mt-[0.59rem] mb-[0.9rem] grid gap-choice-chapter">
+                    {chapters.map(
+                      (item, index) =>
+                        item.part === unit.number && (
+                          <Link
+                            className="flex items-center gap-chapter rounded-control border border-border px-chapter-x py-chapter-y text-inherit no-underline hover:border-primary hover:bg-secondary-hover aria-[current]:border-current-border aria-[current]:bg-current-page aria-[current]:hover:border-primary aria-[current]:hover:bg-secondary-hover"
+                            key={item.id}
+                            to={lessonPath}
+                            params={{ chapter: item.id, scene: undefined }}
+                            aria-current={item === chapter ? "page" : undefined}
+                            onClick={hide}
+                          >
+                            <span className="px-1 text-chapter font-chapter text-primary">
+                              {index + 1}
+                            </span>
+                            <span>
+                              <b>{item.title}</b>
+                              {item === chapter && (
+                                <em className="ml-[0.6em] inline-block text-chapter-now text-primary not-italic">
+                                  今ここ
+                                </em>
+                              )}
+                              <small className="mt-[0.2em] block text-chapter-goal">
+                                {item.goal}
+                              </small>
+                            </span>
+                            <ChevronRight aria-hidden className="ml-auto" size={18} />
+                          </Link>
+                        ),
+                    )}
+                  </nav>
+                </div>
+              ))}
+            <Link className={buttonVariants({ variant: "back" })} to="/course">
+              全6部の学習内容を見る
+            </Link>
             <Button variant="text" onClick={() => setPanel("restart")}>
               <RotateCcw size={16} aria-hidden />
               今の章を最初から

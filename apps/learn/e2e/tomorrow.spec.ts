@@ -15,7 +15,7 @@ test("requests that name items fail on the next item, and naming the setting fix
   page.on("request", (request) => {
     if (request.method() === "POST") posts.push(request.url());
   });
-  await page.goto("/");
+  await page.goto("/learn/tomorrow");
   await expect(memo(page)).toHaveText(["鍵毎日", "財布毎日", "本今日だけ"]);
   await press(page, "AIに直してもらう", naming);
   await expect(button(page, "コピーで動かす")).toHaveCount(0);
@@ -60,7 +60,7 @@ test("requests that name items fail on the next item, and naming the setting fix
 test("a first request about the setting works at once, and another request replaces it", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/learn/tomorrow");
   await press(page, "AIに直してもらう", everyday, "item.when === '毎日'", "コピーで動かす");
   await press(page, "ハンカチを足して試す", "分からない");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("ハンカチは出ませんでした");
@@ -74,7 +74,7 @@ test("a first request about the setting works at once, and another request repla
 test("in the free trial the person finds the wrong result before asking the AI", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/learn/tomorrow");
   await press(page, "AIに直してもらう", everyday, "item.when === '毎日'", "コピーで動かす");
   await press(page, "ハンカチを足して試す", "出ない", "「毎日」に変えて試す", "使うかどうか決める");
   await press(page, "元のメモに使う", "自分で困る物を探す", "鍵は明日出る");
@@ -199,7 +199,7 @@ test("same-place double taps advance only once and the first action fits a small
   browser,
 }) => {
   const page = await browser.newPage({ viewport: { width: 320, height: 568 }, hasTouch: true });
-  await page.goto("/");
+  await page.goto("/learn/tomorrow");
   await expect(button(page, "AIに直してもらう")).toBeInViewport({ ratio: 1 });
   await button(page, "AIに直してもらう").dblclick();
   await expect(page).toHaveURL(/\/learn\/tomorrow\/ask$/);

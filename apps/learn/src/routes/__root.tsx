@@ -9,7 +9,7 @@ export const Route = createRootRoute({
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { name: "theme-color", content: "#f8f7f0" },
-      { title: "Nyanbit｜持ち物メモで学ぶ、はじめてのPCとAI" },
+      { title: "Nyanbit｜AIと学ぶ、はじめてのアプリ開発" },
       {
         name: "description",
         content:

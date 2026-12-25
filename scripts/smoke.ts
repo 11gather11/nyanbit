@@ -43,6 +43,7 @@ export async function checkSite(
     return text;
   });
   const pages = [
+    ["/course", "学習内容"],
     ["/learn/tomorrow/memo", "AIの案を試す"],
     ["/learn/files", "PCでファイルを扱う"],
     ["/learn/request", "使う人に聞いて直す"],

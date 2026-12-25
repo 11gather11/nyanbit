@@ -117,6 +117,7 @@
   --spacing-story-start: clamp(0px, 1.4vw, 18px);
   --spacing-story-end: 0px;
   --spacing-sheet: 1rem;
+  --spacing-site: 4.2rem;
   --spacing-choice: 0.62rem;
   --spacing-topbar-squeezed: 0.32rem;
   --spacing-topbar-squeezed-y: 0.55rem;
@@ -201,6 +202,7 @@
       --spacing-workspace-top: 1.3rem;
       --spacing-workspace-bottom: 1.2rem;
       --spacing-sheet: 0.85rem;
+      --spacing-site: 2.8rem;
       --spacing-nav: 1rem;
       --spacing-nav-item: 0px;
       --text-heading: clamp(1.95rem, 6vw, 2.35rem);
