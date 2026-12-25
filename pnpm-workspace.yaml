@@ -8,5 +8,3 @@ overrides:
 allowBuilds:
   esbuild: true
   workerd: false
-minimumReleaseAge: 4320
-minimumReleaseAgeStrict: true
