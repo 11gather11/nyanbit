@@ -71,9 +71,9 @@ export default function RequestLesson() {
     return scene(
       2,
       <>
-        もう一度、
+        相談の文を
         <br />
-        <mark>相談の準備。</mark>
+        <mark>用意し直す</mark>
       </>,
       <>この教材に書いた文は、章を離れたり読み込み直したりすると消えます。</>,
       <>
@@ -105,9 +105,7 @@ export default function RequestLesson() {
           <br />
           <mark>どういうこと？</mark>
         </>,
-        <>
-          ユイさんが指さしたのは「残り」の画面。さっそく直す前に、どんなことを聞いておきたいですか？
-        </>,
+        <>ユイさんが指さしたのは「残り」の画面です。直す前に、どんなことを聞いておきたいですか？</>,
         <Interview done={(withPerson) => go("dialogue", { withPerson })} />,
       );
     case "dialogue":
@@ -125,9 +123,9 @@ export default function RequestLesson() {
       return scene(
         2,
         <>
-          話を聞いて、
+          聞いた希望を
           <br />
-          <mark>自分の言葉</mark>で。
+          <mark>言葉にする</mark>
         </>,
         <>
           荷造りの途中は「残り」を見たい。玄関では「全部」を開いて、傘を入れた印を確かめたい。これがユイさんの希望です。
@@ -140,7 +138,7 @@ export default function RequestLesson() {
         <>
           相談の文を
           <br />
-          <mark>書いてみよう。</mark>
+          <mark>下書きする</mark>
         </>,
         <>
           最初の一文を「下書き」の下にコピーします。今度はファイルの中の文字を選んで、書き直す練習です。
@@ -174,7 +172,7 @@ export default function RequestLesson() {
           <br />
           <mark>どんな動き？</mark>
         </>,
-        <>荷造りは「残り」、玄関では「全部」。傘の印はどう見せたいですか？</>,
+        <>荷造りは「残り」、玄関は「全部」です。傘はどう見せたいですか？</>,
         <Compose
           value={draft}
           setValue={setDraft}
@@ -191,9 +189,9 @@ export default function RequestLesson() {
         <>
           自分の文と
           <br />
-          <mark>見比べよう。</mark>
+          <mark>例文を見比べる</mark>
         </>,
-        <>「傘も消して」だけで、玄関で見返したい気持ちまで伝わるでしょうか。</>,
+        <>「傘も消して」だけで、玄関で見返したい意図が伝わるでしょうか。</>,
         <CompareWords
           value={data.useMine ? draft : ""}
           edit={edit}
@@ -207,12 +205,12 @@ export default function RequestLesson() {
       return scene(
         2,
         <>
-          頼む前に
+          AIに送る前に
           <br />
-          <mark>ひと呼吸。</mark>
+          <mark>確かめる</mark>
         </>,
         <>
-          渡すのは架空の話だけです。PCの書類や人の名前は渡しません。送り先や保存の条件が分からないときは、見本で進めます。
+          送るのは架空の話だけです。PCの書類や人の名前は送りません。送り先や保存の条件が分からないときは、見本で進めます。
         </>,
         <Consult
           kind="packed"
@@ -231,9 +229,9 @@ export default function RequestLesson() {
       return scene(
         3,
         <>
-          同じことが
+          直す前の動きを
           <br />
-          <mark>起きるかな？</mark>
+          <mark>確かめる</mark>
         </>,
         <>まだ直す前です。ユイさんのメモをコピーしました。鍵だけに印が付いています。</>,
         <Reproduce answer={data.answer} done={() => go("trial")} />,
@@ -242,9 +240,9 @@ export default function RequestLesson() {
       return scene(
         3,
         <>
-          同じ操作で
+          二つの案を
           <br />
-          <mark>二つの案</mark>を試す。
+          <mark>試してみる</mark>
         </>,
         <>傘に印を付ける直前のコピーを二つ用意しました。「ア」と「イ」で、直し方だけが違います。</>,
         <TwoCopies done={() => go("inspect")} />,
@@ -253,31 +251,31 @@ export default function RequestLesson() {
       return scene(
         3,
         <>
-          これで
+          これで直ったと
           <br />
-          <mark>直った？</mark>
+          <mark>言えますか？</mark>
         </>,
-        <>どちらの案でも、「残り」は財布だけ。ユイさんに「もう大丈夫」と伝えてよいでしょうか。</>,
+        <>どちらも「残り」は財布だけです。ユイさんに大丈夫と伝えてよいでしょうか。</>,
         <Inspect done={() => go("choose")} />,
       );
     case "choose":
       return scene(
         3,
         <>
-          玄関で、
+          「全部」で
           <br />
-          <mark>もう一度。</mark>
+          <mark>二つを比べる</mark>
         </>,
-        <>ユイさんは「全部」を開いて、傘を入れた印を見返したいと言っていました。</>,
+        <>ユイさんは「全部」で、傘を入れた印を見返したいと言っていました。</>,
         <ChooseCopy done={() => go("rules")} />,
       );
     case "rules":
       return scene(
         3,
         <>
-          同じ見た目、
+          二つの案の
           <br />
-          <mark>違う中身。</mark>
+          <mark>違いを見る</mark>
         </>,
         <>「残り」から消えたことだけでは、二つの案を見分けられませんでした。</>,
         <Rules answer={data.answer} done={() => go("remove")} />,
@@ -286,14 +284,11 @@ export default function RequestLesson() {
       return scene(
         3,
         <>
-          今度は傘を
+          傘を取り出す
           <br />
-          <mark>取り出したら？</mark>
+          <mark>動きを試す</mark>
         </>,
-        <>
-          「全部」で印を見返せたコピー
-          アを使います。荷物を取り出したら、メモはどう動くと助かるでしょう。
-        </>,
+        <>「全部」で印を見返せたコピー アを使います。傘を取り出したら、どう動いてほしいですか？</>,
         <TakeOut done={() => go("report")} />,
       );
     case "report":
@@ -302,10 +297,10 @@ export default function RequestLesson() {
         <>
           ユイさんに
           <br />
-          <mark>伝えよう。</mark>
+          <mark>結果を伝える</mark>
         </>,
         <>
-          印を付けたときと、外したとき。確かめたことを伝えます。まだ分からないことがあれば、それも一緒に。
+          印を付けたときと外したときの結果を伝えます。まだ分からないことがあれば、一緒に伝えます。
         </>,
         <Report done={() => go("photo")} />,
       );
@@ -313,11 +308,11 @@ export default function RequestLesson() {
       return scene(
         4,
         <>
-          別の日、
+          写真の相談でも
           <br />
-          <mark>写真の相談。</mark>
+          <mark>考えてみる</mark>
         </>,
-        <>友人が旅行の写真を順に映すアプリで、家族に写真を見せようとしています。</>,
+        <>友人が旅行の写真を順に映すアプリで、家族に見せようとしています。</>,
         <PhotoRequest done={() => go("hide")} />,
       );
     case "hide":
@@ -325,11 +320,11 @@ export default function RequestLesson() {
       return scene(
         4,
         <>
-          写真を1枚、
+          写真の希望を
           <br />
-          <mark>消してほしい。</mark>
+          <mark>見本で試す</mark>
         </>,
-        <>「どうして消したいの？」と聞きました。友人の返事に合わせて、見本の写真で試しましょう。</>,
+        <>「どうして消したいの？」と聞きました。友人の返事に合わせて、見本の写真で試します。</>,
         <PhotoTrial
           want={step === "hide" ? "hide" : "remove"}
           done={() => go(step === "hide" ? "removeOne" : "end")}
@@ -341,10 +336,10 @@ export default function RequestLesson() {
         <>
           第3章は
           <br />
-          <mark>ここまで。</mark>
+          <mark>ここまでです</mark>
         </>,
         <>
-          同じ「消して」でも、誰がどんなときに使うかで、残したいものが違いました。次の相談でも、まず何を聞きますか？
+          同じ「消して」でも、使い方によって残したいものが違いました。次の相談でも、まず何を聞きますか？
         </>,
         <Reflection withPerson={data.withPerson} ai={data.answer !== "sample"} pc={computer} />,
       );

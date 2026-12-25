@@ -142,7 +142,7 @@ test("the code the AI wrote is read and run on a copy, and the person asks again
   );
   await press(page, "コピーで動かす");
   await expect(leftOut(page)).toHaveText(["本", "傘"]);
-  await press(page, "頼み方を変えて、もう一度", "自分の文でAIに頼む");
+  await press(page, "頼み方を変えて試す", "自分の文でAIに頼む");
   await expect(page.getByRole("textbox")).toHaveValue("本と傘は出さないで");
   await page.getByRole("textbox").fill("毎日の物だけ");
   await press(page, "何を送るか確かめる", "この文をAIに送る", "item.when === '毎日'");

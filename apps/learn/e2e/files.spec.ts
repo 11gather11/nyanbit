@@ -8,7 +8,7 @@ async function enter(page: Page, where: string) {
   await page.goto("/learn/files");
   await press(page, "残り");
   await expect(page.locator(".pack-list")).not.toContainText("鍵");
-  await press(page, "傘の色をメモする", where);
+  await press(page, "傘の色を書き足す", where);
 }
 test("practice kit contains real, separate, correctly named text files", async ({ page }) => {
   await enter(page, "Windows");
@@ -36,7 +36,7 @@ test("practice kit contains real, separate, correctly named text files", async (
 test("screen copy can be changed, undone, saved and compared with the original", async ({
   page,
 }) => {
-  await enter(page, "この画面の中で練習");
+  await enter(page, "この画面で練習する");
   await press(page, "練習", "相談.txt");
   await expect(page.getByRole("status").last()).toContainText("第3章");
   await press(
@@ -72,7 +72,7 @@ test("screen copy can be changed, undone, saved and compared with the original",
     "持ち物メモに戻る",
     "天気予報",
     "持ち物メモ",
-    "メモの続きを見る",
+    "持ち物メモで試す",
     "財布と傘",
     "傘　まだ　印を付ける",
     "残り",
@@ -84,7 +84,7 @@ test("screen copy can be changed, undone, saved and compared with the original",
     page,
     "ファイルとメモを比べる",
     "練習 / 持ち物.txt",
-    "別の端末でも見えたら？",
+    "別の端末で開く場合を見る",
     "同じファイルを同期する",
   );
   await expect(button(page, "第2章を振り返る")).toHaveCount(0);
@@ -119,7 +119,7 @@ for (const [os, app, key] of [
       await expect(page.locator("input[type=file]")).toHaveCount(0);
       await press(page, "ファイルを見直す");
       await page.getByText("PCの操作に困ったら").click();
-      await press(page, "PCの作業を休んで画面で練習する", "この画面の中で練習");
+      await press(page, "PCの作業を休んで画面で練習する", "この画面で練習する");
       await expect(button(page, "見本")).toBeVisible();
     },
   );

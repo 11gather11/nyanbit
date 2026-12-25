@@ -40,13 +40,13 @@ async function chooseA(page: Page) {
   await press(page, "傘　まだ　印を付ける", "残り");
   await expect(page.locator(".pack-list")).toHaveText("財布まだ傘入れた");
   await press(page, "二つの案で直してみる", "財布だけ", "イの傘に印を付ける");
-  await expect(button(page, "これで直ったと言える？")).toHaveCount(0);
+  await expect(button(page, "直ったか確かめる")).toHaveCount(0);
   await press(page, "アの傘に印を付ける");
   await expect(page.locator(".copy p")).toHaveText([
     "印を付けた後の「残り」　財布",
     "印を付けた後の「残り」　財布",
   ]);
-  await press(page, "これで直ったと言える？", "「残り」をもう一度見る", "「全部」を開いてみる");
+  await press(page, "直ったか確かめる", "「残り」をもう一度見る", "「全部」を開いてみる");
   await expect(page.getByRole("cell").first()).toContainText("傘✓ 入れた");
   await expect(page.getByRole("cell").last()).not.toContainText("傘");
   await press(page, "コピー イ");
@@ -66,7 +66,7 @@ test("hear the request, try the symptom and two repairs before advising a person
   await page.getByRole("textbox").fill(own);
   await press(page, "自分の文を例文と比べる", "下書きを直す");
   await expect(page.getByRole("textbox")).toHaveValue(own);
-  await press(page, "自分の文を例文と比べる", "自分の文で相談へ", "返事の見本を試す");
+  await press(page, "自分の文を例文と比べる", "自分の文で相談する", "返事の見本を試す");
   await chooseA(page);
   await press(page, "取り出したときも試す", "財布だけ", "傘　入れた　印を外す", "残り");
   await expect(page.locator(".pack-list")).toHaveText("財布まだ傘まだ");
@@ -114,7 +114,7 @@ test("keep an unsuitable AI reply distinct from the decision, send just the revi
   await askYui(page);
   await press(
     page,
-    "Macで",
+    "Macで書く",
     "一文だけ選んだ",
     "空行に線を移した",
     "同じ文が二つ並んだ",
@@ -122,12 +122,12 @@ test("keep an unsuitable AI reply distinct from the decision, send just the revi
     "依頼を書いて保存した",
   );
   await page.getByRole("textbox").fill(own);
-  await press(page, "自分の文を例文と比べる", "自分の文で相談へ");
+  await press(page, "自分の文を例文と比べる", "自分の文で相談する");
   await page.reload();
   await expect(page.getByText("下書きは保存していません")).toBeVisible();
   await press(page, "もう一度書く");
   await page.getByRole("textbox").fill(own);
-  await press(page, "自分の文を例文と比べる", "自分の文で相談へ", "実際のAIに相談するには");
+  await press(page, "自分の文を例文と比べる", "自分の文で相談する", "実際のAIに相談する");
   await expect(page.getByRole("textbox")).toHaveValue(own);
   await page.getByRole("textbox").fill("傘の記録は残してください。");
   await press(page, "何を送るか確かめる", "この文をAIに送る");
@@ -145,7 +145,7 @@ test("trying the sample and returning to write keeps a private draft within this
   await page.getByRole("textbox").fill(own);
   await press(page, /例文で続ける/);
   await expect(page.getByRole("main")).not.toContainText(own);
-  await expect(button(page, "例文で相談へ")).toBeVisible();
+  await expect(button(page, "例文で相談する")).toBeVisible();
   await press(page, "自分で書いてみる");
   await expect(page.getByRole("textbox")).toHaveValue(own);
   await page.reload();
@@ -161,7 +161,7 @@ test("a beginner can copy a line across apps and return to the wording sent to A
   await askYui(page);
   await press(
     page,
-    "Windowsで",
+    "Windowsで書く",
     "一文だけ選んだ",
     "空行に線を移した",
     "同じ文が二つ並んだ",
@@ -171,7 +171,7 @@ test("a beginner can copy a line across apps and return to the wording sent to A
   await expect(page.getByRole("main")).toContainText("ブラウザ");
   await expect(page.locator("kbd")).toHaveText(["Ctrl", "C", "Ctrl", "V"]);
   await page.getByRole("textbox").fill(own);
-  await press(page, "自分の文を例文と比べる", "自分の文で相談へ", "実際のAIに相談するには");
+  await press(page, "自分の文を例文と比べる", "自分の文で相談する", "実際のAIに相談する");
   const edited = "残りだけから外してください。";
   await page.getByRole("textbox").fill("");
   await page.getByRole("textbox").fill(edited);
@@ -197,7 +197,7 @@ test("when the AI cannot answer, do not submit twice and allow a sample", async 
   await askYui(page);
   await write(page);
   await page.getByRole("textbox").fill(own);
-  await press(page, "自分の文を例文と比べる", "自分の文で相談へ", "実際のAIに相談するには");
+  await press(page, "自分の文を例文と比べる", "自分の文で相談する", "実際のAIに相談する");
   await press(page, "何を送るか確かめる");
   await expect(page.getByText("CloudflareのWorkers AI")).toBeVisible();
   expect(attempts).toBe(0);

@@ -19,9 +19,9 @@ export function TabPractice({ done }: { done: () => void }) {
   const active = tabs[index] ?? tabs[2];
   return (
     <>
-      <h2>「持ち物メモ」を開くには？</h2>
+      <h2>「持ち物メモ」のタブを開く</h2>
       <p>
-        上に並ぶ名札が<strong>タブ</strong>です。この絵の中で、開きたいタブを押してください。
+        上に並ぶ名札が<strong>タブ</strong>です。「持ち物メモ」を押してください。
       </p>
       <div className="browser">
         <div className="tabs">
@@ -50,13 +50,13 @@ export function TabPractice({ done }: { done: () => void }) {
       {active.address === "memo" ? (
         <>
           <Notice good>
-            メモが手前に出ました。「https://」で始まるところが、このページの住所、
-            <strong>URL</strong>です。
+            メモが開きました。「https://」から始まる部分がページの住所（<strong>URL</strong>
+            ）です。
           </Notice>
-          <Next onClick={done}>メモの続きを見る</Next>
+          <Next onClick={done}>持ち物メモで試す</Next>
         </>
       ) : pressed ? (
-        <Notice>今は「{active.label}」です。ほかのタブを押してみましょう。</Notice>
+        <Notice>今は「{active.label}」です。別のタブを押してください。</Notice>
       ) : null}
       <small>これは練習用の画面です。URLも架空のものです。</small>
     </>
