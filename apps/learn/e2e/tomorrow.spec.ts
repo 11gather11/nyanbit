@@ -100,7 +100,80 @@ test("in the free trial the person finds the wrong result before asking the AI",
   await expect(button(page, "手紙は明日出ない")).toBeVisible();
   await press(page, "手紙の設定　今日だけ");
   await expect(button(page, "手紙は明日出る")).toBeVisible();
-  await press(page, "本の設定　今日だけ", "本は明日出る", "第1章を振り返る");
+  await press(page, "本の設定　今日だけ", "本は明日出る", "本物のAIに頼んでみる");
+  await press(page, "第1章を振り返る");
+  await expect(page.getByRole("link", { name: "第2章へ" })).toBeVisible();
+});
+
+async function openOwn(page: Page) {
+  await page.addInitScript(() =>
+    localStorage.setItem(
+      "nyanbit:learn:v1:tomorrow",
+      JSON.stringify({
+        path: ["memo", "ask", "changes", "lab"],
+        data: { sent: ["everyday"], guesses: [], used: true },
+        at: "lab",
+      }),
+    ),
+  );
+  await page.goto("/learn/tomorrow");
+  await press(page, "本物のAIに頼んでみる");
+}
+
+test("the code the AI wrote is read and run on a copy, and the person asks again", async ({
+  page,
+}) => {
+  const posts: unknown[] = [];
+  const replies = ["item.name !== '本' && item.name !== '傘'", "item.when === '毎日'"];
+  await page.route("**/api/ask", (route) => {
+    if (route.request().method() === "GET") return route.fulfill({ json: { available: true } });
+    posts.push(route.request().postDataJSON());
+    return route.fulfill({ json: { answer: replies[posts.length - 1] } });
+  });
+  await openOwn(page);
+  await press(page, "自分の文でAIに頼む");
+  await page.getByRole("textbox").fill("本と傘は出さないで");
+  await press(page, "何を送るか確かめる");
+  await expect(page.getByRole("blockquote")).toHaveText("本と傘は出さないで");
+  expect(posts).toEqual([]);
+  await press(page, "この文をAIに送る", /item\.name !== '傘'/);
+  await expect(page.locator("main")).toContainText(
+    "名前が「本」ではない、かつ、名前が「傘」ではない物を出す",
+  );
+  await press(page, "コピーで動かす");
+  await expect(leftOut(page)).toHaveText(["本", "傘"]);
+  await press(page, "頼み方を変えて、もう一度", "自分の文でAIに頼む");
+  await expect(page.getByRole("textbox")).toHaveValue("本と傘は出さないで");
+  await page.getByRole("textbox").fill("毎日の物だけ");
+  await press(page, "何を送るか確かめる", "この文をAIに送る", "item.when === '毎日'");
+  await press(page, "コピーで動かす");
+  await expect(leftOut(page)).toHaveText(["本", "ハンカチ", "傘"]);
+  await press(page, "希望どおりになった");
+  await expect(page.getByRole("link", { name: "第2章へ" })).toBeVisible();
+  expect(posts).toEqual([
+    { kind: "tomorrow", text: "本と傘は出さないで" },
+    { kind: "tomorrow", text: "毎日の物だけ" },
+  ]);
+  expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain("毎日の物だけ");
+});
+
+test("a reply that is not a condition is never run, and the sample finishes the lesson", async ({
+  page,
+}) => {
+  await page.route("**/api/ask", (route) =>
+    route.fulfill({
+      json:
+        route.request().method() === "GET"
+          ? { available: true }
+          : { answer: "document.body.remove()" },
+    }),
+  );
+  await openOwn(page);
+  await press(page, "自分の文でAIに頼む", "何を送るか確かめる", "この文をAIに送る");
+  await expect(page.getByRole("status")).toContainText("試せる返事を受け取れませんでした");
+  await press(page, "見本の案を試す");
+  await expect(page.getByText("AIの返事（見本）")).toBeVisible();
+  await press(page, "item.when === '毎日'", "コピーで動かす", "希望どおりになった");
   await expect(page.getByRole("link", { name: "第2章へ" })).toBeVisible();
 });
 

@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 
 import { Next, Notice } from "../../Frame";
 import { ObjectArt } from "../../part1/Items";
-import { Code, Meaning } from "./Code";
+import { PlanCode, PlanMeaning } from "./Code";
 import {
   basic,
   filledIn,
@@ -130,12 +130,12 @@ export function Lab({ done }: { done: () => void }) {
           {proposal ? (
             <>
               <p>{reply(proposal.plan)}</p>
-              <Code
+              <PlanCode
                 plan={proposal.plan}
                 {...(!proposal.read && { onRead: () => read(proposal.plan) })}
               />
               {proposal.read ? (
-                <Meaning plan={proposal.plan} />
+                <PlanMeaning plan={proposal.plan} />
               ) : (
                 <p>黄色いところを押すと、意味が分かります。</p>
               )}
@@ -143,8 +143,8 @@ export function Lab({ done }: { done: () => void }) {
             </>
           ) : (
             <>
-              <Code plan={plan} />
-              <Meaning plan={plan} />
+              <PlanCode plan={plan} />
+              <PlanMeaning plan={plan} />
               {found && (
                 <>
                   <h2>AIに頼む</h2>
@@ -165,7 +165,7 @@ export function Lab({ done }: { done: () => void }) {
         </section>
       </div>
       <Button variant={plan === "daily" ? "default" : "text"} onClick={done}>
-        第1章を振り返る
+        本物のAIに頼んでみる
       </Button>
     </>
   );

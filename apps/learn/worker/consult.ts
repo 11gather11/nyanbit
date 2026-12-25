@@ -1,4 +1,4 @@
-import { type Ask, instruction, isRuleFor, type Rule } from "../src/consult.ts";
+import { instruction, readAnswer } from "../src/consult.ts";
 import { readAsk } from "./ask.ts";
 
 const MODEL = "@cf/meta/llama-3.1-8b-instruct-fp8-fast";
@@ -35,14 +35,15 @@ export async function handleAsk(request: Request, env: Env): Promise<Response> {
         { role: "system", content: instruction(ask.kind) },
         { role: "user", content: ask.text },
       ],
-      max_tokens: 32,
+      max_tokens: 128,
       temperature: 0,
     });
   } catch {
     return refuse(503);
   }
-  const rule = readRule(ask.kind, answer);
-  return rule ? reply({ rule }) : refuse(502);
+  const text = readText(answer);
+  const usable = text === undefined ? undefined : readAnswer(ask.kind, text);
+  return usable ? reply({ answer: usable }) : refuse(502);
 }
 
 async function isAvailable(env: Env): Promise<boolean> {
@@ -54,14 +55,12 @@ async function isAvailable(env: Env): Promise<boolean> {
   }
 }
 
-function readRule(kind: Ask["kind"], answer: unknown): Rule | undefined {
+function readText(answer: unknown): string | undefined {
   if (typeof answer !== "object" || answer === null || !("response" in answer)) return undefined;
-  if (typeof answer.response !== "string") return undefined;
-  const word = answer.response.trim();
-  return isRuleFor(kind, word) ? word : undefined;
+  return typeof answer.response === "string" ? answer.response : undefined;
 }
 
-function reply(body: { available: boolean } | { rule: Rule }): Response {
+function reply(body: { available: boolean } | { answer: string }): Response {
   return Response.json(body, { headers: { "Cache-Control": "no-store" } });
 }
 

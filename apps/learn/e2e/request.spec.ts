@@ -109,7 +109,7 @@ test("keep an unsuitable AI reply distinct from the decision, send just the revi
   await page.route("**/api/ask", (route) => {
     if (route.request().method() === "GET") return route.fulfill({ json: { available: true } });
     posts.push(route.request().postDataJSON());
-    return route.fulfill({ json: { rule: "delete" } });
+    return route.fulfill({ json: { answer: "delete" } });
   });
   await askYui(page);
   await press(
@@ -156,7 +156,7 @@ test("a beginner can copy a line across apps and return to the wording sent to A
   page,
 }) => {
   await page.route("**/api/ask", (r) =>
-    r.fulfill({ json: r.request().method() === "GET" ? { available: true } : { rule: "hide" } }),
+    r.fulfill({ json: r.request().method() === "GET" ? { available: true } : { answer: "hide" } }),
   );
   await askYui(page);
   await press(
