@@ -1,3 +1,4 @@
+import { m } from "$paraglide/messages";
 import { useState, type ReactNode } from "react";
 import * as v from "valibot";
 
@@ -71,17 +72,17 @@ export default function RequestLesson() {
     return scene(
       2,
       <>
-        相談の文を
+        {m.ch3_scene_recover_title_before()}
         <br />
-        <mark>用意し直す</mark>
+        <mark>{m.ch3_scene_recover_title_mark()}</mark>
       </>,
-      <>この教材に書いた文は、章を離れたり読み込み直したりすると消えます。</>,
+      <>{m.ch3_scene_recover_intro()}</>,
       <>
-        <h2>下書きは保存していません</h2>
-        <p>自分の文をもう一度入れるか、例文で続けられます。</p>
-        <Next onClick={edit}>もう一度書く</Next>
+        <h2>{m.ch3_scene_recover_heading()}</h2>
+        <p>{m.ch3_scene_recover_body()}</p>
+        <Next onClick={edit}>{m.ch3_scene_recover_rewrite()}</Next>
         <Button variant="secondary" onClick={() => nav.change({ useMine: false })}>
-          例文を使う
+          {m.ch3_scene_recover_use_sample()}
         </Button>
       </>,
     );
@@ -90,59 +91,56 @@ export default function RequestLesson() {
       return scene(
         1,
         <>
-          「傘も、
+          {m.ch3_scene_start_title_before()}
           <br />
-          <mark>消して</mark>くれる？」
+          <mark>{m.ch3_scene_start_title_mark()}</mark>
+          {m.ch3_scene_start_title_after()}
         </>,
-        <>友人のユイさんが、持ち物メモを作り始めました。今までとは別の、作りかけのアプリです。</>,
+        <>{m.ch3_scene_start_intro()}</>,
         <Concern done={() => go("interview")} />,
       );
     case "interview":
       return scene(
         1,
         <>
-          「消して」って
+          {m.ch3_scene_interview_title_before()}
           <br />
-          <mark>どういうこと？</mark>
+          <mark>{m.ch3_scene_interview_title_mark()}</mark>
         </>,
-        <>ユイさんが指さしたのは「残り」の画面です。直す前に、どんなことを聞いておきたいですか？</>,
+        <>{m.ch3_scene_interview_intro()}</>,
         <Interview done={(withPerson) => go("dialogue", { withPerson })} />,
       );
     case "dialogue":
       return scene(
         1,
         <>
-          メモを使うのは
+          {m.ch3_scene_dialogue_title_before()}
           <br />
-          <mark>どんなとき？</mark>
+          <mark>{m.ch3_scene_dialogue_title_mark()}</mark>
         </>,
-        <>使う人に聞くと、最初の一言だけでは分からなかったことが見えてきます。</>,
+        <>{m.ch3_scene_dialogue_intro()}</>,
         <Conversation done={() => go("where")} />,
       );
     case "where":
       return scene(
         2,
         <>
-          聞いた希望を
+          {m.ch3_scene_where_title_before()}
           <br />
-          <mark>言葉にする</mark>
+          <mark>{m.ch3_scene_where_title_mark()}</mark>
         </>,
-        <>
-          荷造りの途中は「残り」を見たい。玄関では「全部」を開いて、傘を入れた印を確かめたい。これがユイさんの希望です。
-        </>,
+        <>{m.ch3_scene_where_intro()}</>,
         <WriteWhere done={(route) => go("edit", { route })} />,
       );
     case "edit":
       return scene(
         2,
         <>
-          相談の文を
+          {m.ch3_scene_edit_title_before()}
           <br />
-          <mark>下書きする</mark>
+          <mark>{m.ch3_scene_edit_title_mark()}</mark>
         </>,
-        <>
-          最初の一文を「下書き」の下にコピーします。今度はファイルの中の文字を選んで、書き直す練習です。
-        </>,
+        <>{m.ch3_scene_edit_intro()}</>,
         data.route === "screen" ? (
           <CopySentence
             done={() => {
@@ -159,7 +157,7 @@ export default function RequestLesson() {
               }}
             />
             <Button variant="text" onClick={() => go("where")}>
-              この画面での練習に切り替える
+              {m.ch3_scene_edit_switch_screen()}
             </Button>
           </>
         ),
@@ -168,11 +166,11 @@ export default function RequestLesson() {
       return scene(
         2,
         <>
-          直したいのは
+          {m.ch3_scene_compose_title_before()}
           <br />
-          <mark>どんな動き？</mark>
+          <mark>{m.ch3_scene_compose_title_mark()}</mark>
         </>,
-        <>荷造りは「残り」、玄関は「全部」です。傘はどう見せたいですか？</>,
+        <>{m.ch3_scene_compose_intro()}</>,
         <Compose
           value={draft}
           setValue={setDraft}
@@ -187,11 +185,11 @@ export default function RequestLesson() {
       return scene(
         2,
         <>
-          自分の文と
+          {m.ch3_scene_read_title_before()}
           <br />
-          <mark>例文を見比べる</mark>
+          <mark>{m.ch3_scene_read_title_mark()}</mark>
         </>,
-        <>「傘も消して」だけで、玄関で見返したい意図が伝わるでしょうか。</>,
+        <>{m.ch3_scene_read_intro()}</>,
         <CompareWords
           value={data.useMine ? draft : ""}
           edit={edit}
@@ -205,13 +203,11 @@ export default function RequestLesson() {
       return scene(
         2,
         <>
-          AIに送る前に
+          {m.ch3_scene_check_title_before()}
           <br />
-          <mark>確かめる</mark>
+          <mark>{m.ch3_scene_check_title_mark()}</mark>
         </>,
-        <>
-          送るのは架空の話だけです。PCの書類や人の名前は送りません。送り先や保存の条件が分からないときは、見本で進めます。
-        </>,
+        <>{m.ch3_scene_check_intro()}</>,
         <Consult
           kind="packed"
           draft={revision ?? (data.useMine ? draft : sample)}
@@ -229,90 +225,88 @@ export default function RequestLesson() {
       return scene(
         3,
         <>
-          直す前の動きを
+          {m.ch3_scene_problem_title_before()}
           <br />
-          <mark>確かめる</mark>
+          <mark>{m.ch3_scene_problem_title_mark()}</mark>
         </>,
-        <>まだ直す前です。ユイさんのメモをコピーしました。鍵だけに印が付いています。</>,
+        <>{m.ch3_scene_problem_intro()}</>,
         <Reproduce answer={data.answer} done={() => go("trial")} />,
       );
     case "trial":
       return scene(
         3,
         <>
-          二つの案を
+          {m.ch3_scene_trial_title_before()}
           <br />
-          <mark>試してみる</mark>
+          <mark>{m.ch3_scene_trial_title_mark()}</mark>
         </>,
-        <>傘に印を付ける直前のコピーを二つ用意しました。「ア」と「イ」で、直し方だけが違います。</>,
+        <>{m.ch3_scene_trial_intro()}</>,
         <TwoCopies done={() => go("inspect")} />,
       );
     case "inspect":
       return scene(
         3,
         <>
-          これで直ったと
+          {m.ch3_scene_inspect_title_before()}
           <br />
-          <mark>言えますか？</mark>
+          <mark>{m.ch3_scene_inspect_title_mark()}</mark>
         </>,
-        <>どちらも「残り」は財布だけです。ユイさんに大丈夫と伝えてよいでしょうか。</>,
+        <>{m.ch3_scene_inspect_intro()}</>,
         <Inspect done={() => go("choose")} />,
       );
     case "choose":
       return scene(
         3,
         <>
-          「全部」で
+          {m.ch3_scene_choose_title_before()}
           <br />
-          <mark>二つを比べる</mark>
+          <mark>{m.ch3_scene_choose_title_mark()}</mark>
         </>,
-        <>ユイさんは「全部」で、傘を入れた印を見返したいと言っていました。</>,
+        <>{m.ch3_scene_choose_intro()}</>,
         <ChooseCopy done={() => go("rules")} />,
       );
     case "rules":
       return scene(
         3,
         <>
-          二つの案の
+          {m.ch3_scene_rules_title_before()}
           <br />
-          <mark>違いを見る</mark>
+          <mark>{m.ch3_scene_rules_title_mark()}</mark>
         </>,
-        <>「残り」から消えたことだけでは、二つの案を見分けられませんでした。</>,
+        <>{m.ch3_scene_rules_intro()}</>,
         <Rules answer={data.answer} done={() => go("remove")} />,
       );
     case "remove":
       return scene(
         3,
         <>
-          傘を取り出す
+          {m.ch3_scene_remove_title_before()}
           <br />
-          <mark>動きを試す</mark>
+          <mark>{m.ch3_scene_remove_title_mark()}</mark>
         </>,
-        <>「全部」で印を見返せたコピー アを使います。傘を取り出したら、どう動いてほしいですか？</>,
+        <>{m.ch3_scene_remove_intro()}</>,
         <TakeOut done={() => go("report")} />,
       );
     case "report":
       return scene(
         3,
         <>
-          ユイさんに
+          {m.ch3_scene_report_title_before()}
           <br />
-          <mark>結果を伝える</mark>
+          <mark>{m.ch3_scene_report_title_mark()}</mark>
         </>,
-        <>
-          印を付けたときと外したときの結果を伝えます。まだ分からないことがあれば、一緒に伝えます。
-        </>,
+        <>{m.ch3_scene_report_intro()}</>,
         <Report done={() => go("photo")} />,
       );
     case "photo":
       return scene(
         4,
         <>
-          写真の相談でも
+          {m.ch3_scene_photo_title_before()}
           <br />
-          <mark>考えてみる</mark>
+          <mark>{m.ch3_scene_photo_title_mark()}</mark>
         </>,
-        <>友人が旅行の写真を順に映すアプリで、家族に見せようとしています。</>,
+        <>{m.ch3_scene_photo_intro()}</>,
         <PhotoRequest done={() => go("hide")} />,
       );
     case "hide":
@@ -320,11 +314,11 @@ export default function RequestLesson() {
       return scene(
         4,
         <>
-          写真の希望を
+          {m.ch3_scene_photo_trial_title_before()}
           <br />
-          <mark>見本で試す</mark>
+          <mark>{m.ch3_scene_photo_trial_title_mark()}</mark>
         </>,
-        <>「どうして消したいの？」と聞きました。友人の返事に合わせて、見本の写真で試します。</>,
+        <>{m.ch3_scene_photo_trial_intro()}</>,
         <PhotoTrial
           want={step === "hide" ? "hide" : "remove"}
           done={() => go(step === "hide" ? "removeOne" : "end")}
@@ -334,13 +328,11 @@ export default function RequestLesson() {
       return scene(
         4,
         <>
-          第3章は
+          {m.ch3_scene_end_title_before()}
           <br />
-          <mark>ここまでです</mark>
+          <mark>{m.ch3_scene_end_title_mark()}</mark>
         </>,
-        <>
-          同じ「消して」でも、使い方によって残したいものが違いました。次の相談でも、まず何を聞きますか？
-        </>,
+        <>{m.ch3_scene_end_intro()}</>,
         <Reflection withPerson={data.withPerson} ai={data.answer !== "sample"} pc={computer} />,
       );
   }

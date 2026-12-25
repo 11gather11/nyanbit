@@ -1,3 +1,4 @@
+import { m } from "$paraglide/messages";
 import { Check, Copy, ClipboardPaste, Undo2 } from "lucide-react";
 import { useRef, useState } from "react";
 
@@ -12,42 +13,40 @@ import { Shortcut } from "../../part1/Computer";
 import { FilePath, KitLink } from "../../part1/Kit";
 
 export const firstLine = note.trim().split(/\r?\n/)[0] ?? "";
-export const sample =
-  firstLine +
-  "傘に印を付けたら「残り」から外してください。「全部」では、傘を入れたことが分かるようにしてください。";
+export const sample = firstLine + m.ch3_draft_sample_body();
 export type DraftRoute = "Windows" | "Mac" | "screen";
 export function WriteWhere({ done }: { done: (mode: DraftRoute) => void }) {
   return (
     <>
-      <h2>下書きをする場所を選ぶ</h2>
-      <p>AIにどう頼むか、まず頭の中で考えてみてください。</p>
-      <Button onClick={() => done("screen")}>この画面で書く</Button>
+      <h2>{m.ch3_draft_where_heading()}</h2>
+      <p>{m.ch3_draft_where_lead()}</p>
+      <Button onClick={() => done("screen")}>{m.ch3_draft_where_screen()}</Button>
       <Choices>
         <Button variant="secondary" onClick={() => done("Windows")}>
-          Windowsで書く
+          {m.ch3_draft_where_windows()}
         </Button>
         <Button variant="secondary" onClick={() => done("Mac")}>
-          Macで書く
+          {m.ch3_draft_where_mac()}
         </Button>
       </Choices>
-      <Hint title="PCで使うファイルは？">
-        前の章で受け取った「練習」の中の「相談.txt」です。見当たらなければ、ここで受け取れます。
+      <Hint title={m.ch3_draft_where_hint_title()}>
+        {m.ch3_draft_where_hint_before()}
         <KitLink />
-        ZIPを開く手順は第2章の「練習用の書類を用意する」で確認できます。
+        {m.ch3_draft_where_hint_after()}
       </Hint>
     </>
   );
 }
 
 type EditStep = "select" | "copy" | "point" | "paste" | "duplicate" | "undo" | "written";
-const prompts: Record<EditStep, string> = {
-  select: "点線で囲まれた最初の一文を、1回押して選びます。",
-  copy: "「コピー」を押します。",
-  point: "「下書き」の下の空いた行を押します。",
-  paste: "「貼り付け」を押して文を入れます。",
-  duplicate: "もう一度貼り付けて、取り消しを練習します。",
-  undo: "最後の貼り付けだけを取り消して、一文に戻します。",
-  written: "上に元の文を残して、下書きに一文だけ残せました。",
+const prompts: Record<EditStep, () => string> = {
+  select: () => m.ch3_draft_copy_prompt_select(),
+  copy: () => m.ch3_draft_copy_prompt_copy(),
+  point: () => m.ch3_draft_copy_prompt_point(),
+  paste: () => m.ch3_draft_copy_prompt_paste(),
+  duplicate: () => m.ch3_draft_copy_prompt_duplicate(),
+  undo: () => m.ch3_draft_copy_prompt_undo(),
+  written: () => m.ch3_draft_copy_prompt_written(),
 };
 
 export function CopySentence({ done }: { done: () => void }) {
@@ -63,12 +62,12 @@ export function CopySentence({ done }: { done: () => void }) {
   return (
     <>
       <SheetTitle>
-        <h2>一文をコピーする</h2>
-        <Badge>画面で練習</Badge>
+        <h2>{m.ch3_draft_copy_heading()}</h2>
+        <Badge>{m.ch3_draft_copy_badge()}</Badge>
       </SheetTitle>
-      <p role="status">{prompts[stage]}</p>
+      <p role="status">{prompts[stage]()}</p>
       <div className="directory">
-        <FilePath place="練習" file="相談" />
+        <FilePath place={m.ch3_draft_folder_practice()} file={m.ch3_draft_file_consult()} />
         <div className="draft-editor">
           {stage === "select" ? (
             <button className="select-line" onClick={() => go("copy")}>
@@ -79,9 +78,13 @@ export function CopySentence({ done }: { done: () => void }) {
               <span className={selection ? "highlight" : ""}>{firstLine}</span>
             </p>
           )}
-          <h3>下書き</h3>
+          <h3>{m.ch3_draft_editor_heading()}</h3>
           {stage === "point" ? (
-            <button className="empty-line" aria-label="下書きの空行" onClick={() => go("paste")} />
+            <button
+              className="empty-line"
+              aria-label={m.ch3_draft_copy_empty_line_label()}
+              onClick={() => go("paste")}
+            />
           ) : (
             <div className="typed-line">
               {pasted.join("")}
@@ -98,13 +101,15 @@ export function CopySentence({ done }: { done: () => void }) {
           }}
         >
           <Copy aria-hidden size={18} />
-          コピー
+          {m.ch3_draft_copy_button_copy()}
         </Button>
       )}
       {(stage === "paste" || stage === "duplicate") && (
         <Button onClick={insert}>
           <ClipboardPaste aria-hidden size={18} />
-          {stage === "paste" ? "貼り付け" : "もう一度貼り付け"}
+          {stage === "paste"
+            ? m.ch3_draft_copy_button_paste()
+            : m.ch3_draft_copy_button_paste_again()}
         </Button>
       )}
       {stage === "undo" && (
@@ -116,11 +121,11 @@ export function CopySentence({ done }: { done: () => void }) {
           }}
         >
           <Undo2 aria-hidden size={18} />
-          最後の貼り付けを取り消す
+          {m.ch3_draft_copy_button_undo()}
         </Button>
       )}
-      {stage === "written" && <Next onClick={done}>依頼を書き足す</Next>}
-      <small>コピーした文は教材だけで使います。</small>
+      {stage === "written" && <Next onClick={done}>{m.ch3_draft_copy_next()}</Next>}
+      <small>{m.ch3_draft_copy_note()}</small>
     </>
   );
 }
@@ -129,28 +134,28 @@ export function PcSentence({ os, done }: { os: Exclude<DraftRoute, "screen">; do
   const [count, advance] = useState(0);
   const steps = [
     {
-      text: "第2章で受け取った「練習」の中の「相談」を開きます。「持」の左でマウスの左ボタンを押したまま、「。」の右まで動かして離してください。",
-      button: "一文だけ選んだ",
+      text: m.ch3_draft_pc_step1_text(),
+      button: m.ch3_draft_pc_step1_button(),
     },
     {
-      text: "色の付いた一文をコピーしてから「下書き」のすぐ下の空行を押します。",
+      text: m.ch3_draft_pc_step2_text(),
       letter: "C",
-      button: "空行に線を移した",
+      button: m.ch3_draft_pc_step2_button(),
     },
     {
-      text: "貼り付けます。もう一度同じキーを押して、二度貼り付けた状態にします。",
+      text: m.ch3_draft_pc_step3_text(),
       letter: "V",
-      button: "同じ文が二つ並んだ",
+      button: m.ch3_draft_pc_step3_button(),
     },
     {
-      text: "最後の貼り付けだけを取り消して、一文に戻します。",
+      text: m.ch3_draft_pc_step4_text(),
       letter: "Z",
-      button: "一文に戻した",
+      button: m.ch3_draft_pc_step4_button(),
     },
     {
-      text: "その「。」の右に、傘のことを自分の言葉で書き足し、保存します。練習の話だけにしてください。",
+      text: m.ch3_draft_pc_step5_text(),
       letter: "S",
-      button: "依頼を書いて保存した",
+      button: m.ch3_draft_pc_step5_button(),
     },
   ];
   const step = steps[count] ?? steps[0];
@@ -158,14 +163,14 @@ export function PcSentence({ os, done }: { os: Exclude<DraftRoute, "screen">; do
   return (
     <>
       <SheetTitle>
-        <h2>相談.txt を開いて書く</h2>
-        <Badge>{os}で操作</Badge>
+        <h2>{m.ch3_draft_pc_heading()}</h2>
+        <Badge>{m.ch3_draft_pc_badge({ os })}</Badge>
       </SheetTitle>
       <div className="directory">
-        <FilePath place="練習" file="相談" />
+        <FilePath place={m.ch3_draft_folder_practice()} file={m.ch3_draft_file_consult()} />
         <div className="draft-editor">
           <span className={count < 2 ? "highlight" : ""}>{firstLine}</span>
-          <h3>下書き</h3>
+          <h3>{m.ch3_draft_editor_heading()}</h3>
           {count >= 3 ? firstLine.repeat(count === 3 ? 2 : 1) : null}
           {count > 0 && <span className="cursor" aria-hidden />}
         </div>
@@ -179,9 +184,7 @@ export function PcSentence({ os, done }: { os: Exclude<DraftRoute, "screen">; do
       <Next onClick={() => (count === steps.length - 1 ? done() : advance(count + 1))}>
         {step.button}
       </Next>
-      <Hint title="選択や貼り付けで困ったら">
-        「持」の左を押し、Shiftを押しながら右矢印で選ぶ方法もあります。貼り付ける前に、線が「下書き」の下にあるか確認してください。空行がなければ「き」の右で改行します。
-      </Hint>
+      <Hint title={m.ch3_draft_pc_hint_title()}>{m.ch3_draft_pc_hint_body()}</Hint>
     </>
   );
 }
@@ -202,28 +205,29 @@ export function Compose({
   const pc = route !== "screen";
   return (
     <>
-      <h2>{pc ? "下書きの文を貼り付ける" : "AIに頼む文を書く"}</h2>
+      <h2>{pc ? m.ch3_draft_compose_heading_pc() : m.ch3_draft_compose_heading_screen()}</h2>
       {pc ? (
         <ol className="grid gap-2 ps-list-indent marker:font-bold marker:text-list-marker">
-          <li>「相談」を開き、「下書き」の下に書いた文だけを選びます。</li>
+          <li>{m.ch3_draft_compose_pc_step1()}</li>
           <li>
-            <Shortcut os={route} letter="C" /> でコピーします。
+            <Shortcut os={route} letter="C" /> {m.ch3_draft_compose_pc_step2()}
           </li>
           <li>
-            {route === "Windows" ? "画面の下" : "画面の端"}
-            に並ぶアプリからブラウザを選び、このページの入力欄を1回押します。
+            {route === "Windows"
+              ? m.ch3_draft_compose_pc_step3_windows()
+              : m.ch3_draft_compose_pc_step3_mac()}
           </li>
           <li>
-            <Shortcut os={route} letter="V" /> で貼り付けます。
+            <Shortcut os={route} letter="V" /> {m.ch3_draft_compose_pc_step4()}
           </li>
         </ol>
       ) : value.includes(firstLine) ? (
-        <p>最初の文の後に、希望を書き足します。</p>
+        <p>{m.ch3_draft_compose_screen_append()}</p>
       ) : (
-        <p>「傘に印を付けたら…」に続けて、希望を書いてください。</p>
+        <p>{m.ch3_draft_compose_screen_prompt()}</p>
       )}
       <label>
-        AIに相談する文
+        {m.ch3_draft_compose_label()}
         <textarea
           ref={field}
           value={value}
@@ -232,27 +236,25 @@ export function Compose({
           onChange={(e) => setValue(e.target.value)}
         />
       </label>
-      <small>本名や本当の予定は書かないでください。文はまだ送られず、章を離れると消えます。</small>
-      {value.length === MAX_TEXT && (
-        <Notice>入力はここまでです。文の終わりを確認してください。</Notice>
-      )}
+      <small>{m.ch3_draft_compose_note()}</small>
+      {value.length === MAX_TEXT && <Notice>{m.ch3_draft_compose_max_notice()}</Notice>}
       <Next disabled={!hasOwn} onClick={() => done(false)}>
-        自分の文を例文と比べる
+        {m.ch3_draft_compose_next()}
       </Next>
-      <Hint title="書き始めるヒント">
-        「傘に印を付けたら…」に続けてみます。
+      <Hint title={m.ch3_draft_compose_hint_title()}>
+        {m.ch3_draft_compose_hint_body()}
         <Button
           variant="text"
           onClick={() => {
-            if (!hasOwn) setValue(firstLine + "傘に印を付けたら、");
+            if (!hasOwn) setValue(firstLine + m.ch3_draft_compose_starter());
             field.current?.focus();
           }}
         >
-          入力欄で続ける
+          {m.ch3_draft_compose_hint_button()}
         </Button>
       </Hint>
       <Button variant="text" onClick={() => done(true)}>
-        {hasOwn ? "下書きを残して、例文で続ける" : "声に出して、例文で続ける"}
+        {hasOwn ? m.ch3_draft_compose_skip_with_draft() : m.ch3_draft_compose_skip_no_draft()}
       </Button>
     </>
   );
@@ -269,26 +271,26 @@ export function CompareWords({
 }) {
   return (
     <>
-      <h2>希望が伝わるか見比べる</h2>
+      <h2>{m.ch3_draft_compare_heading()}</h2>
       {value && (
         <>
-          <b>あなたの文</b>
+          <b>{m.ch3_draft_compare_yours()}</b>
           <blockquote>{value}</blockquote>
         </>
       )}
-      <b>依頼の例文</b>
+      <b>{m.ch3_draft_compare_sample()}</b>
       <blockquote>{sample}</blockquote>
-      <p>言い方は自由です。人の名前や本当の予定がないかも確かめてください。</p>
+      <p>{m.ch3_draft_compare_note()}</p>
       <Next onClick={() => done(Boolean(value))}>
-        {value ? "自分の文で相談する" : "例文で相談する"}
+        {value ? m.ch3_draft_compare_next_mine() : m.ch3_draft_compare_next_sample()}
       </Next>
       <Button variant="secondary" onClick={edit}>
-        {value ? "下書きを直す" : "自分で書いてみる"}
+        {value ? m.ch3_draft_compare_edit_mine() : m.ch3_draft_compare_edit_empty()}
       </Button>
       {value && (
         <Button variant="text" onClick={() => done(false)}>
           <Check size={16} aria-hidden />
-          例文を使う
+          {m.ch3_draft_compare_use_sample()}
         </Button>
       )}
     </>
