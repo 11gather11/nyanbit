@@ -1,3 +1,4 @@
+import { m } from "$paraglide/messages";
 import { MessageCircle, Pencil, Send, ShieldCheck } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
@@ -82,7 +83,7 @@ export function Consult({ kind, real = false, draft, onEdit, onSample, onAnswer 
     const check = new AbortController();
     latest.current = check;
     if (await canAsk(check)) setMode("edit");
-    else failure("今はAIを利用できません。文は送っていません。見本で同じように練習できます。");
+    else failure(m.consult_error_unavailable());
   }
   async function send() {
     if (mode !== "review" || !draft.trim()) return;
@@ -91,53 +92,45 @@ export function Consult({ kind, real = false, draft, onEdit, onSample, onAnswer 
     latest.current = request;
     const answer = await ask({ kind, text: draft }, request);
     if (answer === LIMIT) {
-      failure("今日の相談回数の上限に達しました。ここからは見本を使えます。");
+      failure(m.consult_error_limit());
     } else if (answer === UNSURE) {
-      failure("AIの返事は「この文では決められない」でした。書き直すか、見本を選んでください。");
+      failure(m.consult_error_unsure());
     } else if (answer) {
       onAnswer(answer);
     } else {
-      failure(
-        "試せる返事を受け取れませんでした。文は届いているかもしれません。見本で続けられます。",
-      );
+      failure(m.consult_error_failed());
     }
   }
   return (
     <div className="flex min-w-0 flex-col gap-sheet small:text-sheet" ref={container} tabIndex={-1}>
       {mode === "choose" && (
         <>
-          <h2>相談に使う文</h2>
-          {draft ? (
-            <blockquote>{draft}</blockquote>
-          ) : (
-            <p>相談文は空です。実際に相談するなら、次の画面で書けます。</p>
-          )}
-          <p>見本は教材が用意した返事です。外に送らず、最後まで試せます。</p>
-          {!real && <Next onClick={onSample}>返事の見本を試す</Next>}
+          <h2>{m.consult_choose_title()}</h2>
+          {draft ? <blockquote>{draft}</blockquote> : <p>{m.consult_choose_empty()}</p>}
+          <p>{m.consult_choose_sample_note()}</p>
+          {!real && <Next onClick={onSample}>{m.consult_try_sample()}</Next>}
           <Button variant={real ? "default" : "secondary"} onClick={() => void open()}>
             <MessageCircle aria-hidden size={19} />
-            {real ? "自分の文でAIに頼む" : "実際のAIに相談する"}
+            {real ? m.consult_ask_real_own() : m.consult_ask_real()}
           </Button>
           {real && (
             <Button variant="secondary" onClick={onSample}>
-              返事の見本を試す
+              {m.consult_try_sample()}
             </Button>
           )}
         </>
       )}
       {(mode === "check" || mode === "waiting") && (
         <p role="status">
-          {mode === "check"
-            ? "今、相談できるか確かめています。文はまだ送っていません。"
-            : "文を送りました。返事を待っています…"}
+          {mode === "check" ? m.consult_status_checking() : m.consult_status_waiting()}
         </p>
       )}
       {mode === "edit" && (
         <>
-          <h2>AIへの相談文</h2>
-          <p>この練習の話だけを書きます。本名や本当の予定は書かないでください。</p>
+          <h2>{m.consult_edit_title()}</h2>
+          <p>{m.consult_edit_privacy()}</p>
           <label>
-            このままでも、書き直してもOKです。
+            {m.consult_edit_label()}
             <textarea
               rows={4}
               maxLength={MAX_TEXT}
@@ -145,11 +138,9 @@ export function Consult({ kind, real = false, draft, onEdit, onSample, onAnswer 
               onChange={(e) => onEdit(e.target.value)}
             />
           </label>
-          {draft.length === MAX_TEXT && (
-            <Notice>入力欄はここまでです。文の最後を確認してください。</Notice>
-          )}
+          {draft.length === MAX_TEXT && <Notice>{m.consult_edit_max_length()}</Notice>}
           <Next disabled={!draft.trim()} onClick={() => setMode("review")}>
-            何を送るか確かめる
+            {m.consult_edit_next()}
           </Next>
         </>
       )}
@@ -157,49 +148,50 @@ export function Consult({ kind, real = false, draft, onEdit, onSample, onAnswer 
         <>
           <h2>
             <ShieldCheck size={23} aria-hidden />
-            送る前に確認
+            {m.consult_review_title()}
           </h2>
           <blockquote>{draft}</blockquote>
           <p>
-            この文と、教材が付ける指示を<strong>CloudflareのWorkers AI</strong>
-            に渡します。画面やファイルは送りません。
+            {m.consult_review_destination_before()}
+            <strong>{m.consult_review_destination_service()}</strong>
+            {m.consult_review_destination_after()}
           </p>
-          <Hint title="一緒に送る指示の全文">
+          <Hint title={m.consult_review_instruction_hint()}>
             <pre>{instruction(kind)}</pre>
           </Hint>
           <p className="text-caption text-muted-foreground">
-            教材のサーバーは日付と件数だけを記録します。Cloudflareは通常、返答に必要な処理が終わると文と返事を保持しません。法令などによる例外があります。
+            {m.consult_review_privacy_before()}
             <a
               href="https://developers.cloudflare.com/workers-ai/platform/data-usage/"
               target="_blank"
               rel="noreferrer"
             >
-              Cloudflareの説明（英語・別タブ）
+              {m.consult_review_privacy_link()}
             </a>
-            を確認し、不明な点があれば見本を選んでください。
+            {m.consult_review_privacy_after()}
           </p>
           <Button variant="secondary" onClick={() => setMode("edit")}>
             <Pencil size={17} aria-hidden />
-            文を直す
+            {m.consult_review_edit()}
           </Button>
           <Button onClick={() => void send()}>
             <Send size={18} aria-hidden />
-            この文をAIに送る
+            {m.consult_review_send()}
           </Button>
         </>
       )}
       {mode === "failure" && (
         <>
           <Notice>{message}</Notice>
-          <Next onClick={onSample}>見本の案を試す</Next>
+          <Next onClick={onSample}>{m.consult_failure_try_sample()}</Next>
           <Button variant="text" onClick={() => setMode("choose")}>
-            相談に戻る
+            {m.consult_failure_back()}
           </Button>
         </>
       )}
       {(mode === "edit" || mode === "review" || mode === "check") && (
         <Button variant="secondary" onClick={onSample}>
-          送らずに見本で続ける
+          {m.consult_continue_with_sample()}
         </Button>
       )}
     </div>

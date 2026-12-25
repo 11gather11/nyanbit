@@ -1,3 +1,4 @@
+import { m } from "$paraglide/messages";
 import {
   ChevronRight,
   Copy,
@@ -33,7 +34,7 @@ export function KitLink({
       onClick={onDownload}
     >
       <Download aria-hidden size={20} />
-      練習用のファイルを受け取る
+      {m.part1_kit_download()}
     </a>
   );
 }
@@ -53,67 +54,69 @@ export function FilePath({ place, file }: { place: string; file?: string }) {
   );
 }
 
+type FolderKey = "root" | "sample" | "practice";
+
+const folderLabel: Record<FolderKey, () => string> = {
+  root: m.part1_folder_part1,
+  sample: m.part1_folder_sample,
+  practice: m.part1_folder_practice,
+};
+
 export function CopyPractice({ done }: { done: () => void }) {
-  const [folder, open] = useState("第1部");
+  const [folder, open] = useState<FolderKey>("root");
   const [selected, select] = useState(false);
   const [copied, copy] = useState(false);
   const [pasted, paste] = useState(false);
   const [tip, say] = useState("");
-  function enter(next: string) {
+  function enter(next: FolderKey) {
     open(next);
     select(false);
     say("");
   }
-  const isRoot = folder === "第1部";
-  const isSource = folder === "見本";
+  const isRoot = folder === "root";
+  const isSource = folder === "sample";
   const steps = () => {
     if (isRoot)
-      return !copied ? "「見本」フォルダを押して開きます。" : "次は「練習」のフォルダを開きます。";
+      return !copied ? m.part1_copy_step_open_sample() : m.part1_copy_step_open_practice();
     if (isSource)
       return copied
-        ? "コピーしても見た目は変わりません。「第1部に戻る」を押してください。"
+        ? m.part1_copy_step_back_to_part1()
         : selected
-          ? "「コピー」を押します。"
-          : "「持ち物.txt」を1回押して、選びます。";
-    if (!copied) return "ここには「相談」だけです。第1部に戻り、「見本」を開きます。";
-    return pasted
-      ? "「練習」にも「持ち物」ができました。"
-      : "「貼り付け」を押してコピーを置きます。";
+          ? m.part1_copy_step_press_copy()
+          : m.part1_copy_step_select_file();
+    if (!copied) return m.part1_copy_step_wrong_folder();
+    return pasted ? m.part1_copy_step_pasted() : m.part1_copy_step_press_paste();
   };
   return (
     <>
       <SheetTitle>
-        <h2>フォルダを開く</h2>
-        <Badge>画面で練習</Badge>
+        <h2>{m.part1_copy_title()}</h2>
+        <Badge>{m.part1_screen_badge()}</Badge>
       </SheetTitle>
       <p role="status">{steps()}</p>
       <div className="directory">
         <div className="dir-top">
-          <FilePath place={folder} />
+          <FilePath place={folderLabel[folder]()} />
           {!isRoot && (
-            <Button variant="text" onClick={() => enter("第1部")}>
-              第1部に戻る
+            <Button variant="text" onClick={() => enter("root")}>
+              {m.part1_copy_back_to_part1()}
             </Button>
           )}
         </div>
         {isRoot ? (
-          ["見本", "練習"].map((name) => (
-            <button key={name} onClick={() => enter(name)}>
+          (["sample", "practice"] as const).map((key) => (
+            <button key={key} onClick={() => enter(key)}>
               <FolderClosed aria-hidden />
-              {name}
+              {folderLabel[key]()}
               <ChevronRight aria-hidden />
             </button>
           ))
         ) : (
           <>
             {!isSource && (
-              <button
-                onClick={() =>
-                  say("「相談」は第3章で使うファイルです。今は「持ち物」をコピーします。")
-                }
-              >
+              <button onClick={() => say(m.part1_copy_consult_tip())}>
                 <FileText aria-hidden />
-                相談.txt
+                {m.part1_file_consult_txt()}
               </button>
             )}
             {(isSource || pasted) && (
@@ -125,7 +128,7 @@ export function CopyPractice({ done }: { done: () => void }) {
                 }}
               >
                 <FileText aria-hidden />
-                持ち物.txt
+                {m.part1_file_items_txt()}
               </button>
             )}
           </>
@@ -135,7 +138,7 @@ export function CopyPractice({ done }: { done: () => void }) {
       {isSource && selected && !copied && (
         <Button onClick={() => copy(true)}>
           <Copy aria-hidden size={18} />
-          コピー
+          {m.part1_action_copy()}
         </Button>
       )}
       {!isRoot &&
@@ -148,24 +151,24 @@ export function CopyPractice({ done }: { done: () => void }) {
               say("");
             }}
           >
-            貼り付け
+            {m.part1_action_paste()}
           </Button>
         ) : (
-          <Next onClick={done}>コピーを開く</Next>
+          <Next onClick={done}>{m.part1_copy_next()}</Next>
         ))}
-      <small>「.txt」は文字のファイルの目印です。この末尾の部分を拡張子と呼びます。</small>
+      <small>{m.part1_copy_ext_note()}</small>
     </>
   );
 }
 
 type EditState = "place" | "kana" | "convert" | "fix" | "undo" | "save";
-const prompt: Record<EditState, string> = {
-  place: "「傘」の左に文字を足します。書き足したい行を押してください。",
-  kana: "細い線のところに文字が入ります。「あおい」を押します。",
-  convert: "ひらがなが入りました。「変換」を押して漢字にします。",
-  fix: "選んだ漢字を確定します。",
-  undo: "一度、入力を取り消してみます。",
-  save: "上から鍵・財布・青い傘になりました。保存して閉じます。",
+const prompt: Record<EditState, () => string> = {
+  place: m.part1_type_prompt_place,
+  kana: m.part1_type_prompt_kana,
+  convert: m.part1_type_prompt_convert,
+  fix: m.part1_type_prompt_fix,
+  undo: m.part1_type_prompt_undo,
+  save: m.part1_type_prompt_save,
 };
 export function TypePractice({ done }: { done: (text: string) => void }) {
   const [stage, go] = useState<EditState>("place");
@@ -176,23 +179,26 @@ export function TypePractice({ done }: { done: (text: string) => void }) {
       say("");
       go("kana");
     } else {
-      say("ここは「" + line + "」の行です。色を書き足したいのはどの行ですか？");
+      say(m.part1_type_wrong_line({ line }));
     }
   }
-  const value = stage === "convert" ? "あおい" : stage === "kana" ? "" : "青い";
+  const value =
+    stage === "convert"
+      ? m.part1_type_input_kana()
+      : stage === "kana"
+        ? ""
+        : m.part1_type_input_kanji();
   return (
     <>
       <SheetTitle>
-        <h2>コピーに書き足す</h2>
-        <Badge>画面で練習</Badge>
+        <h2>{m.part1_type_title()}</h2>
+        <Badge>{m.part1_screen_badge()}</Badge>
       </SheetTitle>
       <p role="status">
-        {again && stage === "kana"
-          ? "「傘」に戻りました。もう一度、青い傘にしてください。"
-          : prompt[stage]}
+        {again && stage === "kana" ? m.part1_type_prompt_again() : prompt[stage]()}
       </p>
       <div className="directory">
-        <FilePath place="練習" file="持ち物" />
+        <FilePath place={m.part1_folder_practice()} file={m.part1_file_items()} />
         {stage === "place" ? (
           original.map((line) => (
             <button key={line} onClick={() => pick(line)}>
@@ -218,9 +224,13 @@ export function TypePractice({ done }: { done: (text: string) => void }) {
         )}
       </div>
       {tip && <Notice>{tip}</Notice>}
-      {stage === "kana" && <Button onClick={() => go("convert")}>あおい</Button>}
-      {stage === "convert" && <Button onClick={() => go("fix")}>変換　スペースキー</Button>}
-      {stage === "fix" && <Button onClick={() => go(again ? "save" : "undo")}>確定　Enter</Button>}
+      {stage === "kana" && (
+        <Button onClick={() => go("convert")}>{m.part1_type_input_kana()}</Button>
+      )}
+      {stage === "convert" && <Button onClick={() => go("fix")}>{m.part1_type_convert()}</Button>}
+      {stage === "fix" && (
+        <Button onClick={() => go(again ? "save" : "undo")}>{m.part1_type_fix()}</Button>
+      )}
       {stage === "undo" && (
         <Button
           variant="secondary"
@@ -230,20 +240,17 @@ export function TypePractice({ done }: { done: (text: string) => void }) {
           }}
         >
           <Undo2 aria-hidden size={18} />
-          直前の入力を取り消す
+          {m.part1_type_undo()}
         </Button>
       )}
-      {stage === "save" && <Next onClick={() => done(value + "傘")}>保存して閉じる</Next>}
-      <Hint title="PCで入力するなら">
-        「傘」の左に細い線を置いて、日本語入力で a o i
-        と打ちます。かな入力なら「あ」「お」「い」です。すでに「青い」と出ていれば、変換は飛ばして確定できます。
-      </Hint>
+      {stage === "save" && <Next onClick={() => done("青い傘")}>{m.part1_pc_save_title()}</Next>}
+      <Hint title={m.part1_type_hint_title()}>{m.part1_type_hint_body()}</Hint>
     </>
   );
 }
 
 export function OpenBoth({ copy, done }: { copy: readonly string[]; done: () => void }) {
-  const [folder, open] = useState<"見本" | "練習">();
+  const [folder, open] = useState<"sample" | "practice">();
   const [seen, read] = useState<string[]>([]);
   function close() {
     if (folder && !seen.includes(folder)) read([...seen, folder]);
@@ -252,29 +259,29 @@ export function OpenBoth({ copy, done }: { copy: readonly string[]; done: () => 
   return (
     <>
       <SheetTitle>
-        <h2>もう一度開く</h2>
-        <Badge>画面で練習</Badge>
+        <h2>{m.part1_open_both_title()}</h2>
+        <Badge>{m.part1_screen_badge()}</Badge>
       </SheetTitle>
       {folder ? (
         <>
           <div className="directory">
-            <FilePath place={folder} file="持ち物" />
-            <div className="file-text">{(folder === "見本" ? original : copy).join("\n")}</div>
+            <FilePath place={folderLabel[folder]()} file={m.part1_file_items()} />
+            <div className="file-text">{(folder === "sample" ? original : copy).join("\n")}</div>
           </div>
           <Button variant="secondary" onClick={close}>
-            ファイルを閉じる
+            {m.part1_open_both_close()}
           </Button>
         </>
       ) : (
         <>
-          <p>二つのファイルを順に開いて閉じます。最後の行を見比べてください。</p>
-          {(["見本", "練習"] as const).map((place) => (
+          <p>{m.part1_open_both_intro()}</p>
+          {(["sample", "practice"] as const).map((place) => (
             <Button variant="secondary" align="between" key={place} onClick={() => open(place)}>
-              <FilePath place={place} file="持ち物" />
-              <b>{seen.includes(place) ? "確認済み" : "開く"}</b>
+              <FilePath place={folderLabel[place]()} file={m.part1_file_items()} />
+              <b>{seen.includes(place) ? m.part1_open_both_checked() : m.part1_open_both_open()}</b>
             </Button>
           ))}
-          {seen.length === 2 && <Next onClick={done}>違いを答える</Next>}
+          {seen.length === 2 && <Next onClick={done}>{m.part1_open_both_next()}</Next>}
         </>
       )}
     </>

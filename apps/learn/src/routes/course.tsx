@@ -1,3 +1,4 @@
+import { m } from "$paraglide/messages";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ChevronRight } from "lucide-react";
 
@@ -5,7 +6,7 @@ import { chapterNumber, chaptersIn, lessonPath, parts } from "../course";
 import { Site } from "../Site";
 
 export const Route = createFileRoute("/course")({
-  head: () => ({ meta: [{ title: "学習内容 · Nyanbit" }] }),
+  head: () => ({ meta: [{ title: m.route_course_page_title() }] }),
   component: Course,
 });
 
@@ -21,10 +22,10 @@ function Course() {
     <Site>
       <div className="pt-6 tablet:pt-2">
         <h1>
-          <mark>学習内容</mark>
+          <mark>{m.route_course_heading()}</mark>
         </h1>
         <p className="max-w-[38em] text-intro font-medium text-foreground-soft">
-          6部22章の計画です。初めての人は、第1章から順に進むのがおすすめです。準備中の章は、まだ開けません。
+          {m.route_course_intro()}
         </p>
       </div>
       {parts.map((part, index) => {
@@ -32,12 +33,13 @@ function Course() {
         const first = (firstNumbers[index] ?? 1) + open.length;
         return (
           <section className="grid gap-lab" key={part.number}>
-            <h2>
-              第{part.number}部　{part.title}
-            </h2>
+            <h2>{m.course_part_heading({ number: part.number, title: part.title })}</h2>
             <p>{part.goal}</p>
             {open.length > 0 && (
-              <nav className="grid gap-choice-chapter" aria-label={`第${part.number}部の章`}>
+              <nav
+                className="grid gap-choice-chapter"
+                aria-label={m.course_part_chapters_label({ number: part.number })}
+              >
                 {open.map((chapter) => (
                   <Link
                     className="flex items-center gap-chapter rounded-control border border-border bg-card px-chapter-x py-chapter-y text-inherit no-underline hover:border-primary hover:bg-secondary-hover"
@@ -57,7 +59,9 @@ function Course() {
                 ))}
               </nav>
             )}
-            {part.planned.length > 0 && <h3 className="mt-2 text-muted-foreground">準備中の章</h3>}
+            {part.planned.length > 0 && (
+              <h3 className="mt-2 text-muted-foreground">{m.route_course_planned_heading()}</h3>
+            )}
             {part.planned.length > 0 && (
               <ol className="m-0 list-none p-0 text-muted-foreground">
                 {part.planned.map((title, i) => (
