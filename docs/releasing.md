@@ -38,7 +38,7 @@ pnpm --filter @nyanbit/learn exec cf previews delete "$PREVIEW_NAME" --worker ny
 
 ## 配信と復旧の確認
 
-[配信チェック](../scripts/smoke.ts)はトップと各章の `X-Nyanbit-Revision` が対象コミットと一致するかを調べ、存在しないページ、画像、練習用ZIP、JavaScriptとCSS、相談の受付状態も確認します。配信直後はURLごとに反映時刻が異なることがあります。全体で60秒の猶予を取り、未反映や取得失敗があったURLだけを再確認します。AIへの質問は送りません。手元で再確認する場合は、その実行の成果物を展開し、下の引数にサイトURL、展開先の `v1/workers/default/assets` ディレクトリ、コミットの完全なSHAを渡します。
+[配信チェック](../scripts/smoke.ts)はトップ、学習内容、各章の `X-Nyanbit-Revision` が対象コミットと一致するかを調べ、存在しないページ、画像、練習用ZIP、JavaScriptとCSS、相談の受付状態も確認します。配信直後はURLごとに反映時刻が異なることがあります。全体で60秒の猶予を取り、未反映や取得失敗があったURLだけを再確認します。AIへの質問は送りません。手元で再確認する場合は、その実行の成果物を展開し、下の引数にサイトURL、展開先の `v1/workers/default/assets` ディレクトリ、コミットの完全なSHAを渡します。
 
 ```sh
 node scripts/smoke.ts "$SITE_URL" "$CLIENT_DIRECTORY" "$COMMIT_SHA"

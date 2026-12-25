@@ -5,7 +5,7 @@ import { inspect, test } from "./accessibility";
 import { button, press } from "./actions";
 
 test("the address and browser history follow pages, not individual choices", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/learn/tomorrow");
   await expect(page).toHaveURL(/\/learn\/tomorrow\/memo$/);
   await press(page, "AIに直してもらう", "返した本を、明日の持ち物から消して");
   await expect(page).toHaveURL(/\/learn\/tomorrow\/reply$/);
@@ -21,8 +21,36 @@ test("the address and browser history follow pages, not individual choices", asy
   await expect(page.getByText("AIの返事（見本）")).toBeVisible();
   await press(page, "ひとつ戻る");
   await expect(page).toHaveURL(/\/learn\/tomorrow\/ask$/);
-  await page.goto("/");
+  await page.goto("/learn/tomorrow");
   await expect(page).toHaveURL(/\/learn\/tomorrow\/ask$/);
+});
+
+test("a newcomer starts chapter 1 from the top page, and a returning person continues", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const start = page.getByRole("link", { name: "第1章を始める" });
+  await expect(start).toBeInViewport({ ratio: 1 });
+  await inspect(page);
+  await start.press("Enter");
+  await press(page, "AIに直してもらう");
+  await page.getByRole("link", { name: "Nyanbit" }).press("Enter");
+  await expect(page).toHaveURL(/\/$/);
+  await page.getByRole("link", { name: "第1章の続きから" }).press("Enter");
+  await expect(page).toHaveURL(/\/learn\/tomorrow\/ask$/);
+});
+
+test("the course page opens finished chapters and only names the planned ones", async ({
+  page,
+}) => {
+  const response = await page.goto("/course");
+  expect(response?.status()).toBe(200);
+  await expect(page).toHaveTitle("学習内容 · Nyanbit");
+  await expect(page.getByRole("navigation").getByRole("link")).toHaveCount(3);
+  await expect(page.getByRole("listitem")).toHaveCount(19);
+  await expect(page.getByRole("listitem").last()).toContainText("22");
+  await page.getByRole("link", { name: /使う人に聞いて直す/ }).press("Enter");
+  await expect(page).toHaveURL(/\/learn\/request\/start$/);
 });
 
 test("a link with no experiment cannot manufacture the conclusion", async ({ page }) => {
@@ -62,7 +90,7 @@ test("unknown chapters and scenes return a useful 404 page", async ({ page }) =>
 });
 
 test("reopen a saved page after a chapter fails to download", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/learn/tomorrow");
   await press(page, "AIに直してもらう");
   await expect(page).toHaveURL(/\/learn\/tomorrow\/ask$/);
   await page.route("**/assets/*.js", (route) => route.abort());
@@ -72,6 +100,7 @@ test("reopen a saved page after a chapter fails to download", async ({ page }) =
   await inspect(page);
   await page.unroute("**/assets/*.js");
   await page.getByRole("link", { name: "教材を開き直す" }).click();
+  await page.getByRole("link", { name: "第1章の続きから" }).click();
   await expect(page.getByText("送る文を選んでください")).toBeVisible();
   await press(page, "もくじ");
   await page.getByRole("link", { name: /PCでファイルを扱う/ }).click();

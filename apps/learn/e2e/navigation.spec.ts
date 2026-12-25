@@ -4,7 +4,7 @@ import { test } from "./accessibility";
 import { button, press } from "./actions";
 
 async function first(page: Page) {
-  const response = await page.goto("/");
+  const response = await page.goto("/learn/tomorrow");
   await press(page, "AIに直してもらう");
   return response;
 }
@@ -32,6 +32,7 @@ test("resume on this browser, focus the heading, preserve unrelated records and 
   await move(page, "PCでファイルを扱う");
   await press(page, "残り", "傘の色を書き足す");
   await page.goto("/");
+  await page.getByRole("link", { name: "第2章の続きから" }).press("Enter");
   await expect(page.getByText("どこで練習しますか？")).toBeVisible();
   await move(page, "AIの案を試す");
   await expect(page.getByText("送る文を選んでください")).toBeVisible();
@@ -60,7 +61,7 @@ test("blocked storage: keep chapter positions in this tab until reload", async (
   await expect(button(page, "AIに直してもらう")).toBeVisible();
 });
 test("keep unreadable data intact unless explicitly replaced", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/learn/tomorrow");
   await expect(button(page, "AIに直してもらう")).toBeVisible();
   await page.evaluate((name) => localStorage.setItem(name, "unreadable"), key);
   await page.reload();
@@ -75,7 +76,7 @@ test("keep unreadable data intact unless explicitly replaced", async ({ page }) 
 test("keep the edited chapter from a second tab untouched", async ({ page, context }) => {
   await first(page);
   const second = await context.newPage();
-  await second.goto("/");
+  await second.goto("/learn/tomorrow");
   await press(second, "明日は、毎日使う物だけ出して");
   await expect(page.getByText(/別のタブで記録/)).toBeVisible();
   await press(page, "ひとつ戻る");
