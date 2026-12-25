@@ -4,7 +4,7 @@
 
 Nyanbit is a hands-on course in Japanese for adults who are new to computers and AI. A library book has been returned, yet it still appears on tomorrow's packing list. Choose how to ask an AI, read one short piece of the code it returns, try it on a copy, then decide whether you would use it.
 
-**Part 1 is playable.** All three chapters have prepared replies. No account or AI subscription is required. Chapter 3 can also send a question to Workers AI. Use fictional examples if you choose that. The site stores progress in your browser. You can download the practice files and your reflection.
+**Chapters 1 to 4 are playable.** Every AI reply has a prepared sample, so no account or AI subscription is required. Chapter 1 ends with, and chapter 3 includes, an optional request to Workers AI. Chapter 4 runs the memo on your own computer with VS Code and Node.js, or on a simulated one in the page. Use fictional examples if you choose that. The site stores progress in your browser. You can download the practice files and your reflection.
 
 ## Run locally
 
