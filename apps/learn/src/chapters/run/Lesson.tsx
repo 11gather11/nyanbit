@@ -21,11 +21,15 @@ const initial: v.InferOutput<typeof state> = { os: "screen", heading: "明日の
 const script = '"dev": "node server.js"';
 const [before = "", after = ""] = settings.trim().split(script);
 
+const isForComputer = (step: string) => ["tools", "receive", "open"].includes(step);
+
 export default function Run() {
   const nav = useChapter(chapter, state, initial);
-  const { go, step, data } = nav;
+  const { go, data } = nav;
   const { os, heading } = data;
   const onScreen = os === "screen";
+  // 画面で練習する人には、PCだけの手順がない。前の記録をたどって来たら、練習する場所を選び直してもらう
+  const step = onScreen && isForComputer(nav.step) ? "start" : nav.step;
 
   const running = operate(newDesk(), { type: "run" });
   const opened = operate(running, { type: "load" });
@@ -85,7 +89,7 @@ export default function Run() {
           </Choices>
           <Button onClick={() => go("script", { os: "screen" })}>
             <PanelsTopLeft aria-hidden size={20} />
-            この画面の中で練習
+            この画面で練習する
           </Button>
           <small>
             スマホの人や、PCに新しいアプリを入れられない人は、画面の中で同じことを試せます。
@@ -267,8 +271,8 @@ export default function Run() {
         onScreen ? (
           <Screen
             from={opened}
-            tools={["editor", "browser"]}
-            goal={(desk) => desk.file !== "明日の持ち物" && desk.tab === "明日の持ち物"}
+            tools={["editor", "page"]}
+            goal={(desk) => desk.file !== "明日の持ち物"}
           >
             {(desk) => (
               <Next onClick={() => go("saved", { heading: desk.file })}>保存した。画面を見る</Next>
@@ -339,7 +343,7 @@ export default function Run() {
         </>,
         <>使い終わったら止めます。止め方を知っていれば、いつでもやり直せます。</>,
         onScreen ? (
-          <Screen from={reloaded} tools={["terminal", "browser"]} goal={(desk) => !desk.running}>
+          <Screen from={reloaded} tools={["terminal", "page"]} goal={(desk) => !desk.running}>
             {() => <Next onClick={() => go("stale")}>ブラウザの画面を見る</Next>}
           </Screen>
         ) : (

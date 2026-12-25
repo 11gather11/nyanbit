@@ -7,7 +7,8 @@ import { Button } from "@/components/ui/button";
 
 import { headings, operate, type Desk } from "./desk";
 
-type Tool = "terminal" | "editor" | "browser";
+/** page は、再読み込みせずに見るだけのブラウザ */
+type Tool = "terminal" | "editor" | "browser" | "page";
 
 /** 画面の中の小さなPC。その場面で使う道具だけを出し、目当ての様子になったら続きを見せる */
 export function Screen({
@@ -77,7 +78,7 @@ export function Screen({
           </Button>
         </section>
       )}
-      {tools.includes("browser") && (
+      {(tools.includes("browser") || tools.includes("page")) && (
         <section className="desk-pane" aria-label="ブラウザ">
           <b className="desk-name">http://localhost:3000</b>
           <div className="desk-page" role="status">
@@ -90,10 +91,12 @@ export function Screen({
               </>
             )}
           </div>
-          <Button variant="secondary" onClick={() => act({ type: "load" })}>
-            <RotateCw aria-hidden size={18} />
-            {tab === "empty" ? "このURLを開く" : "再読み込みする"}
-          </Button>
+          {tools.includes("browser") && (
+            <Button variant="secondary" onClick={() => act({ type: "load" })}>
+              <RotateCw aria-hidden size={18} />
+              {tab === "empty" ? "このURLを開く" : "再読み込みする"}
+            </Button>
+          )}
         </section>
       )}
       {goal(desk) && children(desk)}

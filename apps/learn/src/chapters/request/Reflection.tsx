@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
 
-import { Hint, Notice } from "../../Frame";
+import { NextChapter, Notice } from "../../Frame";
 
 export function Reflection({
   withPerson,
@@ -97,10 +97,8 @@ export function Reflection({
       <small>
         書いた文は送信されません。ここを離れると消えるので、紙に書き留めても大丈夫です。
       </small>
-      <Hint title="次は何を学ぶ？">
-        公開中の教材は第1部までです。第2部では、コードを読み書きするアプリ「VS
-        Code」で、持ち物メモの決まりを探します。
-      </Hint>
+      <p>次は、第1章で直したメモを自分のPCで動かします。</p>
+      <NextChapter id="run" />
     </>
   );
 }

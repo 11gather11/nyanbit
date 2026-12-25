@@ -87,6 +87,7 @@ test("hear the request, try the symptom and two repairs before advising a person
     page.waitForEvent("download"),
     button(page, "振り返りをファイルにする").click(),
   ]);
+  await expect(page.getByRole("link", { name: "第4章へ" })).toBeVisible();
   const stream = await download.createReadStream();
   const chunks: Buffer[] = [];
   for await (const chunk of stream) chunks.push(chunk);

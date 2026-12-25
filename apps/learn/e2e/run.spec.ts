@@ -8,13 +8,14 @@ test("on the screen, a saved change needs a reload, and a stopped server leaves 
   page,
 }) => {
   await page.goto("/learn/run");
-  await press(page, "この画面の中で練習", "index.html");
+  await press(page, "この画面で練習する", "index.html");
   await expect(button(page, "サーバーを動かす")).toHaveCount(0);
   await press(page, "server.js", "サーバーを動かす", "npm run dev を実行する", "URLを開いてみる");
   await press(page, "このURLを開く", "このURLについて考える", "友人のスマホでは開けない");
   await press(page, "見出しを変えてみる", "「わたしの持ち物」に書き換える");
   await expect(button(page, "保存した。画面を見る")).toHaveCount(0);
   await press(page, "保存する");
+  await expect(button(page, "再読み込みする")).toHaveCount(0);
   const browser = page.getByRole("region", { name: "ブラウザ" });
   await expect(browser).toContainText("明日の持ち物");
   await press(page, "保存した。画面を見る", "もう一度保存する");
@@ -46,6 +47,8 @@ for (const [os, stop] of [
     await page.getByText("PCの操作に困ったら").click();
     await press(page, "PCの作業を休んで、画面の中で練習する", "Ctrl + C で止める");
     await expect(button(page, "ブラウザの画面を見る")).toBeVisible();
+    await page.goto("/learn/run/open");
+    await expect(page.getByText("どこで練習しますか？")).toBeVisible();
   });
 }
 
