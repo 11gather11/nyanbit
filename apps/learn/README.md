@@ -41,7 +41,7 @@
 ## 新しい章を追加する
 
 1. [章別の計画](../../docs/teaching/chapters.md)で、何を本人が決め、どの結果を観察するかを特定します。
-2. `src/chapters/<id>/` に [章の定義](src/chapters/tomorrow/chapter.ts) と `Lesson.tsx` を作ります。場面名はURLと保存データに使います。公開した名前を変える場合は既存の記録を読んだときの扱いも決めます。
+2. `src/chapters/<id>/` に [章の定義](src/chapters/tomorrow/chapter.ts) と `Lesson.tsx` を作り、画面の文言は `messages/ja/<id>.json` に置いて [project.inlang/settings.json](project.inlang/settings.json) の `pathPattern` に足します。場面名はURLと保存データに使います。公開した名前を変える場合は既存の記録を読んだときの扱いも決めます。
 3. [もくじ](src/course.ts)に章を登録し、同じファイルの `planned` からその題名を外します。トップ、学習内容、実習の「もくじ」が同じ一覧を使います。部と章の並びは[計画](../../docs/curriculum/plan.md)に合わせます。
 4. `useChapter` に章の定義、保存する選択のValibotスキーマ、初期値を渡します。決まりや教材データは章内に置き、同じ部の複数章で使うものだけを `src/part1/` などにまとめます。
 5. 最初の例でだけ成功する案、条件を変えた場合、途中に戻って別の判断をした場合を[テスト](e2e)に加えます。本人が使った支援と自力で確かめたことを区別します。

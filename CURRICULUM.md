@@ -24,11 +24,13 @@ PCもAIも初めての人が、使う人の話を聞き、技術を調べ、AI�
 | 5   | 15〜19 | 複数の人で予約を扱い、記録と権限を守る                           | 設計                                                                      |
 | 6   | 20〜22 | 勤怠の訂正を担当し、別の人に復旧を引き継ぐ                       | 設計                                                                      |
 
-## 原稿とWeb教材
+## 設計書とWeb教材
 
-第1部は[本文](docs/curriculum/part-1/README.md)、[PCの手引き](docs/curriculum/part-1/pc.md)、[別のAIサービスで練習するときの手引き](docs/curriculum/part-1/ai.md)に分かれています。本文は見本で進める読み物です。Web版では、その場で実際のAIへの相談も選べます。本文のフォルダにある3個のテキストファイルから、配布用の練習セットを組み立てます。
+画面に出す本文の正本は Web 教材のメッセージファイル（[apps/learn/messages/ja/](apps/learn/messages/ja/)、Paraglide JS）に一本化しています。`docs/curriculum/part-*/README.md` には本文を複製せず、章ごとの判断ポイント・山場・つまずき対策だけを置きます。
 
-Markdownを原本にします。打ち合わせで投影したいときだけ [Marp](https://github.com/marp-team/marp) で変換できます。手引きへのリンク先はMarkdownのままです。
+第1部の手引きは [PCの手引き](docs/curriculum/part-1/pc.md) と [別のAIサービスで練習するときの手引き](docs/curriculum/part-1/ai.md) に分かれています。`docs/curriculum/part-1/` にある3個のテキストファイルから、配布用の練習セットを組み立てます。
+
+全体計画（[docs/curriculum/plan.md](docs/curriculum/plan.md)）を打ち合わせで投影したいときだけ [Marp](https://github.com/marp-team/marp) で変換できます。
 
 ```sh
 bunx @marp-team/marp-cli@4.5.1 docs/curriculum/plan.md -o /tmp/nyanbit-plan.html
