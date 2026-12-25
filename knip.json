@@ -5,7 +5,8 @@
       "entry": ["docs/curriculum/part-2/nyanbit-memo/{server,memo}.js"]
     },
     "apps/learn": {
-      "entry": ["src/routes/**/*.{ts,tsx}"]
+      "entry": ["src/routes/**/*.{ts,tsx}"],
+      "ignoreDependencies": ["@inlang/plugin-message-format"]
     }
   }
 }

@@ -12,7 +12,7 @@
     "skipLibCheck": true,
     "allowImportingTsExtensions": true,
     "types": ["node", "vite/client"],
-    "paths": { "@/*": ["./src/*"] }
+    "paths": { "@/*": ["./src/*"], "$paraglide/*": ["./.paraglide/*"] }
   },
-  "include": ["src", "e2e", "*.ts", "worker", ".cloudflare/types"]
+  "include": ["src", "e2e", "*.ts", "worker", ".cloudflare/types", ".paraglide"]
 }

@@ -1,0 +1,7 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "site_name": "Nyanbit",
+  "site_nav_course": "学習内容",
+  "site_footer_storage": "進み具合は、このブラウザにだけ残ります。ほかの人が同じブラウザを開くと、続きが見えます。",
+  "site_footer_github": "教材の原稿とコード（GitHub）"
+}

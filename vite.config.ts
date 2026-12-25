@@ -8,7 +8,7 @@ export default defineConfig({
     printWidth: 100,
     sortPackageJson: true,
     sortImports: true,
-    ignorePatterns: ["**/.cloudflare/**", "**/test-results/**", "CHANGELOG.md"],
+    ignorePatterns: ["**/.cloudflare/**", "**/.paraglide/**", "**/test-results/**", "CHANGELOG.md"],
     overrides: [
       {
         // 原稿のコードは、学ぶ人の画面に出す文字と同じにしておく
@@ -18,7 +18,12 @@ export default defineConfig({
     ],
   },
   lint: {
-    ignorePatterns: ["**/.cloudflare/**", "**/test-results/**", "**/.tanstack/**"],
+    ignorePatterns: [
+      "**/.cloudflare/**",
+      "**/.paraglide/**",
+      "**/test-results/**",
+      "**/.tanstack/**",
+    ],
     // react は既定で無効。有効にしないと hooks のルールが一切効かない
     plugins: ["react", "typescript", "unicorn", "oxc", "import", "promise"],
     categories: {

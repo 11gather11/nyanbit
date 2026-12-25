@@ -1,3 +1,4 @@
+import { m } from "$paraglide/messages";
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
@@ -16,7 +17,7 @@ export function Brand() {
         src="/cat.svg"
         alt=""
       />
-      Nyanbit
+      {m.site_name()}
     </Link>
   );
 }
@@ -28,20 +29,18 @@ export function Site({ children }: { children: ReactNode }) {
       <header className="mx-auto flex min-h-[98px] w-page items-center justify-between gap-3 tablet:min-h-[72px] phone:min-h-[64px] squeezed:flex-wrap">
         <Brand />
         <Link className={buttonVariants({ variant: "back" })} to="/course">
-          学習内容
+          {m.site_nav_course()}
         </Link>
       </header>
       <main className="mx-auto grid w-page grow content-start gap-site pb-site">{children}</main>
       <footer className="border-t border-border">
         <div className="mx-auto grid w-page gap-lab py-8 text-caption text-muted-foreground">
-          <p>
-            進み具合は、このブラウザにだけ残ります。ほかの人が同じブラウザを開くと、続きが見えます。
-          </p>
+          <p>{m.site_footer_storage()}</p>
           <a
             className="flex min-h-[44px] w-fit items-center"
             href="https://github.com/11gather11/nyanbit"
           >
-            教材の原稿とコード（GitHub）
+            {m.site_footer_github()}
           </a>
         </div>
       </footer>
