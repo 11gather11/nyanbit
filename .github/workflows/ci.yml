@@ -8,35 +8,67 @@ permissions:
   contents: read
 
 jobs:
-  check:
-    name: Check
+  lint:
+    name: Lint
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           # gitleaks reads every commit, not only the checked-out files.
           fetch-depth: 0
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
-        with:
-          node-version: 24
-          package-manager-cache: false
-      - run: npm install --prefix "$RUNNER_TEMP/tools" "pnpm@$(node -p 'require("./package.json").devEngines.packageManager.version')"
-      - run: echo "$RUNNER_TEMP/tools/node_modules/.bin" >> "$GITHUB_PATH"
-      - run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/setup-ci-deps
       - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
       - run: nix profile add --inputs-from . nixpkgs#gitleaks nixpkgs#typos
       - run: gitleaks git . --no-banner --redact
       - run: typos
       - run: pnpm check
+
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-ci-deps
       - run: pnpm test
+
+  # Each shard builds for itself instead of waiting for another job. `check`
+  # compares the digests, so the build that shard 1 uploads for `deploy` is the
+  # one every shard tested.
+  test_web:
+    name: Test Web ${{ matrix.shard }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    outputs:
+      build_1: ${{ steps.digest.outputs.build_1 }}
+      build_2: ${{ steps.digest.outputs.build_2 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-ci-deps
+        with:
+          install-args: --filter @nyanbit/learn
       - run: pnpm build:deploy
         env:
           VITE_BUILD_REVISION: ${{ github.sha }}
+      - id: digest
+        working-directory: apps/learn/.cloudflare/output
+        run: |
+          digest=$(find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum | cut -d ' ' -f 1)
+          echo "build_${{ matrix.shard }}=$digest" >> "$GITHUB_OUTPUT"
+      # --with-deps also installs the Japanese fonts that the layout checks measure.
       - run: pnpm --filter @nyanbit/learn exec playwright install --with-deps --only-shell chromium
-      - run: pnpm e2e
-      - if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+      - run: pnpm e2e --shard ${{ matrix.shard }}/${{ strategy.job-total }}
+      - if: matrix.shard == 1 && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: nyanbit-output
@@ -44,6 +76,26 @@ jobs:
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 14
+
+  # The only check the ruleset requires. Add every new check to `needs`.
+  # GitHub counts a skipped required check as passed, so this must always run.
+  check:
+    name: Check
+    if: always()
+    needs: [lint, test, test_web]
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    steps:
+      - name: Require every job to pass on the same build
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          jq -r 'to_entries[] | "\(.key): \(.value.result)"' <<< "$RESULTS"
+          jq -e 'all(.[]; .result == "success")' <<< "$RESULTS" > /dev/null
+          jq -e '.test_web.outputs | (.build_1 // "") != "" and .build_1 == .build_2' <<< "$RESULTS" > /dev/null || {
+            echo "::error::The Test Web shards did not test the same build"
+            exit 1
+          }
 
   deploy:
     name: Deploy production site
@@ -75,16 +127,9 @@ jobs:
             echo "Skipped: main moved on to \`$main\`; its own run deploys it." >> "$GITHUB_STEP_SUMMARY"
           fi
       - if: steps.head.outputs.current == 'true'
-        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        uses: ./.github/actions/setup-ci-deps
         with:
-          node-version: 24
-          package-manager-cache: false
-      - if: steps.head.outputs.current == 'true'
-        run: |
-          npm install --prefix "$RUNNER_TEMP/tools" "pnpm@$(node -p 'require("./package.json").devEngines.packageManager.version')"
-          echo "$RUNNER_TEMP/tools/node_modules/.bin" >> "$GITHUB_PATH"
-      - if: steps.head.outputs.current == 'true'
-        run: pnpm install --frozen-lockfile --filter @nyanbit/learn
+          install-args: --filter @nyanbit/learn
       - if: steps.head.outputs.current == 'true'
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:

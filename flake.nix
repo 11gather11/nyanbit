@@ -20,6 +20,7 @@
                   pkgs.pnpm_12
                   pkgs.actionlint
                   pkgs.gitleaks
+                  pkgs.jq
                   pkgs.typos
                 ];
                 shellHook = "${import ./nix/git-hooks.nix { inherit pkgs; }}";

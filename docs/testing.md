@@ -14,7 +14,7 @@ pnpm e2e
 - `pnpm e2e` は直前のビルドをローカルで配信してChromiumで操作します。AIの返事はテストで用意します。画面や設定を変えたらビルドし直します。
 - `pnpm e2e` は、[axe-core](https://github.com/dequelabs/axe-core) で読みにくい色、名前のないボタン、見出しの順番の乱れなども、スマホとPCの幅で調べます。決まりは [accessibility.ts](../apps/learn/e2e/accessibility.ts) にまとめ、Chromiumだけで動かします。
 
-CIではこのほかに、秘密情報を `gitleaks git .`、綴りを `typos` で調べます。どちらも `nix develop` の開発環境に入っています。
+CIでは検査を `Lint`・`Test`・`Test Web` に分けて同時に動かし、最後の `Check` がすべての成功を確かめます。このほかに、`Lint` で秘密情報を `gitleaks git .`、綴りを `typos` で調べます。どちらも `nix develop` の開発環境に入っています。
 
 FirefoxとWebKitも使う場合は、ブラウザを追加して次のコマンドを実行します。
 
