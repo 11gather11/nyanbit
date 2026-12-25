@@ -1,12 +1,12 @@
 import type { ReactNode } from "react";
-import { useState } from "react";
 import * as v from "valibot";
 
+import { Answer } from "@/components/answer";
 import { SheetTitle } from "@/components/sheet";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
-import { Frame, Hint, Next, NextChapter, Notice } from "../../Frame";
+import { Frame, Hint, NextChapter } from "../../Frame";
 import { device, PcGuide, SelectDevice, type PcStep } from "../../part1/Computer";
 import { CopyPractice, OpenBoth, TypePractice, original } from "../../part1/Kit";
 import { FirstLook, PackingTest } from "../../part1/Packing";
@@ -25,43 +25,6 @@ const initial: v.InferOutput<typeof state> = {
   stored: "傘",
   guess: "まだ分からない",
 };
-
-function Answer({
-  answers,
-  explain,
-  action,
-  done,
-}: {
-  answers: Record<string, string | null>;
-  explain: ReactNode;
-  action: string;
-  done: () => void;
-}) {
-  const [picked, select] = useState<string>();
-  const feedback = picked && answers[picked];
-  return (
-    <>
-      {Object.keys(answers).map((name) => (
-        <Button
-          variant="secondary"
-          key={name}
-          aria-pressed={picked === name}
-          onClick={() => select(name)}
-        >
-          {name}
-        </Button>
-      ))}
-      {feedback === null ? (
-        <>
-          <Notice good>{explain}</Notice>
-          <Next onClick={done}>{action}</Next>
-        </>
-      ) : (
-        feedback && <Notice>{feedback}</Notice>
-      )}
-    </>
-  );
-}
 
 const pc: Record<PcStep, [string, string]> = {
   receive: [

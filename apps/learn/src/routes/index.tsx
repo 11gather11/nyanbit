@@ -80,13 +80,13 @@ function Home() {
           </li>
           <li className="grid min-w-0 content-start gap-lab">
             <h3>3　試して決める</h3>
-            <p>コピーで動かして確かめます。本は消えました。ほかの物でも、うまくいくでしょうか。</p>
+            <p>メモのコピーで動かします。本は消えました。ほかの物でも、うまくいくでしょうか。</p>
             <MemoList items={basic} shown={(item) => shows(plan, item)} />
           </li>
         </ol>
       </section>
       <section className="grid gap-sheet">
-        <h2>メモの直しから、仕事のアプリまで</h2>
+        <h2>メモを直すことから、仕事のアプリまで</h2>
         <ol className="grid list-none grid-cols-2 gap-x-lab-x gap-y-lab p-0 tablet:grid-cols-[minmax(0,1fr)]">
           {parts.map((part) => (
             <li className="border-t border-border pt-3" key={part.number}>

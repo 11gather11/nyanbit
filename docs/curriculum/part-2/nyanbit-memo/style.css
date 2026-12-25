@@ -1,0 +1,28 @@
+body {
+  margin: 0;
+  background: #f9f8f0;
+  color: #193e39;
+  font:
+    18px/1.7 system-ui,
+    sans-serif;
+}
+
+main {
+  max-width: 28rem;
+  margin: 3rem auto;
+  padding: 0 1.5rem;
+}
+
+h1 {
+  color: #006b57;
+}
+
+li {
+  margin: 0.5rem 0;
+}
+
+button,
+input {
+  padding: 0.4rem 0.8rem;
+  font: inherit;
+}

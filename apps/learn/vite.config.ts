@@ -7,13 +7,27 @@ import react from "@vitejs/plugin-react";
 import { zipSync } from "fflate";
 import { defineConfig } from "vite-plus";
 
-const files = ["見本/持ち物.txt", "練習/相談.txt", "ユイさん役.txt"];
-const name = "part-1.zip";
+const manuscripts = new URL("../../docs/curriculum/", import.meta.url);
+/** 学ぶ人に渡す練習用のファイル。from の中の files を、folder に入れてまとめる */
+const kits = [
+  {
+    name: "part-1.zip",
+    from: "part-1/",
+    folder: "Nyanbit-第1部/",
+    files: ["見本/持ち物.txt", "練習/相談.txt", "ユイさん役.txt"],
+  },
+  {
+    name: "part-2.zip",
+    from: "part-2/nyanbit-memo/",
+    folder: "nyanbit-memo/",
+    files: ["package.json", "server.js", "index.html", "style.css", "memo.js"],
+  },
+];
 
-function practiceKit() {
+function pack({ from, folder, files }: (typeof kits)[number]) {
   const entries = files.map((file) => [
-    "Nyanbit-第1部/" + file,
-    readFileSync(new URL("../../docs/curriculum/part-1/" + file, import.meta.url)),
+    folder + file,
+    readFileSync(new URL(from + file, manuscripts)),
   ]);
   return zipSync(Object.fromEntries(entries), { mtime: new Date(2026, 0, 1) });
 }
@@ -30,16 +44,20 @@ export default defineConfig({
         react({ compiler: true }),
         tailwindcss(),
         {
-          name: "practice-kit",
+          name: "practice-kits",
           configureServer(server) {
-            server.middlewares.use("/" + name, (_request, response) => {
-              response.setHeader("Content-Type", "application/zip");
-              response.end(practiceKit());
-            });
+            for (const kit of kits) {
+              server.middlewares.use("/" + kit.name, (_request, response) => {
+                response.setHeader("Content-Type", "application/zip");
+                response.end(pack(kit));
+              });
+            }
           },
           generateBundle() {
             if (this.environment.name !== "client") return;
-            this.emitFile({ type: "asset", fileName: name, source: practiceKit() });
+            for (const kit of kits) {
+              this.emitFile({ type: "asset", fileName: kit.name, source: pack(kit) });
+            }
           },
         },
       ],

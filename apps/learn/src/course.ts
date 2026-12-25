@@ -1,9 +1,10 @@
 import { chapter as files } from "./chapters/files/chapter";
 import { chapter as request } from "./chapters/request/chapter";
+import { chapter as run } from "./chapters/run/chapter";
 import { chapter as tomorrow } from "./chapters/tomorrow/chapter";
 export const lessonPath = "/learn/$chapter/{-$scene}";
 
-export const chapters = [tomorrow, files, request] as const;
+export const chapters = [tomorrow, files, request, run] as const;
 export type Chapter = (typeof chapters)[number]["id"];
 
 /** 部の並び。planned は、まだ開けない章の題名 */
@@ -11,7 +12,7 @@ export const parts = [
   {
     number: 1,
     title: "持ち物メモを直す",
-    goal: "AIに頼んだ直し方をコピーで試し、使うかどうかを自分で決めます。",
+    goal: "AIが出した案をコピーで試し、使うかどうかを自分で決めます。",
     planned: [],
   },
   {
@@ -19,7 +20,6 @@ export const parts = [
     title: "自分のPCで動かす",
     goal: "同じメモを自分のPCで動かし、AIが変えた所を一行ずつ確かめます。",
     planned: [
-      "メモを自分のPCで動かす",
       "変えた所を見つけて、元に戻す",
       "コードを読んで、動きを変える",
       "AIに直してもらい、テストで確かめる",
@@ -29,7 +29,7 @@ export const parts = [
     number: 3,
     title: "自分のアプリを作る",
     goal: "ふだんの用事に使う小さなアプリを作り、次の日に使って直します。",
-    planned: ["何を作るか決める", "入力した物を保存して見せる", "次の日に使って、一か所直す"],
+    planned: ["何を作るか決める", "入力した内容を保存して表示する", "次の日に使って、一か所直す"],
   },
   {
     number: 4,
@@ -57,7 +57,7 @@ export const parts = [
   {
     number: 6,
     title: "仕事として引き受ける",
-    goal: "会社の勤怠アプリの直しを引き受け、確かめて、次の人に引き継ぎます。",
+    goal: "会社の勤怠アプリの修正を引き受け、確かめて、次の人に引き継ぎます。",
     planned: [
       "依頼を聞いて、直す範囲を決める",
       "AIの案を読んで、自分で直す",

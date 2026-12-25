@@ -35,7 +35,7 @@ export function Site({ children }: { children: ReactNode }) {
       <footer className="border-t border-border">
         <div className="mx-auto grid w-page gap-lab py-8 text-caption text-muted-foreground">
           <p>
-            進み具合は、使っているブラウザにだけ残ります。同じブラウザを使う人には、途中の場面が見えます。
+            進み具合は、このブラウザにだけ残ります。ほかの人が同じブラウザを開くと、続きが見えます。
           </p>
           <a
             className="flex min-h-[44px] w-fit items-center"
