@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>持ち物メモ</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/memo.js"></script>
+  </head>
+  <body>
+    <main>
+      <h1>明日の持ち物</h1>
+      <ul id="tomorrow"></ul>
+      <h2>メモにある物</h2>
+      <ul id="all"></ul>
+      <form id="add">
+        <label>
+          足す物
+          <input name="item" maxlength="20" autocomplete="off" required />
+        </label>
+        <button>「今日だけ」で足す</button>
+      </form>
+    </main>
+  </body>
+</html>

@@ -11,13 +11,21 @@ const base = "https://example.test";
 const revision = "abc123";
 const client = await mkdtemp(join(tmpdir(), "nyanbit-"));
 process.on("exit", () => rmSync(client, { force: true, recursive: true }));
-const assets = ["assets/app.js", "assets/lesson.js", "assets/style.css", "part-1.zip", "cat.svg"];
+const assets = [
+  "assets/app.js",
+  "assets/lesson.js",
+  "assets/style.css",
+  "part-1.zip",
+  "part-2.zip",
+  "cat.svg",
+];
 const pages = new Map([
   ["/", 'Nyanbit<script src="/assets/app.js"></script>'],
   ["/course", "学習内容"],
   ["/learn/tomorrow/memo", "AIの案を試す"],
   ["/learn/files", "PCでファイルを扱う"],
   ["/learn/request", "使う人に聞いて直す"],
+  ["/learn/run", "PCでアプリを動かす"],
   ["/learn/unknown", "ページが見つかりません"],
 ]);
 await mkdir(join(client, "assets"));
@@ -40,7 +48,7 @@ const read = async ({ pathname }: URL) => {
 };
 
 await test("an exhausted AI budget does not break the sample route", async () => {
-  assert.deepEqual(await checkSite(base, client, revision, read), { files: 5, available: false });
+  assert.deepEqual(await checkSite(base, client, revision, read), { files: 6, available: false });
 });
 
 await test("rejects incorrect content", async (t) => {
@@ -79,7 +87,7 @@ await test("each URL can finish rolling out after the home page, without repeati
       t.mock.timers.tick(3000);
     },
   });
-  assert.deepEqual(result, { files: 5, available: false });
+  assert.deepEqual(result, { files: 6, available: false });
   assert.equal(pauses, 3);
   assert.equal(seen.get("/"), 1);
   assert.equal(seen.get("/learn/files"), 2);

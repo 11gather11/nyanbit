@@ -46,8 +46,8 @@ test("the course page opens finished chapters and only names the planned ones", 
   const response = await page.goto("/course");
   expect(response?.status()).toBe(200);
   await expect(page).toHaveTitle("学習内容 · Nyanbit");
-  await expect(page.getByRole("navigation").getByRole("link")).toHaveCount(3);
-  await expect(page.getByRole("listitem")).toHaveCount(19);
+  await expect(page.getByRole("navigation").getByRole("link")).toHaveCount(4);
+  await expect(page.getByRole("listitem")).toHaveCount(18);
   await expect(page.getByRole("listitem").last()).toContainText("22");
   await page.getByRole("link", { name: /使う人に聞いて直す/ }).press("Enter");
   await expect(page).toHaveURL(/\/learn\/request\/start$/);

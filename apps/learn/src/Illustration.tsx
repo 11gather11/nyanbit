@@ -115,6 +115,15 @@ export function Illustration({ chapter }: { chapter: Chapter }) {
           <path d="M256 122q0-50 28-65 27 18 26 65-29-16-54 0" fill="var(--art-blue-82)" />
           <path d="M227 94q8-13 21-18" stroke="var(--art-white)" strokeWidth="5" />
         </g>
+      ) : chapter === "run" ? (
+        <g strokeWidth="3.4">
+          <path d="M214 112h118q9 0 9 9v76H205v-76q0-9 9-9Z" fill="var(--art-blue-67)" />
+          <path d="M218 125h110v61H218Z" fill="var(--art-yellow-98)" strokeWidth="2.4" />
+          <path d="M190 197h166l9 14q1 5-6 5H187q-7 0-6-5Z" fill="var(--art-blue-82)" />
+          <path d="m230 141 9 8-9 8m18 1h22m-40 15h62" strokeWidth="3" />
+          <path d="M173 163q25-19 32-4c4 14-12 19-21 20" fill="var(--art-yellow-98)" />
+          <path d="m195 163 3 5m-9-2 2 5" strokeWidth="1.7" />
+        </g>
       ) : (
         <g strokeWidth="3.4">
           <path d="M223 146c-3-44 65-48 63 2m-76-3c-3-49 64-48 63 0" strokeWidth="5" />

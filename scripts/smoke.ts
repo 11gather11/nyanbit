@@ -47,6 +47,7 @@ export async function checkSite(
     ["/learn/tomorrow/memo", "AIの案を試す"],
     ["/learn/files", "PCでファイルを扱う"],
     ["/learn/request", "使う人に聞いて直す"],
+    ["/learn/run", "PCでアプリを動かす"],
     ["/learn/unknown", "ページが見つかりません"],
   ] as const;
   await forEachInOrder(pages, async ([path, title]) => {
@@ -60,7 +61,7 @@ export async function checkSite(
       assert.ok((await page.text()).includes(title), path);
     });
   });
-  const files = ["cat.svg", "part-1.zip"];
+  const files = ["cat.svg", "part-1.zip", "part-2.zip"];
   for (const path of await readdir(join(client, "assets"), {
     recursive: true,
     withFileTypes: true,

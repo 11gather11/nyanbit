@@ -1,9 +1,10 @@
 import { chapter as files } from "./chapters/files/chapter";
 import { chapter as request } from "./chapters/request/chapter";
+import { chapter as run } from "./chapters/run/chapter";
 import { chapter as tomorrow } from "./chapters/tomorrow/chapter";
 export const lessonPath = "/learn/$chapter/{-$scene}";
 
-export const chapters = [tomorrow, files, request] as const;
+export const chapters = [tomorrow, files, request, run] as const;
 export type Chapter = (typeof chapters)[number]["id"];
 
 /** 部の並び。planned は、まだ開けない章の題名 */
@@ -19,7 +20,6 @@ export const parts = [
     title: "自分のPCで動かす",
     goal: "同じメモを自分のPCで動かし、AIが変えた所を一行ずつ確かめます。",
     planned: [
-      "メモを自分のPCで動かす",
       "変えた所を見つけて、元に戻す",
       "コードを読んで、動きを変える",
       "AIに直してもらい、テストで確かめる",

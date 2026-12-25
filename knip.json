@@ -1,7 +1,9 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "workspaces": {
-    ".": {},
+    ".": {
+      "entry": ["docs/curriculum/part-2/nyanbit-memo/{server,memo}.js"]
+    },
     "apps/learn": {
       "entry": ["src/routes/**/*.{ts,tsx}"]
     }

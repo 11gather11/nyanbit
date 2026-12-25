@@ -342,7 +342,10 @@ export function Frame({
                   <h3 className="mt-[1.15rem] text-primary">
                     第{unit.number}部　{unit.title}
                   </h3>
-                  <nav className="mt-[0.59rem] mb-[0.9rem] grid gap-choice-chapter">
+                  <nav
+                    aria-label={`第${unit.number}部の章`}
+                    className="mt-[0.59rem] mb-[0.9rem] grid gap-choice-chapter"
+                  >
                     {chapters.map(
                       (item, index) =>
                         item.part === unit.number && (
