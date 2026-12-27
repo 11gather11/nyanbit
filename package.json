@@ -8,6 +8,7 @@
     "build:deploy": "pnpm --filter @nyanbit/learn build --mode deploy",
     "preview": "pnpm --filter @nyanbit/learn preview",
     "check": "pnpm build && pnpm --filter @nyanbit/learn typecheck && pnpm --filter @nyanbit/learn exec tsc -p ../../scripts/tsconfig.json && vp check --deny-warnings && knip",
+    "copy:check": "node scripts/check-copy.ts",
     "test": "pnpm --filter @nyanbit/learn test && node --test scripts/*.test.ts lint/*.test.js",
     "e2e": "pnpm --filter @nyanbit/learn e2e"
   },
