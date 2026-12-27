@@ -80,9 +80,12 @@
   }
 }
 
-@layer components {
+/* 本文の書式（prose）と同じ層に置かないと、斜体と引用符が残る */
+@layer utilities {
   .prose blockquote {
     font-style: normal;
+    font-weight: inherit;
     quotes: none;
+    white-space: pre-line;
   }
 }
