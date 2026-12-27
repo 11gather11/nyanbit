@@ -1,9 +1,9 @@
 import { spawnSync } from "node:child_process";
-import { readdirSync, readFileSync } from "node:fs";
-import { basename, join, resolve } from "node:path";
+import { globSync, readFileSync } from "node:fs";
+import { relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const MESSAGES_DIR = resolve(fileURLToPath(new URL("../apps/learn/messages/ja", import.meta.url)));
+const LEARN_DIR = resolve(fileURLToPath(new URL("../apps/learn", import.meta.url)));
 const SENTENCE_END = /[。！？]/;
 
 export interface CopyEntry {
@@ -25,25 +25,65 @@ export function extractSentenceEntries(messages: Record<string, unknown>): CopyE
   return entries;
 }
 
-function listMessageFiles(filter?: string): string[] {
-  const files = readdirSync(MESSAGES_DIR)
-    .filter((name) => name.endsWith(".json"))
-    .toSorted();
-  if (!filter) return files.map((name) => join(MESSAGES_DIR, name));
-  const target = filter.endsWith(".json") ? filter : `${filter}.json`;
-  const matched = files.filter((name) => name === target);
-  if (matched.length === 0) {
-    throw new Error(`メッセージファイルが見つかりません: ${target}`);
-  }
-  return matched.map((name) => join(MESSAGES_DIR, name));
+/** 教材の本文から、コードと書式の記号を除く。見出しや短い行も残す。key は行の番号 */
+export function extractProse(source: string): CopyEntry[] {
+  let inCode = false;
+  return source.split("\n").flatMap((raw, index) => {
+    if (raw.trimStart().startsWith("```")) {
+      inCode = !inCode;
+      return [];
+    }
+    if (inCode || /^(?:---|import |\|[\s|:-]+\|$)/.test(raw)) return [];
+    const text = raw
+      .split(/<\/?[A-Za-z][^>]*>/)
+      .join("")
+      .replace(/^(?:title|description): /, "")
+      .replaceAll(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+      .replace(/^\s*(?:[-*>]|\d+\.|#+)\s+/, "")
+      .replaceAll(/\*\*|`/g, "")
+      .replaceAll(/\s*\|\s*/g, " ")
+      .trim();
+    return text ? [{ key: String(index + 1), text }] : [];
+  });
 }
 
-function readMessages(filePath: string): Record<string, unknown> {
-  const parsed: unknown = JSON.parse(readFileSync(filePath, "utf8"));
-  if (typeof parsed !== "object" || parsed === null) {
-    throw new Error(`メッセージJSONの形式が不正です: ${filePath}`);
+function listCopyFiles(filter = ""): string[] {
+  const files = globSync(["messages/ja/*.json", "content/**/*.{json,mdx}"], { cwd: LEARN_DIR })
+    .filter((path) => !path.endsWith("meta.json") && path.includes(filter))
+    .toSorted();
+  if (files.length === 0) throw new Error(`文言のファイルが見つかりません: ${filter}`);
+  return files.map((path) => resolve(LEARN_DIR, path));
+}
+
+type Copy = {
+  /** 句点のある文 */
+  entries: CopyEntry[];
+  /** 用語を探す文字。太字などを挟む文はいくつかの文言に分かれていて、句点のない側にも用語がある */
+  texts: string[];
+};
+
+function readCopy(filePath: string): Copy {
+  const source = readFileSync(filePath, "utf8");
+  if (filePath.endsWith(".mdx")) {
+    const lines = extractProse(source);
+    return {
+      entries: lines.filter(({ text }) => SENTENCE_END.test(text)),
+      texts: lines.map(({ text }) => text),
+    };
   }
-  return Object.fromEntries(Object.entries(parsed));
+  const parsed: unknown = JSON.parse(source);
+  if (typeof parsed !== "object" || parsed === null) {
+    throw new Error(`文言のJSONの形式が不正です: ${filePath}`);
+  }
+  const groups: Record<string, unknown>[] = Array.isArray(parsed)
+    ? parsed
+    : [Object.fromEntries(Object.entries(parsed).filter(([key]) => key !== "$schema"))];
+  return {
+    entries: groups.flatMap(extractSentenceEntries),
+    texts: groups.flatMap((group) =>
+      Object.values(group).filter((value) => typeof value === "string"),
+    ),
+  };
 }
 
 function runSuiko(args: string[], input: string): number {
@@ -89,16 +129,14 @@ function parseArgs(argv: string[]): {
 
 function main(): void {
   const options = parseArgs(process.argv.slice(2));
-  const files = listMessageFiles(options.file);
+  const files = listCopyFiles(options.file);
   const allTexts: string[] = [];
 
   for (const filePath of files) {
-    const messages = readMessages(filePath);
-    const entries = extractSentenceEntries(messages);
-    const label = basename(filePath);
+    const { entries, texts } = readCopy(filePath);
+    const label = relative(LEARN_DIR, filePath);
     const text = entries.map((entry) => entry.text).join("\n");
-    // 太字などを挟む文は、いくつかの文言に分かれている。用語は句点のない側にもあるので、全部を渡す
-    allTexts.push(...Object.values(messages).filter((value) => typeof value === "string"));
+    allTexts.push(...texts);
 
     if (options.dump) {
       process.stdout.write(`=== ${label} ===\n`);

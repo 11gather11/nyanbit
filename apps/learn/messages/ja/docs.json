@@ -1,0 +1,18 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "docs_term_more": "詳しく見る",
+  "docs_term_aliases": "（{aliases}とも言う）",
+  "docs_condition_label": "条件を変えて試す",
+  "docs_condition_step1": "1. 条件を選ぶ",
+  "docs_condition_step2": "2. 設定を切り替えて、結果を見る",
+  "docs_condition_plan_name": "名前が「本」ではない",
+  "docs_condition_plan_when": "設定が「毎日」と同じ",
+  "docs_condition_column_item": "持ち物",
+  "docs_condition_column_when": "設定",
+  "docs_condition_column_memo": "明日のメモ",
+  "docs_condition_flip": "{item}の設定：{when}。押すと切り替わります",
+  "docs_condition_shown": "出る",
+  "docs_condition_hidden": "出ない",
+  "docs_condition_result": "明日のメモに出る物：{items}",
+  "docs_condition_none": "なし"
+}

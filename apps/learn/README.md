@@ -17,6 +17,16 @@
 
 [原稿のフォルダ](../../docs/curriculum/part-1)にある `見本/持ち物.txt`、`練習/相談.txt`、`ユイさん役.txt` が配布物の原本です。[ビルド](vite.config.ts)がこの3点を `/part-1.zip` にまとめます。第4章で渡す[メモのアプリ](../../docs/curriculum/part-2/nyanbit-memo)は `/part-2.zip` になります。第4章の「画面の中のPC」は、ファイル、サーバー、ブラウザの状態を[一つの仕組み](src/chapters/run/desk.ts)で管理します。
 
+## 読む教材（/docs）
+
+`/docs` は、順番に読んでも途中から開いても分かる形の教材です。[Fumadocs](https://fumadocs.dev) の部品を TanStack Start の上で使っています。
+
+- 本文は [content/docs](content/docs) の MDX、章の並びは各フォルダの `meta.json` です。
+- [glossary.json](content/glossary.json) に言葉を足すと、本文に出てくるその言葉に、説明が開く点線が[自動で付きます](src/docs/remark-terms.ts)。見出し・リンク・コードには付きません。外したいページでは、先頭の `skipTerms` に言葉を並べます。
+- `mermaid` のコードは、ビルドのときに[図の絵へ変わります](src/docs/remark-diagrams.ts)。読み上げのために `accTitle:` で図の内容を書きます。
+- 途中で試す部品は `src/docs/Try*.tsx` に置き、[mdx.tsx](src/docs/mdx.tsx) に登録します。飛ばしても本文が分かるように書きます。
+- 直したら、ルートで `pnpm copy:check --file content` を実行して日本語を確かめます。
+
 ## URLと進み具合
 
 [ルート](src/routes)はTanStack Startで定義します。サーバーは章と場面の存在を確かめて、見出しと目標を返します。ブラウザはその章の画面を読み込みます。進捗は同じブラウザにだけ残ります。

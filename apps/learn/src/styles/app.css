@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./theme.css";
+@import "./docs-parts.css";
 @import "./art.css";
 @import "./base.css";
 @import "./lesson.css";

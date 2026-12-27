@@ -1,0 +1,26 @@
+/* 教材ページの部品。検査が名前を知れるように、app.css からも読む */
+@utility term {
+  cursor: help;
+  text-decoration: underline dotted;
+  text-decoration-color: color-mix(in srgb, currentColor 50%, transparent);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.3em;
+  &:hover,
+  &[data-popup-open] {
+    text-decoration-color: var(--color-primary);
+    background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+  }
+}
+@utility diagram {
+  margin: 1.75rem 0;
+  & svg {
+    display: block;
+    margin-inline: auto;
+    max-width: 100%;
+    height: auto;
+  }
+}
+/* 練習の枠。この名前の中には、本文の表やコードの見た目が当たらない */
+@utility not-prose {
+  line-height: 1.7;
+}

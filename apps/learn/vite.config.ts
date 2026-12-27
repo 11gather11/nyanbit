@@ -6,6 +6,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import react from "@vitejs/plugin-react";
 import { zipSync } from "fflate";
+import { fumadocsMdx } from "fumadocs-mdx/vite";
 import { defineConfig } from "vite-plus";
 
 const manuscripts = new URL("../../docs/curriculum/", import.meta.url);
@@ -45,6 +46,7 @@ export default defineConfig({
     ? [paraglide]
     : [
         paraglide,
+        fumadocsMdx(),
         cloudflare({ viteEnvironment: { name: "ssr" }, remoteBindings: false }),
         tanstackStart({
           router: { generatedRouteTree: "./.tanstack/routeTree.gen.ts", routeTreeFileHeader: [] },

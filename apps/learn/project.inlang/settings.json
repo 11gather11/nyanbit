@@ -9,7 +9,8 @@
       "./messages/{locale}/tomorrow.json",
       "./messages/{locale}/files.json",
       "./messages/{locale}/request.json",
-      "./messages/{locale}/run.json"
+      "./messages/{locale}/run.json",
+      "./messages/{locale}/docs.json"
     ]
   }
 }
