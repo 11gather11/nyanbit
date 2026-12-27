@@ -119,4 +119,6 @@ async function search(word) {
 }
 ```
 
+取り消したほうの `fetch` は、`AbortError` というエラーで終わります。呼ぶ側では、このエラーだけは失敗として扱わず、何もしないようにします。
+
 **`forEach` の中で `await` する。** `forEach` は、待ってくれません。順番に待ちたいなら `for…of`、同時でよいなら `Promise.all` と `map` を使います。
