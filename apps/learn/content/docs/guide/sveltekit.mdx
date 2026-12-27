@@ -68,6 +68,8 @@ Reactは、ふつうのJavaScriptの考え方で通せる代わりに、「書�
 SvelteKitでは、ページの隣に、データを取るファイルを置きます。
 
 ```ts title="src/routes/tickets/+page.server.ts"
+import { error } from "@sveltejs/kit";
+
 export async function load({ locals }) {
   if (!locals.user) error(401, "ログインしてください");
   return { tickets: await listTickets(locals.user) };
@@ -83,6 +85,8 @@ export async function load({ locals }) {
   <p>{ticket.title}</p>
 {/each}
 ```
+
+`locals` は、「今の頼みごとは誰からか」のような情報を、サーバーの中で渡すための入れ物です。段階3の `c.get("user")` に当たります。
 
 名前に `.server` が付いたファイルは、サーバーでだけ動きます。付いていない `+page.ts` は、ブラウザでも動くので、秘密の鍵を書いてはいけません。
 
