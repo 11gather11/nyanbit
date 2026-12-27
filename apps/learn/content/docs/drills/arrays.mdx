@@ -34,9 +34,17 @@ description: たくさんの中から、選ぶ、数える、並べる。
 
 <Drill id="arrays/total" />
 
+<Accordions>
+<Accordion title="2のヒント">
+
+`let total = 0;` から始めて、`for (const line of lines)` で1行ずつ足します。最後に `return total;` を書きます。
+
+</Accordion>
+</Accordions>
+
 ## 3. 予約を探す
 
-番号が `id` と同じ予約を返します。見つからなければ `null` を返してください。
+番号が `id` と同じ予約を返します。見つからなければ `null` を返してください。数の `7` と文字の `"7"` は、別のものとして扱います。
 
 <Drill id="arrays/find" />
 
@@ -50,7 +58,7 @@ description: たくさんの中から、選ぶ、数える、並べる。
 
 ## 4. 早く返す順に並べる
 
-`due`（返す日）が早い順に並べます。もとの一覧の順番は変えないでください。
+`due`（返す日）が早い順に並べます。返すのは、番号ではなく、貸し出しのデータが並んだ新しい一覧です。同じ日のものは、もとの順番のままにします。もとの一覧の順番は変えないでください。
 
 <Drill id="arrays/order" />
 
