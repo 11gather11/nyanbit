@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "check": "tsc",
-    "test": "node --test --test-force-exit"
+    "test": "node --test --test-isolation=none --test-force-exit"
   },
   "dependencies": {
     "@electric-sql/pglite": "0.6.4",

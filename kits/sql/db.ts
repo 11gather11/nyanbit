@@ -2,12 +2,17 @@ import { readFile } from "node:fs/promises";
 
 import { PGlite } from "@electric-sql/pglite";
 
-/** 毎回、同じデータが入った新しいデータベースを作る */
+/** 起動に時間がかかるので、1つを使い回す */
+const db = new PGlite();
+
+/** 表を全部消して、同じデータを入れ直す */
 export async function open() {
-  const db = new PGlite();
+  await db.exec("rollback; drop schema public cascade; create schema public;");
   await db.exec(await readFile("data.sql", "utf8"));
   return db;
 }
+
+export const close = () => db.close();
 
 export type Row = Record<string, unknown>;
 
