@@ -7,8 +7,9 @@ import { pathToFileURL } from "node:url";
 
 import { expect, test as base, type Page } from "@playwright/test";
 
+import { breakApp, bugs } from "../../../scripts/broken-app.ts";
 import { forEachInOrder } from "../../../scripts/in-order.ts";
-import { assemble, starter, write, type Files } from "../../../scripts/lesson-app.ts";
+import { assemble, kit, starter, write, type Files } from "../../../scripts/lesson-app.ts";
 
 const steps = assemble();
 function filesAt(page: string): Files {
@@ -216,4 +217,67 @@ test("an expired login leads back to the login page, and a request that arrived 
     await expect(page.getByRole("button", { name: "ログイン" })).toBeVisible();
     await expect(rows(page)).toHaveCount(0);
   });
+});
+
+test("the broken app fails only the tests the page names, and each bug can be seen", async ({
+  build,
+}) => {
+  const folder = await build("release/next");
+  const release = filesAt("release/next");
+  write(breakApp(release), folder);
+  expect(run(folder, process.execPath, ["node_modules/typescript/bin/tsc"]).status).toBe(0);
+  // メモ3、4、6 が起きることを、本文が勧めるとおりのテストで確かめる
+  const extra = `
+import { inOrder } from "../src/tickets.ts";
+test("100文字ちょうどは受け付ける", async () => {
+  const { enter } = await start();
+  const sato = await enter("sato");
+  assert.equal((await sato("/api/tickets", "POST", { title: "あ".repeat(100) })).status, 201);
+});
+test("残っている急ぎが、終わった急ぎより上に来る", () => {
+  const base = { title: "", reason: "", author: "", assignee: null, urgent: true } as const;
+  const sorted = inOrder([{ ...base, id: 1, status: "done" }, { ...base, id: 2, status: "open", urgent: false }]);
+  assert.deepEqual(sorted.map(({ id }) => id), [2, 1]);
+});
+test("期限が切れた合い札では入れない", async () => {
+  const db = await openEmptyDb();
+  await db.query("insert into users (name, password_hash, role) values ('sato', '', 'member')");
+  await db.query("insert into sessions values ('old', 1, now() - interval '1 day')");
+  assert.equal(await userOf(db, "old"), null);
+});
+`;
+  const tests = (release.get("server/app.test.ts") ?? "").replace(
+    'import { hashPassword } from "./auth.ts";',
+    'import { hashPassword, userOf } from "./auth.ts";',
+  );
+  write(new Map([["server/app.test.ts", tests + extra]]), folder);
+  const { output } = run(folder, npm, ["test"]);
+  for (const name of [
+    "対応中にした人の名前が、出した人に見える",
+    "100文字ちょうどは受け付ける",
+    "残っている急ぎが、終わった急ぎより上に来る",
+    "期限が切れた合い札では入れない",
+  ]) {
+    expect(output).toContain(`✖ ${name}`);
+  }
+  write(new Map(bugs.map(({ path }) => [path, release.get(path) ?? ""])), folder);
+  expect(run(folder, npm, ["test"]).status).toBe(0);
+});
+
+test("every answer in the SQL exercises is right, and the empty questions are not", async ({
+  build,
+}) => {
+  const folder = await build("release/next");
+  const files = kit("sql");
+  write(files, folder);
+  const blank = run(folder, process.execPath, ["check.ts"]);
+  expect(blank.output).toContain("12問のうち0問が合っています");
+  const answers = [...files].filter(([path]) => path.startsWith("answers/"));
+  write(
+    new Map(answers.map(([path, sql]) => [path.replace("answers/", "questions/"), sql])),
+    folder,
+  );
+  expect(run(folder, process.execPath, ["check.ts"]).output).toContain(
+    "12問のうち12問が合っています",
+  );
 });

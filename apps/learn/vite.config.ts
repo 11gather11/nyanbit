@@ -7,20 +7,24 @@ import { zipSync } from "fflate";
 import { fumadocsMdx } from "fumadocs-mdx/vite";
 import { defineConfig } from "vite-plus";
 
-import { assemble, starter, type Files } from "../../scripts/lesson-app.ts";
+import { breakApp } from "../../scripts/broken-app.ts";
+import { assemble, kit, starter, type Files } from "../../scripts/lesson-app.ts";
 
 /** 段階の終わりで受け取れる、本文どおりに組み立てたアプリ */
 const finished = ["screen", "server", "team", "release"];
 
 function kits(): { name: string; files: Files }[] {
-  const steps = assemble();
+  const steps = [...assemble()];
+  const endOf = (stage: string) => {
+    const last = steps.findLast(([page]) => page.startsWith(`${stage}/`));
+    if (!last) throw new Error(`${stage} のページがありません`);
+    return last[1];
+  };
   return [
     { name: "uketsuke-start", files: starter() },
-    ...finished.map((stage) => {
-      const last = [...steps].findLast(([page]) => page.startsWith(`${stage}/`));
-      if (!last) throw new Error(`${stage} のページがありません`);
-      return { name: `uketsuke-${stage}`, files: last[1] };
-    }),
+    ...finished.map((stage) => ({ name: `uketsuke-${stage}`, files: endOf(stage) })),
+    { name: "uketsuke-broken", files: breakApp(endOf("release")) },
+    { name: "sql-drills", files: kit("sql") },
   ];
 }
 
@@ -52,17 +56,21 @@ export default defineConfig({
           name: "lesson-kits",
           configureServer(server) {
             server.middlewares.use((request, response, next) => {
-              const kit = kits().find(({ name }) => request.url === `/${name}.zip`);
-              if (kit) {
+              const asked = kits().find(({ name }) => request.url === `/${name}.zip`);
+              if (asked) {
                 response.setHeader("Content-Type", "application/zip");
-                response.end(pack(kit));
+                response.end(pack(asked));
               } else next();
             });
           },
           generateBundle() {
             if (this.environment.name !== "client") return;
-            for (const kit of kits()) {
-              this.emitFile({ type: "asset", fileName: `${kit.name}.zip`, source: pack(kit) });
+            for (const folder of kits()) {
+              this.emitFile({
+                type: "asset",
+                fileName: `${folder.name}.zip`,
+                source: pack(folder),
+              });
             }
           },
         },

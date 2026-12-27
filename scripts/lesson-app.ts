@@ -62,8 +62,11 @@ function apply(before: Files, text: string, page: string): Files {
 }
 
 /** 段階2の途中で配る、React の最初のフォルダ */
-export function starter(): Files {
-  const folder = join(root, "kits/start");
+export const starter = () => kit("start");
+
+/** kits の中の、そのまま配るフォルダ */
+export function kit(name: string): Files {
+  const folder = join(root, "kits", name);
   return new Map(
     readdirSync(folder, { recursive: true, withFileTypes: true })
       .filter((entry) => entry.isFile())
