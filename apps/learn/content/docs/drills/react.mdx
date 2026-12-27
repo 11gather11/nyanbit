@@ -62,12 +62,12 @@ npm test -- tests/1
 
 **親でも使う値は、親に置きます。** `Order` が全部の数を持ち、`Row` には「今の数」と「変えるときに呼ぶ関数」を渡します。
 
-合計は、state にしません。数があれば、いつでも計算できるからです。足していくには、`for` を使います。
+合計は、state にしません。数があれば、いつでも計算できるからです。足していくには、`for` を使います。たとえば、3つの数の合計はこう出せます。
 
 ```js
 let total = 0;
-for (const line of lines) {
-  total = total + line.price * line.count;
+for (const price of [500, 150, 300]) {
+  total = total + price;
 }
 ```
 
