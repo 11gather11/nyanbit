@@ -5,11 +5,13 @@ description: 動きをたどって、どこで違うことが起きたかを探�
 
 コードの全部を読む必要はありません。不具合が起きたときに動いた所だけをたどります。
 
+広場では、全部が「script.js」に入っています。PCのフォルダでは「memo.js」と「toggle.js」の2つに分かれています。
+
 ## 押したときの動きを探す
 
 ボタンを押したときに起きた不具合なので、`click` を探します。
 
-```js
+```js title="memo.js"
 button.addEventListener('click', () => {
   toggle(item);
   show();
@@ -18,9 +20,9 @@ button.addEventListener('click', () => {
 
 押すと、`toggle` と `show` が順番に動きます。`toggle` は「切り替える」、`show` は「見せる」という意味です。
 
-印を変えているのは `toggle` です。中を見てみます。
+印を変えているのは `toggle` です。PCのフォルダでは「toggle.js」に入っています。中を見てみます。
 
-```js
+```js title="toggle.js"
 function toggle(item) {
   item.marked = true;
 }
@@ -49,4 +51,4 @@ function toggle(item) {
 }
 ```
 
-[前のページ](/docs/chapter-7)の広場で書き足して、鍵を2回押してみてください。2回目は「前 true」「後 true」と出て、変わっていないことが分かります。
+[前のページ](/docs/chapter-7)の広場で書き足して、鍵を2回押してみてください。広場では、文字は結果の下に出ます。2回目は「前 true」「後 true」と出て、変わっていないことが分かります。

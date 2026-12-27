@@ -17,6 +17,7 @@ const assets = [
   "assets/style.css",
   "part-1.zip",
   "part-2.zip",
+  "chapter-7.zip",
   "cat.svg",
 ];
 const pages = new Map([
@@ -48,7 +49,7 @@ const read = async ({ pathname }: URL) => {
 };
 
 await test("an exhausted AI budget does not break the sample route", async () => {
-  assert.deepEqual(await checkSite(base, client, revision, read), { files: 6, available: false });
+  assert.deepEqual(await checkSite(base, client, revision, read), { files: 7, available: false });
 });
 
 await test("rejects incorrect content", async (t) => {
@@ -87,7 +88,7 @@ await test("each URL can finish rolling out after the home page, without repeati
       t.mock.timers.tick(3000);
     },
   });
-  assert.deepEqual(result, { files: 6, available: false });
+  assert.deepEqual(result, { files: 7, available: false });
   assert.equal(pauses, 3);
   assert.equal(seen.get("/"), 1);
   assert.equal(seen.get("/learn/files"), 2);
