@@ -1,0 +1,125 @@
+---
+title: 型　ありえない形を、書けなくする
+description: TypeScriptを、エラーを消す相手ではなく、相談相手にします。
+---
+
+<About depth="使う" checked="TypeScript 7.1、2026年12月">
+  段階2のTypeScript。段階3まで進んでいるとなおよい
+</About>
+
+型は、つづりの間違いを見つけるためだけのものではありません。**起きてはいけない状態を、書けないようにする**ために使えます。
+
+## 組み合わせで考える
+
+画面の状態を、こう書いたとします。
+
+```ts
+type Screen = {
+  loading: boolean;
+  tickets?: Ticket[];
+  error?: string;
+};
+```
+
+読み込み中なのに、エラーもあり、一覧もある。そんな値も、この型では正しいことになります。使う側は、どれを先に見るべきか迷います。
+
+本当にあるのは3つだけです。それを、そのまま書きます。
+
+```ts
+type Screen =
+  | { state: "loading" }
+  | { state: "failed"; message: string }
+  | { state: "ready"; tickets: Ticket[] };
+```
+
+`|` は「どれか1つ」です。`state` を見れば、どれかが決まります。
+
+```ts
+function text(screen: Screen): string {
+  switch (screen.state) {
+    case "loading":
+      return "読み込んでいます";
+    case "failed":
+      return screen.message;
+    case "ready":
+      return `${screen.tickets.length}件`;
+  }
+}
+```
+
+`case "failed":` の中では、TypeScriptは `message` があることを知っています。`ready` の中で `message` を使おうとすると、止めてくれます。
+
+あとで4つ目の状態を足すと、この関数に「答えのない場合がある」とエラーが出ます。**直すべき所を、型が探してくれます。**
+
+## 外から来た値は、信じない
+
+```ts
+const ticket = (await response.json()) as Ticket;
+```
+
+`as` は、確かめる命令ではありません。「確かめなくてよい。私が責任を持つ」という宣言です。違う形が届いても、エラーは出ません。ずっと後ろの、関係のなさそうな行で壊れます。
+
+型は、組み立てるときに消えます。**動いている間は、誰も見ていません。** だから、外から来た値は、コードで確かめます。
+
+```ts
+function isTicket(value: unknown): value is Ticket {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "id" in value &&
+    typeof value.id === "number" &&
+    "title" in value &&
+    typeof value.title === "string"
+  );
+}
+```
+
+`unknown` は「まだ何か分からない」です。確かめるまで、使わせてもらえません。似た名前の `any` は「何でもよいことにする」で、確かめるのをやめてしまいます。
+
+項目が増えると、手で書くのは大変です。[Valibot](https://valibot.dev/)や[Zod](https://zod.dev/)は、形を1度書けば、確かめるコードと型の両方を作ってくれます。
+
+## 形が決まっていない関数
+
+```ts
+function first<T>(items: T[]): T | undefined {
+  return items[0];
+}
+
+const ticket = first(tickets); // Ticket | undefined
+const name = first(["青木", "馬場"]); // string | undefined
+```
+
+`T` は「呼ぶときに決まる型」です。**入れたものと、出てくるものの関係**を表します。`any` で書くと、何を入れても `any` が出てきて、その先の確認が全部止まります。
+
+自分で `T` を書く場面は、多くありません。1つの型でしか使わないなら、その型を書けば足ります。
+
+## 元を1つにする
+
+```ts
+const labels = { open: "受付", working: "対応中", done: "完了" } as const;
+type Status = keyof typeof labels; // "open" | "working" | "done"
+```
+
+状態の名前を、型と表示の2か所に書くと、片方だけ直す日が来ます。値から型を作れば、元は1つです。
+
+| 書き方                   | 意味                        |
+| ------------------------ | --------------------------- |
+| `typeof labels`          | その値の型                  |
+| `keyof T`                | 項目の名前のどれか          |
+| `Pick<Ticket, "id">`     | 必要な項目だけ              |
+| `Omit<Ticket, "id">`     | その項目を除いたもの        |
+| `Record<Status, string>` | 全部の状態に、文字が1つずつ |
+
+`Record<Status, string>` にしておくと、状態を足したのに表示を足し忘れたとき、止まります。
+
+## エラーが出たら
+
+型のエラーは、長くて読みにくいことがあります。**いちばん下の行**に、本当の食い違いが書いてあることが多いです。
+
+`as` や `any` で消したくなったら、一度止まって考えます。
+
+- 型のほうが間違っているのか、値のほうが間違っているのか
+- 「ないことがある」のを、忘れていないか
+- 確かめるコードを、1行足せないか
+
+AIに「型エラーを直して」と頼むと、`as` で消したものが返ってくることがあります。画面は赤くなくなりますが、**警報機の電池を抜いただけ**かもしれません。
