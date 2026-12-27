@@ -23,6 +23,19 @@ Dockerは、アプリと、動かすのに要るものを、1つの箱にまと�
 
 ## 困りごと受付なら
 
+先に、箱に**入れないもの**を `.dockerignore` に書きます。これを忘れると、`COPY . .` で秘密の設定やみんなの記録まで箱に入り、箱を配ると一緒に配られてしまいます。
+
+```txt title=".dockerignore"
+node_modules
+dist
+data
+.env
+backup-*.json
+.git
+```
+
+次が、箱の作り方です。
+
 ```dockerfile
 FROM node:24-slim
 WORKDIR /app
@@ -47,8 +60,6 @@ docker run -p 3000:3000 --env-file .env uketsuke
 箱は、どこで動かしても同じ。場所によって変わるものだけを、外から渡す。段階5の環境変数と、同じ考え方です。
 
 `package.json` を先に写しているのには、理由があります。Dockerは、行ごとに結果を覚えています。コードだけを直したときは、`npm ci` の行までは前の結果を使えるので、早く作り直せます。
-
-`.dockerignore` に `node_modules`、`.env`、`data` を書いておかないと、秘密の設定まで箱に入ります。箱を配ると、一緒に配られてしまいます。
 
 ## 仮想マシンとの違い
 

@@ -8,7 +8,7 @@ description: いちばん誤解されるエラーを、守っているものか�
 </About>
 
 ```txt
-Access to fetch at 'https://api.example.com/tickets' from origin 'http://localhost:5173'
+Access to fetch at 'https://api.example.com/api/tickets' from origin 'http://localhost:5173'
 has been blocked by CORS policy
 ```
 
@@ -87,7 +87,7 @@ app.use("/api/*", cors({ origin: "https://app.example.com", credentials: true })
 Cookieで見分けるAPIなら、画面の側にも設定が要ります。別の場所への `fetch` は、何も書かなければCookieを送りません。
 
 ```ts
-await fetch("https://api.example.com/tickets", { credentials: "include" });
+await fetch("https://api.example.com/api/tickets", { credentials: "include" });
 ```
 
 それでも送られないときは、Cookieの `SameSite` を見ます。`app.example.com` と `api.example.com` のように、後ろの名前が同じなら `Lax` のままで送られます。まったく別の名前なら `SameSite=None; Secure` が要り、ブラウザの設定によっては、それも止められます。分けて置くと、考えることがこれだけ増えます。

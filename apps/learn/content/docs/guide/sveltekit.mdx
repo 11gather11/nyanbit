@@ -1,0 +1,104 @@
+---
+title: SvelteKit　Reactと、どこが違うのか
+description: 同じ困りごとへの、別の答え方を知ります。
+---
+
+<About depth="知る" checked="Svelte 5.63、SvelteKit 3.7、2026年12月">
+  段階2と、[Next.js](/docs/guide/nextjs)
+</About>
+
+1つの道具だけを知っていると、その道具の癖を「Webとはそういうもの」と思い込みます。別の答え方を1つ見ておくと、Reactの理解も深くなります。
+
+## SvelteとSvelteKit
+
+- **Svelte**：画面の部品を作る道具。Reactに当たる
+- **SvelteKit**：Svelteで、サイトを1つ作り上げる道具。Next.jsに当たる
+
+## 同じ画面を、書き比べる
+
+段階2で作った、状態を変えるボタンです。
+
+```tsx title="React"
+const [tickets, setTickets] = useState(examples);
+
+function change(id: number) {
+  setTickets(
+    tickets.map((ticket) =>
+      ticket.id === id ? { ...ticket, status: next[ticket.status] } : ticket,
+    ),
+  );
+}
+```
+
+```svelte title="Svelte"
+<script lang="ts">
+  let tickets = $state(examples);
+</script>
+
+<ul>
+  {#each tickets as ticket (ticket.id)}
+    <li>
+      {ticket.title}
+      <button onclick={() => (ticket.status = next[ticket.status])}>
+        {labels[ticket.status]}
+      </button>
+    </li>
+  {/each}
+</ul>
+```
+
+Svelteでは、`ticket.status = …` と**直接書き換えています**。段階2で「それでは画面が変わらない」と学んだ書き方です。
+
+## なぜ、書き換えてよいのか
+
+| 考えること             | React                                        | Svelte                                         |
+| ---------------------- | -------------------------------------------- | ---------------------------------------------- |
+| 変わったと、どう知るか | 新しいものを渡してもらう                     | `$state` を付けた値を、道具が見張っている      |
+| 変わったら、何をするか | 部品の関数をもう一度呼び、前の設計図と比べる | その値を使っている所だけを直す                 |
+| いつ準備するか         | 動きながら                                   | 組み立てるときに、画面を直すコードを作っておく |
+
+どちらが正しい、ではありません。困りごとは同じ「データと画面をずらさない」で、**変化の見つけ方**が違うのです。
+
+Reactは、ふつうのJavaScriptの考え方で通せる代わりに、「書き換えずに新しく作る」という決まりを、人が守ります。Svelteは、その決まりを道具が引き受ける代わりに、`$state` や `{#each}` のような、特別な書き方を覚えます。
+
+見張りにも、限りはあります。`let { status } = ticket;` のように取り出した値は、取り出したときの写しなので、あとの変化は届きません。[値と参照](/docs/guide/reference)の話が、ここでも出てきます。
+
+## データを取る
+
+SvelteKitでは、ページの隣に、データを取るファイルを置きます。
+
+```ts title="src/routes/tickets/+page.server.ts"
+export async function load({ locals }) {
+  if (!locals.user) error(401, "ログインしてください");
+  return { tickets: await listTickets(locals.user) };
+}
+```
+
+```svelte title="src/routes/tickets/+page.svelte"
+<script lang="ts">
+  let { data } = $props();
+</script>
+
+{#each data.tickets as ticket (ticket.id)}
+  <p>{ticket.title}</p>
+{/each}
+```
+
+名前に `.server` が付いたファイルは、サーバーでだけ動きます。付いていない `+page.ts` は、ブラウザでも動くので、秘密の鍵を書いてはいけません。
+
+Next.jsでは「印がなければサーバー」、SvelteKitでは「名前に `server` があればサーバー」です。**どこで動くかを、何で見分けるか**を最初に確かめるのは、どの道具でも同じです。
+
+## 選ぶとき
+
+| 気になること               | 今の様子                                                                                              |
+| -------------------------- | ----------------------------------------------------------------------------------------------------- |
+| 書く量                     | Svelteのほうが、短くなることが多い                                                                    |
+| 部品、情報、AIの答えの多さ | Reactのほうが多い。困ったときに見つかりやすい                                                         |
+| 求人                       | 国内では、Reactの名前を見ることのほうが多い（作り手の印象です。受けたい会社の求人で確かめてください） |
+| 小さなチーム、小さなアプリ | どちらでも作れる。作る人が楽しいほうが、続く                                                          |
+
+就職を目指す最初の1つには、Reactをすすめます。2つ目を試すなら、違いがはっきりしているSvelteは、とてもよい相手です。
+
+## 試してみるなら
+
+[公式のチュートリアル](https://svelte.dev/tutorial)は、ブラウザの中だけで進められます。段階2の「残りだけを見る」を、Svelteで書いてみてください。**なくなった考えごと**と、**新しく出てきた考えごと**を1つずつ書けたら、この1ページは十分に元が取れています。
