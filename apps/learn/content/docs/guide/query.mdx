@@ -40,7 +40,10 @@ export function Tickets() {
   if (tickets.isError) return <p role="alert">{tickets.error.message}</p>;
   return (
     <>
-      <button onClick={() => add.mutate("名刺を頼みたい")}>名刺を頼む</button>
+      <button disabled={add.isPending} onClick={() => add.mutate("名刺を頼みたい")}>
+        名刺を頼む
+      </button>
+      {add.isError && <p role="alert">{add.error.message}</p>}
       <ul>
         {tickets.data.map((ticket) => (
           <li key={ticket.id}>{ticket.title}</li>
@@ -82,7 +85,7 @@ useQuery({ queryKey: ["users"], queryFn: loadUsers, staleTime: 5 * 60 * 1000 });
 
 - **`queryKey` に、結果を変えるものを全部入れる。** ページの番号や検索の言葉を入れ忘れると、別の条件の写しが出る
 - **ログアウトしたら、写しを全部捨てる。** `queryClient.clear()` を呼ばないと、次の人に、前の人の依頼が一瞬見えることがある
-- 送るほう（`useMutation`）は、自動では試し直さない。二重に登録されるのを防ぐため
+- **送るほう（`useMutation`）は、続けて押すと、その数だけ送る。** 送っている間（`isPending`）は、ボタンを押せなくする。失敗したときに自動で試し直さないのは、二重に登録されるのを防ぐため
 
 ## 要らないとき
 
