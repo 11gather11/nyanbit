@@ -2,7 +2,7 @@
 
 [到達像と依存図](README.md)　／　[知識・技能の一覧](skills.md)
 
-前半では個別の判断例を挙げる。全員に求める力を一つの案件で通して見るには、[勤怠の再取り込み](#勤怠の再取り込みで別の勤務を守る)へ進む。依頼、数値、やり取りはすべて架空の例であり、実在の会社の規則は定めていない。文中の領域記号は[知識・技能の一覧](skills.md)と対応する。
+前半では個別の判断例を挙げる。仕事編で求める力を一つの案件で通して見るには、[勤怠の再取り込み](#勤怠の再取り込みで別の勤務を守る)へ進む。依頼、数値、やり取りはすべて架空の例であり、実在の会社の規則は定めていない。文中の領域記号は[知識・技能の一覧](skills.md)と対応する。
 
 ## 同じ50分でも、AIが違う明細を足している
 
@@ -76,7 +76,7 @@
 
 ## どんな証拠で到達を判断するか
 
-一人用アプリの完成は途中の到達点。全員について、共有Webアプリの変更と先輩のレビューにどう対応したかを確認する。代読や入力補助を使っても、本人が条件を決めたなら、その判断は本人のものだ。
+一人用アプリを作って直せることが、基本編の到達点。仕事編まで進む人は、共有Webアプリの変更と先輩のレビューにどう対応したかを確認する。代読や入力補助を使っても、本人が条件を決めたなら、その判断は本人のものだ。
 
 | 観察したい力        | 根拠に使える事実                                                                           | それだけでは分からないこと                                                               |
 | ------------------- | ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
@@ -93,7 +93,7 @@
 
 ## 基準の出所と今回の設計判断
 
-**範囲の点検。** [欧州委員会 DigComp 3.0](https://joint-research-centre.ec.europa.eu/scientific-activities/key-competences-lifelong-learning/digital-competence-framework-digcomp/digcomp-30_en)で端末操作と情報の判断を、[IPA デジタルスキル標準 ver.2.0](https://www.ipa.go.jp/jinzai/skill-standard/dss/rcu1hd000000j76k-att/dss_ver2.0.pdf)でリテラシーと開発者の役割を、[IEEE Computer Society SWEBOK](https://www.computer.org/education/bodies-of-knowledge/software-engineering)で要求、設計、検証、保守、運用を照合した。全員が共有Webアプリの変更まで担う目標はNyanbitの方針であり、領域の分け方、矢印、到達を確かめる方法は検討案だ。
+**範囲の点検。** [欧州委員会 DigComp 3.0](https://joint-research-centre.ec.europa.eu/scientific-activities/key-competences-lifelong-learning/digital-competence-framework-digcomp/digcomp-30_en)で端末操作と情報の判断を、[IPA デジタルスキル標準 ver.2.0](https://www.ipa.go.jp/jinzai/skill-standard/dss/rcu1hd000000j76k-att/dss_ver2.0.pdf)でリテラシーと開発者の役割を、[IEEE Computer Society SWEBOK](https://www.computer.org/education/bodies-of-knowledge/software-engineering)で要求、設計、検証、保守、運用を照合した。仕事編で共有Webアプリの変更まで担う目標はNyanbitの方針であり、領域の分け方、矢印、到達を確かめる方法は検討案だ。
 
 **仕組みと仕事上の注意。** 言語モデルが文脈から続きを予測する仕組みは[Googleの言語モデル入門](https://developers.google.com/machine-learning/crash-course/llm?hl=ja)、安全な開発の責務は[NIST SSDF 1.1](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-218.pdf)、操作のしやすさは[WCAG 2.2](https://www.w3.org/TR/WCAG22/)、Webの基礎は[MDN ウェブのしくみ](https://developer.mozilla.org/ja/docs/Learn_web_development/Getting_started/Web_standards/How_the_web_works)を参照した。AIが問題を見落としたり、誤った指摘を返したりする例は[GitHubの利用上の注意](https://docs.github.com/en/copilot/responsible-use/agents)にある。これらは参照元であり、規格への適合や特定製品の推奨を宣言するものではない。
 

@@ -2,9 +2,11 @@
 
 [日本語](README.ja.md) · [Open the course](https://nyanbit.11gather11.workers.dev/) · [Contributing](CONTRIBUTING.md)
 
-Nyanbit is a hands-on course in Japanese for adults who are new to computers and AI. A library book has been returned, yet it still appears on tomorrow's packing list. Choose how to ask an AI, read one short piece of the code it returns, try it on a copy, then decide whether you would use it.
+Nyanbit is a course in Japanese for adults who are new to computers and AI. A library book has been returned, yet it still appears on tomorrow's packing list. Choose how to ask an AI, read one short piece of the code it returns, try it on a copy, then decide whether you would use it.
 
-**Chapters 1 to 4 are playable.** Every AI reply has a prepared sample, so no account or AI subscription is required. Chapter 1 ends with, and chapter 3 includes, an optional request to Workers AI. Chapter 4 runs the memo on your own computer with VS Code and Node.js, or on a simulated one in the page. Use fictional examples if you choose that. The site stores progress in your browser. You can download the practice files and your reflection.
+The course has eleven chapters in three parts. **Part 1 needs only a browser** and ends with a small shopping list app. Part 2 moves to your own computer with VS Code, Node.js and Git. Part 3 builds, uses and improves an app of your own. A playground runs HTML, CSS and JavaScript in the page.
+
+No account is required. Chapter 1 includes an optional request to Workers AI, and a prepared answer is always available. Use fictional examples if you send one.
 
 ## Run locally
 
@@ -24,6 +26,6 @@ pnpm test
 pnpm e2e
 ```
 
-[The curriculum](CURRICULUM.md) covers six parts and 22 planned chapters. The [app guide](apps/learn/README.md) explains the chapter folders, navigation and privacy boundaries. See [testing](docs/testing.md) and [delivery](docs/releasing.md) for the checks used on pull requests and on main.
+[The curriculum](CURRICULUM.md) explains the goals, the order of the chapters and a later part for people who want to build software at work. The [app guide](apps/learn/README.md) explains where pages, examples and privacy boundaries live. See [testing](docs/testing.md) and [delivery](docs/releasing.md) for the checks used on pull requests and on main.
 
 Code and code samples use the [MIT License](LICENSE). Lesson text and original course illustrations use [CC BY 4.0](LICENSE-CONTENT.md).
