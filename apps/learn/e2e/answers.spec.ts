@@ -83,6 +83,34 @@ const cases: Answer[] = [
     before: { "#rest": [""] },
     after: { "#rest": ["あと2つ"] },
   },
+  {
+    page: "reviewing/practice",
+    example: "shop-bug",
+    answers: [0],
+    act: (frame) => frame.getByRole("button", { name: "消す" }).last().click(),
+    before: { [list]: ["卵 消す", "パン 消す"] },
+    after: { [list]: ["牛乳 消す", "卵 消す"] },
+  },
+  {
+    page: "building/practice",
+    example: "books-remove",
+    answers: [0, 1],
+    act: async (frame) => {
+      const remove = frame.getByRole("button", { name: "消す" });
+      if ((await remove.count()) > 0) await remove.first().click();
+    },
+    before: {
+      "#borrowed li": ["料理の本（2027-01-10 まで） 返した", "料理の本（2027-01-20 まで） 返した"],
+    },
+    after: { "#borrowed li": ["料理の本（2027-01-20 まで） 返した消す"] },
+  },
+  {
+    page: "improving/practice",
+    example: "books-late",
+    answers: [0],
+    before: { [list]: ["犬の本", "星の本", "料理の本", "海の本"] },
+    after: { [list]: ["犬の本　過ぎています", "星の本", "料理の本", "海の本"] },
+  },
 ];
 
 const blocks = (text: string, title: string) =>

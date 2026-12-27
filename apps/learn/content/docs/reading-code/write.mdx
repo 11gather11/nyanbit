@@ -24,18 +24,18 @@ const remaining = items.filter(item => ここに条件を書く);
 ```
 
 <Accordions>
-  <Accordion title="ヒントを見る">
+<Accordion title="ヒントを見る">
 
 「毎日使う」は `item.daily` です。「まだ入れていない」は `!item.marked` です。この2つを `&&` でつなぎます。
 
-  </Accordion>
-  <Accordion title="答えを見る">
+</Accordion>
+<Accordion title="答えを見る">
 
 ```js
 const remaining = items.filter(item => item.daily && !item.marked);
 ```
 
-  </Accordion>
+</Accordion>
 </Accordions>
 
 ## 3. 違いが出る物で確かめる

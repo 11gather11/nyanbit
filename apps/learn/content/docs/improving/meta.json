@@ -1,5 +1,5 @@
 {
   "title": "次の日に使って直す",
   "description": "使って困った所を1つ直し、前の記録を守ります。",
-  "pages": ["index", "others", "fix", "keep", "next"]
+  "pages": ["index", "others", "fix", "keep", "practice", "next"]
 }

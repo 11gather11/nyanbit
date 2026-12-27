@@ -1,5 +1,5 @@
 {
   "title": "入れて、残して、見る",
   "description": "返却メモを作り、閉じても記録が残るようにします。",
-  "pages": ["index", "same-title", "save", "fail"]
+  "pages": ["index", "tour", "same-title", "save", "fail", "practice"]
 }

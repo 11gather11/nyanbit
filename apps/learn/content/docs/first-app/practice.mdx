@@ -29,17 +29,17 @@ items.length
 ```
 
 <Accordions>
-  <Accordion title="ヒント1　選ぶ">
+<Accordion title="ヒント1　選ぶ">
 
 まだ買っていない物は、`items.filter(item => !item.done)` で選べます。
 
-  </Accordion>
-  <Accordion title="ヒント2　出す">
+</Accordion>
+<Accordion title="ヒント2　出す">
 
 `document.querySelector('#rest').textContent = ` の右に、出したい文を書きます。文字と数は `+` でつなぎます。
 
-  </Accordion>
-  <Accordion title="書き足した形を見る">
+</Accordion>
+<Accordion title="書き足した形を見る">
 
 ```js title="今の行"
   // ここに、残りの数を出すコードを書く
@@ -50,7 +50,7 @@ items.length
   document.querySelector('#rest').textContent = 'あと' + rest.length + 'つ';
 ```
 
-  </Accordion>
+</Accordion>
 </Accordions>
 
 上の表のとおりに動かして、4つとも合っているか確かめてください。
@@ -60,13 +60,13 @@ items.length
 数えるコードを、`show` の中ではなく、いちばん下に書くとどうなるでしょうか。
 
 <Accordions>
-  <Accordion title="場所を変えたときの答えを見る">
+<Accordion title="場所を変えたときの答えを見る">
 
 最初の「あと2つ」は出ます。でも、押しても足しても変わりません。いちばん下のコードは、最初に1回動くだけだからです。
 
 一覧が変わるたびに動いてほしいことは、`show` の中に書きます。
 
-  </Accordion>
+</Accordion>
 </Accordions>
 
 ## 4. 自分の題材に変える

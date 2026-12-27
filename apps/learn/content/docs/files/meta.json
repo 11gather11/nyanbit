@@ -1,5 +1,5 @@
 {
   "title": "PCでファイルを扱う",
   "description": "元のファイルを残して、コピーだけを書き換えます。",
-  "pages": ["index", "copy", "try", "places"]
+  "pages": ["index", "copy", "try", "places", "organize", "practice"]
 }

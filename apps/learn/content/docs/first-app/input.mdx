@@ -50,12 +50,12 @@ const box = document.querySelector('#name');
 入力した文字を `items` に足してください。
 
 <Accordions>
-  <Accordion title="ヒントを見る">
+<Accordion title="ヒントを見る">
 
 一覧の最後に足すのは `items.push( )` です。足したい文字は `box.value` に入っています。入力欄を空にする**前**に書きます。
 
-  </Accordion>
-  <Accordion title="書き足した形を見る">
+</Accordion>
+<Accordion title="書き足した形を見る">
 
 ```js title="今の行"
   // ここに、一覧に足すコードを書く
@@ -65,7 +65,7 @@ const box = document.querySelector('#name');
   items.push(box.value);
 ```
 
-  </Accordion>
+</Accordion>
 </Accordions>
 
 ## 書く順番で結果が変わる
@@ -73,9 +73,9 @@ const box = document.querySelector('#name');
 答えの行を、`box.value = '';` の後ろに書くとどうなるでしょうか。予想してから試してください。
 
 <Accordions>
-  <Accordion title="順番を変えたときの答えを見る">
+<Accordion title="順番を変えたときの答えを見る">
 
 空の行が増えます。先に入力欄を空にしたので、`box.value` は空の文字になっています。コードは、上から順番に動きます。
 
-  </Accordion>
+</Accordion>
 </Accordions>
