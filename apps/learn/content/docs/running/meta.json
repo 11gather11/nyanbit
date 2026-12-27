@@ -1,5 +1,0 @@
-{
-  "title": "PCでアプリを動かす",
-  "description": "メモのアプリを自分のPCで動かし、見出しを変えます。",
-  "pages": ["index", "prepare", "run", "edit", "stop", "break", "practice"]
-}

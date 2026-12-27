@@ -44,7 +44,6 @@ export async function checkSite(
   });
   const pages = [
     ["/docs", "はじめに"],
-    ["/docs/suggestions", "返した本がメモに残っている"],
     ["/docs/playground", "コードを書く広場"],
     ["/missing", "ページが見つかりません"],
   ] as const;
@@ -59,7 +58,7 @@ export async function checkSite(
       assert.ok((await page.text()).includes(title), path);
     });
   });
-  const files = ["cat.svg", ...(await readdir(client)).filter((name) => name.endsWith(".zip"))];
+  const files = ["cat.svg"];
   for (const path of await readdir(join(client, "assets"), {
     recursive: true,
     withFileTypes: true,
@@ -82,20 +81,7 @@ export async function checkSite(
       );
     });
   });
-  return verify("/api/ask", async (availability) => {
-    assert.equal(availability.status, 200);
-    assert.equal(availability.headers.get("X-Nyanbit-Revision"), revision);
-    assert.equal(availability.headers.get("cache-control"), "no-store");
-    const body = await availability.json();
-    assert.ok(
-      typeof body === "object" &&
-        body !== null &&
-        "available" in body &&
-        typeof body.available === "boolean",
-      "Unexpected AI availability",
-    );
-    return { files: files.length, available: body.available };
-  });
+  return { files: files.length };
 }
 
 if (import.meta.main) {
@@ -106,12 +92,6 @@ if (import.meta.main) {
     pause: () => setTimeout(3000),
   });
   process.stdout.write(
-    "Verified home, lesson pages, 404 and " +
-      result.files +
-      " assets for " +
-      revision +
-      ". AI available: " +
-      result.available +
-      ". No message was sent.\n",
+    "Verified home, pages, 404 and " + result.files + " assets for " + revision + ".\n",
   );
 }

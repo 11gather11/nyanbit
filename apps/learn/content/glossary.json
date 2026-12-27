@@ -16,112 +16,14 @@
     "description": "コンピューターにしてほしいことを、決まった書き方で書いた文章。"
   },
   {
-    "id": "condition",
-    "term": "条件",
-    "description": "「はい」か「いいえ」で答えが決まる問い。コードは、その答えで動きを変えます。"
-  },
-  {
-    "id": "app",
-    "term": "アプリ",
-    "aliases": ["アプリケーション"],
-    "description": "メモや地図のように、目的があって使うソフト。スマホにもPCにも入っています。"
-  },
-  {
-    "id": "data",
-    "term": "データ",
-    "description": "コンピューターが扱う情報。たとえば、持ち物の名前と「毎日」「今日だけ」の設定がデータです。"
-  },
-  {
-    "id": "file",
-    "term": "ファイル",
-    "description": "文章や写真などに名前を付けて、PCやスマホに保存したもの。"
-  },
-  {
-    "id": "folder",
-    "term": "フォルダ",
-    "aliases": ["フォルダー"],
-    "description": "ファイルをまとめて入れておく場所。フォルダの中に、別のフォルダも入れられます。"
-  },
-  {
-    "id": "zip",
-    "term": "ZIP",
-    "description": "いくつかのファイルを1つにまとめたファイル。使う前に中身を取り出します。"
-  },
-  {
-    "id": "path",
-    "term": "パス",
-    "description": "フォルダを順にたどって、ファイルの場所を表した文字。"
-  },
-  {
-    "id": "extension",
-    "term": "拡張子",
-    "description": "ファイルの名前の最後に付く「.txt」などの文字。何のファイルかが分かります。"
-  },
-  {
     "id": "browser",
     "term": "ブラウザ",
     "description": "Webページを見るためのアプリ。Chrome、Edge、Safariなどがあります。"
   },
   {
-    "id": "url",
-    "term": "URL",
-    "description": "Webページの場所を表す文字。「https://」などで始まります。"
-  },
-  {
-    "id": "cloud",
-    "term": "クラウド",
-    "description": "インターネットの向こうにあるコンピューターを借りて使う仕組み。ファイルを置く場所としても使います。"
-  },
-  {
-    "id": "sync",
-    "term": "同期",
-    "description": "ある端末でファイルを変えると、ほかの端末の同じファイルにも届くこと。"
-  },
-  {
-    "id": "vscode",
-    "term": "VS Code",
-    "description": "コードを読んだり書いたりするためのアプリ。無料で使えます。"
-  },
-  {
-    "id": "nodejs",
-    "term": "Node.js",
-    "description": "JavaScriptで書いたプログラムを、ブラウザの外で動かす道具。"
-  },
-  {
     "id": "javascript",
     "term": "JavaScript",
     "description": "アプリやWebページの動きを書くための言葉。プログラミング言語の1つです。"
-  },
-  {
-    "id": "program",
-    "term": "プログラム",
-    "description": "コンピューターにさせることを順番に書いたもの。コードで書きます。"
-  },
-  {
-    "id": "server",
-    "term": "サーバー",
-    "description": "ほかのアプリに頼まれて、画面やデータを渡すプログラム。それを動かすコンピューターを指すこともあります。"
-  },
-  {
-    "id": "terminal",
-    "term": "ターミナル",
-    "description": "PCへの命令を文字で打つ場所。"
-  },
-  {
-    "id": "localhost",
-    "term": "localhost",
-    "description": "今使っている、その端末自身を表す名前。"
-  },
-  {
-    "id": "reload",
-    "term": "再読み込み",
-    "aliases": ["リロード"],
-    "description": "ブラウザがサーバーに、同じページをもう一度頼むこと。"
-  },
-  {
-    "id": "error",
-    "term": "エラー",
-    "description": "プログラムが、続けられない理由を知らせる文。"
   },
   {
     "id": "html",
@@ -132,61 +34,5 @@
     "id": "css",
     "term": "CSS",
     "description": "画面の色や大きさ、余白を決めるための言葉。"
-  },
-  {
-    "id": "function",
-    "term": "関数",
-    "description": "ひとまとまりの動きに名前を付けたもの。名前を書くと、その動きを何度でも使えます。"
-  },
-  {
-    "id": "git",
-    "term": "Git",
-    "description": "ファイルをいつ、どう変えたかを記録する道具。"
-  },
-  {
-    "id": "repository",
-    "term": "リポジトリ",
-    "description": "Gitで変更を記録しているフォルダ。"
-  },
-  {
-    "id": "commit",
-    "term": "コミット",
-    "description": "選んだ変更を、Gitの記録として残すこと。残した記録もコミットと呼びます。"
-  },
-  {
-    "id": "diff",
-    "term": "差分",
-    "description": "前の内容と今の内容の違い。なくなった行と、増えた行で表します。"
-  },
-  {
-    "id": "stage",
-    "term": "ステージ",
-    "description": "次のコミットに入れる変更を選んでおく場所。"
-  },
-  {
-    "id": "boolean",
-    "term": "真偽値",
-    "description": "「はい」を表す true と、「いいえ」を表す false のこと。"
-  },
-  {
-    "id": "bug",
-    "term": "不具合",
-    "aliases": ["バグ"],
-    "description": "プログラムが思ったとおりに動かないこと。"
-  },
-  {
-    "id": "test",
-    "term": "テスト",
-    "description": "プログラムが思ったとおりに動くかを確かめること。確かめる手順を書いたコードも、テストと呼びます。"
-  },
-  {
-    "id": "id",
-    "term": "ID",
-    "description": "1件ごとに付ける、重ならない番号や文字。名前が同じものを見分けるために使います。"
-  },
-  {
-    "id": "console",
-    "term": "コンソール",
-    "description": "ブラウザの中で、コードから出た文字やエラーを見る場所。コードを1行ずつ動かすこともできます。"
   }
 ]

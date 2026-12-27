@@ -309,9 +309,6 @@ importers:
       cf:
         specifier: 1.2.0
         version: 1.2.0(@types/node@24.19.5)
-      fflate:
-        specifier: 0.8.4
-        version: 0.8.4
       oxc-transform-react:
         specifier: 0.156.0
         version: 0.156.0

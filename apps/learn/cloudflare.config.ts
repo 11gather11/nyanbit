@@ -1,8 +1,8 @@
-import { bindings, defineConfig, exports } from "cf/config";
+import { defineConfig, exports } from "cf/config";
 
 import * as entrypoint from "./src/server.ts" with { type: "cf-worker" };
 
-export default defineConfig(({ isPreview, mode }) => ({
+export default defineConfig(() => ({
   worker: {
     name: "nyanbit",
     compatibilityDate: "2026-09-01",
@@ -15,9 +15,7 @@ export default defineConfig(({ isPreview, mode }) => ({
       logs: { enabled: false, invocationLogs: false },
       traces: { enabled: false },
     },
-    // 手元の動作確認が本物の AI につながって料金がかからないよう、配信するときだけつなぐ
-    env: { AI: (isPreview || mode === "deploy") && bindings.ai() },
-    // DailyBudget は env につながない。名前を指定してつなぐと、プレビューも本番の相談回数を使う
-    exports: { DailyBudget: exports.durableObject({ storage: "sqlite" }) },
+    // 前の教材が使っていた、AI相談の回数の記録。次の配信で消えたら、この行も消す
+    exports: { DailyBudget: exports.durableObject({ state: "deleted" }) },
   },
 }));

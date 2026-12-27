@@ -76,11 +76,3 @@ export function Press({
     />
   );
 }
-
-export function Output({ children }: { children: ReactNode }) {
-  return (
-    <pre className="overflow-x-auto rounded-button bg-object p-3 text-caption whitespace-pre-wrap">
-      {children}
-    </pre>
-  );
-}

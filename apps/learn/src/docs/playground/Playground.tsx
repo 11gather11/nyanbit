@@ -15,7 +15,6 @@ const incoming = v.object({
 });
 /** 広場で選べる見本の名前 */
 const exampleLabel: Record<string, () => string> = {
-  shop: m.docs_play_example_shop,
   counter: m.docs_play_example_counter,
   blank: m.docs_play_example_blank,
 };
