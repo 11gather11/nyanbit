@@ -6,7 +6,7 @@ Nyanbit is a course in Japanese for adults who are new to computers and AI. A li
 
 The course has eleven chapters in three parts. **Part 1 needs only a browser** and ends with a small shopping list app. Part 2 moves to your own computer with VS Code, Node.js and Git. Part 3 builds, uses and improves an app of your own. A playground runs HTML, CSS and JavaScript in the page.
 
-No account is required. Chapter 1 ends with an optional request to Workers AI, and a prepared answer is always available. Use fictional examples if you send one.
+No account is required. Chapter 1 includes an optional request to Workers AI, and a prepared answer is always available. Use fictional examples if you send one.
 
 ## Run locally
 
