@@ -11,6 +11,8 @@ test("every page listed in the contents opens and can be read on a phone", async
     .locator("a[href^='/docs']")
     .evaluateAll((links) => [...new Set(links.map((link) => link.getAttribute("href") ?? ""))]);
   expect(paths.length).toBeGreaterThan(5);
+  // 二人で練習するときだけ渡すページなので、目次には出さない
+  paths.push("/docs/listening/yui");
   await forEachInOrder(paths, async (path) => {
     const response = await page.goto(path);
     expect(response?.status(), path).toBe(200);

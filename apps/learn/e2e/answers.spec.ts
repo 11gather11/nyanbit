@@ -13,7 +13,10 @@ type Answer = {
   answers: number[];
   before: Record<string, string[]>;
   after: Record<string, string[]>;
+  /** 答えを当てはめる前と後の両方でする操作 */
   act?: (frame: FrameLocator) => Promise<void>;
+  /** 答えを当てはめた後だけできる操作 */
+  use?: (frame: FrameLocator) => Promise<void>;
 };
 const list = "#list li";
 const buy = async (frame: FrameLocator, name: string) => {
@@ -79,9 +82,10 @@ const cases: Answer[] = [
     act: async (frame) => {
       await frame.getByRole("button", { name: "まだ" }).first().click();
       await buy(frame, "パン");
+      await buy(frame, "りんご");
     },
     before: { "#rest": [""] },
-    after: { "#rest": ["あと2つ"] },
+    after: { "#rest": ["あと3つ"] },
   },
   {
     page: "reviewing/practice",
@@ -95,10 +99,7 @@ const cases: Answer[] = [
     page: "building/practice",
     example: "books-remove",
     answers: [0, 1],
-    act: async (frame) => {
-      const remove = frame.getByRole("button", { name: "消す" });
-      if ((await remove.count()) > 0) await remove.first().click();
-    },
+    use: (frame) => frame.getByRole("button", { name: "消す" }).first().click(),
     before: {
       "#borrowed li": ["料理の本（2027-01-10 まで） 返した", "料理の本（2027-01-20 まで） 返した"],
     },
@@ -119,7 +120,7 @@ const blocks = (text: string, title: string) =>
     .slice(1)
     .map((rest) => rest.split("\n```")[0] ?? "");
 
-for (const { page: address, example, answers, before, after, act } of cases) {
+for (const { page: address, example, answers, before, after, act, use } of cases) {
   test(`the answer on ${address} works in its example`, async ({ page }) => {
     const root = new URL("../content/", import.meta.url);
     const text = await readFile(new URL(`docs/${address}.mdx`, root), "utf8");
@@ -132,9 +133,10 @@ for (const { page: address, example, answers, before, after, act } of cases) {
 
     await page.goto(`/docs/${address}`);
     const frame = page.frameLocator("iframe[title='結果']");
-    const look = async (expected: Record<string, string[]>) => {
+    const look = async (expected: Record<string, string[]>, then?: Answer["use"]) => {
       await press(page, "動かす");
       await act?.(frame);
+      await then?.(frame);
       await Promise.all(
         Object.entries(expected).map(([place, texts]) =>
           expect(frame.locator(place)).toHaveText(texts),
@@ -143,6 +145,6 @@ for (const { page: address, example, answers, before, after, act } of cases) {
     };
     await look(before);
     await page.getByRole("textbox", { name: "script.js" }).fill(code);
-    await look(after);
+    await look(after, use);
   });
 }
