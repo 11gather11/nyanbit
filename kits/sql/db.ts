@@ -11,10 +11,11 @@ export async function open() {
 
 export type Row = Record<string, unknown>;
 
-/** ファイルの最後の文の結果を返す */
-export async function run(db: PGlite, path: string): Promise<Row[]> {
+/** ファイルの最後の文の結果を返す。行を返さない文なら undefined */
+export async function run(db: PGlite, path: string): Promise<Row[] | undefined> {
   const results = await db.exec(await readFile(path, "utf8"));
-  return (results.at(-1)?.rows ?? []) as Row[];
+  const last = results.at(-1);
+  return last?.fields.length ? (last.rows as Row[]) : undefined;
 }
 
 const plain = (value: unknown) =>

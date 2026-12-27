@@ -16,6 +16,12 @@
   <input id="day" name="day" type="date" required />
   <button>申し込む</button>
 </form>
+// 別解
+<form>
+  <p><label><input name="guest" required> 来る人の名前</label></p>
+  <p><label>来る日 <input name="day" type="date" required></label></p>
+  <button>申し込む</button>
+</form>
 // 間違い
 <form>
   <label>来る人の名前</label>
@@ -32,7 +38,7 @@
 </form>
 // 確認
 const field = (name) => document.querySelector(`form [name="${name}"]`);
-const label = (name) => field(name).labels[0]?.firstChild.textContent.trim() ?? "名前がない";
+const label = (name) => [...field(name).labels].map((part) => part.textContent.trim()).join(" ");
 check("名前の欄に、名前が付いている", () => label("guest"), "来る人の名前");
 check("日付の欄に、名前が付いている", () => label("day"), "来る日");
 check("日付の欄は、カレンダーから選べる", () => field("day").type, "date");

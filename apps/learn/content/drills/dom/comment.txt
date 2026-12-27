@@ -22,6 +22,17 @@ document.querySelector("form").addEventListener("submit", (event) => {
   document.querySelector("#list").append(line);
   comment.value = "";
 });
+// 別解
+const input = document.querySelector("input");
+const list = document.querySelector("#list");
+document.querySelector("form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (!input.value.trim()) return;
+  const line = document.createElement("li");
+  line.append(input.value);
+  list.append(line);
+  event.target.reset();
+});
 // 間違い
 document.querySelector("form").addEventListener("submit", (event) => {
   event.preventDefault();

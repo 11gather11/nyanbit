@@ -21,6 +21,14 @@ test("6. ほかの人には返せない", async () => {
   assert.equal((await send("/api/items/3")).data.available, false);
 });
 
+test("6. 同時に2回頼んでも、返せるのは1回", async () => {
+  const { send } = await start();
+  const answers = await Promise.all(
+    [2, 3].map((as) => send("/api/items/3/return", { body: {}, as })),
+  );
+  assert.deepEqual(answers.map(({ status }) => status).toSorted(), [200, 409]);
+});
+
 test("6. 誰も借りていなければ409、ない備品は404", async () => {
   const { send } = await start();
   assert.equal((await send("/api/items/1/return", { body: {} })).status, 409);

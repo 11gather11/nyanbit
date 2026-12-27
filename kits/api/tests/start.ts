@@ -10,7 +10,7 @@ export async function start({ notify = async () => {} }: Options = {}) {
   const send = async (path: string, { body, as = 1 }: { body?: unknown; as?: number } = {}) => {
     const response = await app.request(path, {
       method: body === undefined ? "GET" : "POST",
-      headers: { "x-member": String(as) },
+      headers: { "x-member": String(as), "Content-Type": "application/json" },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
     const text = await response.text();

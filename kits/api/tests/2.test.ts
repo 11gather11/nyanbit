@@ -21,6 +21,7 @@ test("2. ない番号は404", async () => {
 test("2. 番号ではない文字も404", async () => {
   const { send } = await start();
   for (const id of ["abc", "1.5", "99999999999999999999"]) {
-    assert.equal((await send(`/api/items/${id}`)).data.message, "備品が見つかりません", id);
+    const { status, data } = await send(`/api/items/${id}`);
+    assert.deepEqual([status, data.message], [404, "備品が見つかりません"], id);
   }
 });

@@ -119,6 +119,9 @@ test("the SQL checker refuses common mistakes", async ({ build }) => {
   const both = `${files.get("answers/11.sql")}\nupdate products set price = 0 where id = 1;`;
   write(new Map([["questions/11.sql", both]]), folder);
   expect(run(folder, process.execPath, ["check.ts", "11"]).output).toContain("0問が合っています");
+  const returning = `${files.get("answers/11.sql")?.trim().replace(/;$/, "")} returning products.id;`;
+  write(new Map([["questions/11.sql", returning]]), folder);
+  expect(run(folder, process.execPath, ["check.ts", "11"]).output).toContain("1問が合っています");
   // 変える前に select で確かめたら、その結果が見える
   write(new Map([["questions/11.sql", "select '確かめた行' as found;"]]), folder);
   expect(run(folder, process.execPath, ["check.ts", "11"]).output).toContain("確かめた行");
@@ -162,6 +165,7 @@ const wrongApi = [
     wrong: "where id = $3 returning name",
   },
   { test: 6, right: ' && member.role !== "staff"', wrong: "" },
+  { test: 6, right: "if (returned.rows.length === 0)", wrong: "if (false)" },
   { test: 7, right: 'console.error("知らせを送れませんでした", error);', wrong: "throw error;" },
   { test: 8, right: "    console.error(error.stack);\n", wrong: "" },
 ];

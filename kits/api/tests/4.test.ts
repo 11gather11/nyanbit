@@ -10,6 +10,13 @@ test("4. 借りると、空いていないと出る", async () => {
   assert.equal((await send("/api/items/1")).data.available, false);
 });
 
+test("4. 頼んだ人と、返す日を残す", async () => {
+  const { db, send } = await start();
+  await send("/api/items/2/borrow", { body: { due: "2027-05-01" }, as: 2 });
+  const { rows } = await db.query("select borrowed_by, due::text from items where id = 2");
+  assert.deepEqual(rows, [{ borrowed_by: 2, due: "2027-05-01" }]);
+});
+
 test("4. 今日返すのはよい", async () => {
   const { send } = await start();
   assert.equal((await send("/api/items/1/borrow", { body: { due: "2027-04-01" } })).status, 201);

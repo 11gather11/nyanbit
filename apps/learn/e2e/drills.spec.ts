@@ -51,7 +51,11 @@ test("page exercises pass with the answer, and fail with the start and common mi
   };
   await Promise.all(
     drills.map(async ({ path, drill }) => {
-      expect(await failed(drill, drill.answer), path).toEqual([]);
+      await Promise.all(
+        [drill.answer, ...drill.others].map(async (code) => {
+          expect(await failed(drill, code), path).toEqual([]);
+        }),
+      );
       const wrong = await Promise.all(
         [drill.start, ...drill.mistakes].map((code) => failed(drill, code)),
       );

@@ -9,12 +9,14 @@ export type Drill = {
   page: string;
   start: string;
   answer: string;
+  /** 書き方が違っても、合っているもの。確認が断らないことを、テストで確かめる */
+  others: string[];
   /** よくある間違い。確認が見逃さないことを、テストで確かめる */
   mistakes: string[];
   checks: string;
 };
 
-const mark = /^\/\/ (題|書く|画面|はじめ|答え|間違い|確認)(?: (.+))?$/;
+const mark = /^\/\/ (題|書く|画面|はじめ|答え|別解|間違い|確認)(?: (.+))?$/;
 
 /** 1つの問題は1つのファイル。書きかけ、答え、よくある間違い、確認を並べて書く */
 export function parse(source: string): Drill {
@@ -41,6 +43,7 @@ export function parse(source: string): Drill {
     page: all("画面").join("\n"),
     start: one("はじめ"),
     answer: one("答え"),
+    others: all("別解"),
     mistakes: all("間違い"),
     checks: one("確認"),
   };
@@ -66,8 +69,8 @@ const harness = `
   };
 })();
 `;
-/** 学ぶ人のコードの後ろに、確認を足して動かす */
-export const withChecks = (code: string, checks: string) => `${code}\n${harness}\n${checks}`;
+/** 学ぶ人のコードの後ろに、確認を足して動かす。{ } で囲むと、同じ名前を使われてもぶつからない */
+export const withChecks = (code: string, checks: string) => `${code}\n{${harness}\n${checks}\n}`;
 
 export type Verdict = { name: string; ok: boolean; got: string; want: string };
 

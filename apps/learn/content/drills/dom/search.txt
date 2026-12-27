@@ -73,14 +73,34 @@ document.querySelector("#word").addEventListener("input", (event) => {
 });
 
 show(names);
+// 別解
+const names = ["会議室の鍵", "倉庫の鍵", "台車"];
+const none = document.querySelector("#none");
+none.hidden = false;
+none.style.display = "none";
+
+const lines = names.map((name) => {
+  const line = document.createElement("li");
+  line.textContent = name;
+  document.querySelector("#list").append(line);
+  return line;
+});
+
+const input = document.querySelector("#word");
+input.addEventListener("input", () => {
+  for (const line of lines) line.hidden = !line.textContent.includes(input.value.trim());
+  none.style.display = lines.every((line) => line.hidden) ? "block" : "none";
+});
 // 確認
 const type = (word) => {
   const input = document.querySelector("#word");
   input.value = word;
   input.dispatchEvent(new Event("input", { bubbles: true }));
   return {
-    list: [...document.querySelectorAll("#list li")].map((line) => line.textContent),
-    none: !document.querySelector("#none").hidden,
+    list: [...document.querySelectorAll("#list li")]
+      .filter((line) => line.checkVisibility())
+      .map((line) => line.textContent),
+    none: document.querySelector("#none").checkVisibility(),
   };
 };
 const all = ["会議室の鍵", "倉庫の鍵", "台車"];

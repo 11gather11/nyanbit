@@ -14,14 +14,15 @@ const tables = {
 async function answerOf(folder: string, file: string) {
   const db = await open();
   try {
-    const rows = table(await run(db, `${folder}/${file}`));
+    const rows = await run(db, `${folder}/${file}`);
     const all: Record<string, unknown> = {};
     for (const [name, key] of Object.entries(tables)) {
       all[name] = table((await db.query<Row>(`select * from ${name} order by ${key}`)).rows);
     }
     const target = changed[file];
     // 変える前に select で確かめているときは、その結果を見せる
-    return { show: target && rows.length === 0 ? all[target] : rows, all };
+    const shown = rows ? table(rows) : target ? all[target] : [];
+    return { shown, answer: target ? all : { shown, all } };
   } finally {
     await db.close();
   }
@@ -35,16 +36,16 @@ for (const file of files.toSorted()) {
   const got = await answerOf("questions", file).catch((error: Error) => error);
   if (got instanceof Error) {
     console.log(`✗ ${file} エラー: ${got.message}`);
-  } else if (JSON.stringify(got) === JSON.stringify(want)) {
+  } else if (JSON.stringify(got.answer) === JSON.stringify(want.answer)) {
     passed += 1;
     console.log(`✓ ${file}`);
   } else {
     console.log(`✗ ${file}`);
     if (wanted) {
       console.log("出た答え");
-      console.table(got.show);
+      console.table(got.shown);
       console.log("ほしい答え");
-      console.table(want.show);
+      console.table(want.shown);
     }
   }
 }

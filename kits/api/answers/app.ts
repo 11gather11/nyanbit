@@ -104,10 +104,13 @@ export function createApp({ db, today, notify }: Tools) {
     if (borrower !== member.id && member.role !== "staff") {
       return c.json({ message: "返せるのは、借りた人と総務だけです" }, 403);
     }
-    await db.query(
-      "update items set borrowed_by = null, due = null where id = $1 and borrowed_by = $2",
+    // 調べたあとに、ほかの人が返しているかもしれない
+    const returned = await db.query(
+      `update items set borrowed_by = null, due = null
+       where id = $1 and borrowed_by = $2 returning id`,
       [id, borrower],
     );
+    if (returned.rows.length === 0) return c.json({ message: "もう返されています" }, 409);
     return c.json({ message: "返しました" });
   });
 
