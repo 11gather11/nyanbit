@@ -4,7 +4,7 @@ const items = [
   { name: "本", when: "今日だけ" },
 ];
 
-// 明日の持ち物に出す物を選ぶ。第1章で試したコードと同じ
+// 明日の持ち物に出す物を選ぶ。「AIの案を試す」の章で試したコードと同じ
 function forTomorrow() {
   return items.filter((item) => item.when === "毎日");
 }

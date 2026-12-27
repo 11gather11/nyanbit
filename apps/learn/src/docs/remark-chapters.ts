@@ -5,19 +5,24 @@ import { chapterOf } from "./chapters";
 
 const PLACE = "第?章";
 /** 数字で書くと、並べ替えたときに古い番号が残る */
-const FIXED = /第\s*[0-9０-９]+\s*[章部]/;
+const FIXED = /[0-9０-９一二三四五六七八九十]\s*章|第\s*[0-9０-９一二三四五六七八九十]+\s*部/;
 
 /** 本文の [第?章](/docs/章の名前) に番号を入れる。まだ習っていない章を指していたら、作るのを止める */
 export function remarkChapters() {
   return (tree: Root, file: VFile) => {
-    const here = chapterOf(/content\/docs\/([\w-]+)\//.exec(file.path)?.[1]);
+    const page = /content(\/docs\/.+?)(?:\/index)?\.mdx$/.exec(file.path)?.[1] ?? "/docs";
+    const chapterAt = (url: string) => {
+      const { pathname } = new URL(url, `https://nyanbit.invalid${page}`);
+      return chapterOf(/^\/docs\/([\w-]+)/.exec(pathname)?.[1]);
+    };
+    const here = chapterAt(page);
     const stop = (text: string) => {
       throw new Error(`${file.path}: ${text}`);
     };
     const walk = (node: Nodes, linked?: number) => {
       let number = linked;
       if (node.type === "link") {
-        const target = chapterOf(/^\/docs\/([\w-]+)/.exec(node.url)?.[1]);
+        const target = chapterAt(node.url);
         number = target?.number;
         if (here && target && target.number > here.number) {
           stop(`まだ習っていない章へのリンクです: ${node.url}`);
