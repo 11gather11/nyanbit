@@ -5,27 +5,46 @@
 
   outputs =
     { nixpkgs, ... }:
+    let
+      systems = [
+        "aarch64-darwin"
+        "x86_64-darwin"
+        "aarch64-linux"
+        "x86_64-linux"
+      ];
+      forAllSystems = nixpkgs.lib.genAttrs systems;
+    in
     {
-      devShells =
-        nixpkgs.lib.genAttrs [ "aarch64-darwin" "x86_64-darwin" "aarch64-linux" "x86_64-linux" ]
-          (
-            system:
-            let
-              pkgs = nixpkgs.legacyPackages.${system};
-            in
-            {
-              default = pkgs.mkShellNoCC {
-                packages = [
-                  pkgs.nodejs_24
-                  pkgs.pnpm_12
-                  pkgs.actionlint
-                  pkgs.gitleaks
-                  pkgs.jq
-                  pkgs.typos
-                ];
-                shellHook = "${import ./nix/git-hooks.nix { inherit pkgs; }}";
-              };
-            }
-          );
+      packages = forAllSystems (
+        system:
+        let
+          pkgs = nixpkgs.legacyPackages.${system};
+        in
+        {
+          suiko = pkgs.callPackage ./nix/suiko.nix { };
+        }
+      );
+
+      devShells = forAllSystems (
+        system:
+        let
+          pkgs = nixpkgs.legacyPackages.${system};
+          suiko = pkgs.callPackage ./nix/suiko.nix { };
+        in
+        {
+          default = pkgs.mkShellNoCC {
+            packages = [
+              pkgs.nodejs_24
+              pkgs.pnpm_12
+              pkgs.actionlint
+              pkgs.gitleaks
+              pkgs.jq
+              pkgs.typos
+              suiko
+            ];
+            shellHook = "${import ./nix/git-hooks.nix { inherit pkgs; }}";
+          };
+        }
+      );
     };
 }
