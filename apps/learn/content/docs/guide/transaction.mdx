@@ -1,0 +1,125 @@
+---
+title: トランザクション　全部やるか、なかったことにするか
+description: 途中で止まったとき、2人が同時に来たときに、データを守ります。
+---
+
+<About depth="掘る" checked="PostgreSQL 18、2026年12月">
+  段階3
+</About>
+
+AさんからBさんへ、80ポイントを移します。することは2つです。
+
+```sql
+update members set points = points - 80 where id = 1;
+update members set points = points + 80 where id = 2;
+```
+
+2つの間で、サーバーの電源が落ちたらどうなるでしょうか。Aさんからは引かれ、Bさんには届きません。80ポイントが、消えます。
+
+## 1つのまとまりにする
+
+```sql
+begin;
+update members set points = points - 80 where id = 1;
+update members set points = points + 80 where id = 2;
+commit;
+```
+
+`begin` から `commit` までが、1つのまとまりになります。これが**トランザクション**です。
+
+- `commit` まで進めば、両方が残る
+- 途中で止まれば、**両方なかったことになる**
+- 自分でやめたければ、`rollback` と言う
+
+途中の状態は、ほかの人からは見えません。
+
+## これだけでは、足りない
+
+もう1つの問題があります。**2人が同時に来たとき**です。
+
+「残高を見て、足りていれば引く」を、2つ同時に動かしてみました。Aさんは100ポイント持っていて、80ポイントずつ引こうとします。どちらも `begin` と `commit` で囲んであります。
+
+| 時刻 | 1つ目              | 2つ目              | 本当の残高 |
+| ---- | ------------------ | ------------------ | ---------- |
+| 1    | 見る。100          |                    | 100        |
+| 2    |                    | 見る。100          | 100        |
+| 3    | 足りている。80引く |                    | 20         |
+| 4    |                    | 足りている。80引く | **-60**    |
+
+本物のPostgreSQLで試した結果も、-60になりました。トランザクションで囲んでも、ふつうの設定では、2つ目は「100だった」という古い知識のまま進みます。
+
+1つずつ順番に試していると、何度やっても起きません。使う人が増えた日や、1人がボタンを続けて2回押したときに、たまに起きます。
+
+## 守り方
+
+### 1つの命令で、確かめて引く
+
+```sql
+update members set points = points - 80
+where id = 1 and points >= 80
+returning points;
+```
+
+同じ行への `update` は、1つずつ順番に行われます。2つ目は、1つ目が終わったあとの残高（20）で条件を見るので、1行も変わりません。返ってきた行が0なら、「足りませんでした」と答えます。
+
+同じように試すと、残高は20で止まりました。**まずこの形にできないかを考えます。** いちばん短く、間違えにくいからです。
+
+### 見るときに、予約する
+
+いくつもの行を見てから決めるなら、見るときに鍵をかけます。
+
+```sql
+begin;
+select points from members where id = 1 for update;
+-- ここで考える
+update members set points = points - 80 where id = 1;
+commit;
+```
+
+`for update` を付けると、ほかの `for update` や `update` は、こちらが終わるまで待ちます。待たせている間は、メールを送るような遅いことをしないようにします。
+
+### データベースの決まりにする
+
+```sql
+alter table members add constraint points_not_negative check (points >= 0);
+```
+
+コードを間違えても、マイナスは入りません。最後の守りとして、上の2つと一緒に使います。
+
+「この組み合わせは1つだけ」なら `unique` です。「まだ予約がないか見てから入れる」より、**入れてみて、断られたら伝える**ほうが、確実で短くなります。
+
+## Node.jsで使うとき
+
+`pg` の `Pool` では、`pool.query("begin")` と `pool.query("update …")` が、**別々の接続**に送られることがあります。それでは、まとまりになりません。1本の接続を借りて、使い終わったら返します。
+
+```ts
+const client = await pool.connect();
+try {
+  await client.query("begin");
+  const taken = await client.query(
+    "update members set points = points - 80 where id = 1 and points >= 80",
+  );
+  const given = await client.query("update members set points = points + 80 where id = 2");
+  if (taken.rowCount !== 1 || given.rowCount !== 1) throw new Error("移せませんでした");
+  await client.query("commit");
+} catch (error) {
+  await client.query("rollback");
+  throw error;
+} finally {
+  client.release();
+}
+```
+
+`rowCount` は、変わった行の数です。残高が足りないときや、相手がいないときは0になります。それを確かめずに `commit` すると、「引いたけれど、誰にも届いていない」が、正しい結果として残ってしまいます。
+
+`finally` を忘れると、借りた接続が返らず、しばらくしてアプリ全体が止まります。
+
+## 取り消せないもの
+
+メールを送る、カードで支払う、ほかの会社のAPIに頼む。これらは、`rollback` しても戻りません。
+
+- 「送る予定」を、データベースの変更と**同じトランザクションの中で**表に書く。片方だけが残ることがなくなる
+- `commit` したあとで、予定の表を見て送る。送れなかったら、予定が残っているので、もう一度送れる
+- 2回送っても困らないように、頼みごとに番号を付ける
+
+「全部うまくいく」と考えずに、**どこで止まったら、何が残るか**を1行ずつ問う。トランザクションを学ぶいちばんの収穫は、この見方です。

@@ -1,8 +1,9 @@
 import { expect } from "@playwright/test";
 import { strFromU8, unzipSync } from "fflate";
 
+import { breakApp } from "../../../scripts/broken-app.ts";
 import { forEachInOrder } from "../../../scripts/in-order.ts";
-import { assemble, starter } from "../../../scripts/lesson-app.ts";
+import { assemble, kit, starter } from "../../../scripts/lesson-app.ts";
 import { inspect, test } from "./accessibility";
 import { press } from "./actions";
 
@@ -83,18 +84,21 @@ test("each folder handed out matches the app built from the text", async ({ page
   expect((await download).suggestedFilename()).toBe("uketsuke-start.zip");
 
   const steps = assemble();
+  const release = steps.get("release/next") ?? new Map();
   const folders = {
-    start: starter(),
-    screen: steps.get("screen/practice"),
-    server: steps.get("server/practice"),
-    team: steps.get("team/practice"),
-    release: steps.get("release/next"),
+    "uketsuke-start": starter(),
+    "uketsuke-screen": steps.get("screen/practice"),
+    "uketsuke-server": steps.get("server/practice"),
+    "uketsuke-team": steps.get("team/practice"),
+    "uketsuke-release": release,
+    "uketsuke-broken": breakApp(release),
+    "sql-drills": kit("sql"),
   };
   await Promise.all(
     Object.entries(folders).map(async ([name, files]) => {
-      const zip = unzipSync(await (await request.get(`/uketsuke-${name}.zip`)).body());
+      const zip = unzipSync(await (await request.get(`/${name}.zip`)).body());
       const texts = Object.entries(zip).map(([path, bytes]) => [path, strFromU8(bytes)]);
-      const wanted = [...(files ?? [])].map(([path, text]) => [`uketsuke-${name}/${path}`, text]);
+      const wanted = [...(files ?? [])].map(([path, text]) => [`${name}/${path}`, text]);
       expect(Object.fromEntries(texts)).toEqual(Object.fromEntries(wanted));
       expect(wanted.length).toBeGreaterThan(5);
     }),

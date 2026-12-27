@@ -25,6 +25,7 @@ await db.query("insert into tickets (title, status) values ('名刺を頼みた�
 
 const { rows } = await db.query("select id, title, urgent, status from tickets order by id");
 console.table(rows);
+await db.close();
 ```
 
 ```sh

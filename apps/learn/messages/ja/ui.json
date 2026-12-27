@@ -79,5 +79,8 @@
   "drill_answer": "答えの例を見る",
   "drill_running": "確かめています。",
   "home_drills": "段階の合間に、別の題材を自分の力で書く練習もあります。",
-  "home_drills_link": "練習を見る"
+  "home_drills_link": "練習を見る",
+  "guide_depth": "深さ",
+  "guide_before": "先に知っておくとよいこと",
+  "guide_checked": "確かめた版"
 }

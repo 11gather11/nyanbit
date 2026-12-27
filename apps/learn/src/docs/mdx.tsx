@@ -5,6 +5,7 @@ import defaultComponents from "fumadocs-ui/mdx";
 import type { MDXComponents } from "mdx/types";
 import type { ComponentProps, ReactNode } from "react";
 
+import { About } from "./About";
 import { Cat } from "./Cat";
 import { Desk } from "./desk/Desk";
 import { Drill } from "./drill/Drill";
@@ -39,6 +40,7 @@ function Download({ href, children }: { href: string; children: ReactNode }) {
 
 export const components = {
   ...defaultComponents,
+  About,
   Accordion,
   Accordions,
   Callout: CatSays,

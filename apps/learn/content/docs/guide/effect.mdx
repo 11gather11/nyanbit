@@ -1,0 +1,91 @@
+---
+title: useEffectを、使わなくてよい場面
+description: Reactの外とつなぐための道具を、正しい場所で使います。
+---
+
+<About depth="使う" checked="React 19、2026年12月">
+  [Reactは、いつ画面を直すのか](/docs/guide/rendering)
+</About>
+
+`useEffect` は、Reactでいちばん間違えて使われる道具です。AIが書くコードにも、要らない `useEffect` がよく入っています。
+
+## 何のためのものか
+
+**Reactの外にあるものと、画面を合わせる**ためのものです。
+
+- サーバーから、最初のデータを取る
+- 時計や、ウィンドウの大きさの変化を受け取る
+- 地図や動画のような、Reactではない部品を動かす
+
+「何かが変わったら、何かをする」ためのもの、ではありません。
+
+## 要らない場面1　計算で出せる
+
+```tsx
+const [tickets, setTickets] = useState<Ticket[]>([]);
+const [openCount, setOpenCount] = useState(0);
+
+useEffect(() => {
+  setOpenCount(tickets.filter((ticket) => ticket.status !== "done").length);
+}, [tickets]);
+```
+
+動きます。でも、`tickets` が変わると、**まず古い件数で1回描き、そのあと直してもう1回描きます**。一瞬ずれた画面が出ることがあり、直し忘れの原因にもなります。
+
+```tsx
+const openCount = tickets.filter((ticket) => ticket.status !== "done").length;
+```
+
+計算で出せるものは、state にしません。毎回計算しても、ふつうは十分に速いです。
+
+## 要らない場面2　押されたときにすること
+
+```tsx
+useEffect(() => {
+  if (submitted) {
+    call("/api/tickets", "POST", { title });
+  }
+}, [submitted]);
+```
+
+「押された」という出来事を、いったん state に変えてから受け取っています。`title` が古いまま送られたり、2回送られたりしやすくなります。
+
+**理由が「使う人が押したから」なら、押されたときの関数に書きます。** 理由が「画面に出たから」なら、`useEffect` です。
+
+## 要らない場面3　propsが変わったら、最初に戻す
+
+選んだ依頼が変わったら、書きかけのメモを空にしたい、というときです。`useEffect` で空にする代わりに、`key` を使います。
+
+```tsx
+<Memo key={ticket.id} ticket={ticket} />
+```
+
+別の依頼なら別の部品になるので、state は最初から始まります。
+
+## 使うときは、片付けも書く
+
+```tsx
+useEffect(() => {
+  const show = () => setNow(new Date());
+  const timer = setInterval(show, 60_000);
+  return () => clearInterval(timer);
+}, []);
+```
+
+返した関数は、部品が画面から消えるときと、もう一度動く前に呼ばれます。書かないと、画面を行き来するたびに時計が増えて、同じ仕事が何重にも動きます。
+
+Reactの公式のひな型には、`<StrictMode>` という、間違いを見つけやすくする囲みが入っています（段階2で配ったフォルダには入れていません）。作っている間、その中では、Reactはわざと「動かす、片付ける、もう一度動かす」をします。2回動いて困るなら、片付けが足りない印です。`StrictMode` を外して隠さないでください。
+
+## 後ろの `[ ]` の意味
+
+「何が変わったら、もう一度動かすか」です。props、state、部品の中で作った値や関数のうち、`useEffect` の中で使っているものを書きます。上の例の `setNow` のような state を変える関数は、変わらないので書かなくてかまいません。
+
+書き忘れると、古い値のまま動き続けます。「入れると何度も動いて困るから外す」のは、直したことになりません。動く回数が多すぎるなら、その `useEffect` が要るのかを、もう一度考えます。
+
+## データを取るとき
+
+段階3では、`useEffect` で一覧を取りました。小さなアプリなら、これで十分です。
+
+画面が増えると、「前の返事が後から着く」「同じものを何度も取る」「戻ったときに一瞬空になる」という困りごとが出てきます。仕事では、TanStack Queryのような専用の部品や、[Next.js](/docs/guide/nextjs)のような道具の仕組みを使うことが多いです。
+
+公式の[そのエフェクトは不要かも](https://ja.react.dev/learn/you-might-not-need-an-effect)には、もっと多くの例があります。

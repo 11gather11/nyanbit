@@ -1,0 +1,96 @@
+---
+title: TanStack Query　サーバーのデータを、画面でどう持つか
+description: 取る、待つ、古くなる、を引き受ける部品を知ります。
+---
+
+<About depth="使う" checked="TanStack Query 5、2026年12月">
+  段階3の「画面とサーバーをつなぐ」と、[useEffectを、使わなくてよい場面](/docs/guide/effect)
+</About>
+
+段階3では、`useEffect` で一覧を取り、`useState` に入れました。画面が3つ、4つと増えると、同じことを何度も書くようになります。
+
+- 取っている間の「読み込み中」
+- 失敗したときの表示と、もう一度試すボタン
+- 別の画面から戻ったとき、また最初から取り直す
+- 1つの画面で依頼を足しても、別の画面の件数が古いまま
+
+## 見方を変える
+
+`useState` に入れたサーバーのデータは、自分のものではありません。**サーバーにある本物の、少し前の写し**です。ほかの人が変えれば、手元の写しは古くなります。
+
+「写しを、いつ取り直すか」は、入力中の文字のような、自分だけの state とは、まったく別の悩みです。TanStack Queryは、この写しの管理だけを引き受けます。
+
+## 書き比べる
+
+```tsx
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+
+export function Tickets() {
+  const queryClient = useQueryClient();
+  const tickets = useQuery({
+    queryKey: ["tickets"],
+    queryFn: () => call<Ticket[]>("/api/tickets"),
+  });
+  const add = useMutation({
+    mutationFn: (title: string) => call("/api/tickets", "POST", { title }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["tickets"] }),
+  });
+
+  if (tickets.isPending) return <p>読み込んでいます</p>;
+  if (tickets.isError) return <p role="alert">{tickets.error.message}</p>;
+  return (
+    <>
+      <button disabled={add.isPending} onClick={() => add.mutate("名刺を頼みたい")}>
+        名刺を頼む
+      </button>
+      {add.isError && <p role="alert">{add.error.message}</p>}
+      <ul>
+        {tickets.data.map((ticket) => (
+          <li key={ticket.id}>{ticket.title}</li>
+        ))}
+      </ul>
+    </>
+  );
+}
+```
+
+使うには、アプリの外側を `<QueryClientProvider client={…}>` で囲んでおきます。
+
+| 書き方              | していること                                                       |
+| ------------------- | ------------------------------------------------------------------ |
+| `queryKey`          | 写しに付ける名前。同じ名前なら、どの画面からでも同じ写しを使う     |
+| `queryFn`           | 取り方。段階3で作った `call` がそのまま使える                      |
+| `invalidateQueries` | 「この写しは古くなった」と伝える。使っている画面が、自動で取り直す |
+
+`App` で全部を持って、`props` で渡さなくても、要る部品が自分で「依頼の一覧をください」と言えます。2つの部品が同時に頼んでも、送るのは1回です。
+
+## 初めに知っておく、4つの動き
+
+何も設定しないと、次のように動きます。知らないと「勝手に何度も通信する」と驚きます。
+
+1. 取ったものは、**すぐに古いもの**として扱う。その部品がもう一度出たとき、画面に戻ってきたとき、通信がつながり直したときに、裏で取り直す
+2. 使われなくなった写しは、5分たつと捨てる
+3. 失敗したら、だまって3回まで試し直してから、エラーにする
+4. 中身が前と同じなら、同じものとして渡すので、画面を無駄に作り直さない
+
+めったに変わらないものなら、`staleTime` で「この間は新しいと考えてよい」と伝えます。
+
+```tsx
+useQuery({ queryKey: ["users"], queryFn: loadUsers, staleTime: 5 * 60 * 1000 });
+```
+
+3番は、手元で困ることがあります。サーバーを止めて失敗の画面を見ようとしても、しばらく出ません。401や403のように、**何度試しても変わらない失敗**は、試し直さないように設定します。
+
+## 気をつけること
+
+- **`queryKey` に、結果を変えるものを全部入れる。** ページの番号や検索の言葉を入れ忘れると、別の条件の写しが出る
+- **ログアウトしたら、写しを全部捨てる。** `queryClient.clear()` を呼ばないと、次の人に、前の人の依頼が一瞬見えることがある
+- **送るほう（`useMutation`）は、続けて押すと、その数だけ送る。** 送っている間（`isPending`）は、ボタンを押せなくする。失敗したときに自動で試し直さないのは、二重に登録されるのを防ぐため
+
+## 要らないとき
+
+画面が1つか2つで、取るデータも1つなら、段階3の書き方で足ります。困っていないうちに足すと、覚えることだけが増えます。
+
+[Next.js](/docs/guide/nextjs)のように、サーバーで取って渡す仕組みがある道具では、出番が減ります。それでも、押したらすぐ変わる画面や、何度も取り直す画面では、一緒に使われています。
+
+設定の全部は、[公式の説明](https://tanstack.com/query/latest/docs/framework/react/overview)にあります。
