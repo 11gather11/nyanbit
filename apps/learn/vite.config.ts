@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 
 import { cloudflare } from "@cloudflare/vite-plugin";
+import { paraglideVitePlugin } from "@inlang/paraglide-js";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import react from "@vitejs/plugin-react";
@@ -32,11 +33,18 @@ function pack({ from, folder, files }: (typeof kits)[number]) {
   return zipSync(Object.fromEntries(entries), { mtime: new Date(2026, 0, 1) });
 }
 
+const paraglide = paraglideVitePlugin({
+  project: "./project.inlang",
+  outdir: "./.paraglide",
+  emitTsDeclarations: true,
+});
+
 export default defineConfig({
   resolve: { tsconfigPaths: true },
   plugins: process.env.VITEST
-    ? []
+    ? [paraglide]
     : [
+        paraglide,
         cloudflare({ viteEnvironment: { name: "ssr" }, remoteBindings: false }),
         tanstackStart({
           router: { generatedRouteTree: "./.tanstack/routeTree.gen.ts", routeTreeFileHeader: [] },

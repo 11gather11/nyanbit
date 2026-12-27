@@ -1,3 +1,5 @@
+import { m } from "$paraglide/messages";
+
 import { ObjectArt } from "../../part1/Items";
 import { code, meaning, words, type Item, type Plan } from "./model";
 
@@ -45,7 +47,8 @@ export function Meaning({
         ))}
       </dl>
       <p>
-        <strong>{summary}</strong>、という意味です。
+        <strong>{summary}</strong>
+        {m.ch1_meaning_suffix()}
       </p>
     </>
   );

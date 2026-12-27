@@ -1,17 +1,28 @@
+import { m } from "$paraglide/messages";
 import { CloudSun, LibraryBig, Notebook, RotateCw } from "lucide-react";
 import { useState } from "react";
 
 import { Next, Notice } from "../../Frame";
 
 const tabs = [
-  { label: "天気予報", address: "weather", image: CloudSun, content: "今日は雨、明日は晴れです。" },
   {
-    label: "持ち物メモ",
+    label: m.ch2_tab_weather_label,
+    address: "weather",
+    image: CloudSun,
+    content: m.ch2_tab_weather_content,
+  },
+  {
+    label: m.ch2_tab_memo_label,
     address: "memo",
     image: Notebook,
-    content: "今日の持ち物　鍵（入れた）・財布・傘",
+    content: m.ch2_tab_memo_content,
   },
-  { label: "図書館", address: "library", image: LibraryBig, content: "本の返却を受け付けました。" },
+  {
+    label: m.ch2_tab_library_label,
+    address: "library",
+    image: LibraryBig,
+    content: m.ch2_tab_library_content,
+  },
 ] as const;
 export function TabPractice({ done }: { done: () => void }) {
   const [index, select] = useState(2);
@@ -19,22 +30,24 @@ export function TabPractice({ done }: { done: () => void }) {
   const active = tabs[index] ?? tabs[2];
   return (
     <>
-      <h2>「持ち物メモ」のタブを開く</h2>
+      <h2>{m.ch2_tabs_heading()}</h2>
       <p>
-        上に並ぶ名札が<strong>タブ</strong>です。「持ち物メモ」を押してください。
+        {m.ch2_tabs_intro_before()}
+        <strong>{m.ch2_tabs_intro_term()}</strong>
+        {m.ch2_tabs_intro_after()}
       </p>
       <div className="browser">
         <div className="tabs">
-          {tabs.map(({ label }, i) => (
+          {tabs.map(({ address, label }, i) => (
             <button
-              key={label}
+              key={address}
               aria-pressed={i === index}
               onClick={() => {
                 select(i);
                 setPressed(true);
               }}
             >
-              {label}
+              {label()}
             </button>
           ))}
         </div>
@@ -44,21 +57,22 @@ export function TabPractice({ done }: { done: () => void }) {
         </div>
         <div className="site">
           <active.image aria-hidden size={28} />
-          {active.content}
+          {active.content()}
         </div>
       </div>
       {active.address === "memo" ? (
         <>
           <Notice good>
-            メモが開きました。「https://」から始まる部分がページの住所（<strong>URL</strong>
-            ）です。
+            {m.ch2_tabs_opened_before()}
+            <strong>{m.ch2_tabs_opened_term()}</strong>
+            {m.ch2_tabs_opened_after()}
           </Notice>
-          <Next onClick={done}>持ち物メモで試す</Next>
+          <Next onClick={done}>{m.ch2_tabs_next()}</Next>
         </>
       ) : pressed ? (
-        <Notice>今は「{active.label}」です。別のタブを押してください。</Notice>
+        <Notice>{m.ch2_tabs_wrong({ label: active.label() })}</Notice>
       ) : null}
-      <small>これは練習用の画面です。URLも架空のものです。</small>
+      <small>{m.ch2_tabs_disclaimer()}</small>
     </>
   );
 }

@@ -2,6 +2,8 @@ node_modules/
 .direnv/
 dist/
 .tanstack/
+.paraglide/
+**/project.inlang/cache/
 .wrangler/
 .cloudflare/
 .env

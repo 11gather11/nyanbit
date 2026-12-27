@@ -1,3 +1,4 @@
+import { m } from "$paraglide/messages";
 import { useState } from "react";
 
 import { SheetTitle } from "@/components/sheet";
@@ -8,6 +9,11 @@ import { Hint, Next, Notice } from "../../Frame";
 
 type Scene = "海" | "駅" | "山";
 type Photo = { id: number; name: Scene };
+const sceneLabel: Record<Scene, () => string> = {
+  海: () => m.ch3_photos_scene_sea(),
+  駅: () => m.ch3_photos_scene_station(),
+  山: () => m.ch3_photos_scene_mountain(),
+};
 function Picture({ name }: { name: Scene }) {
   return (
     <div className="picture">
@@ -52,7 +58,7 @@ function Picture({ name }: { name: Scene }) {
           </>
         )}
       </svg>
-      {name}
+      {sceneLabel[name]()}
     </div>
   );
 }
@@ -73,7 +79,7 @@ const situations = {
       { id: 2, name: "駅" },
       { id: 3, name: "山" },
     ],
-    reply: "家族に見せるときだけ飛ばしたい。待ち合わせの目印だから、自分ではまた見たいんだ。",
+    reply: () => m.ch3_photos_reply_hide(),
   },
   remove: {
     photos: [
@@ -82,7 +88,7 @@ const situations = {
       { id: 3, name: "駅" },
       { id: 4, name: "山" },
     ],
-    reply: "同じ駅の写真が2枚あるんだ。保存してある分も、1枚だけでいいよ。",
+    reply: () => m.ch3_photos_reply_remove(),
   },
 } as const;
 type Want = keyof typeof situations;
@@ -90,14 +96,14 @@ export function PhotoRequest({ done }: { done: () => void }) {
   const [thought, set] = useState("");
   return (
     <>
-      <h2>まず、どうしますか？</h2>
-      <blockquote>駅の写真が途中に出てくるんだ。あの1枚、消してくれる？</blockquote>
-      <p>まず何を聞くか、紙か下の欄に書いてから進んでください。</p>
+      <h2>{m.ch3_photos_request_heading()}</h2>
+      <blockquote>{m.ch3_photos_request_quote()}</blockquote>
+      <p>{m.ch3_photos_request_lead()}</p>
       <label className="text-caption text-muted-foreground">
-        自分の案（送信・保存はされません）
+        {m.ch3_photos_request_label()}
         <textarea rows={2} value={thought} onChange={(e) => set(e.target.value)} maxLength={160} />
       </label>
-      <Next onClick={done}>友人の話を聞く</Next>
+      <Next onClick={done}>{m.ch3_photos_request_next()}</Next>
     </>
   );
 }
@@ -114,43 +120,51 @@ export function PhotoTrial({ want, done }: { want: Want; done: () => void }) {
   return (
     <>
       <SheetTitle>
-        <h2>{want === "hide" ? "一人目の希望" : "もう一人の希望"}</h2>
-        <Badge>写真の見本</Badge>
+        <h2>
+          {want === "hide"
+            ? m.ch3_photos_trial_heading_first()
+            : m.ch3_photos_trial_heading_second()}
+        </h2>
+        <Badge>{m.ch3_photos_trial_badge()}</Badge>
       </SheetTitle>
-      <blockquote>{situation.reply}</blockquote>
-      <b>{!decision ? "今の写真" : album ? "保存した写真" : "家族に見せる写真"}</b>
+      <blockquote>{situation.reply()}</blockquote>
+      <b>
+        {!decision
+          ? m.ch3_photos_trial_label_before()
+          : album
+            ? m.ch3_photos_trial_label_saved()
+            : m.ch3_photos_trial_label_shown()}
+      </b>
       <Album photos={!decision ? before : album ? saved : less} />
       {!decision ? (
         <>
           <Button variant="secondary" onClick={() => act("hide")}>
-            見せるときだけ1枚飛ばす
+            {m.ch3_photos_trial_action_hide()}
           </Button>
           <Button variant="secondary" onClick={() => act("remove")}>
-            保存した写真から1枚消す
+            {m.ch3_photos_trial_action_remove()}
           </Button>
         </>
       ) : !album ? (
         <>
-          <p>見せる枚数は1枚減りました。ほかに確かめる所はどこでしょうか。</p>
-          <Next onClick={() => open(true)}>保存した写真を開く</Next>
+          <p>{m.ch3_photos_trial_check_prompt()}</p>
+          <Next onClick={() => open(true)}>{m.ch3_photos_trial_open_saved()}</Next>
         </>
       ) : ok ? (
         <>
           <Notice good>
-            {want === "hide"
-              ? "駅の写真は残っています。また自分で見られます。"
-              : "同じ2枚のうち、1枚だけ残りました。"}
+            {want === "hide" ? m.ch3_photos_trial_ok_hide() : m.ch3_photos_trial_ok_remove()}
           </Notice>
           <Next onClick={done}>
-            {want === "hide" ? "別の人にも聞いてみる" : "今回の学びを振り返る"}
+            {want === "hide"
+              ? m.ch3_photos_trial_next_another()
+              : m.ch3_photos_trial_next_reflect()}
           </Next>
         </>
       ) : (
         <>
           <Notice>
-            {want === "hide"
-              ? "目印に使いたい駅の写真が、保存した写真からも消えています。"
-              : "保存した写真には、まだ同じ駅が2枚あります。"}
+            {want === "hide" ? m.ch3_photos_trial_ng_hide() : m.ch3_photos_trial_ng_remove()}
           </Notice>
           <Button
             variant="secondary"
@@ -159,13 +173,11 @@ export function PhotoTrial({ want, done }: { want: Want; done: () => void }) {
               open(false);
             }}
           >
-            元に戻して試し直す
+            {m.ch3_photos_trial_retry()}
           </Button>
         </>
       )}
-      <Hint title="本物の写真はどうなる？">
-        使っているのは教材の絵です。スマホやPCの写真には触れません。
-      </Hint>
+      <Hint title={m.ch3_photos_trial_hint_title()}>{m.ch3_photos_trial_hint_body()}</Hint>
     </>
   );
 }

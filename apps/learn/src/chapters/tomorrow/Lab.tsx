@@ -1,3 +1,4 @@
+import { m } from "$paraglide/messages";
 import { Plus } from "lucide-react";
 import { useRef, useState } from "react";
 
@@ -32,13 +33,12 @@ export function Lab({ done }: { done: () => void }) {
   const stay = () => outcome.current?.focus({ preventScroll: true });
   const rest = extras.filter((name) => items.every((item) => item.name !== name));
 
-  const outcomeOf = (item: Item) => (shows(plan, item) ? "出る" : "出ない");
+  const outcomeOf = (item: Item) =>
+    shows(plan, item) ? m.ch1_outcome_shown() : m.ch1_outcome_hidden();
   function add(name: ItemName) {
     const item: Item = { name, when: "今日だけ" };
     setItems([...items, item]);
-    say(
-      `${name}を足しました。明日は使わないので「今日だけ」です。右の「${outcomeOf(item)}」を押して、合っているか確かめてください。`,
-    );
+    say(m.ch1_lab_added({ name, outcome: outcomeOf(item) }));
     stay();
   }
   function flip({ name, when }: Item) {
@@ -46,18 +46,16 @@ export function Lab({ done }: { done: () => void }) {
     setItems(items.map((item) => (item.name === name ? changed : item)));
     find(undefined);
     propose(undefined);
-    say(
-      `${name}を「${changed.when}」に変えました。右の「${outcomeOf(changed)}」を押して、合っているか確かめてください。`,
-    );
+    say(m.ch1_lab_flipped({ name, when: changed.when, outcome: outcomeOf(changed) }));
   }
   function judge(item: Item) {
-    const result = shows(plan, item) ? "出ます" : "出ません";
+    const result = shows(plan, item) ? m.ch1_lab_result_shown() : m.ch1_lab_result_hidden();
     if (fits(plan, item)) {
-      say(`${item.name}は「${item.when}」なので、明日${result}。これは合っています。`);
+      say(m.ch1_lab_judge_fits({ name: item.name, when: item.when, result }));
     } else {
       find(item);
       propose(undefined);
-      say(`${item.name}は「${item.when}」なのに、明日${result}。AIに伝えましょう。`);
+      say(m.ch1_lab_judge_mismatch({ name: item.name, when: item.when, result }));
     }
   }
   function ask(next: Plan) {
@@ -73,14 +71,14 @@ export function Lab({ done }: { done: () => void }) {
     setPlan(next);
     propose(undefined);
     find(undefined);
-    say("新しいコードでコピーを動かしました。同じ持ち物の結果を見てください。");
+    say(m.ch1_lab_applied());
     stay();
   }
   return (
     <>
       <div className="grid grid-cols-[1fr_1fr] items-start gap-x-lab-x gap-y-lab-y tablet:grid-cols-[minmax(0,1fr)]">
         <section className="grid min-w-0 gap-lab">
-          <h2>コピーしたメモ</h2>
+          <h2>{m.ch1_lab_memo_heading()}</h2>
           <ul className="memo-list">
             {items.map((item) => {
               const out = shows(plan, item);
@@ -91,7 +89,7 @@ export function Lab({ done }: { done: () => void }) {
                     <b>{item.name}</b>
                     <Button
                       variant="mini"
-                      aria-label={`${item.name}の設定　${item.when}`}
+                      aria-label={m.ch1_lab_when_aria({ name: item.name, when: item.when })}
                       onClick={() => flip(item)}
                     >
                       {item.when}
@@ -100,14 +98,18 @@ export function Lab({ done }: { done: () => void }) {
                       className="outcome"
                       data-shows={out}
                       data-found={found?.name === item.name}
-                      aria-label={`${item.name}は明日${outcomeOf(item)}`}
+                      aria-label={m.ch1_lab_outcome_aria({
+                        name: item.name,
+                        outcome: outcomeOf(item),
+                      })}
                       onClick={() => judge(item)}
                     >
                       {outcomeOf(item)}
                     </button>
                   </div>
                   <small>
-                    <code>{filledIn(plan, item)}</code>　{out ? "当てはまる" : "当てはまらない"}
+                    <code>{filledIn(plan, item)}</code>　
+                    {out ? m.ch1_lab_matches() : m.ch1_lab_not_matches()}
                   </small>
                 </li>
               );
@@ -126,7 +128,7 @@ export function Lab({ done }: { done: () => void }) {
         </section>
         <section className="grid min-w-0 gap-lab" ref={outcome} tabIndex={-1}>
           {note && <Notice>{note}</Notice>}
-          <h2>{proposal ? "AIの返事（見本）" : "このコピーを動かすコード"}</h2>
+          <h2>{proposal ? m.ch1_ai_reply_sample() : m.ch1_lab_code_heading()}</h2>
           {proposal ? (
             <>
               <p>{reply(proposal.plan)}</p>
@@ -137,9 +139,9 @@ export function Lab({ done }: { done: () => void }) {
               {proposal.read ? (
                 <PlanMeaning plan={proposal.plan} />
               ) : (
-                <p>黄色いところを押すと、意味が分かります。</p>
+                <p>{m.ch1_tap_yellow_hint()}</p>
               )}
-              <Next onClick={() => apply(proposal.plan)}>コピーに入れて試す</Next>
+              <Next onClick={() => apply(proposal.plan)}>{m.ch1_lab_apply_button()}</Next>
             </>
           ) : (
             <>
@@ -147,7 +149,7 @@ export function Lab({ done }: { done: () => void }) {
               <PlanMeaning plan={plan} />
               {found && (
                 <>
-                  <h2>AIに頼む</h2>
+                  <h2>{m.ch1_lab_ask_heading()}</h2>
                   {repairs(plan, found).map((request) => (
                     <Button
                       variant="secondary"
@@ -165,7 +167,7 @@ export function Lab({ done }: { done: () => void }) {
         </section>
       </div>
       <Button variant={plan === "daily" ? "default" : "text"} onClick={done}>
-        本物のAIに頼んでみる
+        {m.ch1_lab_try_real_ai()}
       </Button>
     </>
   );

@@ -1,3 +1,4 @@
+import { m } from "$paraglide/messages";
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -62,31 +63,34 @@ export function Own({ done }: { done: () => void }) {
       ) : (
         <>
           <div className="your-line">
-            <small>{answer.sample ? "見本の文" : "あなた"}</small>
+            <small>{answer.sample ? m.ch1_own_sample_label() : m.ch1_speaker_you()}</small>
             <p>{answer.text}</p>
           </div>
           <div className="message">
-            <small>{answer.sample ? "AIの返事（見本）" : "本物のAIが書いたコード"}</small>
+            <small>{answer.sample ? m.ch1_ai_reply_sample() : m.ch1_own_real_ai_code()}</small>
             <Code
               lines={linesOf(answer.code)}
               {...(stage === "reply" && { onRead: () => setStage("read") })}
             />
           </div>
-          {stage === "reply" && <p>黄色いところを押すと、意味が分かります。</p>}
+          {stage === "reply" && <p>{m.ch1_tap_yellow_hint()}</p>}
           {stage === "read" && (
             <>
-              <Meaning terms={wordsIn(answer.code)} summary={inWords(condition) + "物を出す"} />
-              <Next onClick={() => setStage("tried")}>コピーで動かす</Next>
+              <Meaning
+                terms={wordsIn(answer.code)}
+                summary={m.ch1_own_meaning_summary({ condition: inWords(condition) })}
+              />
+              <Next onClick={() => setStage("tried")}>{m.ch1_run_in_copy()}</Next>
             </>
           )}
           {stage === "tried" && (
             <>
-              <h2>コピーの「明日の持ち物」</h2>
+              <h2>{m.ch1_copy_memo_heading()}</h2>
               <MemoList items={items} shown={(item) => holds(condition, item)} />
-              <p>あなたの希望どおりになりましたか？　返事が正しいかは、自分で決めます。</p>
-              <Next onClick={done}>希望どおりになった</Next>
+              <p>{m.ch1_own_decide_prompt()}</p>
+              <Next onClick={done}>{m.ch1_own_worked_button()}</Next>
               <Button variant="secondary" onClick={() => setStage("ask")}>
-                頼み方を変えて試す
+                {m.ch1_own_retry_button()}
               </Button>
             </>
           )}

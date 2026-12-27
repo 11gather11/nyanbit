@@ -1,3 +1,4 @@
+import { m } from "$paraglide/messages";
 import { ArrowRight, Check } from "lucide-react";
 import { useState } from "react";
 
@@ -15,9 +16,20 @@ export type Answer = "sample" | "hide" | "delete";
 const copies = ["ア", "イ"] as const;
 type Copy = (typeof copies)[number];
 const approach = { ア: "hide", イ: "delete" } as const;
+const copyLabel: Record<Copy, () => string> = {
+  ア: () => m.ch3_repair_copy_a(),
+  イ: () => m.ch3_repair_copy_b(),
+};
 const reply = {
-  hide: "印を付けたら、「残り」から隠して、記録と印は残す。",
-  delete: "印を付けたら、傘の記録ごと消す。",
+  hide: () => m.ch3_repair_rule_hide(),
+  delete: () => m.ch3_repair_rule_delete(),
+};
+const guesses = ["wallet", "both", "unsure"] as const;
+type Guess = (typeof guesses)[number];
+const guessLabel: Record<Guess, () => string> = {
+  wallet: () => m.ch3_repair_guess_wallet(),
+  both: () => m.ch3_repair_guess_both(),
+  unsure: () => m.ch3_repair_guess_unsure(),
 };
 
 export function Reproduce({ answer, done }: { answer: Answer; done: () => void }) {
@@ -26,17 +38,17 @@ export function Reproduce({ answer, done }: { answer: Answer; done: () => void }
   return (
     <>
       <SheetTitle>
-        <h2>直す前のコピー</h2>
-        <Badge>{answer === "sample" ? "教材の見本" : "AIの返事あり"}</Badge>
+        <h2>{m.ch3_repair_reproduce_heading()}</h2>
+        <Badge>{answer === "sample" ? m.ch3_repair_badge_sample() : m.ch3_repair_badge_ai()}</Badge>
       </SheetTitle>
       <p role="status">
         {marked
           ? view === "残り"
-            ? "印があるのに傘が残っています。相談と同じことが起きました。"
-            : "印が付きました。「残り」を押してください。"
+            ? m.ch3_repair_reproduce_status_reproduced()
+            : m.ch3_repair_reproduce_status_marked()
           : view === "全部"
-            ? "「傘」の行を押して、入れた印を付けます。"
-            : "「全部」に戻って、傘に印を付けます。"}
+            ? m.ch3_repair_reproduce_status_mark()
+            : m.ch3_repair_reproduce_status_back()}
       </p>
       <ViewSwitch view={view} setView={look} />
       <PackList
@@ -45,41 +57,44 @@ export function Reproduce({ answer, done }: { answer: Answer; done: () => void }
         rule="broken"
         {...(!marked && view === "全部" ? { toggle: () => mark(true) } : {})}
       />
-      {marked && view === "残り" && <Next onClick={done}>二つの案で直してみる</Next>}
-      {answer !== "sample" && <Hint title="AIが選んだ決まりを読む">{reply[answer]}</Hint>}
+      {marked && view === "残り" && <Next onClick={done}>{m.ch3_repair_reproduce_next()}</Next>}
+      {answer !== "sample" && (
+        <Hint title={m.ch3_repair_reproduce_hint_title()}>{reply[answer]()}</Hint>
+      )}
     </>
   );
 }
 
 export function TwoCopies({ done }: { done: (guess: string) => void }) {
-  const [guess, predict] = useState("");
+  const [guess, predict] = useState<Guess>();
   const [marked, mark] = useState<Copy[]>([]);
   if (!guess)
     return (
       <>
-        <h2>「残り」に出てほしい物を選ぶ</h2>
-        <p>鍵と傘に印を付け、財布には付けていない状態です。</p>
-        {["財布だけ", "財布と傘", "まだ分からない"].map((value) => (
+        <h2>{m.ch3_repair_two_copies_guess_heading()}</h2>
+        <p>{m.ch3_repair_two_copies_guess_lead()}</p>
+        {guesses.map((value) => (
           <Button variant="secondary" key={value} onClick={() => predict(value)}>
-            {value}
+            {guessLabel[value]()}
           </Button>
         ))}
       </>
     );
   return (
     <>
-      <h2>両方の傘に印を付ける</h2>
+      <h2>{m.ch3_repair_two_copies_heading()}</h2>
       <p>
-        どちらも鍵だけ入れた状態から試します。
-        {guess === "まだ分からない" ? "何が残るか確かめます。" : <>あなたの希望：{guess}</>}
+        {guess === "unsure"
+          ? m.ch3_repair_two_copies_lead_unsure()
+          : m.ch3_repair_two_copies_lead_guess({ guess: guessLabel[guess]() })}
       </p>
       {copies.map((copy) => (
         <div className="copy" key={copy}>
-          <h3>コピー {copy}</h3>
+          <h3>{m.ch3_repair_copy_name({ copy: copyLabel[copy]() })}</h3>
           {marked.includes(copy) ? (
             <p role="status">
               <Check aria-hidden size={17} />
-              印を付けた後の「残り」{"　"}
+              {m.ch3_repair_two_copies_remaining_prefix()}
               <b>
                 {packedItems(approach[copy], true, "残り")
                   .map((entry) => entry.item)
@@ -88,12 +103,14 @@ export function TwoCopies({ done }: { done: (guess: string) => void }) {
             </p>
           ) : (
             <Button variant="secondary" onClick={() => mark([...marked, copy])}>
-              {copy}の傘に印を付ける
+              {m.ch3_repair_two_copies_mark_button({ copy: copyLabel[copy]() })}
             </Button>
           )}
         </div>
       ))}
-      {marked.length === 2 && <Next onClick={() => done(guess)}>直ったか確かめる</Next>}
+      {marked.length === 2 && (
+        <Next onClick={() => done(guessLabel[guess]())}>{m.ch3_repair_two_copies_next()}</Next>
+      )}
     </>
   );
 }
@@ -102,19 +119,19 @@ export function Inspect({ done }: { done: () => void }) {
   const [what, choose] = useState<View>();
   return (
     <>
-      <h2>ほかに確かめる場所を選ぶ</h2>
+      <h2>{m.ch3_repair_inspect_heading()}</h2>
       <Callout variant="success">
-        <p>印を付けた後の「残り」</p>
+        <p>{m.ch3_repair_inspect_summary_title()}</p>
         {copies.map((copy) => (
           <CalloutRow key={copy}>
-            コピー {copy}
-            <b>財布</b>
+            {m.ch3_repair_copy_name({ copy: copyLabel[copy]() })}
+            <b>{m.ch3_repair_inspect_wallet()}</b>
           </CalloutRow>
         ))}
       </Callout>
-      <p>どこを確かめるか選んでください。</p>
+      <p>{m.ch3_repair_inspect_lead()}</p>
       <Button variant="secondary" onClick={() => choose("残り")}>
-        「残り」をもう一度見る
+        {m.ch3_repair_inspect_check_remaining()}
       </Button>
       <Button
         variant="secondary"
@@ -123,13 +140,11 @@ export function Inspect({ done }: { done: () => void }) {
           done();
         }}
       >
-        「全部」を開いてみる
+        {m.ch3_repair_inspect_check_all()}
       </Button>
-      {what === "残り" && (
-        <Notice>両方とも財布だけでした。ユイさんは玄関でどこを開くでしょうか。</Notice>
-      )}
-      <Hint title="もう一度ユイさんに聞く">
-        <Yui>玄関では「全部」で、傘を入れたか確かめたいな。</Yui>
+      {what === "残り" && <Notice>{m.ch3_repair_inspect_remaining_notice()}</Notice>}
+      <Hint title={m.ch3_repair_inspect_hint_title()}>
+        <Yui>{m.ch3_repair_inspect_hint_yui()}</Yui>
       </Hint>
     </>
   );
@@ -137,11 +152,11 @@ export function Inspect({ done }: { done: () => void }) {
 function SideBySide({ view, marked }: { view: View; marked: boolean }) {
   return (
     <table>
-      <caption>二つの案の「{view}」</caption>
+      <caption>{m.ch3_repair_side_by_side_caption({ view })}</caption>
       <thead>
         <tr>
           {copies.map((copy) => (
-            <th key={copy}>コピー {copy}</th>
+            <th key={copy}>{m.ch3_repair_copy_name({ copy: copyLabel[copy]() })}</th>
           ))}
         </tr>
       </thead>
@@ -152,7 +167,9 @@ function SideBySide({ view, marked }: { view: View; marked: boolean }) {
               {packedItems(approach[copy], marked, view).map(({ item, packed }) => (
                 <span className="marked-item" key={item}>
                   <b>{item}</b>
-                  <span className={packed ? "packed" : ""}>{packed ? "✓ 入れた" : "まだ"}</span>
+                  <span className={packed ? "packed" : ""}>
+                    {packed ? m.ch3_repair_status_packed() : m.ch3_repair_status_unpacked()}
+                  </span>
                 </span>
               ))}
             </td>
@@ -168,7 +185,7 @@ export function ChooseCopy({ done }: { done: () => void }) {
   const [choice, choose] = useState<Copy>();
   return (
     <>
-      <h2>ユイさんに合う案を選ぶ</h2>
+      <h2>{m.ch3_repair_choose_heading()}</h2>
       <ViewSwitch view={view} setView={look} />
       <SideBySide view={view} marked />
       <Choices>
@@ -179,20 +196,18 @@ export function ChooseCopy({ done }: { done: () => void }) {
             aria-pressed={choice === copy}
             onClick={() => choose(copy)}
           >
-            コピー {copy}
+            {m.ch3_repair_copy_name({ copy: copyLabel[copy]() })}
           </Button>
         ))}
       </Choices>
       {choice &&
         (meetsRequest(approach[choice]) ? (
           <>
-            <Notice good>
-              アには傘と「入れた」の印が残ります。理由を一言、声に出してみてください。
-            </Notice>
-            <Next onClick={done}>二つの決まりを読む</Next>
+            <Notice good>{m.ch3_repair_choose_ok()}</Notice>
+            <Next onClick={done}>{m.ch3_repair_choose_next()}</Next>
           </>
         ) : (
-          <Notice>イの「全部」には傘の記録がありません。玄関で、入れたか見返せそうですか？</Notice>
+          <Notice>{m.ch3_repair_choose_ng()}</Notice>
         ))}
     </>
   );
@@ -201,19 +216,20 @@ export function ChooseCopy({ done }: { done: () => void }) {
 export function Rules({ answer, done }: { answer: Answer; done: () => void }) {
   return (
     <>
-      <h2>二つの直し方を比べる</h2>
+      <h2>{m.ch3_repair_rules_heading()}</h2>
       {copies.map((copy) => (
         <Callout variant="success" key={copy}>
-          <b>コピー {copy}</b>　{reply[approach[copy]]}
+          <b>{m.ch3_repair_copy_name({ copy: copyLabel[copy]() })}</b>　{reply[approach[copy]]()}
         </Callout>
       ))}
       <p>
         {answer === "sample"
-          ? "「傘も消して」という一言を、教材ではこの二通りに受け取りました。"
-          : "今回、AIが選んだのは" + (answer === "hide" ? "ア" : "イ") + "の決まりです。"}
-        ユイさんが望んでいるのは、記録を残すアの方です。
+          ? m.ch3_repair_rules_summary_sample()
+          : m.ch3_repair_rules_summary_ai({
+              copy: answer === "hide" ? m.ch3_repair_copy_a() : m.ch3_repair_copy_b(),
+            })}
       </p>
-      <Next onClick={done}>取り出したときも試す</Next>
+      <Next onClick={done}>{m.ch3_repair_rules_next()}</Next>
     </>
   );
 }
@@ -221,28 +237,28 @@ export function Rules({ answer, done }: { answer: Answer; done: () => void }) {
 export function TakeOut({ done }: { done: () => void }) {
   const [mark, set] = useState(true);
   const [view, look] = useState<View>("全部");
-  const [guess, choose] = useState<string>();
+  const [guess, choose] = useState<Guess>();
   return (
     <>
       {!guess ? (
         <>
-          <Yui>ごめん、傘がぬれてたから、いったん出したよ。また入れ忘れそう。</Yui>
-          <h2>印を外したら「残り」に何が出る？</h2>
-          {["財布だけ", "財布と傘", "まだ分からない"].map((value) => (
+          <Yui>{m.ch3_repair_take_out_yui()}</Yui>
+          <h2>{m.ch3_repair_take_out_guess_heading()}</h2>
+          {guesses.map((value) => (
             <Button variant="secondary" key={value} onClick={() => choose(value)}>
-              {value}
+              {guessLabel[value]()}
             </Button>
           ))}
         </>
       ) : (
         <>
-          <h2>コピー アをもう一度試す</h2>
+          <h2>{m.ch3_repair_take_out_heading()}</h2>
           <p role="status">
             {mark
-              ? "「全部」で傘を押し、印を外してください。"
+              ? m.ch3_repair_take_out_status_unmark()
               : view === "全部"
-                ? "印が外れました。「残り」を押して確かめます。"
-                : "傘が「残り」に戻りました。予想は「" + guess + "」でした。"}
+                ? m.ch3_repair_take_out_status_switch()
+                : m.ch3_repair_take_out_status_returned({ guess: guessLabel[guess]() })}
           </p>
           <ViewSwitch view={view} setView={look} />
           <PackList
@@ -253,7 +269,7 @@ export function TakeOut({ done }: { done: () => void }) {
           />
           {!mark && view === "残り" && (
             <Button onClick={done}>
-              ユイさんに伝える
+              {m.ch3_repair_take_out_next()}
               <ArrowRight aria-hidden size={20} />
             </Button>
           )}
@@ -267,24 +283,20 @@ export function Report({ done }: { done: () => void }) {
   const [read, show] = useState(false);
   return (
     <>
-      <h2>試した結果を伝える</h2>
-      <p>自分の言葉で伝える練習です。声に出すか、紙に書いてみてください。</p>
+      <h2>{m.ch3_repair_report_heading()}</h2>
+      <p>{m.ch3_repair_report_lead()}</p>
       {read ? (
         <>
           <div className="message">
-            <b>伝え方の一例</b>
-            <p>
-              傘に印を付けたら「残り」から消えたよ。「全部」で印を見返せたし、印を外すと「残り」に戻ったよ。試したのは練習用のコピーだよ。
-            </p>
+            <b>{m.ch3_repair_report_example_title()}</b>
+            <p>{m.ch3_repair_report_example_body()}</p>
           </div>
-          <Next onClick={done}>別の相談で試す</Next>
+          <Next onClick={done}>{m.ch3_repair_report_next()}</Next>
         </>
       ) : (
-        <Button onClick={() => show(true)}>伝え方の例を見る</Button>
+        <Button onClick={() => show(true)}>{m.ch3_repair_report_show_example()}</Button>
       )}
-      <Hint title="できないところがあったら">
-        できたことと、止まったところを一つずつ伝えれば、助けを頼めます。「相談は開けました。文を選ぶと次の行まで色が付きます。一文だけ選ぶところを見せてもらえますか？」
-      </Hint>
+      <Hint title={m.ch3_repair_report_hint_title()}>{m.ch3_repair_report_hint_body()}</Hint>
     </>
   );
 }

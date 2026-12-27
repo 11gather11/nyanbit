@@ -2,10 +2,12 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "workspaces": {
     ".": {
-      "entry": ["docs/curriculum/part-2/nyanbit-memo/{server,memo}.js"]
+      "entry": ["docs/curriculum/part-2/nyanbit-memo/{server,memo}.js"],
+      "ignoreBinaries": ["suiko"]
     },
     "apps/learn": {
-      "entry": ["src/routes/**/*.{ts,tsx}"]
+      "entry": ["src/routes/**/*.{ts,tsx}"],
+      "ignoreDependencies": ["@inlang/plugin-message-format"]
     }
   }
 }

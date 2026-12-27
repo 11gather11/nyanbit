@@ -1,3 +1,5 @@
+import { m } from "$paraglide/messages";
+
 import { chapter as files } from "./chapters/files/chapter";
 import { chapter as request } from "./chapters/request/chapter";
 import { chapter as run } from "./chapters/run/chapter";
@@ -11,58 +13,62 @@ export type Chapter = (typeof chapters)[number]["id"];
 export const parts = [
   {
     number: 1,
-    title: "持ち物メモを直す",
-    goal: "AIが出した案をコピーで試し、使うかどうかを自分で決めます。",
-    planned: [],
+    title: m.course_part1_title(),
+    goal: m.course_part1_goal(),
+    planned: [] as readonly string[],
   },
   {
     number: 2,
-    title: "自分のPCで動かす",
-    goal: "同じメモを自分のPCで動かし、AIが変えた所を一行ずつ確かめます。",
+    title: m.course_part2_title(),
+    goal: m.course_part2_goal(),
     planned: [
-      "変えた所を見つけて、元に戻す",
-      "コードを読んで、動きを変える",
-      "AIに直してもらい、テストで確かめる",
-    ],
+      m.course_part2_planned_1(),
+      m.course_part2_planned_2(),
+      m.course_part2_planned_3(),
+    ] as readonly string[],
   },
   {
     number: 3,
-    title: "自分のアプリを作る",
-    goal: "ふだんの用事に使う小さなアプリを作り、次の日に使って直します。",
-    planned: ["何を作るか決める", "入力した内容を保存して表示する", "次の日に使って、一か所直す"],
+    title: m.course_part3_title(),
+    goal: m.course_part3_goal(),
+    planned: [
+      m.course_part3_planned_1(),
+      m.course_part3_planned_2(),
+      m.course_part3_planned_3(),
+    ] as readonly string[],
   },
   {
     number: 4,
-    title: "頼まれたアプリを直す",
-    goal: "困っている人の話を聞き、働いた時間の集計を直して、先輩に見てもらいます。",
+    title: m.course_part4_title(),
+    goal: m.course_part4_goal(),
     planned: [
-      "仕事の流れを聞く",
-      "同じ合計になる二つの計算を見分ける",
-      "変えた所を先輩に見てもらう",
-      "別のPCで動かして、頼んだ人に渡す",
-    ],
+      m.course_part4_planned_1(),
+      m.course_part4_planned_2(),
+      m.course_part4_planned_3(),
+      m.course_part4_planned_4(),
+    ] as readonly string[],
   },
   {
     number: 5,
-    title: "みんなで使うアプリを守る",
-    goal: "二人が同時に同じ物を予約しても、記録が正しく残るようにします。",
+    title: m.course_part5_title(),
+    goal: m.course_part5_goal(),
     planned: [
-      "予約が届くまでをたどる",
-      "保存された記録を調べる",
-      "誰に何を許すか決める",
-      "同時に予約が入ったときを試す",
-      "不具合に気づいて、元に戻す",
-    ],
+      m.course_part5_planned_1(),
+      m.course_part5_planned_2(),
+      m.course_part5_planned_3(),
+      m.course_part5_planned_4(),
+      m.course_part5_planned_5(),
+    ] as readonly string[],
   },
   {
     number: 6,
-    title: "仕事として引き受ける",
-    goal: "会社の勤怠アプリの修正を引き受け、確かめて、次の人に引き継ぎます。",
+    title: m.course_part6_title(),
+    goal: m.course_part6_goal(),
     planned: [
-      "依頼を聞いて、直す範囲を決める",
-      "AIの案を読んで、自分で直す",
-      "頼んだ人と確かめて、引き継ぐ",
-    ],
+      m.course_part6_planned_1(),
+      m.course_part6_planned_2(),
+      m.course_part6_planned_3(),
+    ] as readonly string[],
   },
 ] as const;
 

@@ -26,6 +26,8 @@
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "2.2.3",
+    "@inlang/paraglide-js": "^3.5.1",
+    "@inlang/plugin-message-format": "^4.6.4",
     "@playwright/test": "1.66.1",
     "@types/node": "^24",
     "@types/react": "^19",

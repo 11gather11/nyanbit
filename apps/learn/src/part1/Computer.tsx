@@ -1,3 +1,4 @@
+import { m } from "$paraglide/messages";
 import { FolderClosed, Monitor, Laptop, PanelsTopLeft } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import * as v from "valibot";
@@ -27,8 +28,8 @@ export function Shortcut({ os, letter }: { os: OS; letter: string }) {
 export function SelectDevice({ select }: { select: (os: Device) => void }) {
   return (
     <>
-      <h2>どこで練習しますか？</h2>
-      <p>PCでは練習用のファイルを使います。この教材があなたの書類を開くことはありません。</p>
+      <h2>{m.part1_device_title()}</h2>
+      <p>{m.part1_device_intro()}</p>
       <Choices>
         <Button variant="secondary" onClick={() => select("Windows")}>
           <Monitor aria-hidden size={20} />
@@ -41,11 +42,11 @@ export function SelectDevice({ select }: { select: (os: Device) => void }) {
       </Choices>
       <Button onClick={() => select("screen")}>
         <PanelsTopLeft aria-hidden size={20} />
-        この画面で練習する
+        {m.part1_device_screen()}
       </Button>
-      <small>スマホや種類が分からないときは、この画面で練習できます。ファイルは不要です。</small>
-      <Hint title="スマホで読んで、PCでやってみる">
-        このページのアドレスをPCで開き、もくじの第2章を選びます。進んだ場所は端末ごとに記録されます。
+      <small>{m.part1_device_note()}</small>
+      <Hint title={m.part1_device_mobile_hint_title()}>
+        {m.part1_device_mobile_hint_body()}
         <p className="url">{location.origin}/learn/files</p>
       </Hint>
     </>
@@ -56,25 +57,22 @@ function DownloadPractice({ next }: { next: () => void }) {
   const [requested, request] = useState(false);
   return (
     <>
-      <h2>このPCに練習用の書類を置く</h2>
+      <h2>{m.part1_download_title()}</h2>
       <p>
-        初めてなら「練習用のファイルを受け取る」を押します。インターネットから手元に書類を受け取ることを
-        <strong>ダウンロード</strong>といいます。
+        {m.part1_download_intro_before()}
+        <strong>{m.part1_download_intro_term()}</strong>
+        {m.part1_download_intro_after()}
       </p>
       <KitLink primary={!requested} onDownload={() => request(true)} />
-      {requested && (
-        <Notice>
-          保存先を聞かれたら「ダウンロード」を選びます。置き換えるか聞かれたら、いったんキャンセルしてください。
-        </Notice>
-      )}
+      {requested && <Notice>{m.part1_download_notice()}</Notice>}
       {requested ? (
-        <Next onClick={next}>受け取った場所を探す</Next>
+        <Next onClick={next}>{m.part1_download_next()}</Next>
       ) : (
         <Button variant="secondary" onClick={next}>
-          すでに受け取っている
+          {m.part1_download_already()}
         </Button>
       )}
-      <small>まとめた書類の名前は「Nyanbit-第1部.zip」です。このページは開いたままにします。</small>
+      <small>{m.part1_download_note()}</small>
     </>
   );
 }
@@ -93,9 +91,9 @@ export function PcGuide({
   alternative: () => void;
 }) {
   const windows = os === "Windows";
-  const explorer = windows ? "エクスプローラー" : "Finder";
-  const editor = windows ? "メモ帳" : "テキストエディット";
-  const key = windows ? "Ctrl" : "⌘（command）";
+  const explorer = windows ? m.part1_pc_explorer_windows() : m.part1_pc_explorer_mac();
+  const editor = windows ? m.part1_pc_editor_windows() : m.part1_pc_editor_mac();
+  const key = windows ? m.part1_pc_key_windows() : m.part1_pc_key_mac();
   const enter = windows ? "Enter" : "return";
   function action(letter: string, title: string) {
     return (
@@ -112,169 +110,154 @@ export function PcGuide({
       case "unpack":
         return (
           <>
-            <h2>「ダウンロード」を探す</h2>
+            <h2>{m.part1_pc_unpack_title()}</h2>
             <p>
-              {windows ? "画面下の黄色いフォルダ" : "画面の端に並ぶアプリのうち、青と白の顔"}
-              を押します。書類を探すアプリ<strong>{explorer}</strong>が開きます。
+              {windows ? m.part1_pc_unpack_icon_windows() : m.part1_pc_unpack_icon_mac()}
+              {m.part1_pc_unpack_open_before()}
+              <strong>{explorer}</strong>
+              {m.part1_pc_unpack_open_after()}
             </p>
             <ObjectRow>
               <FolderClosed size={35} aria-hidden />
               <span>
-                左側で「ダウンロード」を選び、<strong>Nyanbit-第1部</strong>を探します。
+                {m.part1_pc_unpack_folder_before()}
+                <strong>{m.part1_kit_folder_name()}</strong>
+                {m.part1_pc_unpack_folder_after()}
               </span>
             </ObjectRow>
-            <Hint title="ファイルが見つからない">
-              ブラウザのダウンロード履歴で、ファイル名の隣にあるフォルダや虫眼鏡を探します。「part-1.zip」という名前のこともあります。
+            <Hint title={m.part1_pc_unpack_hint_title()}>
+              {m.part1_pc_unpack_hint_body()}
               <KitLink />
             </Hint>
-            <Next onClick={() => go("find")}>ファイルを見つけた</Next>
+            <Next onClick={() => go("find")}>{m.part1_pc_unpack_next()}</Next>
           </>
         );
       case "find":
         return (
           <>
-            <h2>「見本」と「練習」を探す</h2>
-            <p>ZIPは、いくつかの書類をひとまとめにしたものです。</p>
-            <p>
-              {windows
-                ? "ZIPをマウスの右ボタンで押して「すべて展開」を選び、画面に沿って中身を取り出します。"
-                : "ZIPを素早く2回押します。すでに同じ名前のフォルダがあれば、そちらを開きます。"}
-            </p>
+            <h2>{m.part1_pc_find_title()}</h2>
+            <p>{m.part1_pc_find_zip_note()}</p>
+            <p>{windows ? m.part1_pc_find_extract_windows() : m.part1_pc_find_extract_mac()}</p>
             <div className="directory">
-              <FilePath place="見本" />
-              <FilePath place="練習" />
+              <FilePath place={m.part1_folder_sample()} />
+              <FilePath place={m.part1_folder_practice()} />
             </div>
-            <Hint title="フォルダが一つしかない">
-              同じ名前のフォルダが中にもあるときは、もう一つ先まで開いてください。置き換えを聞かれたら中止し、別の空の場所に取り出します。
-            </Hint>
-            <Next onClick={() => go("copy")}>見本と練習が並んでいる</Next>
+            <Hint title={m.part1_pc_find_hint_title()}>{m.part1_pc_find_hint_body()}</Hint>
+            <Next onClick={() => go("copy")}>{m.part1_pc_find_next()}</Next>
           </>
         );
       case "copy":
         return (
           <>
-            <h2>「見本」からコピーする</h2>
+            <h2>{m.part1_pc_copy_title()}</h2>
             <p>
-              「見本」を素早く2回押して開きます（<strong>ダブルクリック</strong>
-              ）。中の「持ち物」か「持ち物.txt」を<strong>1回だけ</strong>押して選びます。
+              {m.part1_pc_copy_body_1()}
+              <strong>{m.part1_pc_copy_term_double_click()}</strong>
+              {m.part1_pc_copy_body_2()}
+              <strong>{m.part1_pc_copy_term_once()}</strong>
+              {m.part1_pc_copy_body_3()}
             </p>
-            <FilePath place="見本" file="持ち物" />
-            {action("C", "コピー")}
-            <p>{key}を押したまま C を1回押して、両方離します。今は見た目が同じでも大丈夫です。</p>
-            <Hint title="「.txt」がない、開いてしまった">
-              「.txt」は文字のファイルを示す拡張子です。隠れていても名前は変えません。開いたら文字を変えずに書類だけ閉じ、戻って1回押します。
-            </Hint>
-            <Next onClick={() => go("paste")}>コピーした</Next>
+            <FilePath place={m.part1_folder_sample()} file={m.part1_file_items()} />
+            {action("C", m.part1_action_copy())}
+            <p>{m.part1_pc_copy_shortcut_note({ key })}</p>
+            <Hint title={m.part1_pc_copy_hint_title()}>{m.part1_pc_copy_hint_body()}</Hint>
+            <Next onClick={() => go("paste")}>{m.part1_pc_copy_next()}</Next>
           </>
         );
       case "paste":
         return (
           <>
-            <h2>「練習」に貼り付ける</h2>
-            <p>
-              {explorer}
-              の左上にある戻る矢印を押し、「練習」をダブルクリックします。「相談」だけがある場所です。
-            </p>
-            {action("V", "貼り付け")}
-            <p>「相談」と「持ち物」が並んだら成功です。</p>
-            <Hint title="置き換えるか聞かれた">
-              キャンセルします。前にコピーした「持ち物」があれば、そちらで続けられます。迷うときは、空のフォルダにZIPの中身を取り出し直します。
-            </Hint>
-            <Next onClick={() => go("open")}>二つのファイルが見えた</Next>
+            <h2>{m.part1_pc_paste_title()}</h2>
+            <p>{m.part1_pc_paste_body({ explorer })}</p>
+            {action("V", m.part1_action_paste())}
+            <p>{m.part1_pc_paste_done_note()}</p>
+            <Hint title={m.part1_pc_paste_hint_title()}>{m.part1_pc_paste_hint_body()}</Hint>
+            <Next onClick={() => go("open")}>{m.part1_pc_paste_next()}</Next>
           </>
         );
       case "open":
         return (
           <>
-            <h2>開く場所を確かめる</h2>
+            <h2>{m.part1_pc_open_title()}</h2>
             <p>
-              フォルダをたどる場所の表し方が<strong>パス</strong>
-              です。今から下のファイルを開きます。
+              {m.part1_pc_open_path_before()}
+              <strong>{m.part1_pc_open_path_term()}</strong>
+              {m.part1_pc_open_path_after()}
             </p>
-            <FilePath place="練習" file="持ち物" />
-            <p>
-              「練習」の中で「持ち物」をダブルクリックします。{editor}などで、3行の文字が見えます。
-            </p>
-            <Hint title="見本のほうを開いていたら">
-              そのまま書類を閉じます。左上の戻る矢印で一つ戻り、「練習」を開きます。
-            </Hint>
-            <Next onClick={() => go("type")}>練習のコピーを開いた</Next>
+            <FilePath place={m.part1_folder_practice()} file={m.part1_file_items()} />
+            <p>{m.part1_pc_open_body({ editor })}</p>
+            <Hint title={m.part1_pc_open_hint_title()}>{m.part1_pc_open_hint_body()}</Hint>
+            <Next onClick={() => go("type")}>{m.part1_pc_open_next()}</Next>
           </>
         );
       case "type":
         return (
           <>
-            <h2>「傘」の左に「青い」を入れる</h2>
-            <p>「傘」のすぐ左を1回押します。点滅する線が出たら、そこに文字が入ります。</p>
+            <h2>{m.part1_pc_type_title()}</h2>
+            <p>{m.part1_pc_type_cursor_note()}</p>
             <div className="file-text">
-              鍵<br />
-              財布
+              {m.part1_item_key()}
               <br />
-              <span className="cursor" aria-hidden />傘
+              {m.part1_item_wallet()}
+              <br />
+              <span className="cursor" aria-hidden />
+              {m.part1_item_umbrella()}
             </div>
             <p>
-              日本語で <kbd>a</kbd> <kbd>o</kbd> <kbd>i</kbd>{" "}
-              と打ちます。「あおい」が出たらスペースキーで「青い」を選び、{enter}で確定します。
+              {m.part1_pc_type_input_before()} <kbd>a</kbd> <kbd>o</kbd> <kbd>i</kbd>{" "}
+              {m.part1_pc_type_input_after({ enter })}
             </p>
-            <Hint title="aoi と出たら">
-              まず <Shortcut os={os} letter="Z" /> で英字を取り消します。
-              {windows
-                ? "「半角/全角」を押すか、画面右下の「A」を「あ」に切り替えます。"
-                : "「かな」キーか、画面上の入力メニューで「ひらがな」を選びます。"}
-              かな入力は「あ」「お」「い」と打ちます。「青い」が出たら確定します。
+            <Hint title={m.part1_pc_type_hint_title()}>
+              {m.part1_pc_type_hint_before_shortcut()} <Shortcut os={os} letter="Z" />{" "}
+              {m.part1_pc_type_hint_after_shortcut()}
+              {windows ? m.part1_pc_type_hint_ime_windows() : m.part1_pc_type_hint_ime_mac()}
+              {m.part1_pc_type_hint_kana()}
             </Hint>
-            <Next onClick={() => go("undo")}>青い傘になった</Next>
+            <Next onClick={() => go("undo")}>{m.part1_pc_type_next()}</Next>
           </>
         );
       case "undo":
         return (
           <>
-            <h2>一度だけ元に戻す</h2>
-            {action("Z", "取り消す")}
-            <p>
-              「傘」に戻りましたか？　戻る量はアプリによって違います。「練習」のコピーを開いているか確かめて、もう一度「青い」を入れます。
-            </p>
-            <Hint title="ほかの行も変わった">
-              取り消しを続けずに、書類の場所を確かめます。練習のコピーなら、鍵、財布、青い傘の順に1行ずつ書き直せます。
-            </Hint>
-            <Next onClick={() => go("save")}>もう一度「青い傘」にした</Next>
+            <h2>{m.part1_pc_undo_title()}</h2>
+            {action("Z", m.part1_action_undo())}
+            <p>{m.part1_pc_undo_body()}</p>
+            <Hint title={m.part1_pc_undo_hint_title()}>{m.part1_pc_undo_hint_body()}</Hint>
+            <Next onClick={() => go("save")}>{m.part1_pc_undo_next()}</Next>
           </>
         );
       case "save":
         return (
           <>
-            <h2>保存して閉じる</h2>
+            <h2>{m.part1_pc_save_title()}</h2>
             <div className="file-text">
-              鍵<br />
-              財布
+              {m.part1_item_key()}
               <br />
-              青い傘
+              {m.part1_item_wallet()}
+              <br />
+              {m.part1_item_blue_umbrella()}
             </div>
-            {action("S", "保存")}
+            {action("S", m.part1_action_save())}
             <p>
-              書き足した内容を残すのが<strong>保存</strong>
-              です。保存できたら「ファイル」から「閉じる」か「タブを閉じる」を選びます。
+              {m.part1_pc_save_body_before()}
+              <strong>{m.part1_action_save()}</strong>
+              {m.part1_pc_save_body_after()}
             </p>
-            <Hint title="名前を付けて保存、と出たら">
-              いったんキャンセルします。書類は閉じずに「練習」のコピーか確認します。ZIPの中なら、中身を取り出してから開きます。
-            </Hint>
-            <Next onClick={() => go("check")}>保存して閉じた</Next>
+            <Hint title={m.part1_pc_save_hint_title()}>{m.part1_pc_save_hint_body()}</Hint>
+            <Next onClick={() => go("check")}>{m.part1_pc_save_next()}</Next>
           </>
         );
       case "check":
         return (
           <>
-            <h2>開き直して確かめる</h2>
-            <p>
-              {explorer}
-              で二つの「持ち物」を順に開きます。最後の行を見たら、閉じてからもう一方を開きます。
-            </p>
+            <h2>{m.part1_pc_check_title()}</h2>
+            <p>{m.part1_pc_check_body({ explorer })}</p>
             <div className="directory">
-              <FilePath place="見本" file="持ち物" />
-              <FilePath place="練習" file="持ち物" />
+              <FilePath place={m.part1_folder_sample()} file={m.part1_file_items()} />
+              <FilePath place={m.part1_folder_practice()} file={m.part1_file_items()} />
             </div>
-            <p>どこに「青い」と書いてありますか？</p>
-            <Next onClick={finished}>二つとも開き直した</Next>
+            <p>{m.part1_pc_check_question()}</p>
+            <Next onClick={finished}>{m.part1_pc_check_next()}</Next>
           </>
         );
       default:
@@ -284,13 +267,13 @@ export function PcGuide({
   return (
     <>
       <div className="self-start rounded-tag bg-tag px-2 py-tag-y text-tag-size font-semibold text-tag-foreground">
-        {os}で操作
+        {m.part1_pc_os_badge({ os })}
       </div>
       {page()}
-      <Hint title="PCの操作に困ったら">
-        教材のタブを開いたまま、下や端に並ぶアプリの絵から行き来できます。キーを一緒に押しにくければ「編集」から選べます。
+      <Hint title={m.part1_pc_stuck_hint_title()}>
+        {m.part1_pc_stuck_hint_body()}
         <Button variant="text" onClick={alternative}>
-          PCの作業を休んで画面で練習する
+          {m.part1_pc_switch_to_screen()}
         </Button>
       </Hint>
     </>

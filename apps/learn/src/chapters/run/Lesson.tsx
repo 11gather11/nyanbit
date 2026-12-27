@@ -1,3 +1,4 @@
+import { m } from "$paraglide/messages";
 import { Laptop, Monitor, PanelsTopLeft } from "lucide-react";
 import type { ReactNode } from "react";
 import * as v from "valibot";
@@ -48,14 +49,14 @@ export default function Run() {
       >
         {content}
         {!onScreen && step !== "start" && step !== "end" && (
-          <Hint title="PCの操作に困ったら">
+          <Hint title={m.ch4_fallback_hint_title()}>
             <Button
               variant="text"
               onClick={() =>
                 stage === 1 ? go("script", { os: "screen" }) : nav.change({ os: "screen" })
               }
             >
-              PCの作業を休んで、画面の中で練習する
+              {m.ch4_fallback_switch()}
             </Button>
           </Hint>
         )}
@@ -68,15 +69,13 @@ export default function Run() {
       return scene(
         1,
         <>
-          メモのアプリを
+          {m.ch4_start_title_lead()}
           <br />
-          <mark>自分のPCで動かす</mark>
+          <mark>{m.ch4_start_title_mark()}</mark>
         </>,
+        <>{m.ch4_start_intro()}</>,
         <>
-          第1章で直したメモは、このサイトの中で動いていました。今度はアプリのファイルを受け取り、自分のPCで動かします。
-        </>,
-        <>
-          <h2>どこで練習しますか？</h2>
+          <h2>{m.ch4_start_question()}</h2>
           <Choices>
             <Button variant="secondary" onClick={() => go("tools", { os: "Windows" })}>
               <Monitor aria-hidden size={20} />
@@ -89,96 +88,91 @@ export default function Run() {
           </Choices>
           <Button onClick={() => go("script", { os: "screen" })}>
             <PanelsTopLeft aria-hidden size={20} />
-            この画面で練習する
+            {m.ch4_start_on_screen()}
           </Button>
-          <small>
-            スマホの人や、PCに新しいアプリを入れられない人は、画面の中で同じことを試せます。
-          </small>
+          <small>{m.ch4_start_small()}</small>
         </>,
       );
     case "tools":
       return scene(
         1,
         <>
-          二つの道具を
+          {m.ch4_tools_title_lead()}
           <br />
-          <mark>用意する</mark>
+          <mark>{m.ch4_tools_title_mark()}</mark>
         </>,
-        <>アプリのファイルを読み書きする道具と、アプリを動かす道具です。どちらも無料で使えます。</>,
+        <>{m.ch4_tools_intro()}</>,
         <>
-          <h2>PCに入っていますか？</h2>
+          <h2>{m.ch4_tools_question()}</h2>
           <p>
-            <strong>VS Code</strong>は、コードを読んだり書いたりするアプリです。
+            <strong>VS Code</strong>
+            {m.ch4_tools_vscode_desc()}
             <a href="https://code.visualstudio.com/" target="_blank" rel="noreferrer">
-              VS Codeの公式サイト（別タブ）
+              {m.ch4_tools_vscode_link()}
             </a>
           </p>
           <p>
             <strong>Node.js</strong>
-            は、JavaScriptで書いたアプリをPCで動かす道具です。「LTS」と書かれた版を選びます。
+            {m.ch4_tools_node_desc()}
             <a href="https://nodejs.org/ja/download" target="_blank" rel="noreferrer">
-              Node.jsの公式サイト（別タブ）
+              {m.ch4_tools_node_link()}
             </a>
           </p>
-          <p>会社や学校のPCなら、入れてもよいか管理している人に先に聞いてください。</p>
-          <Next onClick={() => go("receive")}>二つとも用意できた</Next>
+          <p>{m.ch4_tools_permission()}</p>
+          <Next onClick={() => go("receive")}>{m.ch4_tools_next()}</Next>
         </>,
       );
     case "receive":
       return scene(
         1,
         <>
-          アプリのファイルを
+          {m.ch4_receive_title_lead()}
           <br />
-          <mark>受け取る</mark>
+          <mark>{m.ch4_receive_title_mark()}</mark>
         </>,
-        <>第2章と同じように、ZIPで受け取って中身を取り出します。</>,
+        <>{m.ch4_receive_intro()}</>,
         !onScreen && <OnComputer step="receive" os={os} done={() => go(next[step])} />,
       );
     case "open":
       return scene(
         1,
         <>
-          フォルダを
+          {m.ch4_open_title_lead()}
           <br />
-          <mark>VS Codeで開く</mark>
+          <mark>{m.ch4_open_title_mark()}</mark>
         </>,
-        <>ファイルを一つずつではなく、アプリのフォルダを丸ごと開きます。</>,
+        <>{m.ch4_open_intro()}</>,
         !onScreen && <OnComputer step="open" os={os} done={() => go(next[step])} />,
       );
     case "script":
       return scene(
         2,
         <>
-          動かし方は
+          {m.ch4_script_title_lead()}
           <br />
-          <mark>ファイルにある</mark>
+          <mark>{m.ch4_script_title_mark()}</mark>
         </>,
         <>
-          <strong>package.json</strong>は、アプリの名前や動かし方を書いておくファイルです。
+          <strong>package.json</strong>
+          {m.ch4_script_intro_after()}
         </>,
         <>
-          <h2>黄色いところを読む</h2>
+          <h2>{m.ch4_script_read_heading()}</h2>
           <pre className="code">
             {before}
             <mark>{script}</mark>
             {after}
           </pre>
-          <p>
-            「dev」という名前で頼むと、「node server.js」を実行する、という意味です。node は Node.js
-            のことです。
-          </p>
-          <h2>「dev」で動き出すのは、どのファイルですか？</h2>
+          <p>{m.ch4_script_explain_dev()}</p>
+          <h2>{m.ch4_script_question()}</h2>
           <Answer
             answers={{
               "server.js": null,
-              "index.html":
-                "index.html は、ブラウザに出す画面のファイルです。黄色いところの右側をもう一度見てください。",
-              "package.json":
-                "package.json には、動かし方が書いてあります。動き出すファイルの名前は、黄色いところの右側です。",
+              "index.html": m.ch4_script_wrong_index(),
+              "package.json": m.ch4_script_wrong_package(),
             }}
-            explain="そうです。server.js は、ブラウザに頼まれた画面を渡すプログラムです。このような役目を「サーバー」と呼びます。"
-            action="サーバーを動かす"
+            explain={m.ch4_script_explain()}
+            action={m.ch4_script_action()}
             done={() => go("run")}
           />
         </>,
@@ -187,19 +181,20 @@ export default function Run() {
       return scene(
         2,
         <>
-          サーバーを
+          {m.ch4_run_title_lead()}
           <br />
-          <mark>動かす</mark>
+          <mark>{m.ch4_run_title_mark()}</mark>
         </>,
         <>
-          <strong>ターミナル</strong>は、PCへの命令を文字で打つ場所です。
+          <strong>{m.ch4_run_intro_term()}</strong>
+          {m.ch4_run_intro_after()}
         </>,
         onScreen ? (
           <Screen from={newDesk()} tools={["terminal"]} goal={(desk) => desk.running}>
             {() => (
               <>
-                <p>サーバーが動き出し、メモを開くためのURLが出ました。</p>
-                <Next onClick={() => go("browse")}>URLを開いてみる</Next>
+                <p>{m.ch4_run_screen_done()}</p>
+                <Next onClick={() => go("browse")}>{m.ch4_run_screen_next()}</Next>
               </>
             )}
           </Screen>
@@ -211,11 +206,11 @@ export default function Run() {
       return scene(
         2,
         <>
-          ブラウザで
+          {m.ch4_browse_title_lead()}
           <br />
-          <mark>メモを開く</mark>
+          <mark>{m.ch4_browse_title_mark()}</mark>
         </>,
-        <>URLの localhost は「このPC自身」、3000 はこのアプリの受付の番号です。</>,
+        <>{m.ch4_browse_intro()}</>,
         onScreen ? (
           <Screen
             from={running}
@@ -224,8 +219,8 @@ export default function Run() {
           >
             {() => (
               <>
-                <p>第1章のメモが開きました。鍵と財布だけが出て、「今日だけ」の本は出ていません。</p>
-                <Next onClick={() => go("address")}>このURLについて考える</Next>
+                <p>{m.ch4_browse_screen_done()}</p>
+                <Next onClick={() => go("address")}>{m.ch4_browse_screen_next()}</Next>
               </>
             )}
           </Screen>
@@ -237,21 +232,20 @@ export default function Run() {
       return scene(
         2,
         <>
-          友人のスマホでも
+          {m.ch4_address_title_lead()}
           <br />
-          <mark>開けますか？</mark>
+          <mark>{m.ch4_address_title_mark()}</mark>
         </>,
-        <>自分のPCで動いたので、友人にも見せたくなりました。</>,
+        <>{m.ch4_address_intro()}</>,
         <>
-          <h2>http://localhost:3000 を友人に送ると、どうなりますか？</h2>
+          <h2>{m.ch4_address_question()}</h2>
           <Answer
             answers={{
-              友人のスマホでも同じメモが開く:
-                "localhost は「この機械自身」という意味です。友人のスマホで開くと、どの機械を探しに行くでしょうか。",
-              友人のスマホでは開けない: null,
+              [m.ch4_address_choice_opens()]: m.ch4_address_wrong_opens(),
+              [m.ch4_address_choice_closed()]: null,
             }}
-            explain="そうです。友人のスマホは、スマホ自身の中を探します。このメモは、今は自分のPCの中だけで動いています。"
-            action="見出しを変えてみる"
+            explain={m.ch4_address_explain()}
+            action={m.ch4_address_action()}
             done={() => go("edit")}
           />
         </>,
@@ -260,13 +254,13 @@ export default function Run() {
       return scene(
         3,
         <>
-          見出しの文字を
+          {m.ch4_edit_title_lead()}
           <br />
-          <mark>書き換える</mark>
+          <mark>{m.ch4_edit_title_mark()}</mark>
         </>,
         <>
           <strong>index.html</strong>
-          は、画面に何を出すかを書いたファイルです。「h1」に挟まれた文字が見出しになります。
+          {m.ch4_edit_intro_after()}
         </>,
         onScreen ? (
           <Screen
@@ -275,7 +269,9 @@ export default function Run() {
             goal={(desk) => desk.file !== "明日の持ち物"}
           >
             {(desk) => (
-              <Next onClick={() => go("saved", { heading: desk.file })}>保存した。画面を見る</Next>
+              <Next onClick={() => go("saved", { heading: desk.file })}>
+                {m.ch4_pc_edit_next()}
+              </Next>
             )}
           </Screen>
         ) : (
@@ -286,27 +282,21 @@ export default function Run() {
       return scene(
         3,
         <>
-          保存した後の
+          {m.ch4_saved_title_lead()}
           <br />
-          <mark>画面を見る</mark>
+          <mark>{m.ch4_saved_title_mark()}</mark>
         </>,
+        <>{onScreen ? m.ch4_saved_intro_screen() : m.ch4_saved_intro_pc()}</>,
         <>
-          {onScreen
-            ? "ファイルは保存しました。ブラウザの見出しは、まだ「明日の持ち物」のままです。"
-            : "ブラウザに戻って、見出しを見てください。まだ何も押さないでください。"}
-        </>,
-        <>
-          <h2>変えた見出しを出すには、どうしますか？</h2>
+          <h2>{m.ch4_saved_question()}</h2>
           <Answer
             answers={{
-              もう一度保存する:
-                "ファイルはもう新しくなっています。ブラウザには、変える前に受け取った画面が出ています。",
-              ブラウザで再読み込みする: null,
-              第1章からやり直す:
-                "書き換えた内容は残っています。ブラウザに新しい画面を受け取ってもらう方法を選んでください。",
+              [m.ch4_saved_choice_resave()]: m.ch4_saved_wrong_resave(),
+              [m.ch4_saved_choice_reload()]: null,
+              [m.ch4_saved_choice_restart()]: m.ch4_saved_wrong_restart(),
             }}
-            explain="そうです。再読み込みすると、ブラウザがサーバーに画面を頼み直します。"
-            action="再読み込みする"
+            explain={m.ch4_saved_explain()}
+            action={m.ch4_saved_action()}
             done={() => go("reload")}
           />
         </>,
@@ -315,17 +305,17 @@ export default function Run() {
       return scene(
         3,
         <>
-          変えた見出しを
+          {m.ch4_reload_title_lead()}
           <br />
-          <mark>画面に出す</mark>
+          <mark>{m.ch4_reload_title_mark()}</mark>
         </>,
-        <>ブラウザがもう一度頼むと、サーバーは保存したファイルを読み直して渡します。</>,
+        <>{m.ch4_reload_intro()}</>,
         onScreen ? (
           <Screen from={saved} tools={["browser"]} goal={(desk) => desk.tab === heading}>
             {() => (
               <>
-                <p>「{heading}」に変わりました。自分で書き換えたアプリが動いています。</p>
-                <Next onClick={() => go("stop")}>サーバーを止める</Next>
+                <p>{m.ch4_reload_screen_done({ heading })}</p>
+                <Next onClick={() => go("stop")}>{m.ch4_reload_screen_next()}</Next>
               </>
             )}
           </Screen>
@@ -337,14 +327,14 @@ export default function Run() {
       return scene(
         4,
         <>
-          サーバーを
+          {m.ch4_stop_title_lead()}
           <br />
-          <mark>止める</mark>
+          <mark>{m.ch4_stop_title_mark()}</mark>
         </>,
-        <>使い終わったら止めます。止め方を知っていれば、いつでもやり直せます。</>,
+        <>{m.ch4_stop_intro()}</>,
         onScreen ? (
           <Screen from={reloaded} tools={["terminal", "page"]} goal={(desk) => !desk.running}>
-            {() => <Next onClick={() => go("stale")}>ブラウザの画面を見る</Next>}
+            {() => <Next onClick={() => go("stale")}>{m.ch4_stop_screen_next()}</Next>}
           </Screen>
         ) : (
           <OnComputer step="stop" os={os} done={() => go(next[step])} />
@@ -354,25 +344,20 @@ export default function Run() {
       return scene(
         4,
         <>
-          止めたのに
+          {m.ch4_stale_title_lead()}
           <br />
-          <mark>まだ見えています</mark>
+          <mark>{m.ch4_stale_title_mark()}</mark>
         </>,
-        <>サーバーを止めても、ブラウザにはメモの画面が残っています。</>,
+        <>{m.ch4_stale_intro()}</>,
         <>
-          <h2>サーバーが動いているかは、何をすれば分かりますか？</h2>
+          <h2>{m.ch4_stale_question()}</h2>
           <Answer
             answers={{
-              画面が見えるので動いている:
-                "見えているのは、止める前に受け取った画面です。今もサーバーから届くか、確かめる方法はありますか。",
-              再読み込みして確かめる: null,
+              [m.ch4_stale_choice_visible()]: m.ch4_stale_wrong_visible(),
+              [m.ch4_stale_choice_reload()]: null,
             }}
-            explain={
-              onScreen
-                ? "そうです。頼み直すと「アクセスできません」と出ます。見えていることと、動いていることは別です。"
-                : "そうです。実際に再読み込みしてください。「アクセスできません」などと出ます。見えていることと、動いていることは別です。"
-            }
-            action="もう一度動かす"
+            explain={onScreen ? m.ch4_stale_explain_screen() : m.ch4_stale_explain_pc()}
+            action={m.ch4_stale_action()}
             done={() => go("again")}
           />
         </>,
@@ -381,11 +366,11 @@ export default function Run() {
       return scene(
         4,
         <>
-          もう一度
+          {m.ch4_again_title_lead()}
           <br />
-          <mark>動かして確かめる</mark>
+          <mark>{m.ch4_again_title_mark()}</mark>
         </>,
-        <>書き換えた見出しは、どうなっているでしょうか。</>,
+        <>{m.ch4_again_intro()}</>,
         onScreen ? (
           <Screen
             from={operate(stopped, { type: "load" })}
@@ -394,10 +379,8 @@ export default function Run() {
           >
             {() => (
               <>
-                <p>
-                  「{heading}」のままです。サーバーを止めても、保存したファイルは残っていました。
-                </p>
-                <Next onClick={() => go("end")}>第4章を振り返る</Next>
+                <p>{m.ch4_again_screen_done({ heading })}</p>
+                <Next onClick={() => go("end")}>{m.ch4_again_screen_next()}</Next>
               </>
             )}
           </Screen>
@@ -409,27 +392,25 @@ export default function Run() {
       return scene(
         4,
         <>
-          第4章は
+          {m.ch4_end_title_lead()}
           <br />
-          <mark>ここまでです</mark>
+          <mark>{m.ch4_end_title_mark()}</mark>
         </>,
-        onScreen
-          ? "画面の中のPCで、アプリを動かし、見出しを変え、止めるところまで試しました。"
-          : "自分のPCでアプリを動かし、見出しを変え、止めるところまで試しました。",
+        onScreen ? m.ch4_end_intro_screen() : m.ch4_end_intro_pc(),
         <>
-          <h2>動かないときに見る順番</h2>
+          <h2>{m.ch4_end_checklist_heading()}</h2>
           <ol>
-            <li>ターミナルで、サーバーが動いているか。</li>
-            <li>VS Codeで、変えたファイルを保存したか。</li>
-            <li>ブラウザで、再読み込みしたか。</li>
+            <li>{m.ch4_end_checklist_1()}</li>
+            <li>{m.ch4_end_checklist_2()}</li>
+            <li>{m.ch4_end_checklist_3()}</li>
           </ol>
           <p>
-            次の第5章では、どこを変えたかを見つけて元に戻します。今は準備中です。
-            {!onScreen && "サーバーは、使い終わったら止めておきましょう。"}
+            {m.ch4_end_next_chapter()}
+            {!onScreen && m.ch4_end_stop_reminder()}
           </p>
           {onScreen && (
             <Button variant="secondary" onClick={() => go("start")}>
-              自分のPCでも試す
+              {m.ch4_end_try_on_pc()}
             </Button>
           )}
         </>,

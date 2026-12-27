@@ -1,3 +1,4 @@
+import { m } from "$paraglide/messages";
 import { lazy } from "react";
 export const pcSteps = [
   "receive",
@@ -31,8 +32,13 @@ export const chapter = {
   id: "files",
   pages,
   part: 1,
-  title: "PCでファイルを扱う",
-  goal: "元の持ち物はそのままに、コピーだけに傘の色を書き足します。",
-  stages: ["メモの見方", "コピーする", "保存して開く", "印を確かめる"],
+  title: m.ch2_title(),
+  goal: m.ch2_goal(),
+  stages: [
+    m.ch2_stage_memo(),
+    m.ch2_stage_copy(),
+    m.ch2_stage_save_open(),
+    m.ch2_stage_check_mark(),
+  ],
   component: lazy(() => import("./Lesson")),
 } as const;
