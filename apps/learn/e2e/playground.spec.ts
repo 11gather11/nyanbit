@@ -126,3 +126,44 @@ test("the frame keeps its limits when it is opened on its own", async ({ request
   expect(policy).toContain("sandbox allow-scripts allow-forms");
   expect(policy).toContain("default-src 'none'");
 });
+
+test("chapter 7: the test notices the bug before the fix and passes after it", async ({ page }) => {
+  await page.goto("/docs/chapter-7/test");
+  await press(page, "動かす");
+  const results = result(page).getByRole("listitem");
+  await expect(results).toHaveText(["OK 1回押すと印が付く", "NG 2回押すと印が外れる"]);
+  const editor = page.getByRole("textbox", { name: "script.js" });
+  const code = (await editor.locator(".cm-line").allTextContents()).join("\n");
+  await rewrite(
+    page,
+    "script.js",
+    code.replace("item.marked = true", "item.marked = !item.marked"),
+  );
+  await press(page, "動かす");
+  await expect(results).toHaveText(["OK 1回押すと印が付く", "OK 2回押すと印が外れる"]);
+});
+
+test("chapter 7: the key stays marked however often it is pressed", async ({ page }) => {
+  await page.goto("/docs/chapter-7");
+  await press(page, "動かす");
+  const key = result(page).getByRole("button", { name: "鍵" });
+  await key.click();
+  await key.click();
+  await expect(result(page).locator("#remaining")).toHaveText("財布、傘");
+  await expect(result(page).locator("#tomorrow")).toHaveText("鍵、財布");
+});
+
+test("chapter 6: the word false hides an item although it is not packed", async ({ page }) => {
+  await page.goto("/docs/chapter-6/text-trap");
+  const editor = page.getByRole("textbox", { name: "script.js" });
+  await press(page, "動かす");
+  await expect(result(page).locator("#remaining li")).toHaveText(["財布", "傘"]);
+  const code = (await editor.locator(".cm-line").allTextContents()).join("\n");
+  await rewrite(
+    page,
+    "script.js",
+    code.replace("'財布', daily: true, marked: false", "'財布', daily: true, marked: 'false'"),
+  );
+  await press(page, "動かす");
+  await expect(result(page).locator("#remaining li")).toHaveText(["傘"]);
+});

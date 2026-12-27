@@ -1,3 +1,4 @@
+import { Accordion, Accordions } from "fumadocs-ui/components/accordion";
 import { Callout } from "fumadocs-ui/components/callout";
 import { File, Files, Folder } from "fumadocs-ui/components/files";
 import { Tab, Tabs } from "fumadocs-ui/components/tabs";
@@ -12,6 +13,7 @@ import { Glossary, Term } from "./Term";
 import { TryCondition } from "./TryCondition";
 import { TryDesk } from "./TryDesk";
 import { TryFiles } from "./TryFiles";
+import { TryHistory } from "./TryHistory";
 import { TryUmbrella } from "./TryUmbrella";
 
 function Diagram({ svg, label }: { svg: string; label: string }) {
@@ -49,6 +51,8 @@ function Download({
 
 export const components = {
   ...defaultComponents,
+  Accordion,
+  Accordions,
   Callout: CatSays,
   Diagram,
   Download,
@@ -64,5 +68,6 @@ export const components = {
   TryCondition,
   TryDesk,
   TryFiles,
+  TryHistory,
   TryUmbrella,
 } satisfies MDXComponents;

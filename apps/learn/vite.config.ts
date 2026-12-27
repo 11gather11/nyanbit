@@ -24,6 +24,20 @@ const kits = [
     folder: "nyanbit-memo/",
     files: ["package.json", "server.js", "index.html", "style.css", "memo.js"],
   },
+  {
+    name: "chapter-7.zip",
+    from: "part-2/nyanbit-bug/",
+    folder: "nyanbit-bug/",
+    files: [
+      "package.json",
+      "server.js",
+      "index.html",
+      "style.css",
+      "memo.js",
+      "toggle.js",
+      "test.js",
+    ],
+  },
 ];
 
 function pack({ from, folder, files }: (typeof kits)[number]) {
