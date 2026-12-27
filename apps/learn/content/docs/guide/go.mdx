@@ -1,0 +1,98 @@
+---
+title: Go　小さな言葉で、裏側を作る
+description: サーバーや道具を作るときに、よく選ばれる言葉です。
+---
+
+<About depth="知る" checked="Go 1.27で動作を確認、2026年12月">
+  段階3。[非同期](/docs/guide/async)を読んでいるとよい
+</About>
+
+DockerもKubernetesも、Goで書かれています。クラウドの道具や、たくさんの頼みごとを受けるサーバーで、よく名前を聞きます。
+
+## 読んでみる
+
+2つのサイトが動いているかを、同時に調べます。
+
+```go title="main.go"
+package main
+
+import (
+	"fmt"
+	"net/http"
+	"sync"
+	"time"
+)
+
+func check(url string) (int, error) {
+	client := http.Client{Timeout: 5 * time.Second}
+	response, err := client.Get(url)
+	if err != nil {
+		return 0, fmt.Errorf("%s を調べられません: %w", url, err)
+	}
+	defer response.Body.Close()
+	return response.StatusCode, nil
+}
+
+func main() {
+	urls := []string{"https://example.com", "https://example.org"}
+	var group sync.WaitGroup
+	for _, url := range urls {
+		group.Go(func() {
+			status, err := check(url)
+			if err != nil {
+				fmt.Println(err)
+				return
+			}
+			fmt.Println(url, status)
+		})
+	}
+	group.Wait()
+}
+```
+
+`go run main.go` で動かすと、2行出ます。同時に調べるので、順番は毎回同じとは限りません。
+
+## TypeScriptと違う所
+
+### 失敗を、値として返す
+
+`check` は、答えと失敗の**2つ**を返します。受け取った側は、`if err != nil` で確かめます。`nil` は「ない」です。
+
+`try` と `catch` では、どの行で失敗するかが、見た目では分かりません。Goでは、失敗しうる所が全部、目に見えます。代わりに、同じ3行を何度も書きます。
+
+### 同時に動かすのが、軽い
+
+`group.Go(…)` は、「これを別に進めておいて」です。Goでは、こうした小さな流れを、何千も同時に動かせます。
+
+Node.jsと違って、本当に同時に計算できます。その分、**2つの流れが同じ値を書き換える**と壊れます。`go run -race main.go` のように動かすと、その間違いを見つける手助けをしてくれます。
+
+### 片付けを、その場で予約する
+
+`defer` は、「この関数を出るときに、必ずこれをする」です。途中のどこで `return` しても、閉じ忘れません。
+
+### 書き方を、選ばせない
+
+形をそろえる道具（`gofmt`）が、初めから付いています。機能も、わざと少なくしてあります。短く書く工夫はしにくい代わりに、ほかの人のコードが、だいたい同じ見た目になります。
+
+## 配りやすい
+
+`go build` で、1つのファイルができます。動かすPCに、Goを入れておく必要はありません。部品のフォルダも要りません。コマンドの道具に、よく使われる理由です。
+
+## 選び方
+
+| 作るもの                           | 向いているもの                           |
+| ---------------------------------- | ---------------------------------------- |
+| 画面と一緒に、同じ人が作るAPI      | TypeScript。型も部品も、画面と共有できる |
+| たくさんの通信を受け続けるサーバー | Goが候補になる                           |
+| 人に配る、コマンドの道具           | Goは配りやすい                           |
+| 1ミリ秒を争う、メモリを細かく扱う  | [Rust](/docs/guide/rust)も候補           |
+
+「速いから」だけで選ぶと、がっかりすることがあります。多くのWebアプリで長いのは、計算ではなく、**データベースの返事を待つ時間**だからです。
+
+困りごと受付をGoで書き直しても、使う人には違いが分かりません。
+
+## 学ぶなら
+
+[A Tour of Go](https://go.dev/tour/)は、ブラウザの中で動かしながら進められます。日本語版もあります。
+
+題材は、[APIの練習](/docs/drills/api)の8つの決まりがちょうどよいです。同じテストは使えませんが、同じ決まりを別の言葉で書くと、「言葉の違い」と「仕事の決まり」が、頭の中で分かれます。
