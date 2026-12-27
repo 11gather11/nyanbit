@@ -13,84 +13,62 @@ export type Chapter = (typeof chapters)[number]["id"];
 export const parts = [
   {
     number: 1,
-    get title() {
-      return m.course_part1_title();
-    },
-    get goal() {
-      return m.course_part1_goal();
-    },
+    title: m.course_part1_title(),
+    goal: m.course_part1_goal(),
     planned: [] as readonly string[],
   },
   {
     number: 2,
-    get title() {
-      return m.course_part2_title();
-    },
-    get goal() {
-      return m.course_part2_goal();
-    },
-    get planned(): readonly string[] {
-      return [m.course_part2_planned_1(), m.course_part2_planned_2(), m.course_part2_planned_3()];
-    },
+    title: m.course_part2_title(),
+    goal: m.course_part2_goal(),
+    planned: [
+      m.course_part2_planned_1(),
+      m.course_part2_planned_2(),
+      m.course_part2_planned_3(),
+    ] as readonly string[],
   },
   {
     number: 3,
-    get title() {
-      return m.course_part3_title();
-    },
-    get goal() {
-      return m.course_part3_goal();
-    },
-    get planned(): readonly string[] {
-      return [m.course_part3_planned_1(), m.course_part3_planned_2(), m.course_part3_planned_3()];
-    },
+    title: m.course_part3_title(),
+    goal: m.course_part3_goal(),
+    planned: [
+      m.course_part3_planned_1(),
+      m.course_part3_planned_2(),
+      m.course_part3_planned_3(),
+    ] as readonly string[],
   },
   {
     number: 4,
-    get title() {
-      return m.course_part4_title();
-    },
-    get goal() {
-      return m.course_part4_goal();
-    },
-    get planned(): readonly string[] {
-      return [
-        m.course_part4_planned_1(),
-        m.course_part4_planned_2(),
-        m.course_part4_planned_3(),
-        m.course_part4_planned_4(),
-      ];
-    },
+    title: m.course_part4_title(),
+    goal: m.course_part4_goal(),
+    planned: [
+      m.course_part4_planned_1(),
+      m.course_part4_planned_2(),
+      m.course_part4_planned_3(),
+      m.course_part4_planned_4(),
+    ] as readonly string[],
   },
   {
     number: 5,
-    get title() {
-      return m.course_part5_title();
-    },
-    get goal() {
-      return m.course_part5_goal();
-    },
-    get planned(): readonly string[] {
-      return [
-        m.course_part5_planned_1(),
-        m.course_part5_planned_2(),
-        m.course_part5_planned_3(),
-        m.course_part5_planned_4(),
-        m.course_part5_planned_5(),
-      ];
-    },
+    title: m.course_part5_title(),
+    goal: m.course_part5_goal(),
+    planned: [
+      m.course_part5_planned_1(),
+      m.course_part5_planned_2(),
+      m.course_part5_planned_3(),
+      m.course_part5_planned_4(),
+      m.course_part5_planned_5(),
+    ] as readonly string[],
   },
   {
     number: 6,
-    get title() {
-      return m.course_part6_title();
-    },
-    get goal() {
-      return m.course_part6_goal();
-    },
-    get planned(): readonly string[] {
-      return [m.course_part6_planned_1(), m.course_part6_planned_2(), m.course_part6_planned_3()];
-    },
+    title: m.course_part6_title(),
+    goal: m.course_part6_goal(),
+    planned: [
+      m.course_part6_planned_1(),
+      m.course_part6_planned_2(),
+      m.course_part6_planned_3(),
+    ] as readonly string[],
   },
 ] as const;
 

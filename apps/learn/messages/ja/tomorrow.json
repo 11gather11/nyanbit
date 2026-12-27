@@ -38,6 +38,7 @@
   "ch1_repair_remove_also": "{name}も消して",
   "ch1_outcome_shown": "出る",
   "ch1_outcome_hidden": "出ない",
+  "ch1_outcome_unsure": "分からない",
   "ch1_lab_added": "{name}を足しました。明日は使わないので「今日だけ」です。右の「{outcome}」を押して、合っているか確かめてください。",
   "ch1_lab_flipped": "{name}を「{when}」に変えました。右の「{outcome}」を押して、合っているか確かめてください。",
   "ch1_lab_result_shown": "出ます",

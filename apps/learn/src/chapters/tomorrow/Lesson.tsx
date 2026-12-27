@@ -30,6 +30,12 @@ import {
 import { Own } from "./Own";
 
 const guesses = ["出る", "出ない", "分からない"] as const;
+type Guess = (typeof guesses)[number];
+const guessLabel: Record<Guess, () => string> = {
+  出る: m.ch1_outcome_shown,
+  出ない: m.ch1_outcome_hidden,
+  分からない: m.ch1_outcome_unsure,
+};
 const state = v.strictObject({
   sent: v.pipe(
     v.array(v.picklist(requestIds)),
@@ -231,7 +237,7 @@ export default function Tomorrow() {
                 go(round.result, { guesses: [...data.guesses.slice(0, index), guess] })
               }
             >
-              {guess}
+              {guessLabel[guess]()}
             </Button>
           ))}
         </>,
@@ -251,7 +257,9 @@ export default function Tomorrow() {
           <br />
           <mark>{good ? m.ch1_result_good_title_mark() : m.ch1_result_bad_title_mark()}</mark>
         </>,
-        <>{m.ch1_result_your_guess({ guess: data.guesses[index] ?? "分からない" })}</>,
+        <>
+          {m.ch1_result_your_guess({ guess: guessLabel[data.guesses[index] ?? "分からない"]() })}
+        </>,
         <>
           <h2>{m.ch1_copy_memo_heading()}</h2>
           <MemoList items={[...basic, trial]} shown={(item) => shows(plan, item)} />
