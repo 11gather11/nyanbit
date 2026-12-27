@@ -186,9 +186,13 @@ test("the API exercises pass with the answer, and catch common mistakes", async 
       const broken = await build(
         new Map([...files, ["app.ts", answer.replace(from, () => wrong)]]),
       );
-      const ran = promisify(execFile)(process.execPath, ["--test", `tests/${number}.test.ts`], {
-        cwd: broken,
-      });
+      const ran = promisify(execFile)(
+        process.execPath,
+        ["--test", "--test-isolation=none", "--test-force-exit", `tests/${number}.test.ts`],
+        {
+          cwd: broken,
+        },
+      );
       return ran.then(
         () => [`${number}: ${from}`],
         () => [],
