@@ -12,7 +12,8 @@ export interface CopyEntry {
 }
 
 /** 太字などを挟むために分けた文。_before と _after、_part1 と _part2 などを続けて読む */
-const FRAGMENT = /_(?:before|after|part\d+|term(?:_\w+)?|emphasis|file)$/;
+const FRAGMENT =
+  /_(?:(?:before|after)(?:_shortcut)?|part\d+|term(?:_\w+)?|emphasis|file|service|link|body)$/;
 
 function joinFragments(messages: Record<string, unknown>): [string, string][] {
   const joined = new Map<string, string>();
