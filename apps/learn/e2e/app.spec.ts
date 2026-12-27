@@ -1,6 +1,6 @@
 import { spawn, spawnSync } from "node:child_process";
 import { once } from "node:events";
-import { cp, mkdtemp, rename, rm, symlink } from "node:fs/promises";
+import { cp, mkdtemp, readFile, rename, rm, symlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -212,10 +212,24 @@ test("a backup can be restored into an empty database, with people and requests 
     await expect(rows(page)).toHaveText([/担当：tanaka/]);
   });
   const file = /backup-\S+\.json/.exec(run(folder, npm, ["run", "backup"]).output)?.[0] ?? "";
-  const restore = () =>
-    run(folder, process.execPath, ["server/restore.ts", file], { input: "kari\n" }).output;
+  // 1人ずつ登録すると、番号は飛ぶ。連番なら、番号を付け替え忘れても気づけない
+  const saved = JSON.parse(await readFile(join(folder, file), "utf8"));
+  expect(saved.users.map(({ id }: { id: number }) => id)).not.toEqual([1, 2, 3]);
+  const restore = (input = "kari\n", env = {}) =>
+    run(folder, process.execPath, ["server/restore.ts", file], { input, env }).output;
   expect(restore()).toContain("空のデータベースにだけ戻せます");
   await rename(join(folder, "data"), join(folder, "data-old"));
+  expect(restore("kari\n", { DATABASE_URL: "postgresql://nobody@127.0.0.1:1/none" })).toContain(
+    "手元のデータベースにだけ戻せます",
+  );
+  expect(restore("\n")).toContain("仮のパスワードを入れてください");
+  // 途中で失敗したら、何も残らず、もう一度やり直せる
+  const broken = { ...saved, tickets: [...saved.tickets, { ...saved.tickets[0], status: "?" }] };
+  write(new Map([["broken.json", JSON.stringify(broken)]]), folder);
+  const failed = run(folder, process.execPath, ["server/restore.ts", "broken.json"], {
+    input: "kari\n",
+  });
+  expect(failed.status).not.toBe(0);
   expect(restore()).toContain("3 人と、1 件の依頼を戻しました");
   await serve(folder, async (url) => {
     await enter(page, url, "sato", "kari");

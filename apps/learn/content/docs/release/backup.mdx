@@ -41,7 +41,9 @@ const tickets = await db.query("select * from tickets order by id");
 // "sv-SE" は、2027-01-08 09:12:30 の形で日時を書く地域の名前
 const time = new Date().toLocaleString("sv-SE").replaceAll(/[ :]/g, "-");
 const name = `backup-${time}.json`;
-await writeFile(name, JSON.stringify({ users: users.rows, tickets: tickets.rows }, null, 2));
+const text = JSON.stringify({ users: users.rows, tickets: tickets.rows }, null, 2);
+// "wx" は、同じ名前のファイルがあれば、上書きせずに止まる印
+await writeFile(name, text, { flag: "wx" });
 console.log(`${name} に、${tickets.rows.length} 件の依頼を書き出しました`);
 process.exit();
 ```
@@ -88,6 +90,8 @@ npm run backup:production
 - **番号は、前と同じにならない。** 自動で付く番号は、飛ぶことがある。前の番号と新しい番号の対応を覚えておき、`created_by` と `assigned_to` を書き換える
 - `password_hash` は空にできない。適当な文字を入れると、ログインの計算で失敗する。仮のパスワードから、`hashPassword` で作る
 - すでにデータがある所へ戻すと、二重になる
+- **途中で失敗すると、半分だけ戻る。** 全部を1つのまとまりにして、失敗したら何もなかったことにする
+- 練習のつもりで、本番に書き込んではいけない
 
 </Accordion>
 </Accordions>
@@ -112,25 +116,26 @@ type Backup = {
   }[];
 };
 
-const file = process.argv[2];
-if (!file) {
-  console.log("使い方: npm run restore -- 控えのファイル");
+function stop(reason: string): never {
+  console.log(reason);
   process.exit(1);
 }
+
+const file = process.argv[2] ?? stop("使い方: npm run restore -- 控えのファイル");
+if (process.env.DATABASE_URL) stop("これは練習用です。手元のデータベースにだけ戻せます");
 const { users, tickets }: Backup = JSON.parse(await readFile(file, "utf8"));
 
 const db = await openDb();
 const { rows } = await db.query("select id from users limit 1");
-if (rows.length > 0) {
-  console.log("すでに人が登録されています。空のデータベースにだけ戻せます");
-  process.exit(1);
-}
+if (rows.length > 0) stop("すでに人が登録されています。空のデータベースにだけ戻せます");
 const input = createInterface({ input: process.stdin, output: process.stdout });
 const password = await input.question("全員の仮のパスワード: ");
 input.close();
+if (password === "") stop("仮のパスワードを入れてください");
 
 /** 前の番号から、新しい番号を引く */
 const newId = new Map<number, number>();
+await db.query("begin");
 for (const user of users) {
   const added = await db.query<{ id: number }>(
     "insert into users (name, password_hash, role) values ($1, $2, $3) returning id",
@@ -153,6 +158,7 @@ for (const ticket of tickets) {
     ],
   );
 }
+await db.query("commit");
 console.log(`${users.length} 人と、${tickets.length} 件の依頼を戻しました`);
 process.exit();
 ```
@@ -167,13 +173,15 @@ process.exit();
     "restore": "node server/restore.ts",
 ```
 
+`begin` から `commit` までが、1つのまとまりです。途中でエラーになって止まれば、`commit` まで進まないので、何も残りません。くわしくは[トランザクション](/docs/guide/transaction)で説明しています。
+
 手元のデータで、一度やってみます。
 
 1. サーバーを止めて、`npm run backup` を打つ。出てきたファイル名と件数を控える
-2. `data` フォルダの名前を `data-old` に変える。消さずに、取っておく
+2. `data` フォルダを、`uketsuke-start` の**外**（デスクトップなど）へ移す。中に置いたまま名前を変えると、`.gitignore` から外れて、うっかりコミットすることがある
 3. `npm run restore -- backup-….json` を打ち、仮のパスワードを決める
 4. サーバーを動かし、仮のパスワードでログインして、件数と中身が合っているか見る
-5. 確かめたら、作られた `data` を消し、`data-old` を `data` に戻す
+5. **サーバーを止めてから**、新しくできた `data` を消し、移しておいた `data` を元の場所に戻す
 
 `restore:production` という命令は、わざと作っていません。本番に書き込むのは、本当に困ったときだけです。そのとき、打つ前に一度立ち止まれるように、簡単には動かないままにしておきます。
 
