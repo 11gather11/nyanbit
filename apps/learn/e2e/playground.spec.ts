@@ -31,7 +31,7 @@ test("a mistake shows its error and does not stop the next run", async ({ page }
   await page.goto("/docs/playground");
   await page.getByRole("radio", { name: "まっさら" }).check();
   await page.getByRole("radio", { name: "script.js" }).check();
-  await rewrite(page, "script.js", "console.log(itmes);");
+  await rewrite(page, "script.js", "console.log(nimotsu);");
   await press(page, "動かす");
   await expect(page.getByRole("log")).toContainText("エラー：");
   await expect(page.getByText("知らない名前があるようです")).toBeVisible();
