@@ -70,3 +70,8 @@ test("chapter 1: looking at the setting hides the handkerchief, looking at the n
   await press(page, /^ハンカチの設定/);
   await expect(result).toHaveText("明日のメモに出る物：鍵、財布、ハンカチ");
 });
+
+test("a quoted request is upright, because slanted Japanese is hard to read", async ({ page }) => {
+  await page.goto("/docs/chapter-1/ask-ai");
+  await expect(page.locator("blockquote").first()).toHaveCSS("font-style", "normal");
+});
