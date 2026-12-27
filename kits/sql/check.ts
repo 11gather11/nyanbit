@@ -1,19 +1,26 @@
 import { readdir } from "node:fs/promises";
 
-import { open, run, table } from "./db.ts";
+import { open, run, table, type Row } from "./db.ts";
 
-/** データを変える問題は、変えたあとの表を見て確かめる */
-const after: Record<string, string> = {
-  "11.sql": "select id, stock from products order by id",
-  "12.sql": "select id, status from orders order by id",
+/** データを変える問題は、変えたあとの表を見せる。ほかの表や列も変わっていないかは、全部比べる */
+const changed: Record<string, string> = { "11.sql": "products", "12.sql": "orders" };
+const tables = {
+  customers: "id",
+  products: "id",
+  orders: "id",
+  order_lines: "order_id, product_id",
 };
 
 async function answerOf(folder: string, file: string) {
   const db = await open();
   try {
-    const rows = await run(db, `${folder}/${file}`);
-    const look = after[file];
-    return table(look ? (await db.query<Record<string, unknown>>(look)).rows : rows);
+    const rows = table(await run(db, `${folder}/${file}`));
+    const all: Record<string, unknown> = {};
+    for (const [name, key] of Object.entries(tables)) {
+      all[name] = table((await db.query<Row>(`select * from ${name} order by ${key}`)).rows);
+    }
+    const target = changed[file];
+    return target ? { show: all[target], all } : { show: rows, all };
   } finally {
     await db.close();
   }
@@ -34,9 +41,9 @@ for (const file of files.toSorted()) {
     console.log(`✗ ${file}`);
     if (wanted) {
       console.log("出た答え");
-      console.table(got);
+      console.table(got.show);
       console.log("ほしい答え");
-      console.table(want);
+      console.table(want.show);
     }
   }
 }

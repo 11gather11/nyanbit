@@ -28,15 +28,17 @@ Next.jsは、これらに「こうする」という答えを用意していま�
 Next.jsの新しい作り方（App Router）では、コンポーネントは、**何も書かなければサーバーで動きます**。
 
 ```tsx title="app/tickets/page.tsx"
+import { listTickets, requireUser } from "../server";
 import { TicketForm } from "./ticket-form";
 
 export default async function Page() {
-  const { rows } = await db.query("select id, title from tickets order by id");
+  const user = await requireUser(); // ログインしていなければ、ここで止まる
+  const tickets = await listTickets(user); // その人が見てよい依頼だけを取る
   return (
     <main>
       <TicketForm />
       <ul>
-        {rows.map((ticket) => (
+        {tickets.map((ticket) => (
           <li key={ticket.id}>{ticket.title}</li>
         ))}
       </ul>
@@ -45,7 +47,9 @@ export default async function Page() {
 }
 ```
 
-画面の部品の中に、SQLがあります。APIも、`fetch` も、`useEffect` もありません。サーバーで動いて、結果だけがブラウザに届くからです。
+画面の部品が、データベースから依頼を取る関数を、直接呼んでいます。APIも、`fetch` も、`useEffect` もありません。サーバーで動いて、結果だけがブラウザに届くからです。
+
+APIがなくなっても、**誰に見せてよいかの確認は、なくなりません**。段階3でAPIに書いた決まりを、`listTickets` の中に書きます。
 
 押したり、書いたりする部品には、先頭に印を付けます。
 
@@ -58,7 +62,9 @@ export function TicketForm() {
   const [title, setTitle] = useState("");
 ```
 
-|                        | サーバーコンポーネント | クライアントコンポーネント               |
+この印は、境目を表します。`"use client"` を付けたファイルから読み込まれる部品は、自分に印がなくても、ブラウザに届く側に入ります。
+
+| 比べること             | サーバーコンポーネント | クライアントコンポーネント               |
 | ---------------------- | ---------------------- | ---------------------------------------- |
 | 動く場所               | サーバーだけ           | ブラウザ（最初のHTMLはサーバーでも作る） |
 | データベースや秘密の鍵 | 使える                 | **使ってはいけない**                     |
@@ -109,6 +115,6 @@ export function TicketForm() {
 npx create-next-app@latest
 ```
 
-困りごと受付の一覧だけを、Next.jsで作り直してみてください。全部を移す必要はありません。**なくなったコードと、新しく考えることになったこと**を、紙に分けて書くと、自分に要るかどうかが分かります。
+困りごと受付の一覧だけを、Next.jsで作り直してみてください。全部を移す必要はありませんが、「頼む人には自分の依頼だけ」という決まりは、必ず移します。**なくなったコードと、新しく考えることになったこと**を、紙に分けて書くと、自分に要るかどうかが分かります。
 
 公式の[Getting Started](https://nextjs.org/docs/app/getting-started)は、HTML、CSS、JavaScript、Reactを知っている人に向けて書かれています。段階2を終えていれば読めます。

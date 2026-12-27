@@ -18,7 +18,7 @@ has been blocked by CORS policy
 
 あなたは銀行のサイトにログインしています。Cookieには、合い札が入っています。そのまま別のタブで、悪い人のサイトを開いてしまいました。
 
-悪い人のサイトのJavaScriptが、`fetch("https://bank.example/balance")` を動かせたら、どうでしょうか。ブラウザは、銀行への頼みごとに合い札を付けるかもしれません。残高を読まれてしまいます。
+悪い人のサイトのJavaScriptが、銀行のサーバーに、あなたの合い札付きで頼めたら、どうでしょうか。返事を読めれば、残高が分かってしまいます。
 
 そこでブラウザは、「**別の場所からもらった返事は、JavaScriptに読ませない**」という決まりを持っています。これを**同一オリジンポリシー**と呼びます。
 
@@ -68,7 +68,7 @@ sequenceDiagram
 
 ## 先に聞きに行くことがある
 
-`PATCH` や、JSONを送る頼みごとの前に、ブラウザは `OPTIONS` という頼みごとを自動で送ります。「こういう頼みごとをしてもよいですか」と、先に聞いているのです。**プリフライト**と呼びます。
+`PATCH` のようなメソッドや、`Content-Type: application/json` のような見出しが付いた頼みごとの前に、ブラウザは `OPTIONS` という頼みごとを自動で送ります。「こういう頼みごとをしてもよいですか」と、先に聞いているのです。**プリフライト**と呼びます。
 
 「Network」に、送った覚えのない `OPTIONS` が出ていたら、これです。サーバーが `OPTIONS` に正しく答えないと、本番の頼みごとは送られません。
 
@@ -83,6 +83,14 @@ import { cors } from "hono/cors";
 
 app.use("/api/*", cors({ origin: "https://app.example.com", credentials: true }));
 ```
+
+Cookieで見分けるAPIなら、画面の側にも設定が要ります。別の場所への `fetch` は、何も書かなければCookieを送りません。
+
+```ts
+await fetch("https://api.example.com/tickets", { credentials: "include" });
+```
+
+それでも送られないときは、Cookieの `SameSite` を見ます。`app.example.com` と `api.example.com` のように、後ろの名前が同じなら `Lax` のままで送られます。まったく別の名前なら `SameSite=None; Secure` が要り、ブラウザの設定によっては、それも止められます。分けて置くと、考えることがこれだけ増えます。
 
 ## 危ない直し方
 

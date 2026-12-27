@@ -48,7 +48,7 @@ commit;
 
 本物のPostgreSQLで試した結果も、-60になりました。トランザクションで囲んでも、ふつうの設定では、2つ目は「100だった」という古い知識のまま進みます。
 
-一人で試しているうちは、絶対に起きません。使う人が増えた日に、たまに起きます。
+1つずつ順番に試していると、何度やっても起きません。使う人が増えた日や、1人がボタンを続けて2回押したときに、たまに起きます。
 
 ## 守り方
 
@@ -96,8 +96,11 @@ alter table members add constraint points_not_negative check (points >= 0);
 const client = await pool.connect();
 try {
   await client.query("begin");
-  await client.query("update members set points = points - 80 where id = 1");
-  await client.query("update members set points = points + 80 where id = 2");
+  const taken = await client.query(
+    "update members set points = points - 80 where id = 1 and points >= 80",
+  );
+  const given = await client.query("update members set points = points + 80 where id = 2");
+  if (taken.rowCount !== 1 || given.rowCount !== 1) throw new Error("移せませんでした");
   await client.query("commit");
 } catch (error) {
   await client.query("rollback");
@@ -107,14 +110,16 @@ try {
 }
 ```
 
+`rowCount` は、変わった行の数です。残高が足りないときや、相手がいないときは0になります。それを確かめずに `commit` すると、「引いたけれど、誰にも届いていない」が、正しい結果として残ってしまいます。
+
 `finally` を忘れると、借りた接続が返らず、しばらくしてアプリ全体が止まります。
 
 ## 取り消せないもの
 
 メールを送る、カードで支払う、ほかの会社のAPIに頼む。これらは、`rollback` しても戻りません。
 
-- データベースの変更を、先に `commit` する
-- そのあとで送る。送れなかったら、もう一度送れるように、「送る予定」も表に残しておく
+- 「送る予定」を、データベースの変更と**同じトランザクションの中で**表に書く。片方だけが残ることがなくなる
+- `commit` したあとで、予定の表を見て送る。送れなかったら、予定が残っているので、もう一度送れる
 - 2回送っても困らないように、頼みごとに番号を付ける
 
 「全部うまくいく」と考えずに、**どこで止まったら、何が残るか**を1行ずつ問う。トランザクションを学ぶいちばんの収穫は、この見方です。
