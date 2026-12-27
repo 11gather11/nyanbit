@@ -128,3 +128,8 @@ test("chapter 5: a commit takes only the chosen change, and the other can be und
   await press(page, "style.cssを元に戻す");
   await expect(files).toHaveText("見出し：明日のかばん　／　色：緑");
 });
+
+test("a quoted request is upright, because slanted Japanese is hard to read", async ({ page }) => {
+  await page.goto("/docs/chapter-1/ask-ai");
+  await expect(page.locator("blockquote").first()).toHaveCSS("font-style", "normal");
+});
