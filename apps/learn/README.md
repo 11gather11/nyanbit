@@ -15,7 +15,7 @@
 
 「もくじ」から各章を直接開けます。Windows と Mac では実ファイルを使えます。操作の結果は本人が確かめます。教材にPC内のファイルを読ませる必要はありません。スマホでは画面の中でコピーや取り消しを試せます。第3章は相手がいなくても進められます。
 
-[原稿のフォルダ](../../docs/curriculum/part-1)にある `見本/持ち物.txt`、`練習/相談.txt`、`ユイさん役.txt` が配布物の原本です。[ビルド](vite.config.ts)がこの3点を `/part-1.zip` にまとめます。第4章で渡す[メモのアプリ](../../docs/curriculum/part-2/nyanbit-memo)は `/part-2.zip` になります。第4章の「画面の中のPC」は、ファイル、サーバー、ブラウザの状態を[一つの仕組み](src/chapters/run/desk.ts)で管理します。
+[原稿のフォルダ](../../docs/curriculum/part-1)にある `見本/持ち物.txt`、`練習/相談.txt`、`ユイさん役.txt` が配布物の原本です。[ビルド](vite.config.ts)がこの3点を `/part-1.zip` にまとめます。第4章で渡す[メモのアプリ](../../docs/curriculum/part-2/nyanbit-memo)は `/part-2.zip`、第7章の[不具合入りのメモ](../../docs/curriculum/part-2/nyanbit-bug)は `/chapter-7.zip`、第9章の[返却メモ](../../docs/curriculum/part-3/nyanbit-return)は `/part-3.zip` になります。本文の手順で直すと動くことは、[単体テスト](src/docs)が確かめます。第4章の「画面の中のPC」は、ファイル、サーバー、ブラウザの状態を[一つの仕組み](src/chapters/run/desk.ts)で管理します。
 
 ## 読む教材（/docs）
 

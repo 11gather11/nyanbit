@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>返却メモ</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/memo.js"></script>
+  </head>
+  <body>
+    <main>
+      <h1>返却メモ</h1>
+      <form id="add">
+        <label>本の題名 <input name="book" maxlength="60" autocomplete="off" required /></label>
+        <label>返す日 <input name="due" type="date" required /></label>
+        <button>足す</button>
+      </form>
+      <p id="message" role="status"></p>
+      <h2>借りている本</h2>
+      <ul id="borrowed"></ul>
+      <h2>返した本</h2>
+      <ul id="returned"></ul>
+    </main>
+  </body>
+</html>

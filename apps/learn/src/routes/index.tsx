@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 
 import { MemoList, PlanCode } from "../chapters/tomorrow/Code";
 import { basic, requests, shows } from "../chapters/tomorrow/model";
-import { chapterNumber, chaptersIn, lastOpened, lessonPath, parts, type Chapter } from "../course";
+import { chapterNumber, lastOpened, lessonPath, parts, type Chapter } from "../course";
 import { Illustration } from "../Illustration";
 import { Site } from "../Site";
 
@@ -100,7 +100,7 @@ function Home() {
             <li className="border-t border-border pt-3" key={part.number}>
               <h3>
                 {m.course_part_heading({ number: part.number, title: part.title })}
-                {chaptersIn(part.number).length === 0 && (
+                {part.number > 3 && (
                   <small className="ml-[0.8em] font-medium">{m.route_home_coming_soon()}</small>
                 )}
               </h3>

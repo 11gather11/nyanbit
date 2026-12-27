@@ -20,6 +20,7 @@ export default defineConfig({
         files: [
           "apps/learn/content/playground/**/*.js",
           "docs/curriculum/part-2/nyanbit-bug/{memo,toggle,test}.js",
+          "docs/curriculum/part-3/**/memo.js",
         ],
         options: { singleQuote: true, arrowParens: "avoid" },
       },

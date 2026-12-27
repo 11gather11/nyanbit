@@ -18,6 +18,7 @@ const exampleLabel: Record<Example, () => string> = {
   pack: m.docs_play_example_pack,
   bug: m.docs_play_example_bug,
   test: m.docs_play_example_test,
+  books: m.docs_play_example_books,
   memo: m.docs_play_example_memo,
   counter: m.docs_play_example_counter,
   blank: m.docs_play_example_blank,

@@ -6,7 +6,15 @@ const sources = import.meta.glob<string>("../../../content/playground/*/*", {
   eager: true,
 });
 
-export type Example = "condition" | "pack" | "bug" | "test" | "memo" | "counter" | "blank";
+export type Example =
+  | "condition"
+  | "pack"
+  | "bug"
+  | "test"
+  | "books"
+  | "memo"
+  | "counter"
+  | "blank";
 
 export function open(example: Example): Files {
   const read = (file: keyof Files) =>

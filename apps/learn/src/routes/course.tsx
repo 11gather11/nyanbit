@@ -10,6 +10,9 @@ export const Route = createFileRoute("/course")({
   component: Course,
 });
 
+/** 読む教材（/docs）だけがある章の、最後の番号 */
+const lastReadable = 10;
+
 /** 部ごとの、最初の章の番号 */
 const firstNumbers = parts.map((_, index) =>
   parts
@@ -60,14 +63,22 @@ function Course() {
               </nav>
             )}
             {part.planned.length > 0 && (
-              <h3 className="mt-2 text-muted-foreground">{m.route_course_planned_heading()}</h3>
+              <h3 className="mt-2 text-muted-foreground">
+                {first <= lastReadable
+                  ? m.route_course_readable_heading()
+                  : m.route_course_planned_heading()}
+              </h3>
             )}
             {part.planned.length > 0 && (
               <ol className="m-0 list-none p-0 text-muted-foreground">
                 {part.planned.map((title, i) => (
                   <li className="flex gap-chapter px-chapter-x py-1" key={title}>
                     <span className="min-w-[1.6em] text-center">{first + i}</span>
-                    <span>{title}</span>
+                    {first + i <= lastReadable ? (
+                      <a href={`/docs/chapter-${first + i}`}>{title}</a>
+                    ) : (
+                      <span>{title}</span>
+                    )}
                   </li>
                 ))}
               </ol>
