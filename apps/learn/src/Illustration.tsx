@@ -1,9 +1,7 @@
-import { type Chapter } from "./course";
-
-export function Illustration({ chapter }: { chapter: Chapter }) {
+export function Illustration({ chapter }: { chapter: "tomorrow" | "files" | "request" | "run" }) {
   return (
     <svg
-      className="mt-[1.05rem] -ml-4 block h-auto w-[94%] max-w-[384px] laptop:max-w-[340px] tablet:col-start-2 tablet:row-start-2 tablet:m-0 tablet:max-h-[6.75rem] tablet:w-full tiny:hidden squeezed:hidden"
+      className="my-4 block h-auto w-full max-w-[384px]"
       viewBox="0 0 420 246"
       fill="none"
       stroke="var(--art-teal-34)"

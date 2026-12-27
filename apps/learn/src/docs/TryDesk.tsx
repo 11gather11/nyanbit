@@ -1,7 +1,7 @@
 import { m } from "$paraglide/messages";
 import { useReducer } from "react";
 
-import { headings, newDesk, operate } from "../chapters/run/desk";
+import { headings, newDesk, operate } from "./desk";
 import { Choices, Output, Practice, Press, Step } from "./practice";
 
 export function TryDesk() {

@@ -1,23 +1,26 @@
 import { m } from "$paraglide/messages";
 import { useState } from "react";
 
-import { basic, code, shows, type Item, type Plan } from "../chapters/tomorrow/model";
+import { holds, parse } from "./ask/condition";
+import { basic, type Item } from "./items";
 import { Choices, Output, Practice, Press, Step } from "./practice";
 
 const everything: readonly Item[] = [...basic, { name: "ハンカチ", when: "今日だけ" }];
-const plans = { name: ["本"], when: "daily" } as const satisfies Record<string, Plan>;
+const plans = { name: "item.name !== '本'", when: "item.when === '毎日'" };
 
 export function TryCondition() {
   const [looksAt, look] = useState<keyof typeof plans>("name");
   const [items, setItems] = useState(everything);
-  const plan = plans[looksAt];
+  const code = plans[looksAt];
+  const condition = parse(code);
+  const shows = (item: Item) => condition !== undefined && holds(condition, item);
   const flip = ({ name, when }: Item) =>
     setItems(
       items.map((item) =>
         item.name === name ? { name, when: when === "毎日" ? "今日だけ" : "毎日" } : item,
       ),
     );
-  const shown = items.filter((item) => shows(plan, item)).map((item) => item.name);
+  const shown = items.filter((item) => shows(item)).map((item) => item.name);
   return (
     <Practice label={m.docs_condition_label()}>
       <div className="grid gap-3 p-4">
@@ -33,7 +36,7 @@ export function TryCondition() {
         <Output>
           <code>
             {"items.filter(item => "}
-            <mark className="bg-primary/15 text-inherit">{code(plan).join(" ")}</mark>
+            <mark className="bg-primary/15 text-inherit">{code}</mark>
             {")"}
           </code>
         </Output>
@@ -59,8 +62,8 @@ export function TryCondition() {
                     {item.when} <span aria-hidden>⇄</span>
                   </Press>
                 </td>
-                <td className={shows(plan, item) ? "font-semibold text-primary" : ""}>
-                  {shows(plan, item) ? m.docs_condition_shown() : m.docs_condition_hidden()}
+                <td className={shows(item) ? "font-semibold text-primary" : ""}>
+                  {shows(item) ? m.docs_condition_shown() : m.docs_condition_hidden()}
                 </td>
               </tr>
             ))}

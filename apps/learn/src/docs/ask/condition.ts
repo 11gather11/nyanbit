@@ -95,18 +95,6 @@ export function inWords(condition: Condition): string {
     .join(link);
 }
 
-/** 狭い画面でも読めるよう、&& と || の後で改行する。書かれた言葉は変えない */
-export function linesOf(code: string): string[] {
-  const lines = [""];
-  for (const token of tokens(code) ?? []) {
-    const line = lines.pop() ?? "";
-    const tight = line === "" || line.endsWith("(") || token === ")";
-    lines.push(line + (tight ? "" : " ") + token);
-    if (token === "&&" || token === "||") lines.push("");
-  }
-  return lines;
-}
-
 const vocabulary: [word: string, meaning: string][] = [
   ["item.name", "持ち物の名前"],
   ["item.when", "いつ使うか"],

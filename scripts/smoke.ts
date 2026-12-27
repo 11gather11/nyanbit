@@ -43,16 +43,14 @@ export async function checkSite(
     return text;
   });
   const pages = [
-    ["/course", "学習内容 · Nyanbit"],
-    ["/learn/tomorrow/memo", "AIの案を試す"],
-    ["/learn/files", "PCでファイルを扱う"],
-    ["/learn/request", "使う人に聞いて直す"],
-    ["/learn/run", "PCでアプリを動かす"],
-    ["/learn/unknown", "ページが見つかりません"],
+    ["/docs", "はじめに"],
+    ["/docs/chapter-1", "返した本がメモに残っている"],
+    ["/docs/playground", "コードを書く広場"],
+    ["/missing", "ページが見つかりません"],
   ] as const;
   await forEachInOrder(pages, async ([path, title]) => {
     await verify(path, async (page) => {
-      assert.equal(page.status, path === "/learn/unknown" ? 404 : 200, path);
+      assert.equal(page.status, path === "/missing" ? 404 : 200, path);
       assert.equal(page.headers.get("X-Nyanbit-Revision"), revision, path);
       assert.match(
         page.headers.get("Content-Security-Policy") ?? "",
@@ -61,7 +59,7 @@ export async function checkSite(
       assert.ok((await page.text()).includes(title), path);
     });
   });
-  const files = ["cat.svg", "part-1.zip", "part-2.zip", "chapter-7.zip", "part-3.zip"];
+  const files = ["cat.svg", ...(await readdir(client)).filter((name) => name.endsWith(".zip"))];
   for (const path of await readdir(join(client, "assets"), {
     recursive: true,
     withFileTypes: true,
@@ -108,7 +106,7 @@ if (import.meta.main) {
     pause: () => setTimeout(3000),
   });
   process.stdout.write(
-    "Verified home, course, four chapters, 404 and " +
+    "Verified home, lesson pages, 404 and " +
       result.files +
       " assets for " +
       revision +

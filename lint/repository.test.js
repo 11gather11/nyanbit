@@ -112,3 +112,39 @@ await test("自前の CSS は、要素に当たる規則をすべて @layer に�
   );
   assert.deepEqual(found, []);
 });
+
+/** 使う側は、文言なら m.名前、CSS の変数なら var(--名前) か、名前の後ろ半分のクラスで書く */
+const learnSource = () =>
+  globSync("apps/learn/src/**/*.{ts,tsx,css}")
+    .map((path) => read(path))
+    .join("\n");
+
+await test("使っていない文言を残さない", () => {
+  const used = new Set(learnSource().match(/\bm\.\w+/g));
+  const messages = Object.keys(JSON.parse(read("apps/learn/messages/ja/ui.json")));
+  assert.deepEqual(
+    messages.filter((key) => key !== "$schema" && !used.has("m." + key)),
+    [],
+  );
+});
+
+await test("使っていない色や大きさの変数を残さない", () => {
+  const source = learnSource();
+  const declared = ["theme", "art"].flatMap((name) =>
+    [...read(`apps/learn/src/styles/${name}.css`).matchAll(/^\s+(--[a-z][\w-]*):/gm)].map(
+      ([, variable]) => variable,
+    ),
+  );
+  assert.ok(declared.length);
+  const unused = [...new Set(declared)].filter((variable) => {
+    // 行の高さは、同じ名前の文字の大きさと一緒に効く
+    if (variable.endsWith("--line-height") || variable.startsWith("--default-")) return false;
+    if (source.includes(`var(${variable})`)) return false;
+    if (variable.startsWith("--art-")) return true;
+    const utility = variable.replace(/^--[a-z]+-/, "");
+    return !new RegExp(`[a-z]-${utility}(?![\\w-])`).test(
+      source.replaceAll(/^\s+--[a-z][\w-]*:/gm, ""),
+    );
+  });
+  assert.deepEqual(unused, []);
+});
