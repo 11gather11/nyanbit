@@ -1,5 +1,6 @@
 // 題 予約が重なるか
 // はじめ
+// 例：overlaps({ start: 10, end: 12 }, { start: 11, end: 13 }) → true
 function overlaps(a, b) {
 }
 // 答え

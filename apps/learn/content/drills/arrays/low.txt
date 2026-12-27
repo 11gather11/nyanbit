@@ -1,5 +1,6 @@
 // 題 少なくなった在庫
 // はじめ
+// 例：lowStock([{ name: "皿", count: 2, min: 5 }]) → ["皿"]
 function lowStock(items) {
 }
 // 答え

@@ -1,12 +1,13 @@
 // 題 部署ごとにまとめる
 // はじめ
+// 例：byTeam([{ name: "林", team: "倉庫" }]) → { 倉庫: ["林"] }
 function byTeam(people) {
 }
 // 答え
 function byTeam(people) {
   const teams = {};
   for (const { name, team } of people) {
-    teams[team] ??= [];
+    if (!teams[team]) teams[team] = [];
     teams[team].push(name);
   }
   return teams;

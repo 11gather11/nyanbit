@@ -1,5 +1,6 @@
 // 題 CSVを1行読む
 // はじめ
+// 例：readLine("りんご, 120") → { name: "りんご", price: 120 }
 function readLine(line) {
 }
 // 答え

@@ -1,5 +1,6 @@
 // 題 電話番号をそろえる
 // はじめ
+// 例：cleanPhone("090-0000-1234") → "09000001234"
 function cleanPhone(text) {
 }
 // 答え

@@ -1,5 +1,6 @@
 // 題 状態ごとに数える
 // はじめ
+// 例：countByStatus([{ status: "準備中" }, { status: "準備中" }]) → { 準備中: 2 }
 function countByStatus(orders) {
 }
 // 答え

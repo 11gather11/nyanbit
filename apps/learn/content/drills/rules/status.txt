@@ -1,5 +1,6 @@
 // 題 進めてよい状態
 // はじめ
+// 例：move({ id: 1, status: "受付" }, "準備中") → { id: 1, status: "準備中" }
 function move(order, to) {
 }
 // 答え

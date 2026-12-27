@@ -1,5 +1,6 @@
 // 題 残りの席の案内
 // はじめ
+// 例：seatLabel(2) → "残り2席"
 function seatLabel(seats) {
 }
 // 答え

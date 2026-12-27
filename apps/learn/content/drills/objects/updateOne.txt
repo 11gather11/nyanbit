@@ -1,5 +1,6 @@
 // 題 一覧の1件だけを書き換える
 // はじめ
+// 例：rename([{ id: 1, name: "あべ" }], 1, "阿部") → [{ id: 1, name: "阿部" }]
 function rename(members, id, name) {
 }
 // 答え

@@ -1,5 +1,6 @@
 // 題 10件ずつ見せる
 // はじめ
+// 例：pageOf(23件の一覧, 2) → 11件目から20件目
 function pageOf(rows, page) {
 }
 // 答え

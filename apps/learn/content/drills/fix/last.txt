@@ -1,6 +1,6 @@
 // 題 いちばん新しいお知らせ
 // はじめ
-// 新しいお知らせを返してほしいのに、いつも undefined になる
+// いちばん新しいお知らせを返してほしいのに、いつも undefined になる。1件もなければ null を返す
 function latest(news) {
   return news[news.length];
 }

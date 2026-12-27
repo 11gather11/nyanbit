@@ -1,5 +1,6 @@
 // 題 注文の合計
 // はじめ
+// 例：totalOf([{ price: 300, count: 2 }]) → 600
 function totalOf(lines) {
 }
 // 答え

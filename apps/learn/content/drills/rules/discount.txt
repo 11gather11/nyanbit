@@ -1,5 +1,6 @@
 // 題 いちばん得な割引
 // はじめ
+// 例：bestPrice(4000, [{ kind: "yen", value: 500, from: 3000 }]) → 3500
 function bestPrice(price, coupons) {
 }
 // 答え

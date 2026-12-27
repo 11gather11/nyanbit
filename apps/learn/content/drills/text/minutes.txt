@@ -1,5 +1,6 @@
 // 題 働いた時間
 // はじめ
+// 例：workedMinutes("9:00", "17:30", 60) → 450
 function workedMinutes(start, end, rest) {
 }
 // 答え

@@ -1,5 +1,6 @@
 // 題 送料
 // はじめ
+// 例：shipping(3000, false) → 600
 function shipping(total, island) {
 }
 // 答え

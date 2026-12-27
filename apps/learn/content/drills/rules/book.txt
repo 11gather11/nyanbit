@@ -1,5 +1,6 @@
 // 題 予約を受け付ける
 // はじめ
+// 例：book([], { room: "A", start: 10, end: 11 }) → { ok: true, bookings: [{ room: "A", start: 10, end: 11 }] }
 function book(bookings, wanted) {
 }
 // 答え

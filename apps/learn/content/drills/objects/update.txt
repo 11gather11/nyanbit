@@ -1,5 +1,6 @@
 // 題 1つだけ書き換える
 // はじめ
+// 例：markPaid({ id: 3, amount: 8000, paid: false }) → { id: 3, amount: 8000, paid: true }
 function markPaid(invoice) {
 }
 // 答え

@@ -1,5 +1,6 @@
 // 題 営業中か
 // はじめ
+// 例：isOpen(12) → true
 function isOpen(hour) {
 }
 // 答え

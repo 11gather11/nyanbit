@@ -1,5 +1,6 @@
 // 題 書き直してよい人
 // はじめ
+// 例：canEdit({ id: 1, role: "staff" }, { authorId: 1, locked: false }) → true
 function canEdit(user, report) {
 }
 // 答え

@@ -1,5 +1,6 @@
 // 題 足りない日を見つける
 // はじめ
+// 例：shortDays([{ day: "土", name: "木村" }], { 土: 3 }) → [{ day: "土", short: 2 }]
 function shortDays(shifts, needed) {
 }
 // 答え

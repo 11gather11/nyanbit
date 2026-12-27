@@ -1,5 +1,6 @@
 // 題 番号から名前を付ける
 // はじめ
+// 例：withNames([{ time: "10:00", userId: 2 }], [{ id: 2, name: "白石" }]) → [{ time: "10:00", name: "白石" }]
 function withNames(bookings, users) {
 }
 // 答え

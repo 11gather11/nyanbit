@@ -1,5 +1,6 @@
 // 題 期限を過ぎたか
 // はじめ
+// 例：isOverdue("2027-04-09", "2027-04-10") → true
 function isOverdue(due, today) {
 }
 // 答え

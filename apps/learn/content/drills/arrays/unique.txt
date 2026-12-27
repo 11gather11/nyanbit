@@ -1,5 +1,6 @@
 // 題 来た人の一覧
 // はじめ
+// 例：visitors([{ name: "森" }, { name: "森" }]) → ["森"]
 function visitors(records) {
 }
 // 答え
