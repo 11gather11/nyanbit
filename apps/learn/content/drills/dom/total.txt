@@ -1,0 +1,59 @@
+// 題 選んだものの合計
+// 画面
+<form>
+  <label><input type="checkbox" value="500" /> お弁当 500円</label>
+  <label><input type="checkbox" value="150" /> お茶 150円</label>
+  <label><input type="checkbox" value="300" /> 味噌汁 300円</label>
+</form>
+<p>合計 <output id="total">0</output>円</p>
+// はじめ
+const boxes = document.querySelectorAll("input");
+const total = document.querySelector("#total");
+// 答え
+const boxes = document.querySelectorAll("input");
+const total = document.querySelector("#total");
+
+function show() {
+  let sum = 0;
+  for (const box of boxes) {
+    if (box.checked) sum += Number(box.value);
+  }
+  total.textContent = sum;
+}
+
+for (const box of boxes) box.addEventListener("change", show);
+// 間違い
+const boxes = document.querySelectorAll("input");
+const total = document.querySelector("#total");
+
+function show() {
+  let sum = 0;
+  for (const box of boxes) {
+    if (box.checked) sum += box.value;
+  }
+  total.textContent = sum;
+}
+
+for (const box of boxes) box.addEventListener("change", show);
+// 間違い
+const boxes = document.querySelectorAll("input");
+const total = document.querySelector("#total");
+let sum = 0;
+
+for (const box of boxes) {
+  box.addEventListener("change", () => {
+    sum += Number(box.value);
+    total.textContent = sum;
+  });
+}
+// 確認
+const press = (...numbers) => {
+  for (const number of numbers) document.querySelectorAll("input")[number].click();
+  return document.querySelector("#total").textContent;
+};
+check("お弁当だけ", () => press(0), "500");
+check("お茶も足す", () => press(1), "650");
+check("お弁当をやめる", () => press(0), "150");
+check("全部やめる", () => press(1), "0");
+check("3つとも選ぶ", () => press(0, 1, 2), "950");
+check("味噌汁だけやめる", () => press(2), "650");

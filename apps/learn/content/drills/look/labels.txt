@@ -1,0 +1,45 @@
+// 題 名前の付いた入力欄
+// 書く index.html
+// はじめ
+<form>
+  <p>来る人の名前</p>
+  <input name="guest" />
+  <p>来る日</p>
+  <input name="day" />
+  <button>申し込む</button>
+</form>
+// 答え
+<form>
+  <label for="guest">来る人の名前</label>
+  <input id="guest" name="guest" required />
+  <label for="day">来る日</label>
+  <input id="day" name="day" type="date" required />
+  <button>申し込む</button>
+</form>
+// 別解
+<form>
+  <p><label><input name="guest" required> 来る人の名前</label></p>
+  <p><label>来る日 <input name="day" type="date" required></label></p>
+  <button>申し込む</button>
+</form>
+// 間違い
+<form>
+  <label>来る人の名前</label>
+  <input name="guest" required />
+  <label>来る日</label>
+  <input name="day" type="date" required />
+  <button>申し込む</button>
+</form>
+// 間違い
+<form>
+  <input name="guest" placeholder="来る人の名前" required />
+  <input name="day" type="date" placeholder="来る日" required />
+  <button>申し込む</button>
+</form>
+// 確認
+const field = (name) => document.querySelector(`form [name="${name}"]`);
+const label = (name) => [...field(name).labels].map((part) => part.textContent.trim()).join(" ");
+check("名前の欄に、名前が付いている", () => label("guest"), "来る人の名前");
+check("日付の欄に、名前が付いている", () => label("day"), "来る日");
+check("日付の欄は、カレンダーから選べる", () => field("day").type, "date");
+check("空のままでは送れない", () => ["guest", "day"].map((name) => field(name).required), [true, true]);

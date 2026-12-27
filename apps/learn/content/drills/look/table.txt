@@ -1,0 +1,33 @@
+// 題 部屋の空き
+// 書く index.html
+// はじめ
+<h1>会議室の空き</h1>
+<p>部屋 / 午前 / 午後</p>
+<p>大会議室 / 空き / 予約あり</p>
+<p>小会議室 / 予約あり / 空き</p>
+// 答え
+<h1>会議室の空き</h1>
+<table>
+  <thead>
+    <tr><th>部屋</th><th>午前</th><th>午後</th></tr>
+  </thead>
+  <tbody>
+    <tr><th>大会議室</th><td>空き</td><td>予約あり</td></tr>
+    <tr><th>小会議室</th><td>予約あり</td><td>空き</td></tr>
+  </tbody>
+</table>
+// 間違い
+<h1>会議室の空き</h1>
+<table>
+  <tr><td>部屋</td><td>午前</td><td>午後</td></tr>
+  <tr><td>大会議室</td><td>空き</td><td>予約あり</td></tr>
+  <tr><td>小会議室</td><td>予約あり</td><td>空き</td></tr>
+</table>
+// 確認
+const cells = (row) => [...(document.querySelectorAll("table tr")[row]?.cells ?? [])];
+const texts = (row) => cells(row).map((cell) => cell.textContent.trim());
+check("1行目", () => texts(0), ["部屋", "午前", "午後"]);
+check("2行目", () => texts(1), ["大会議室", "空き", "予約あり"]);
+check("3行目", () => texts(2), ["小会議室", "予約あり", "空き"]);
+check("1行目は、全部見出し", () => cells(0).map((cell) => cell.tagName), ["TH", "TH", "TH"]);
+check("部屋の名前も見出し", () => [1, 2].map((row) => cells(row)[0]?.tagName), ["TH", "TH"]);

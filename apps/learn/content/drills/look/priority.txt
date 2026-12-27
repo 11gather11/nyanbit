@@ -1,0 +1,76 @@
+// 題 どちらの色が勝つか
+// 書く style.css
+// 画面
+<ul id="list">
+  <li>名刺を頼みたい</li>
+  <li class="urgent">レジが動かない</li>
+  <li class="urgent done">電話がつながらない</li>
+</ul>
+// はじめ
+#list li {
+  color: #222222;
+}
+
+.urgent {
+  color: #b3261e;
+}
+
+.done {
+  color: #666666;
+}
+// 答え
+li {
+  color: #222222;
+}
+
+.urgent {
+  color: #b3261e;
+}
+
+.done {
+  color: #666666;
+}
+// 間違い
+li {
+  color: #222222;
+}
+
+.done {
+  color: #666666;
+}
+
+.urgent {
+  color: #b3261e;
+}
+// 間違い
+#list li {
+  color: #222222;
+}
+
+.urgent {
+  color: #b3261e !important;
+}
+
+.done {
+  color: #666666;
+}
+// 間違い
+#list li {
+  color: #222222;
+}
+
+.urgent {
+  color: #b3261e !important;
+}
+
+.done {
+  color: #666666 !important;
+}
+// 確認
+const [plain, urgent, done] = document.querySelectorAll("li");
+const color = (part) => getComputedStyle(part).color;
+check("ふつうの行は、黒に近い色", () => color(plain), "rgb(34, 34, 34)");
+check("急ぎは赤", () => color(urgent), "rgb(179, 38, 30)");
+check("急ぎでも、終わったら灰色", () => color(done), "rgb(102, 102, 102)");
+const rules = [...document.styleSheets].flatMap((sheet) => [...sheet.cssRules]);
+check("!important を使っていない", () => rules.some((rule) => rule.cssText.includes("!important")), false);

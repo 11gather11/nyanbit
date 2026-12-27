@@ -36,6 +36,8 @@ erDiagram
 npm run check -- 1
 ```
 
+列の名前も、問題のとおりにします。`count(*) as people` のように `as` を付けると、列に名前を付けられます。
+
 番号を付けると、違っていたときに、出た答えと、ほしい答えが並んで出ます。付けなければ、全部まとめて確かめます。
 
 答えは `answers` のフォルダにあります。**自分の答えを出してから**開いてください。
@@ -76,9 +78,48 @@ npm run check -- 1
 `count(*)` は行を数えるので、`left join` で相手がいない人も1になります。`count(orders.id)` なら、`null` を数えないので0になります。
 
 </Accordion>
+<Accordion title="足した合計と、月の取り出し方">
+
+- `count(*)` は**行の数**、`sum(count)` は、その列の数字を**足した合計**です。1行に「3個」と書いてあれば、行は1、個数は3です
+- かけてから足すときは `sum(price * count)` と書けます
+- `to_char(ordered_on, 'YYYY-MM')` で、日付から `2027-01` のような文字を作れます。まとめるときは、`group by` にも同じ式を書きます
+
+</Accordion>
 <Accordion title="where と having の違い">
 
 `where` は、まとめる**前**の行を選びます。`having` は、まとめた**あと**の結果を選びます。「合計が3個より多い」は、足してからでないと分からないので、`having` です。
+
+</Accordion>
+</Accordions>
+
+11と12は、変える行を `select` で出してから `update` に書き換えます。次の形が使えます。どれも、別の表の例です。
+
+<Accordions>
+<Accordion title="別の表の数字を使って変える">
+
+```sql
+update members
+set points = greatest(0, members.points - uses.amount)
+from uses
+where uses.member_id = members.id and uses.id = 5;
+```
+
+`from` に書いた表の列を、`set` と `where` で使えます。どの行とどの行を組にするかは、`where` に書きます。
+
+`greatest(0, …)` は、2つのうち大きいほうです。計算がマイナスになったら、0になります。
+
+</Accordion>
+<Accordion title="ほかの表を見て、変える行を選ぶ">
+
+```sql
+update members
+set status = 'stopped'
+where status = 'active' and exists (
+  select 1 from bills where bills.member_id = members.id and bills.unpaid
+);
+```
+
+`exists (…)` は、中の `select` に当てはまる行が**1つでもあれば**「はい」です。`select 1` の1に意味はありません。行があるかだけを見ています。
 
 </Accordion>
 </Accordions>

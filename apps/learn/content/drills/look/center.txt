@@ -1,0 +1,68 @@
+// 題 真ん中の札
+// 書く style.css
+// 画面
+<div class="screen">
+  <p class="card">この札を、画面の真ん中に置きます</p>
+</div>
+// はじめ
+.screen {
+  height: 200px;
+  background: #eeeeee;
+}
+
+.card {
+  background: #ffffff;
+}
+// 答え
+.screen {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 200px;
+  background: #eeeeee;
+}
+
+.card {
+  width: 200px;
+  margin: 0;
+  padding: 16px;
+  box-sizing: border-box;
+  background: #ffffff;
+}
+// 間違い
+.screen {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 200px;
+  background: #eeeeee;
+}
+
+.card {
+  width: 200px;
+  margin: 0;
+  padding: 16px;
+  background: #ffffff;
+}
+// 間違い
+.screen {
+  height: 200px;
+  background: #eeeeee;
+}
+
+.card {
+  width: 200px;
+  margin: 0 auto;
+  padding: 16px;
+  box-sizing: border-box;
+  background: #ffffff;
+}
+// 確認
+const screen = document.querySelector(".screen").getBoundingClientRect();
+const card = document.querySelector(".card").getBoundingClientRect();
+const same = (a, b) => Math.abs(a - b) <= 1;
+check("外の箱の高さは200pxのまま", () => Math.round(screen.height), 200);
+check("札の幅は、内側の余白を入れて200px", () => Math.round(card.width), 200);
+check("文字のまわりに16pxの余白", () => getComputedStyle(document.querySelector(".card")).padding, "16px");
+check("左右の真ん中", () => same(card.left - screen.left, screen.right - card.right), true);
+check("上下の真ん中", () => same(card.top - screen.top, screen.bottom - card.bottom), true);

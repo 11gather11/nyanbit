@@ -25,6 +25,7 @@ function kits(): { name: string; files: Files }[] {
     ...finished.map((stage) => ({ name: `uketsuke-${stage}`, files: endOf(stage) })),
     { name: "uketsuke-broken", files: breakApp(endOf("release")) },
     { name: "sql-drills", files: kit("sql") },
+    { name: "api-drills", files: kit("api") },
   ];
 }
 

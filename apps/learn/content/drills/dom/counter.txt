@@ -1,0 +1,61 @@
+// 題 今いる人数
+// 画面
+<p><output id="count">0</output>人</p>
+<button id="add">1人来た</button>
+<button id="remove">1人帰った</button>
+// はじめ
+let count = 0;
+
+document.querySelector("#add").addEventListener("click", () => {
+  count += 1;
+});
+// 答え
+let count = 0;
+
+function show() {
+  document.querySelector("#count").textContent = count;
+}
+
+document.querySelector("#add").addEventListener("click", () => {
+  count += 1;
+  show();
+});
+
+document.querySelector("#remove").addEventListener("click", () => {
+  if (count > 0) count -= 1;
+  show();
+});
+// 間違い
+let count = 0;
+
+document.querySelector("#add").addEventListener("click", () => {
+  count += 1;
+  document.querySelector("#count").textContent = count;
+});
+
+document.querySelector("#remove").addEventListener("click", () => {
+  count -= 1;
+  document.querySelector("#count").textContent = count;
+});
+// 間違い
+let count = 0;
+const shown = document.querySelector("#count");
+
+document.querySelector("#add").addEventListener("click", () => {
+  count += 1;
+  shown.textContent = count;
+});
+
+document.querySelector("#remove").addEventListener("click", () => {
+  count -= 1;
+  shown.textContent = Math.max(count, 0);
+});
+// 確認
+const after = (...ids) => {
+  for (const id of ids) document.querySelector("#" + id).click();
+  return document.querySelector("#count").textContent;
+};
+check("2人来たら2", () => after("add", "add"), "2");
+check("1人帰ったら1", () => after("remove"), "1");
+check("0より小さくならない", () => after("remove", "remove", "remove"), "0");
+check("そのあと1人来たら1", () => after("add"), "1");

@@ -2,19 +2,25 @@ import { readFile } from "node:fs/promises";
 
 import { PGlite } from "@electric-sql/pglite";
 
-/** 毎回、同じデータが入った新しいデータベースを作る */
+/** 起動に時間がかかるので、1つを使い回す */
+const db = new PGlite();
+
+/** 表を全部消して、同じデータを入れ直す */
 export async function open() {
-  const db = new PGlite();
+  await db.exec("rollback; discard temp; drop schema public cascade; create schema public;");
   await db.exec(await readFile("data.sql", "utf8"));
   return db;
 }
 
+export const close = () => db.close();
+
 export type Row = Record<string, unknown>;
 
-/** ファイルの最後の文の結果を返す */
-export async function run(db: PGlite, path: string): Promise<Row[]> {
+/** ファイルの最後の文の結果を返す。行を返さない文なら undefined */
+export async function run(db: PGlite, path: string): Promise<Row[] | undefined> {
   const results = await db.exec(await readFile(path, "utf8"));
-  return (results.at(-1)?.rows ?? []) as Row[];
+  const last = results.at(-1);
+  return last?.fields.length ? (last.rows as Row[]) : undefined;
 }
 
 const plain = (value: unknown) =>

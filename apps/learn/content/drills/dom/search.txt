@@ -1,0 +1,132 @@
+// 題 名前で探す
+// 画面
+<label>名前 <input id="word" /></label>
+<ul id="list"></ul>
+<p id="none" hidden>見つかりません</p>
+// はじめ
+const names = ["会議室の鍵", "倉庫の鍵", "台車"];
+
+function show(found) {
+  const list = document.querySelector("#list");
+  for (const name of found) {
+    const line = document.createElement("li");
+    line.textContent = name;
+    list.append(line);
+  }
+}
+
+show(names);
+// 答え
+const names = ["会議室の鍵", "倉庫の鍵", "台車"];
+
+function show(found) {
+  const list = document.querySelector("#list");
+  list.replaceChildren();
+  for (const name of found) {
+    const line = document.createElement("li");
+    line.textContent = name;
+    list.append(line);
+  }
+  document.querySelector("#none").hidden = found.length > 0;
+}
+
+document.querySelector("#word").addEventListener("input", (event) => {
+  const word = event.target.value.trim();
+  show(names.filter((name) => name.includes(word)));
+});
+
+show(names);
+// 間違い
+const names = ["会議室の鍵", "倉庫の鍵", "台車"];
+
+function show(found) {
+  const list = document.querySelector("#list");
+  for (const name of found) {
+    const line = document.createElement("li");
+    line.textContent = name;
+    list.append(line);
+  }
+  document.querySelector("#none").hidden = found.length > 0;
+}
+
+document.querySelector("#word").addEventListener("input", (event) => {
+  show(names.filter((name) => name.includes(event.target.value.trim())));
+});
+
+show(names);
+// 間違い
+const names = ["会議室の鍵", "倉庫の鍵", "台車"];
+
+function show(found) {
+  const list = document.querySelector("#list");
+  list.replaceChildren();
+  for (const name of found) {
+    const line = document.createElement("li");
+    line.textContent = name;
+    list.append(line);
+  }
+  if (found.length === 0) document.querySelector("#none").hidden = false;
+}
+
+document.querySelector("#word").addEventListener("input", (event) => {
+  show(names.filter((name) => name.includes(event.target.value.trim())));
+});
+
+show(names);
+// 別解
+const names = ["会議室の鍵", "倉庫の鍵", "台車"];
+const none = document.querySelector("#none");
+none.hidden = false;
+none.style.visibility = "hidden";
+
+const lines = names.map((name) => {
+  const line = document.createElement("li");
+  line.textContent = name;
+  document.querySelector("#list").append(line);
+  return line;
+});
+
+const input = document.querySelector("#word");
+input.addEventListener("input", () => {
+  for (const line of lines) {
+    line.style.visibility = line.textContent.includes(input.value.trim()) ? "visible" : "hidden";
+  }
+  none.style.visibility = lines.every((line) => line.style.visibility === "hidden") ? "visible" : "hidden";
+});
+// 別解
+const names = ["会議室の鍵", "倉庫の鍵", "台車"];
+const none = document.querySelector("#none");
+none.hidden = false;
+none.style.display = "none";
+
+const lines = names.map((name) => {
+  const line = document.createElement("li");
+  line.textContent = name;
+  document.querySelector("#list").append(line);
+  return line;
+});
+
+const input = document.querySelector("#word");
+input.addEventListener("input", () => {
+  for (const line of lines) line.hidden = !line.textContent.includes(input.value.trim());
+  none.style.display = lines.every((line) => line.hidden) ? "block" : "none";
+});
+// 確認
+const isShown = (part) => part.checkVisibility({ visibilityProperty: true });
+const type = (word) => {
+  const input = document.querySelector("#word");
+  input.value = word;
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+  return {
+    list: [...document.querySelectorAll("#list li")]
+      .filter(isShown)
+      .map((line) => line.textContent),
+    none: isShown(document.querySelector("#none")),
+  };
+};
+const all = ["会議室の鍵", "倉庫の鍵", "台車"];
+check("「鍵」で2つ", () => type("鍵"), { list: ["会議室の鍵", "倉庫の鍵"], none: false });
+check("なければ、そう伝える", () => type("傘"), { list: [], none: true });
+check("見つかったら、その文を消す", () => type("台"), { list: ["台車"], none: false });
+check("空にすると、全部", () => type(""), { list: all, none: false });
+check("前後の空白は気にしない", () => type(" 台車 "), { list: ["台車"], none: false });
