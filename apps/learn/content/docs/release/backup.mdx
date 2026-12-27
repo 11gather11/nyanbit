@@ -1,0 +1,97 @@
+---
+title: 消えても戻せるようにする
+description: 控えを取り、本当に戻せるかを試します。
+---
+
+コードはGitで戻せます。サーバーは作り直せます。**戻せないのは、データだけ**です。
+
+## 何が起きるか
+
+- `where` を忘れて、全部の依頼を「完了」にしてしまう
+- 預けているサービスで、事故が起きる
+- 誰かに入られて、消される
+- 料金の払い忘れで、止められる
+
+どれも、気をつけていても起きます。起きないようにするのと同じくらい、**起きたあとに戻せる**ことが大切です。
+
+## どこまで戻せればよいか
+
+先に、2つのことを決めます。
+
+| 決めること                   | 困りごと受付の場合                  |
+| ---------------------------- | ----------------------------------- |
+| どれくらい前まで失ってよいか | 1日分なら、みんなに聞いて書き直せる |
+| どれくらい止まっていてよいか | 半日なら、電話でしのげる            |
+
+銀行の振り込みなら、どちらも「ほぼゼロ」でしょう。全部を完璧にするのではなく、**困り方に合わせて**決めます。1日分でよいなら、毎日1回の控えで足ります。
+
+## 控えを取る
+
+Neonの無料の範囲では、6時間前までしか戻せません。それより前に戻したければ、自分で控えを取ります。
+
+```ts title="server/backup.ts　全体"
+import { writeFile } from "node:fs/promises";
+
+import { openDb } from "./db.ts";
+
+const db = await openDb("./data");
+const users = await db.query("select id, name, role from users order by id");
+const tickets = await db.query("select * from tickets order by id");
+
+// "sv-SE" は、2027-01-08 の形で日付を書く地域の名前
+const name = `backup-${new Date().toLocaleDateString("sv-SE")}.json`;
+await writeFile(name, JSON.stringify({ users: users.rows, tickets: tickets.rows }, null, 2));
+console.log(`${name} に、${tickets.rows.length} 件の依頼を書き出しました`);
+process.exit();
+```
+
+```json title="package.json　今のコード"
+    "add-user:production": "node --env-file=.env server/add-user.ts",
+```
+
+```json title="package.json　直したあと"
+    "add-user:production": "node --env-file=.env server/add-user.ts",
+    "backup:production": "node --env-file=.env server/backup.ts",
+```
+
+`.gitignore` にも足します。控えには、みんなの名前と依頼が入っているからです。
+
+```txt title=".gitignore　いちばん下に足す"
+backup-*.json
+```
+
+```sh
+npm run backup:production
+```
+
+パスワードのハッシュは、わざと書き出していません。控えが漏れたときの被害を小さくするためです。そのかわり、戻したときは、全員のパスワードを登録し直すことになります。
+
+これは、中身が見えるように作った簡単なものです。仕事では、表の形ごと丸ごと写す `pg_dump` という道具や、サービスの自動の控えを使うのが基本です。
+
+## 控えの置き場所
+
+本番と同じ場所に置いた控えは、本番と一緒に消えることがあります。**別の場所**に置きます。会社の情報なら、置いてよい場所かも確かめます。
+
+## 戻せて、初めて控え
+
+取っただけの控えは、まだ控えとは言えません。「毎日取っていたのに、いざ開いたら空だった」という話は、本当にあります。
+
+手元で、戻せるかを試します。
+
+1. 控えのファイルを開き、件数が合っているか見る
+2. 手元の新しいデータベースに入れてみる
+3. 画面で、依頼が読めることを確かめる
+
+2の手順は、自分で書いてみてください。`insert` を1件ずつ動かすだけです。`id` は自動で付く列なので、番号も戻したいなら、`overriding system value` という書き方を調べる必要があります。
+
+<Accordions>
+<Accordion title="やってみて気づくこと">
+
+- 人の表を先に入れないと、依頼が入らない。`created_by` が指す人がいないから
+- `password_hash` は空にできないので、仮のものを入れることになる
+- 番号を戻すと、次に自動で付く番号が、前の依頼とぶつかることがある
+
+どれも、本番で慌てているときに初めて知りたくはないことです。だから、平和なときに一度試しておきます。
+
+</Accordion>
+</Accordions>

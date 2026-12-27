@@ -11,10 +11,11 @@ const base = "https://example.test";
 const revision = "abc123";
 const client = await mkdtemp(join(tmpdir(), "nyanbit-"));
 process.on("exit", () => rmSync(client, { force: true, recursive: true }));
-const assets = ["assets/app.js", "assets/lesson.js", "assets/style.css", "cat.svg"];
+const assets = ["assets/app.js", "assets/lesson.js", "assets/style.css", "app.zip", "cat.svg"];
 const pages = new Map([
   ["/", 'Nyanbit<script src="/assets/app.js"></script>'],
   ["/docs", "はじめに"],
+  ["/docs/start", "困りごと受付を使ってみる"],
   ["/docs/playground", "コードを書く広場"],
   ["/missing", "ページが見つかりません"],
 ]);
@@ -33,11 +34,11 @@ const read = async ({ pathname }: URL) => {
 };
 
 await test("accepts a complete deployment", async () => {
-  assert.deepEqual(await checkSite(base, client, revision, read), { files: 4 });
+  assert.deepEqual(await checkSite(base, client, revision, read), { files: 5 });
 });
 
 await test("rejects incorrect content", async (t) => {
-  const paths = ["/docs/playground", "/missing", "/assets/lesson.js", "/cat.svg"];
+  const paths = ["/docs/playground", "/missing", "/assets/lesson.js", "/app.zip", "/cat.svg"];
   await Promise.all(
     paths.map((path) =>
       t.test("on " + path, () =>
@@ -72,7 +73,7 @@ await test("each URL can finish rolling out after the home page, without repeati
       t.mock.timers.tick(3000);
     },
   });
-  assert.deepEqual(result, { files: 4 });
+  assert.deepEqual(result, { files: 5 });
   assert.equal(pauses, 3);
   assert.equal(seen.get("/"), 1);
   assert.equal(seen.get("/docs/playground"), 2);

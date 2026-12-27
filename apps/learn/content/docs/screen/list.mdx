@@ -1,0 +1,100 @@
+---
+title: データから一覧を作る
+description: JavaScriptで、データを画面の行に変えます。
+---
+
+今の一覧は、HTMLに直接書いてあります。依頼が増えるたびに、HTMLを書き足すわけにはいきません。
+
+そこで、**データ**と**画面に出す手順**を分けます。データが変われば、画面も変わるようにします。
+
+## HTMLを空にする
+
+一覧の中身を消して、名札を付けます。
+
+```html title="index.html　今のコード"
+    <ul>
+      <li>プリンターから紙が出ない</li>
+      <li>レジの画面が動かない</li>
+    </ul>
+```
+
+```html title="index.html　直したあと"
+    <ul id="list"></ul>
+    <script src="script.js"></script>
+```
+
+前のページで行や文を足した人は、それも消してこの形にしてください。`id` は、ページの中で1つだけの名札です。
+
+## データと手順を書く
+
+`script.js` を作ります。
+
+```js title="script.js　全体"
+const labels = { open: "受付", working: "対応中", done: "完了" };
+
+const tickets = [
+  { title: "プリンターから紙が出ない", urgent: false, status: "open" },
+  { title: "予約の電話がつながらない", urgent: true, status: "done" },
+  { title: "レジの画面が動かない", urgent: true, status: "open" },
+];
+
+function show() {
+  const list = document.querySelector("#list");
+  list.replaceChildren();
+  for (const ticket of tickets) {
+    const line = document.createElement("li");
+    const title = document.createElement("span");
+    title.textContent = ticket.title;
+    if (ticket.urgent) title.classList.add("urgent");
+    if (ticket.status === "done") title.classList.add("done");
+    const button = document.createElement("button");
+    button.textContent = labels[ticket.status];
+    line.append(title, button);
+    list.append(line);
+  }
+}
+
+show();
+```
+
+再読み込みすると、3行とボタンが出ます。
+
+## データの形
+
+```js
+{ title: "レジの画面が動かない", urgent: true, status: "open" }
+```
+
+1件の依頼を、`{ }` でまとめています。これを**オブジェクト**と呼びます。`ticket.title` のように、点を付けて中身を取り出します。
+
+| 値          | 例              | 名前   |
+| ----------- | --------------- | ------ |
+| 文字        | `"open"`        | 文字列 |
+| はい/いいえ | `true`、`false` | 真偽値 |
+| 数          | `3`             | 数値   |
+
+`[ ]` で並べたものは**配列**です。ここでは、依頼のオブジェクトが3つ並んでいます。
+
+`ticket` は「整理券」のことです。英語の開発現場では、頼まれた1件の仕事をこう呼びます。
+
+## 手順の読み方
+
+| 書き方                          | していること                                 |
+| ------------------------------- | -------------------------------------------- |
+| `const labels = …`              | 値に名前を付ける                             |
+| `function show() { … }`         | ひとまとまりの手順に、名前を付ける           |
+| `for (const ticket of tickets)` | 1件ずつ取り出して、同じことをする            |
+| `if (ticket.urgent)`            | 急ぎのときだけ、続きをする                   |
+| `document.createElement("li")`  | HTMLの部品を、コードで作る                   |
+| `list.append(line)`             | 画面の部品の中に入れる                       |
+| `show();`                       | 手順を実行する。これを書かないと何も起きない |
+
+`function` で始まるまとまりを**関数**と呼びます。
+
+## なぜ、最初に空にするのか
+
+`list.replaceChildren()` は、一覧を空にします。これを消して、いちばん下に `show();` をもう1つ足すと、同じ行が2回ずつ出ます。
+
+「一度空にして、今のデータから全部作り直す」と決めておけば、画面とデータがずれません。この考え方は、あとで使うReactと同じです。
+
+試したら、元に戻しておいてください。

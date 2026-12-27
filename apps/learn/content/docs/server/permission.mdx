@@ -1,0 +1,154 @@
+---
+title: できることを、人ごとに分ける
+description: ログインしていても、見せてはいけないものがあります。
+---
+
+今は、ログインすれば誰でも全部の依頼を見られて、状態も変えられます。
+
+「誰かを確かめること」と「何をしてよいか決めること」は、別の話です。
+
+| 名前               | 問い                   | 断るとき |
+| ------------------ | ---------------------- | -------- |
+| 認証（にんしょう） | あなたは誰ですか       | 401      |
+| 認可（にんか）     | それをしてよい人ですか | 403      |
+
+ログインだけ作って認可を忘れた、という失敗は、本物のサービスでも繰り返し起きています。画面では自分の分しか出ないのに、URLの番号を変えると他人の情報が見える、というものです。
+
+## 決まりを書き出す
+
+| したいこと   | 頼む人（member） | 対応する人（staff） |
+| ------------ | ---------------- | ------------------- |
+| 依頼を出す   | できる           | できる              |
+| 依頼を見る   | **自分の分だけ** | 全部                |
+| 状態を変える | **できない**     | できる              |
+
+## 誰が出したかを残す
+
+```ts title="server/db.ts　今のコード"
+    created_at timestamptz not null default now()
+```
+
+```ts title="server/db.ts　直したあと"
+    created_by integer not null references users (id),
+    created_at timestamptz not null default now()
+```
+
+`if not exists` なので、すでにある表は変わりません。今あるのは練習のデータだけです。サーバーを止めて、`data` フォルダを消し、もう一度3人を登録してください。
+
+本物のデータがあるときは、消して作り直すことはできません。残したまま形を変える方法は、段階4で出てきます。
+
+## サーバーで断る
+
+```ts title="server/app.ts　今のコード"
+    const { rows } = await db.query("select id, title, urgent, status from tickets order by id");
+```
+
+```ts title="server/app.ts　直したあと"
+    const user = c.get("user");
+    const { rows } = await db.query(
+      `select tickets.id, tickets.title, tickets.urgent, tickets.status, users.name as author
+       from tickets join users on users.id = tickets.created_by
+       where $1 = 'staff' or tickets.created_by = $2
+       order by tickets.id`,
+      [user.role, user.id],
+    );
+```
+
+```ts title="server/app.ts　今のコード"
+    await db.query("insert into tickets (title, urgent) values ($1, $2)", [
+      title.trim(),
+      urgent === true,
+    ]);
+```
+
+```ts title="server/app.ts　直したあと"
+    await db.query("insert into tickets (title, urgent, created_by) values ($1, $2, $3)", [
+      title.trim(),
+      urgent === true,
+      c.get("user").id,
+    ]);
+```
+
+```ts title="server/app.ts　今のコード"
+    const { status } = await readBody(c.req.raw);
+```
+
+```ts title="server/app.ts　直したあと"
+    if (c.get("user").role !== "staff") {
+      return c.json({ message: "状態を変えられるのは、対応する人だけです" }, 403);
+    }
+    const { status } = await readBody(c.req.raw);
+```
+
+出した人の番号は、`c.get("user").id` から取っています。画面から `created_by` を送ってもらってはいけません。**「私は鈴木です」という自己申告は、いくらでも書き換えられる**からです。サーバーが合い札から調べた人だけを信じます。
+
+## 画面も合わせる
+
+対応する人には、誰の依頼かを見せます。状態を変えられない人には、ボタンではなく文字を出します。
+
+```ts title="src/tickets.ts　今のコード"
+  status: Status;
+};
+```
+
+```ts title="src/tickets.ts　直したあと"
+  status: Status;
+  author: string;
+};
+```
+
+```tsx title="src/TicketList.tsx　今のコード"
+export function TicketList({
+  tickets,
+  change,
+}: {
+  tickets: Ticket[];
+```
+
+```tsx title="src/TicketList.tsx　直したあと"
+export function TicketList({
+  tickets,
+  staff,
+  change,
+}: {
+  tickets: Ticket[];
+  staff: boolean;
+```
+
+```tsx title="src/TicketList.tsx　今のコード"
+            {ticket.title}
+          </span>
+          <button onClick={() => change(ticket)}>{labels[ticket.status]}</button>
+```
+
+```tsx title="src/TicketList.tsx　直したあと"
+            {ticket.title}
+            {staff && `（${ticket.author}）`}
+          </span>
+          {staff ? (
+            <button onClick={() => change(ticket)}>{labels[ticket.status]}</button>
+          ) : (
+            <span>{labels[ticket.status]}</span>
+          )}
+```
+
+```tsx title="src/App.tsx　今のコード"
+        tickets={all ? tickets : tickets.filter((ticket) => ticket.status !== "done")}
+```
+
+```tsx title="src/App.tsx　直したあと"
+        staff={user.role === "staff"}
+        tickets={all ? tickets : tickets.filter((ticket) => ticket.status !== "done")}
+```
+
+ボタンを隠すのは、使いやすくするためです。守っているのは、サーバーのほうです。
+
+## 3人で確かめる
+
+| したこと                                   | こうなれば正しい       |
+| ------------------------------------------ | ---------------------- |
+| `sato` で依頼を出し、`suzuki` で入る       | 佐藤さんの依頼は出ない |
+| `tanaka` で入る                            | 全員の依頼と名前が出る |
+| `tanaka` で「対応中」にして、`sato` で入る | 「対応中」になっている |
+
+「見えるはずの人に見える」だけでなく、**「見えてはいけない人に見えない」**ほうも確かめます。こちらは、使っていても誰も困らないので、自分から試さないと気づけません。

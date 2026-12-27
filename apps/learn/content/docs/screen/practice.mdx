@@ -1,0 +1,111 @@
+---
+title: 自分でやってみる　残りだけを見る
+description: 完了した依頼を隠すボタンを、最初から最後まで一人で作ります。
+---
+
+使っている人から、こう頼まれました。
+
+> 完了したものが増えて、一覧が長くなってきた。普段は残っているものだけ見たいな。でも、たまに終わったものも確かめたい。
+
+## 1. 完成の形を決める
+
+作る前に、動かせば分かる文で書いてください。
+
+<Accordions>
+<Accordion title="書き方の例">
+
+1. 開いたときは、完了した依頼が出ない
+2. 「完了も見る」に印を付けると、全部出る
+3. 印を外すと、また隠れる
+4. 残っている依頼がないときは、「依頼はありません」と出る
+
+1の「開いたときは」が大事です。最初にどちらを見せるかは、頼んだ人の「普段は」から決めました。
+
+</Accordion>
+</Accordions>
+
+## 2. どこに何を足すか考える
+
+- 新しく「変わる値」は何か
+- それは、どの部品が持つとよいか
+- データの依頼そのものを消してよいか
+
+<Accordions>
+<Accordion title="考え方を見る">
+
+- 変わる値は「完了も見るか」。`true` か `false`
+- `App` が持つ。`App` が、見せる依頼だけを選んで `TicketList` に渡せばよい
+- 消してはいけない。印を付けたときに、また見せるから
+
+`tickets` は全部のまま残し、**見せる直前に選びます**。「残っている依頼」を別の state にすると、片方だけ直し忘れて、食い違います。計算で出せるものは、state にしません。
+
+</Accordion>
+</Accordions>
+
+## 3. 作る
+
+自分で書いてから、答えと比べてください。書き方が違っていても、完成の形のとおりに動けば正解です。
+
+<Accordions>
+<Accordion title="ヒント">
+
+配列から条件に合うものだけを選ぶのは `filter` です。
+
+```tsx
+tickets.filter((ticket) => ticket.status !== "done");
+```
+
+</Accordion>
+<Accordion title="答えの例">
+
+```tsx title="src/App.tsx　今のコード"
+  const [tickets, setTickets] = useState(examples);
+```
+
+```tsx title="src/App.tsx　直したあと"
+  const [tickets, setTickets] = useState(examples);
+  const [all, setAll] = useState(false);
+```
+
+```tsx title="src/App.tsx　今のコード"
+      <TicketList tickets={tickets} change={change} />
+```
+
+```tsx title="src/App.tsx　直したあと"
+      <label>
+        <input type="checkbox" checked={all} onChange={(event) => setAll(event.target.checked)} />{" "}
+        完了も見る
+      </label>
+      <TicketList
+        tickets={all ? tickets : tickets.filter((ticket) => ticket.status !== "done")}
+        change={change}
+      />
+```
+
+</Accordion>
+</Accordions>
+
+次の段階では、この答えのコードから続けます。違う書き方をした人は、答えの形に合わせておいてください。
+
+## 4. AIに見てもらう
+
+動いたら、自分のコードをAIに貼って聞いてみます。
+
+```txt
+Reactを学び始めたところです。下のコードを、新しい人のコードを確認する先輩として読んでください。
+書き直したコードは出さずに、気になる所を3つまで、理由と一緒に教えてください。
+```
+
+3つとも直す必要はありません。「なぜそのほうがよいのか」に納得できたものだけ取り入れます。
+
+## 5. 使ってみて気づくこと
+
+「対応中」のボタンを押すと、「完了」になって一覧から消えます。間違えて押したら、どう思うでしょうか。
+
+直し方は1つではありません。「元に戻す」をしばらく出す、消える前に少し待つ、ボタンを離して置く。どれがよいかは、使う人の様子を見て決めます。今は、気づいたことを書き留めておけば十分です。
+
+コミットして、段階2は終わりです。画面はできました。でも、再読み込みすると、足した依頼は消えてしまいます。段階3では、記録を残す裏側を作ります。
+
+途中で動かなくなった人は、ここまでの完成版を受け取って進めます。
+
+<Download href="/uketsuke-screen.zip">段階2の完成版をダウンロードする</Download>

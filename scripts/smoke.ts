@@ -44,6 +44,7 @@ export async function checkSite(
   });
   const pages = [
     ["/docs", "はじめに"],
+    ["/docs/start", "困りごと受付を使ってみる"],
     ["/docs/playground", "コードを書く広場"],
     ["/missing", "ページが見つかりません"],
   ] as const;
@@ -58,7 +59,7 @@ export async function checkSite(
       assert.ok((await page.text()).includes(title), path);
     });
   });
-  const files = ["cat.svg"];
+  const files = ["cat.svg", ...(await readdir(client)).filter((name) => name.endsWith(".zip"))];
   for (const path of await readdir(join(client, "assets"), {
     recursive: true,
     withFileTypes: true,

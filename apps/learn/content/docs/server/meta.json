@@ -1,0 +1,18 @@
+{
+  "title": "3. 裏側を作る",
+  "description": "サーバーとデータベースを作り、ログインと権限を付けます。",
+  "pages": [
+    "index",
+    "http",
+    "first-server",
+    "api",
+    "connect",
+    "table",
+    "sql",
+    "database",
+    "password",
+    "login",
+    "permission",
+    "practice"
+  ]
+}

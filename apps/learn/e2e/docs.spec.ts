@@ -2,6 +2,7 @@ import { expect } from "@playwright/test";
 
 import { forEachInOrder } from "../../../scripts/in-order.ts";
 import { inspect, test } from "./accessibility";
+import { press } from "./actions";
 
 test("every page listed in the contents opens and can be read on a phone", async ({ page }) => {
   await page.goto("/docs");
@@ -47,10 +48,35 @@ test("an unfamiliar word explains itself where it appears", async ({ page }) => 
 test("search finds a page by a word in its text", async ({ page }) => {
   await page.goto("/docs");
   await page.getByRole("button", { name: "検索を開く" }).first().press("Enter");
-  await page.getByRole("dialog").getByRole("combobox").fill("インターネット");
+  await page.getByRole("dialog").getByRole("combobox").fill("まっさら");
   await page
     .getByRole("option", { name: /コードを書く広場/ })
     .first()
     .click();
   await expect(page).toHaveURL(/\/docs\/playground/);
+});
+
+test("start: the first request to the AI leaves a finished one on top, and asking again fixes it", async ({
+  page,
+}) => {
+  await page.goto("/docs/start");
+  const practice = page.getByRole("region", { name: "困りごと受付を使ってみる" });
+  const rows = practice.getByRole("list").last().getByRole("listitem");
+  await page.getByLabel("困っていること").fill("マウスが動かない");
+  await press(page, "出す", /^プリンターから紙が出ない/, /^プリンターから紙が出ない/);
+  await press(page, "月曜日の朝に進む", "「急ぎの依頼を上に出して」と頼む");
+  await expect(rows.first()).toContainText("予約の電話がつながらない");
+  await press(page, "「完了した依頼は消して」を足して頼む");
+  await expect(rows).toHaveCount(9);
+  await press(page, "「完了した依頼は下に出して」を足して頼む");
+  await expect(rows.nth(0)).toContainText("お客さんに送る書類が開けない");
+  await expect(rows.nth(1)).toContainText("レジの画面が動かない");
+  await expect(rows).toHaveCount(12);
+});
+
+test("the finished apps can be downloaded from the pages", async ({ page }) => {
+  await page.goto("/docs/screen/react");
+  const download = page.waitForEvent("download");
+  await page.getByRole("link", { name: "Reactで始めるフォルダをダウンロードする" }).click();
+  expect((await download).suggestedFilename()).toBe("uketsuke-start.zip");
 });

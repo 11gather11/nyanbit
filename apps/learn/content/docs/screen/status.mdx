@@ -1,0 +1,91 @@
+---
+title: 状態を変えて、並べ替える
+description: 受付、対応中、完了を切り替え、急ぎを見つけやすくします。
+---
+
+## ボタンで状態を変える
+
+`labels` の下に、「次はどの状態か」を書いておきます。
+
+```js title="script.js　今のコード"
+const labels = { open: "受付", working: "対応中", done: "完了" };
+```
+
+```js title="script.js　直したあと"
+const labels = { open: "受付", working: "対応中", done: "完了" };
+const next = { open: "working", working: "done", done: "open" };
+```
+
+ボタンが押されたら、状態を次に進めて、画面を作り直します。
+
+```js title="script.js　今のコード"
+    button.textContent = labels[ticket.status];
+```
+
+```js title="script.js　直したあと"
+    button.textContent = labels[ticket.status];
+    button.addEventListener("click", () => {
+      ticket.status = next[ticket.status];
+      show();
+    });
+```
+
+`next[ticket.status]` は、今が `open` なら `next.open`、つまり `"working"` になります。`if` を3つ並べるより短く、状態が増えても1行足すだけで済みます。
+
+## 並べ替える
+
+段階1で決めた順番にします。終わっていないものが先、その中では急ぎが先です。
+
+```js title="script.js　今のコード"
+function show() {
+```
+
+```js title="script.js　直したあと"
+function inOrder(tickets) {
+  return tickets.toSorted((a, b) => {
+    if (a.status !== b.status) {
+      if (a.status === "done") return 1;
+      if (b.status === "done") return -1;
+    }
+    if (a.urgent !== b.urgent) return a.urgent ? -1 : 1;
+    return 0;
+  });
+}
+
+function show() {
+```
+
+```js title="script.js　今のコード"
+  for (const ticket of tickets) {
+```
+
+```js title="script.js　直したあと"
+  for (const ticket of inOrder(tickets)) {
+```
+
+`toSorted` は、並べ替えた**新しい配列**を返します。2件ずつ取り出して、次の数で順番を決めます。
+
+| 返す数 | 意味           |
+| ------ | -------------- |
+| `-1`   | `a` を先にする |
+| `1`    | `b` を先にする |
+| `0`    | 今の順番のまま |
+
+## もとのデータを変えない
+
+似た名前の `sort` は、もとの配列そのものを並べ替えます。出した順番が分からなくなるので、ここでは使いません。
+
+`inOrder` は、受け取ったものから新しい答えを作るだけで、ほかを何も変えません。こういう関数は、安心して何度でも呼べて、テストもしやすくなります。
+
+## 確かめる例を決める
+
+動いたかどうかは、結果が変わりそうな例で見ます。
+
+| したこと                     | こうなれば正しい                 |
+| ---------------------------- | -------------------------------- |
+| 開いた直後                   | レジ、プリンター、予約の電話の順 |
+| 「急ぎ」で1件足す            | レジの下、プリンターの上に入る   |
+| レジを「完了」まで進める     | 下へ移り、線が引かれる           |
+| 完了したものを、もう一度押す | 「受付」に戻り、上へ戻る         |
+
+「急ぎだけ」「完了だけ」で確かめると、2つの条件の順番を間違えていても気づけません。**急ぎで、しかも完了したもの**が1件入っていることが大事です。

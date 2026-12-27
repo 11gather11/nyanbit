@@ -1,0 +1,77 @@
+---
+title: サーバーを動かす
+description: 依頼の一覧を返す、いちばん小さいサーバーを作ります。
+---
+
+`src` と同じ場所に、`server` というフォルダを作ります。その中に、2つのファイルを作ります。
+
+```ts title="server/app.ts　全体"
+import { Hono } from "hono";
+
+import type { Ticket } from "../src/tickets.ts";
+
+const tickets: Ticket[] = [
+  { id: 1, title: "プリンターから紙が出ない", urgent: false, status: "open" },
+];
+
+export function createApp() {
+  const app = new Hono();
+
+  app.get("/api/tickets", (c) => c.json(tickets));
+
+  return app;
+}
+```
+
+```ts title="server/index.ts　全体"
+import { serve } from "@hono/node-server";
+
+import { createApp } from "./app.ts";
+
+const app = createApp();
+
+serve({ fetch: app.fetch, port: 3000 }, ({ port }) => {
+  console.log(`サーバーが動いています: http://localhost:${port}`);
+});
+```
+
+`package.json` に、サーバーを動かす命令を足します。
+
+```json title="package.json　今のコード"
+    "dev": "vite",
+```
+
+```json title="package.json　直したあと"
+    "dev": "vite",
+    "server": "node --watch server/index.ts",
+```
+
+動かします。
+
+```sh
+npm run server
+```
+
+ブラウザで `http://localhost:3000/api/tickets` を開いてください。依頼が1件、JSONで出ます。ページの見た目はありません。データだけが返ってきました。
+
+## コードを読む
+
+```ts
+app.get("/api/tickets", (c) => c.json(tickets));
+```
+
+「`GET` で `/api/tickets` を頼まれたら、`tickets` をJSONにして返す」と読みます。`c` には、頼まれた内容と、返事を作る道具が入っています。
+
+`/api/tickets` のような場所を**パス**と呼びます。頼まれていないパスを開くと、どうなるでしょうか。`http://localhost:3000/` を開いてみてください。`404 Not Found` が出ます。頼まれたときの手順を、まだ書いていないからです。
+
+## ポート番号
+
+`3000` は、PCの中の受付の番号です。1つのPCで、画面用の `5173` とサーバー用の `3000` を同時に動かせるのは、番号が違うからです。
+
+`EADDRINUSE` というエラーが出たら、その番号はもう使われています。前に動かしたサーバーが、別のターミナルに残っていないか見てください。
+
+## 直すと、自動で動き直す
+
+`--watch` を付けたので、サーバーのファイルを保存すると自動で動き直します。`tickets` に1件足して保存し、ブラウザを再読み込みしてみてください。
+
+試したら、1件に戻しておきます。

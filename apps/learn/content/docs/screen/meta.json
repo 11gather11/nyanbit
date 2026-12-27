@@ -1,0 +1,20 @@
+{
+  "title": "2. 画面を作る",
+  "description": "HTML、CSS、JavaScriptで画面を作り、Gitで記録し、Reactで作り直します。",
+  "pages": [
+    "index",
+    "html",
+    "css",
+    "list",
+    "form",
+    "status",
+    "debug",
+    "terminal",
+    "git",
+    "react",
+    "typescript",
+    "state",
+    "parts",
+    "practice"
+  ]
+}

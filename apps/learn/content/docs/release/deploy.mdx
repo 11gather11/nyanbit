@@ -1,0 +1,75 @@
+---
+title: 公開する
+description: Renderに置いて、ほかの端末から開きます。
+---
+
+本番に新しい版を届けることを**デプロイ**と呼びます。
+
+## 出す前に確かめる
+
+- [ ] `npm run check` と `npm test` が通る
+- [ ] `npm run build` のあと、`npm start` で動く
+- [ ] `git status` に `.env` と `data` が出てこない
+- [ ] 変更を全部コミットして、GitHubの `main` に入れた
+
+## Renderに置く
+
+1. [Render](https://render.com/)に、GitHubのアカウントで登録する
+2. 「New」から「Web Service」を選び、`uketsuke` のリポジトリをつなぐ
+3. 次のように入れる
+
+| 欄            | 入れるもの                              |
+| ------------- | --------------------------------------- |
+| Language      | Node                                    |
+| Branch        | main                                    |
+| Build Command | `npm ci --include=dev && npm run build` |
+| Start Command | `npm start`                             |
+| Instance Type | Free                                    |
+
+4. 「Environment Variables」に、2つ足す
+
+| 名前           | 値                  | 役目                                     |
+| -------------- | ------------------- | ---------------------------------------- |
+| `DATABASE_URL` | Neonでコピーした1行 | データベースにつなぐ                     |
+| `NODE_ENV`     | `production`        | Cookieを `https://` だけで送るようにする |
+
+5. 作るボタンを押す
+
+記録が流れて、「サーバーが動いています」と出たら成功です。上に出ている `https://` で始まるURLが、あなたのアプリの住所です。
+
+Node.jsの版は、`package.json` の `engines` に書いてあるので、手元と同じ24が使われます。
+
+`--include=dev` を付けたのは、画面を組み立てる道具も本番のPCに要るからです。`NODE_ENV` を `production` にすると、`npm ci` はそれらを省いてしまいます。
+
+画面の言葉や場所は、変わることがあります。見つからないときは、[Renderの説明](https://render.com/docs/web-services)を見てください。
+
+## 開いて確かめる
+
+1. スマホで開いて、登録した人でログインする
+2. 依頼を出して、PCでも見えることを確かめる
+3. Renderの画面から「Restart」をして、依頼が残っていることを確かめる
+
+3が大事です。`DATABASE_URL` を入れ忘れると、アプリは手元と同じようにPGliteで動いてしまいます。Renderの無料のサーバーは、動き直すとファイルが消えるので、**昨日まで見えていた依頼が、突然なくなります。**
+
+動くけれど間違っている、という状態は、止まるより見つけにくいです。本番では、足りない設定があったら**動かさない**ほうが安全です。
+
+```ts title="server/db.ts　今のコード"
+  const url = process.env.DATABASE_URL;
+```
+
+```ts title="server/db.ts　直したあと"
+  const url = process.env.DATABASE_URL;
+  if (!url && process.env.NODE_ENV === "production") {
+    throw new Error("DATABASE_URL がありません。本番では、手元のデータベースを使いません");
+  }
+```
+
+## 2回目からの届け方
+
+`main` に取り込むと、Renderが自動で新しい版を届けます。段階4の流れが、そのまま使えます。
+
+枝を作る → PRを出す → CIが緑になる → 取り込む → 本番に届く
+
+うまくいかなかったときに備えて、**戻し方を先に見ておきます**。Renderの「Events」や「Deploys」から、前の版を選んで戻せます。原因を調べるのは、戻して、使う人が困らなくなってからです。
+
+ただし、戻るのはコードだけです。データベースの形やデータは、戻りません。列を消すような変更を慎重にするのは、このためです。

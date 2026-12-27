@@ -10,6 +10,7 @@ A file can contain both kinds of work. Apply the license for the part you reuse.
 | ----------------------------------------------------------------------------------------------- | --------- |
 | [Lesson pages](apps/learn/content/docs/), and text in [the app](apps/learn/messages/ja/ui.json) | CC BY 4.0 |
 | Original illustrations: [the cat](apps/learn/public/cat.svg)                                    | CC BY 4.0 |
+| The [starter app](kits/start) and the finished apps that learners download                      | MIT       |
 | Application logic, styles, tests, configuration and code samples shown in lessons               | MIT       |
 
 Third-party software and assets keep their own licenses. Nyanbit claims no rights over your own notes, drafts, code or other work. Any Nyanbit material you include keeps its original license.
@@ -28,6 +29,7 @@ Nyanbitのコードには[MITライセンス](LICENSE)、教材の文章とオ�
 | -------------------------------------------------------------------------------------------- | ---------- |
 | [教材のページ](apps/learn/content/docs/)と、[画面](apps/learn/messages/ja/ui.json)に出る文章 | CC BY 4.0  |
 | [猫の絵](apps/learn/public/cat.svg)などのオリジナルの挿絵                                    | CC BY 4.0  |
+| [配るフォルダ](kits/start)と、段階ごとの完成版                                               | MIT        |
 | アプリの処理、スタイル、テスト、設定、教材に載せるコード例                                   | MIT        |
 
 第三者のソフトウェアや素材にはそれぞれのライセンスが適用されます。学ぶ人自身が作ったメモ、下書き、コードなどについて、Nyanbitは権利を主張しません。作品に取り入れた教材の部分は元のライセンスに従ってください。

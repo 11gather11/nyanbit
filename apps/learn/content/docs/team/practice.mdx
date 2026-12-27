@@ -1,0 +1,147 @@
+---
+title: 自分でやってみる　誰が対応しているか
+description: 相談から取り込みまで、一人で全部進めます。
+---
+
+佐藤さんから、相談が来ました。
+
+> 「対応中」になったけど、誰に続きを聞けばいいか分からないんです。担当の人を選べるようにしてもらえませんか。
+
+段階4でしたことを、最初から自分で進めてください。下の見出しごとに、自分の答えを書いてから開きます。
+
+## 1. 話を聞いて、決める
+
+<Accordions>
+<Accordion title="考え方の例">
+
+言われた直し方は「担当を選べるようにする」、困りごとは「誰に聞けばよいか分からない」です。
+
+担当を選ぶ画面を作ると、選ぶ手間が増え、選び忘れも起きます。「対応中」のボタンを押した人が担当だと考えれば、何も選ばずに分かります。
+
+- **すること**：「対応中」にした人の名前を残して、出した人に見せる
+- **しないこと**：担当をほかの人に替える。必要になったら考える
+
+「押した人と、実際に対応する人は、いつも同じですか」を、田中さんにも聞いておきます。
+
+</Accordion>
+</Accordions>
+
+## 2. テストを書く
+
+<Accordions>
+<Accordion title="例を見る">
+
+```ts title="server/app.test.ts　いちばん下に足す"
+test("対応中にした人の名前が、出した人に見える", async () => {
+  const { enter } = await start();
+  const sato = await enter("sato");
+  const tanaka = await enter("tanaka");
+  await sato("/api/tickets", "POST", { title: "名刺を頼みたい" });
+  assert.equal((await sato("/api/tickets")).data[0].assignee, null);
+  await tanaka("/api/tickets/1", "PATCH", { status: "working" });
+  assert.equal((await sato("/api/tickets")).data[0].assignee, "tanaka");
+  await tanaka("/api/tickets/1", "PATCH", { status: "open" });
+  assert.equal((await sato("/api/tickets")).data[0].assignee, null);
+});
+```
+
+「受付」に戻したら、担当もいなくなる、と決めました。
+
+</Accordion>
+</Accordions>
+
+## 3. 作る
+
+変えるのは、表、`PATCH`、`GET`、型、一覧の5か所です。
+
+<Accordions>
+<Accordion title="ヒント">
+
+- 列は `assigned_to integer references users (id)`。担当がいないときは `null` なので、`not null` は付けません
+- 人の表を2回つなぎます。出した人と、担当の人です。2回目には別の名前を付けます
+- 担当がいない依頼も消えないように、`join` ではなく `left join` を使います
+
+</Accordion>
+<Accordion title="答えの例">
+
+```ts title="server/db.ts　今のコード"
+  `alter table tickets add column if not exists reason text not null default ''`,
+```
+
+```ts title="server/db.ts　直したあと"
+  `alter table tickets add column if not exists reason text not null default ''`,
+  `alter table tickets add column if not exists assigned_to integer references users (id)`,
+```
+
+```ts title="server/app.ts　今のコード"
+         users.name as author
+       from tickets join users on users.id = tickets.created_by
+```
+
+```ts title="server/app.ts　直したあと"
+         users.name as author, staff.name as assignee
+       from tickets join users on users.id = tickets.created_by
+       left join users as staff on staff.id = tickets.assigned_to
+```
+
+```ts title="server/app.ts　今のコード"
+    const { rows } = await db.query("update tickets set status = $1 where id = $2 returning id", [
+      status,
+      Number(c.req.param("id")),
+    ]);
+```
+
+```ts title="server/app.ts　直したあと"
+    const { rows } = await db.query(
+      `update tickets set status = $1,
+         assigned_to = case $1 when 'open' then null when 'working' then $2 else assigned_to end
+       where id = $3 returning id`,
+      [status, c.get("user").id, Number(c.req.param("id"))],
+    );
+```
+
+```ts title="src/tickets.ts　今のコード"
+  author: string;
+```
+
+```ts title="src/tickets.ts　直したあと"
+  author: string;
+  assignee: string | null;
+```
+
+```tsx title="src/TicketList.tsx　今のコード"
+            {ticket.reason && <small> 理由：{ticket.reason}</small>}
+```
+
+```tsx title="src/TicketList.tsx　直したあと"
+            {ticket.reason && <small> 理由：{ticket.reason}</small>}
+            {ticket.assignee && <small> 担当：{ticket.assignee}</small>}
+```
+
+`case … when … then … end` は、SQLの中の条件分けです。「完了」にしたときは、担当を変えずに残します。
+
+`left join` を `join` にすると、担当のいない依頼が一覧から消えます。試してみると、違いがよく分かります。
+
+</Accordion>
+</Accordions>
+
+## 4. PRを書いて、読み直す
+
+枝を作り、コミットし、PRを出して、CIが緑になることを確かめます。取り込む前に、次の問いに答えてください。
+
+- 前からある「対応中」の依頼は、どう見えるか
+- 担当の人が会社を辞めて、`users` から消そうとしたら、何が起きるか
+
+<Accordions>
+<Accordion title="答えの例">
+
+前からある「対応中」の依頼は、担当が空のままです。もう一度押されるまで、名前は出ません。困るなら、PRに書いて、田中さんに伝えます。
+
+`users` からは消せません。依頼が、その人の番号を使っているからです。データベースが断ってくれます。消す代わりに、「もうログインできない」という印の列を足すのが、よくあるやり方です。
+
+</Accordion>
+</Accordions>
+
+段階4は終わりです。コードを書いた時間より、考えたり書いたりした時間のほうが長かったかもしれません。それが、実際の仕事に近い割合です。
+
+<Download href="/uketsuke-team.zip">段階4の完成版をダウンロードする</Download>

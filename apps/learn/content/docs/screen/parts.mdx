@@ -1,0 +1,152 @@
+---
+title: 部品に分ける
+description: 入力欄と一覧を別のコンポーネントにして、値を渡します。
+---
+
+依頼を足す入力欄を作ります。`App` に全部書くと長くなるので、役目ごとに分けます。
+
+## 入力欄の部品
+
+`src/TicketForm.tsx` を作ります。
+
+```tsx title="src/TicketForm.tsx　全体"
+import { useState, type FormEvent } from "react";
+
+export function TicketForm({ add }: { add: (title: string, urgent: boolean) => void }) {
+  const [title, setTitle] = useState("");
+  const [urgent, setUrgent] = useState(false);
+
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    add(title, urgent);
+    setTitle("");
+    setUrgent(false);
+  }
+
+  return (
+    <form onSubmit={submit}>
+      <label>
+        困っていること{" "}
+        <input
+          required
+          maxLength={100}
+          value={title}
+          onChange={(event) => setTitle(event.target.value)}
+        />
+      </label>
+      <label>
+        <input
+          type="checkbox"
+          checked={urgent}
+          onChange={(event) => setUrgent(event.target.checked)}
+        />{" "}
+        急ぎ
+      </label>
+      <button>出す</button>
+    </form>
+  );
+}
+```
+
+入力中の文字も state です。1文字打つたびに `onChange` が呼ばれ、`title` が新しくなり、入力欄に出ます。
+
+## 一覧の部品
+
+`src/TicketList.tsx` を作り、`App` に書いた一覧を移します。
+
+```tsx title="src/TicketList.tsx　全体"
+import { inOrder, labels, type Ticket } from "./tickets.ts";
+
+export function TicketList({
+  tickets,
+  change,
+}: {
+  tickets: Ticket[];
+  change: (ticket: Ticket) => void;
+}) {
+  if (tickets.length === 0) return <p>依頼はありません</p>;
+  return (
+    <ul>
+      {inOrder(tickets).map((ticket) => (
+        <li key={ticket.id}>
+          <span className={ticket.status === "done" ? "done" : ticket.urgent ? "urgent" : ""}>
+            {ticket.title}
+          </span>
+          <button onClick={() => change(ticket)}>{labels[ticket.status]}</button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+```
+
+依頼が0件のときの表示も足しました。何も出ない画面は、壊れているのか空なのか、見分けがつきません。
+
+## 組み合わせる
+
+`src/App.tsx` は、データを持って、2つの部品に渡す役目になります。
+
+```tsx title="src/App.tsx　全体"
+import { useState } from "react";
+
+import { TicketForm } from "./TicketForm.tsx";
+import { TicketList } from "./TicketList.tsx";
+import { next, type Ticket } from "./tickets.ts";
+
+const examples: Ticket[] = [
+  { id: 1, title: "プリンターから紙が出ない", urgent: false, status: "open" },
+  { id: 2, title: "予約の電話がつながらない", urgent: true, status: "done" },
+  { id: 3, title: "レジの画面が動かない", urgent: true, status: "open" },
+];
+
+export function App() {
+  const [tickets, setTickets] = useState(examples);
+
+  function add(title: string, urgent: boolean) {
+    setTickets([...tickets, { id: tickets.length + 1, title, urgent, status: "open" }]);
+  }
+
+  function change(changed: Ticket) {
+    setTickets(
+      tickets.map((ticket) =>
+        ticket.id === changed.id ? { ...ticket, status: next[ticket.status] } : ticket,
+      ),
+    );
+  }
+
+  return (
+    <main>
+      <h1>困りごと受付</h1>
+      <TicketForm add={add} />
+      <TicketList tickets={tickets} change={change} />
+    </main>
+  );
+}
+```
+
+## 値は上から下へ、知らせは下から上へ
+
+```mermaid
+flowchart TD
+  accTitle: Appが一覧のデータを持ち、TicketListに渡す。TicketFormとTicketListは、押されたことをAppに知らせる
+  A[App　依頼のデータを持つ] -->|tickets| B[TicketList　見せる]
+  A -->|add| C[TicketForm　書いてもらう]
+  B -->|change を呼ぶ| A
+  C -->|add を呼ぶ| A
+```
+
+`<TicketList tickets={tickets} change={change} />` のように渡す値を**props**と呼びます。
+
+一覧の部品は、データを自分では変えません。「押されました」と知らせるだけです。データを変える場所が1か所だと、おかしくなったときに見る所も1か所で済みます。
+
+## どこで分けるか
+
+細かく分ければよい、というものではありません。迷ったら、次のどれかに当てはまるときに分けます。
+
+- 名前を付けられる、1つの役目がある
+- ほかの場所でも使う
+- 自分だけの state を持っている
+
+「長いから」だけで分けると、値を渡す手間が増えて、かえって読みにくくなることがあります。
+
+動くことを確かめて、`npm run check` が通ったら、コミットします。

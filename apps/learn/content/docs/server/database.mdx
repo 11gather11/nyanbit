@@ -1,0 +1,151 @@
+---
+title: データベースに残す
+description: サーバーの配列を、PostgreSQLの表に置き換えます。
+---
+
+## つなぐ所を1つにまとめる
+
+`server/db.ts` を作ります。
+
+```ts title="server/db.ts　全体"
+import { PGlite } from "@electric-sql/pglite";
+import pg from "pg";
+
+export type Db = {
+  query<T>(sql: string, values?: unknown[]): Promise<{ rows: T[] }>;
+};
+
+/** 表の作り方。上から順に実行する */
+const tables = [
+  `create table if not exists tickets (
+    id integer generated always as identity primary key,
+    title text not null,
+    urgent boolean not null default false,
+    status text not null default 'open' check (status in ('open', 'working', 'done')),
+    created_at timestamptz not null default now()
+  )`,
+];
+
+export async function openDb(folder?: string): Promise<Db> {
+  const url = process.env.DATABASE_URL;
+  const db: Db = url ? new pg.Pool({ connectionString: url }) : new PGlite(folder);
+  for (const table of tables) await db.query(table);
+  return db;
+}
+```
+
+`DATABASE_URL` があれば本物のPostgreSQLに、なければ手元のPGliteにつなぎます。どちらも `query` に同じSQLを渡せます。
+
+`type Db` は「`query` ができるもの」という形だけを決めています。サーバーのほかのコードは、相手がどちらかを知らなくて済みます。
+
+`if not exists` は「まだなければ作る」です。サーバーを動かすたびに実行しても、残っているデータは消えません。
+
+## サーバーを書き換える
+
+```ts title="server/app.ts　今のコード"
+import type { Status, Ticket } from "../src/tickets.ts";
+
+const tickets: Ticket[] = [
+  { id: 1, title: "プリンターから紙が出ない", urgent: false, status: "open" },
+];
+```
+
+```ts title="server/app.ts　直したあと"
+import type { Status } from "../src/tickets.ts";
+import type { Db } from "./db.ts";
+```
+
+```ts title="server/app.ts　今のコード"
+export function createApp() {
+  const app = new Hono();
+
+  app.get("/api/tickets", (c) => c.json(tickets));
+```
+
+```ts title="server/app.ts　直したあと"
+export function createApp(db: Db) {
+  const app = new Hono();
+
+  app.get("/api/tickets", async (c) => {
+    const { rows } = await db.query("select id, title, urgent, status from tickets order by id");
+    return c.json(rows);
+  });
+```
+
+```ts title="server/app.ts　今のコード"
+    tickets.push({
+      id: tickets.length + 1,
+      title: title.trim(),
+      urgent: urgent === true,
+      status: "open",
+    });
+```
+
+```ts title="server/app.ts　直したあと"
+    await db.query("insert into tickets (title, urgent) values ($1, $2)", [
+      title.trim(),
+      urgent === true,
+    ]);
+```
+
+```ts title="server/app.ts　今のコード"
+    const ticket = tickets.find(({ id }) => id === Number(c.req.param("id")));
+    if (!ticket) return c.json({ message: "依頼が見つかりません" }, 404);
+    ticket.status = status;
+```
+
+```ts title="server/app.ts　直したあと"
+    const { rows } = await db.query("update tickets set status = $1 where id = $2 returning id", [
+      status,
+      Number(c.req.param("id")),
+    ]);
+    if (rows.length === 0) return c.json({ message: "依頼が見つかりません" }, 404);
+```
+
+`returning id` は「変えた行の `id` を返して」という意味です。1行も返ってこなければ、その番号の依頼はありません。
+
+```ts title="server/index.ts　今のコード"
+import { createApp } from "./app.ts";
+
+const app = createApp();
+```
+
+```ts title="server/index.ts　直したあと"
+import { createApp } from "./app.ts";
+import { openDb } from "./db.ts";
+
+const app = createApp(await openDb("./data"));
+```
+
+`./data` は、記録を残すフォルダです。`.gitignore` に入れてあるので、Gitには入りません。**コードはGitに、データは別に**置きます。
+
+## 残ることを確かめる
+
+1. 画面から依頼を2件足す
+2. `npm run server` を Ctrl + C で止める
+3. もう一度動かして、画面を再読み込みする
+
+2件とも残っていれば成功です。
+
+画面のコードは、1行も変えていません。画面が知っているのは「`/api/tickets` に頼めば一覧が来る」ことだけで、その奥が配列なのかデータベースなのかは知らないからです。**間の約束が同じなら、奥は取り替えられます。** 役目を分けておく、いちばんの得です。
+
+## データを直接見る
+
+サーバーを通さずに、中を見るファイルも作っておきます。
+
+```ts title="server/look.ts　全体"
+import { PGlite } from "@electric-sql/pglite";
+
+const db = new PGlite("./data");
+const { rows } = await db.query("select * from tickets order by id");
+console.table(rows);
+await db.close();
+```
+
+サーバーを**止めてから**、動かしてください。
+
+```sh
+node server/look.ts
+```
+
+PGliteは、1つのプログラムからしか開けません。サーバーが動いたまま別の所から開くと、データが壊れることがあります。本物のPostgreSQLなら、同時に開いてもかまいません。
