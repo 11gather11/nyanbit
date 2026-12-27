@@ -25,15 +25,15 @@ export function extractSentenceEntries(messages: Record<string, unknown>): CopyE
   return entries;
 }
 
-/** 教材の本文から、コードと記号を除いた文だけを取り出す。key は行の番号 */
-export function extractProseEntries(source: string): CopyEntry[] {
+/** 教材の本文から、コードと書式の記号を除く。見出しや短い行も残す。key は行の番号 */
+export function extractProse(source: string): CopyEntry[] {
   let inCode = false;
   return source.split("\n").flatMap((raw, index) => {
     if (raw.trimStart().startsWith("```")) {
       inCode = !inCode;
       return [];
     }
-    if (inCode || !SENTENCE_END.test(raw)) return [];
+    if (inCode || /^(?:---|import |\|[\s|:-]+\|$)/.test(raw)) return [];
     const text = raw
       .replace(/^(?:title|description): /, "")
       .replaceAll(/<\/?[A-Za-z][^>]*>/g, "")
@@ -64,8 +64,11 @@ type Copy = {
 function readCopy(filePath: string): Copy {
   const source = readFileSync(filePath, "utf8");
   if (filePath.endsWith(".mdx")) {
-    const entries = extractProseEntries(source);
-    return { entries, texts: entries.map(({ text }) => text) };
+    const lines = extractProse(source);
+    return {
+      entries: lines.filter(({ text }) => SENTENCE_END.test(text)),
+      texts: lines.map(({ text }) => text),
+    };
   }
   const parsed: unknown = JSON.parse(source);
   if (typeof parsed !== "object" || parsed === null) {

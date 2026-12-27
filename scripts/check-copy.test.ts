@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { extractProseEntries, extractSentenceEntries } from "./check-copy.ts";
+import { extractProse, extractSentenceEntries } from "./check-copy.ts";
 
 await test("extractSentenceEntries keeps only sentences and skips schema and short labels", () => {
   const entries = extractSentenceEntries({
@@ -20,7 +20,7 @@ await test("extractSentenceEntries keeps only sentences and skips schema and sho
   ]);
 });
 
-await test("教材の本文は、コードと書式の記号を除いた文だけを検査に渡す", () => {
+await test("教材の本文は、コードと書式の記号を除き、句点のない行も用語の検査に残す", () => {
   const source = [
     "description: 困りごとから始めます。",
     "## 見出し",
@@ -28,11 +28,12 @@ await test("教材の本文は、コードと書式の記号を除いた文だ�
     "```js",
     "// ここは検査しません。",
     "```",
+    "| --- | --- |",
     "| 本 | 出ません。 |",
     "<TryCondition />",
   ].join("\n");
   assert.deepEqual(
-    extractProseEntries(source).map(({ text }) => text),
-    ["困りごとから始めます。", "本は次のページでitemを見ます。", "本 出ません。"],
+    extractProse(source).map(({ text }) => text),
+    ["困りごとから始めます。", "見出し", "本は次のページでitemを見ます。", "本 出ません。"],
   );
 });
