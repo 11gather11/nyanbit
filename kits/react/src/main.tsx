@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 
 import { StockList } from "./questions/1.tsx";
@@ -12,7 +12,7 @@ const later = <T,>(value: T, ms: number) =>
   new Promise<T>((resolve) => setTimeout(() => resolve(value), ms));
 
 function Six() {
-  const [id, setId] = useState(1);
+  const [id, setId] = useState(2);
   return (
     <>
       <button onClick={() => setId(1)}>1番（返事が遅い）</button>
@@ -30,13 +30,19 @@ function Six() {
   );
 }
 
-/** 1回目は失敗し、2回目からうまくいく */
-let tries = 0;
-const add = async () => {
-  await later(null, 1000);
-  tries += 1;
-  return tries > 1;
-};
+/** 1回目は失敗し、2回目からうまくいく。ほかの問題から戻ると、また1回目から */
+function Three() {
+  const tries = useRef(0);
+  return (
+    <Request
+      add={async () => {
+        await later(null, 1000);
+        tries.current += 1;
+        return tries.current > 1;
+      }}
+    />
+  );
+}
 
 const questions = [
   <StockList
@@ -52,7 +58,7 @@ const questions = [
       { id: 2, name: "お茶", price: 150 },
     ]}
   />,
-  <Request add={add} />,
+  <Three />,
   <Search names={["会議室の鍵", "倉庫の鍵", "台車"]} />,
   <Checklist
     first={[
