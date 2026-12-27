@@ -15,6 +15,11 @@ export default defineConfig({
         files: ["docs/curriculum/**/*.md", "apps/learn/content/**/*.mdx"],
         options: { embeddedLanguageFormatting: "off" },
       },
+      {
+        // 本文で説明する書き方に合わせる
+        files: ["apps/learn/content/playground/**/*.js"],
+        options: { singleQuote: true, arrowParens: "avoid" },
+      },
     ],
   },
   lint: {

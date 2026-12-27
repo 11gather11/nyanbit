@@ -40,6 +40,15 @@ test("a newcomer starts chapter 1 from the top page, and a returning person cont
   await expect(page).toHaveURL(/\/learn\/tomorrow\/ask$/);
 });
 
+test("the top page leads to the pages to read", async ({ page }) => {
+  await page.goto("/");
+  const read = page.getByRole("link", { name: "教材を読む" });
+  await expect(read).toBeInViewport({ ratio: 1 });
+  await read.press("Enter");
+  await expect(page).toHaveURL(/\/docs\/chapter-1$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("返した本がメモに残っている");
+});
+
 test("the course page opens finished chapters and only names the planned ones", async ({
   page,
 }) => {

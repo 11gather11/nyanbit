@@ -82,6 +82,7 @@
   "route_error_body": "インターネットに接続して、もう一度開いてください。",
   "route_error_link": "教材を開き直す",
   "route_noscript": "この教材を動かすには、ブラウザの設定でJavaScriptを有効にしてください。",
+  "route_home_read": "教材を読む",
   "route_home_start": "第{number}章を始める",
   "route_home_resume": "第{number}章の続きから",
   "route_home_hero_line1": "AIと学ぶ、",

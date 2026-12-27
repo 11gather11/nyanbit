@@ -24,3 +24,9 @@
 @utility not-prose {
   line-height: 1.7;
 }
+@utility cat {
+  width: 2.75rem;
+  height: 2.75rem;
+  flex-shrink: 0;
+  stroke: var(--art-teal-34);
+}
