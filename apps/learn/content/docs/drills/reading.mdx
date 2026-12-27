@@ -32,6 +32,11 @@ pick([
 ```
 
 <Accordions>
+<Accordion title="1のヒント">
+
+`Set` は、同じ値を1つしか入れない箱です。`has` は「入っているか」、`add` は「入れる」です。知らなくても、名前から想像できましたか。
+
+</Accordion>
 <Accordion title="1の答え">
 
 青木さんと馬場さんの2件です。同じメールアドレスが2回目に出てきたら、捨てています。
@@ -73,7 +78,7 @@ async function transfer(db, from, to, amount) {
 update members set points = points - 100 where id = 1 and points >= 100
 ```
 
-変わった行が0なら、足りなかったと分かります。
+変わった行が0なら、ポイントが足りないか、その人がいないと分かります。
 
 </Accordion>
 </Accordions>
@@ -123,7 +128,7 @@ function Search() {
 }
 ```
 
-1文字打つたびに、検索の結果が変わります。4つの問題を探してください。
+1文字打つたびに、検索の結果が変わります。困ることを、4つ以上探してください。答えは一例です。
 
 <Accordions>
 <Accordion title="4の答え">

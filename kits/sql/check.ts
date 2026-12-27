@@ -20,7 +20,8 @@ async function answerOf(folder: string, file: string) {
       all[name] = table((await db.query<Row>(`select * from ${name} order by ${key}`)).rows);
     }
     const target = changed[file];
-    return target ? { show: all[target], all } : { show: rows, all };
+    // 変える前に select で確かめているときは、その結果を見せる
+    return { show: target && rows.length === 0 ? all[target] : rows, all };
   } finally {
     await db.close();
   }
