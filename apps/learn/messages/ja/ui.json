@@ -68,6 +68,8 @@
   "home_note": "登録も準備も要りません。最初の段階は、ブラウザだけで進められます。",
   "home_stages": "5つの段階",
   "drill_code": "{title}のコード",
+  "drill_page": "使うHTML（書き換えません）",
+  "drill_checking": "{title}の確認",
   "drill_reset": "最初に戻す",
   "drill_all": "全部合いました。{count}つとも通っています。",
   "drill_some": "{count}つのうち{passed}つが合っています。違う所を見てください。",

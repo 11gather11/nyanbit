@@ -30,8 +30,11 @@ export function run(
 }
 export const npm = process.platform === "win32" ? "npm.cmd" : "npm";
 
-/** 学ぶ人と同じ部品を1回だけ入れ、試験ごとに、本文から組み立てたフォルダを渡す */
-export const test = base.extend<{ build: (page: string) => Promise<string> }, { parts: string }>({
+/** 学ぶ人と同じ部品を1回だけ入れ、試験ごとに、ページか配る物から作ったフォルダを渡す */
+export const test = base.extend<
+  { build: (made: string | Files) => Promise<string> },
+  { parts: string }
+>({
   parts: [
     async ({ browserName }, provide) => {
       const folder = await mkdtemp(join(tmpdir(), `uketsuke-${browserName}-`));
@@ -45,10 +48,10 @@ export const test = base.extend<{ build: (page: string) => Promise<string> }, { 
   ],
   build: async ({ parts }, provide) => {
     const made: string[] = [];
-    await provide(async (page) => {
+    await provide(async (asked) => {
       const folder = await mkdtemp(join(tmpdir(), "uketsuke-"));
       made.push(folder);
-      write(filesAt(page), folder);
+      write(typeof asked === "string" ? filesAt(asked) : asked, folder);
       await symlink(parts, join(folder, "node_modules"));
       return folder;
     });

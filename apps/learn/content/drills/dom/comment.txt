@@ -1,0 +1,55 @@
+// 題 書かれた文字を、そのまま出す
+// 画面
+<form>
+  <label>ひとこと <input name="comment" /></label>
+  <button>送る</button>
+</form>
+<ul id="list"></ul>
+// はじめ
+document.querySelector("form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const { comment } = event.target.elements;
+  document.querySelector("#list").innerHTML += `<li>${comment.value}</li>`;
+});
+// 答え
+document.querySelector("form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const { comment } = event.target.elements;
+  const text = comment.value.trim();
+  if (text === "") return;
+  const line = document.createElement("li");
+  line.textContent = text;
+  document.querySelector("#list").append(line);
+  comment.value = "";
+});
+// 間違い
+document.querySelector("form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const { comment } = event.target.elements;
+  const text = comment.value.trim();
+  if (text === "") return;
+  document.querySelector("#list").innerHTML += `<li>${text}</li>`;
+  comment.value = "";
+});
+// 間違い
+document.querySelector("form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const { comment } = event.target.elements;
+  const text = comment.value.replaceAll("<", "").trim();
+  if (text === "") return;
+  const line = document.createElement("li");
+  line.textContent = text;
+  document.querySelector("#list").append(line);
+  comment.value = "";
+});
+// 確認
+const input = document.querySelector("input");
+const send = (text) => {
+  input.value = text;
+  document.querySelector("form").requestSubmit();
+  return [...document.querySelectorAll("#list li")].map((line) => line.textContent);
+};
+check("書いた文字が一覧に出る", () => send("おつかれさま"), ["おつかれさま"]);
+check("送ったら、欄は空になる", () => input.value, "");
+check("空白だけなら、増えない", () => send("  "), ["おつかれさま"]);
+check("記号も、文字のまま出る", () => send("<b>5 < 10</b>"), ["おつかれさま", "<b>5 < 10</b>"]);

@@ -2,7 +2,8 @@ import { createContext, runInContext } from "node:vm";
 
 import { expect, test } from "vite-plus/test";
 
-import { drills, readVerdict, withChecks, type Verdict } from "./drills";
+import { drills } from "./drills";
+import { isVisible, readVerdict, withChecks, type Verdict } from "./parse";
 
 function run(code: string, checks: string) {
   const verdicts: Verdict[] = [];
@@ -15,7 +16,8 @@ function run(code: string, checks: string) {
 }
 const failed = (code: string, checks: string) => run(code, checks).filter(({ ok }) => !ok);
 
-test.for(Object.entries(drills))(
+// 画面を見る問題は、本物のブラウザが要るので e2e で確かめる
+test.for(Object.entries(drills).filter(([, drill]) => !isVisible(drill)))(
   "%s は、答えなら全部通り、書きかけとよくある間違いは通らない",
   ([, { start, answer, mistakes, checks }]) => {
     expect(failed(answer, checks)).toEqual([]);

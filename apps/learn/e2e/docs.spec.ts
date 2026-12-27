@@ -93,6 +93,7 @@ test("each folder handed out matches the app built from the text", async ({ page
     "uketsuke-release": release,
     "uketsuke-broken": breakApp(release),
     "sql-drills": kit("sql"),
+    "api-drills": kit("api"),
   };
   await Promise.all(
     Object.entries(folders).map(async ([name, files]) => {
@@ -123,4 +124,19 @@ test("drills: a wrong answer shows what came out, and the right one passes every
   await code.fill("function isOpen(hour) { return ");
   await run.click();
   await expect(drill.getByText("止まったにゃ")).toBeVisible();
+});
+
+test("drills: a page exercise can be touched, and the check leaves it as it was", async ({
+  page,
+}) => {
+  await page.goto("/docs/drills/dom");
+  const drill = page.getByRole("region", { name: "今いる人数" });
+  await expect(drill.getByText("使うHTML（書き換えません）")).toBeVisible();
+  await drill.getByRole("button", { name: "動かす" }).click();
+  await expect(drill.getByText("4つのうち", { exact: false })).toBeVisible();
+  const screen = drill.frameLocator("iframe[title='今いる人数']");
+  await expect(screen.locator("#count")).toHaveText("0");
+  await screen.getByRole("button", { name: "1人来た" }).click();
+  await expect(screen.locator("#count")).toHaveText("0");
+  await inspect(page);
 });

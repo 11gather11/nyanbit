@@ -1,0 +1,179 @@
+---
+title: 表の設計の練習
+description: 紙やExcelの記録を、あとで困らない表に直します。
+---
+
+画面の間違いは、あとから直せます。でも、残さなかった記録は、あとから作れません。だから、表の形は先によく考えます。
+
+5問とも、**紙に表を書いてから**答えを開いてください。答えは一例です。違う形になったら、「この場面で困るのはどちらか」を比べます。
+
+## 考える順番
+
+1. この記録を見て、**あとで何を知りたくなるか**を3つ書く
+2. **1行が何を表すか**を、一言で言う。「1回の貸し出し」のように
+3. 同じことを、2か所に書いていないか見る
+4. **起きてはいけない組み合わせ**が、入ってしまわないか見る
+
+## 1. 横に伸びていく表
+
+備品の貸し出しを、Excelで付けています。
+
+| 備品           | 1人目 | 1人目の返した日 | 2人目 | 2人目の返した日 | 3人目 |
+| -------------- | ----- | --------------- | ----- | --------------- | ----- |
+| プロジェクター | 青木  | 4/3             | 馬場  | 4/10            | 青木  |
+| 台車           | 千葉  |                 |       |                 |       |
+
+4人目が借りたら、列を足しています。「青木さんが今までに借りたもの」も知りたくなりました。
+
+<Accordions>
+<Accordion title="1の答え">
+
+1行が「1つの備品」になっているので、貸し出しのたびに列が増えます。1行を**1回の貸し出し**にします。
+
+```sql
+create table items (
+  id integer generated always as identity primary key,
+  name text not null
+);
+
+create table loans (
+  id integer generated always as identity primary key,
+  item_id integer not null references items (id),
+  member_id integer not null references members (id),
+  borrowed_on date not null,
+  returned_on date
+);
+```
+
+返していない間、`returned_on` は `null` です。何回借りても、行が増えるだけです。青木さんの分は `where member_id = …` で出せます。
+
+「1人目、2人目」「電話1、電話2」のように、**番号の付いた列**が出てきたら、別の表に分ける合図です。
+
+</Accordion>
+</Accordions>
+
+## 2. 去年の売り上げが変わった
+
+小さな店の表です。商品の値段は `products` にあり、注文には、どの商品を何個買ったかだけを残しています。
+
+```sql
+create table products (id integer primary key, name text not null, price integer not null);
+create table order_lines (order_id integer, product_id integer, count integer);
+```
+
+4月に、コーヒー豆を1,000円から1,200円に値上げしました。すると、3月の売り上げの合計まで増えました。
+
+<Accordions>
+<Accordion title="2の答え">
+
+合計を出すとき、いつも**今の**値段を見ているからです。売ったときの値段を、注文の行に残します。
+
+```sql
+create table order_lines (
+  order_id integer not null references orders (id),
+  product_id integer not null references products (id),
+  count integer not null check (count > 0),
+  price integer not null check (price >= 0),
+  primary key (order_id, product_id)
+);
+```
+
+「同じことを2か所に書かない」に反するように見えます。でも、この2つは**別のこと**です。`products.price` は「今の値段」、`order_lines.price` は「そのとき売った値段」です。
+
+送り先の住所や、契約したときの条件も同じです。「あとで元が変わったら、過去の記録も変わってよいか」と考えます。
+
+</Accordion>
+</Accordions>
+
+## 3. ありえない状態
+
+注文の状態を、はい・いいえの列で持っています。
+
+```sql
+create table orders (
+  id integer primary key,
+  is_packed boolean not null default false,
+  is_shipped boolean not null default false,
+  is_canceled boolean not null default false
+);
+```
+
+ある日、「発送済みで、取り消し済みで、まだ箱に詰めていない」注文が見つかりました。
+
+<Accordions>
+<Accordion title="3の答え">
+
+はい・いいえが3つあると、組み合わせは8通りです。本当にあるのは、受け付けた、詰めた、発送した、取り消した、の4つだけです。残りの4つは、いつか間違いで入ります。
+
+```sql
+create table orders (
+  id integer primary key,
+  status text not null default 'new'
+    check (status in ('new', 'packed', 'shipped', 'canceled'))
+);
+```
+
+1つの列にすれば、1度に1つの状態にしかなりません。
+
+全部を1つにまとめればよい、とも限りません。「支払ったか」は、発送とは別に進みます。後払いなら、発送してから支払います。**一緒に動くものは1つに、別々に動くものは分ける**と考えます。
+
+</Accordion>
+</Accordions>
+
+## 4. 辞めた人を消したい
+
+困りごと受付で、鈴木さんが会社を辞めました。`users` から消そうとすると、データベースに断られます。鈴木さんが出した依頼が、残っているからです。
+
+「依頼も一緒に消す設定にすれば、消せますよ」とAIが教えてくれました。どうしますか。
+
+<Accordions>
+<Accordion title="4の答え">
+
+依頼まで消すと、対応する人の記録も、件数の集計も変わります。消したいのは「入れること」で、「いたこと」ではありません。
+
+```sql
+alter table users add column left_on date;
+```
+
+`left_on` に日付が入っている人は、ログインを断り、前の依頼には名前を出します。持っている合い札（`sessions`）は消します。
+
+ただし、「消さずに残す」がいつも正しいわけでもありません。本人の情報を、要らなくなったあとも持ち続けるのは、よくないことです。何を、いつまで残すかは、会社の決まりや法律とも関わります。エンジニアだけで決めずに、聞きます。
+
+</Accordion>
+</Accordions>
+
+## 5. 人と研修
+
+社員が、いくつもの研修を受けます。1つの研修を、何人もが受けます。
+
+- 誰が、どの研修を、いつ終えたか
+- まだ「安全講習」を終えていない人は誰か
+- 同じ人が、同じ研修に2回申し込むのは防ぎたい
+
+<Accordions>
+<Accordion title="5の答え">
+
+どちらの表に列を足しても、1人に1つか、研修に1人しか入りません。間に「申し込み」の表を置きます。
+
+```sql
+create table entries (
+  member_id integer not null references members (id),
+  course_id integer not null references courses (id),
+  applied_on date not null,
+  finished_on date,
+  primary key (member_id, course_id)
+);
+```
+
+`primary key` を2つの列の組にしたので、同じ組は2回入りません。画面で防ぐのを忘れても、データベースが断ります。
+
+終えていない人には、「申し込んだが終えていない」と「申し込んでもいない」がいます。前の人は行があり、あとの人は**行がありません**。知りたいのがどちらかで、SQLが変わります。
+
+「毎年受け直す研修」が出てきたら、この形では困ります。同じ組が、年ごとに要るからです。決める前に、聞いておくとよい質問です。
+
+</Accordion>
+</Accordions>
+
+## 終わったら
+
+身の回りの紙の記録を1つ選んで、表に直してみてください。町内会の名簿でも、家計簿でもかまいません。書けたら、**1年後に起きそうなこと**を3つ考え、その表で困らないかを試します。

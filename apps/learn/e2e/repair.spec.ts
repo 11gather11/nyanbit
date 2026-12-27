@@ -1,8 +1,11 @@
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
+
 import { expect } from "@playwright/test";
 
 import { breakApp, bugs } from "../../../scripts/broken-app.ts";
 import { forEachInOrder } from "../../../scripts/in-order.ts";
-import { kit, write } from "../../../scripts/lesson-app.ts";
+import { kit, write, type Files } from "../../../scripts/lesson-app.ts";
 import { addUser, enter, filesAt, npm, run, serve, submit, test } from "./lesson";
 
 /** 前からあるテストが見つける不具合。ほかは、本文が勧めるテストか、画面で見つける */
@@ -116,6 +119,9 @@ test("the SQL checker refuses common mistakes", async ({ build }) => {
   const both = `${files.get("answers/11.sql")}\nupdate products set price = 0 where id = 1;`;
   write(new Map([["questions/11.sql", both]]), folder);
   expect(run(folder, process.execPath, ["check.ts", "11"]).output).toContain("0問が合っています");
+  // 変える前に select で確かめたら、その結果が見える
+  write(new Map([["questions/11.sql", "select '確かめた行' as found;"]]), folder);
+  expect(run(folder, process.execPath, ["check.ts", "11"]).output).toContain("確かめた行");
 });
 
 test("every answer in the SQL exercises is right, and the empty questions are not", async ({
@@ -134,4 +140,56 @@ test("every answer in the SQL exercises is right, and the empty questions are no
   expect(run(folder, process.execPath, ["check.ts"]).output).toContain(
     "12問のうち12問が合っています",
   );
+});
+
+const apiAnswer = (files: Files) =>
+  (files.get("answers/app.ts") ?? "").replace('"../db.ts"', '"./db.ts"');
+
+/** APIの答えを1か所だけ変えた間違いと、それに気づくはずのテスト */
+const wrongApi = [
+  {
+    test: 1,
+    right: "select id, name, borrowed_by is null as available from items\n",
+    wrong: "select *, borrowed_by is null as available from items\n",
+  },
+  { test: 2, right: "(/^[0-9]{1,9}$/.test(text) ? Number(text) : 0)", wrong: "Number(text)" },
+  { test: 3, right: "strpos(name, $1) > 0", wrong: "name like '%' || $1 || '%'" },
+  { test: 4, right: "due < today", wrong: "due <= today" },
+  { test: 4, right: "date.toISOString().startsWith(value)", wrong: "true" },
+  {
+    test: 5,
+    right: "where id = $3 and borrowed_by is null returning name",
+    wrong: "where id = $3 returning name",
+  },
+  { test: 6, right: ' && member.role !== "staff"', wrong: "" },
+  { test: 7, right: 'console.error("知らせを送れませんでした", error);', wrong: "throw error;" },
+  { test: 8, right: "    console.error(error.stack);\n", wrong: "" },
+];
+
+test("the API exercises pass with the answer, and catch common mistakes", async ({ build }) => {
+  const files = kit("api");
+  const answer = apiAnswer(files);
+  const folder = await build(files);
+  const blank = run(folder, npm, ["test"]).output;
+  expect(blank).toContain("pass 0");
+  write(new Map([["app.ts", answer]]), folder);
+  expect(run(folder, npm, ["run", "check"]).output).not.toContain("error");
+  const right = run(folder, npm, ["test"]);
+  expect(right.status, right.output).toBe(0);
+  const missed = await Promise.all(
+    wrongApi.map(async ({ test: number, right: from, wrong }) => {
+      expect(answer.split(from), from).toHaveLength(2);
+      const broken = await build(
+        new Map([...files, ["app.ts", answer.replace(from, () => wrong)]]),
+      );
+      const ran = promisify(execFile)(process.execPath, ["--test", `tests/${number}.test.ts`], {
+        cwd: broken,
+      });
+      return ran.then(
+        () => [`${number}: ${from}`],
+        () => [],
+      );
+    }),
+  );
+  expect(missed.flat()).toEqual([]);
 });

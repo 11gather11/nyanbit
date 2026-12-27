@@ -5,7 +5,8 @@ import type { Files } from "../playground/examples";
 import { explain } from "../playground/explain";
 import { useRun } from "../playground/run";
 import { Practice, Press } from "../practice";
-import { drills, readVerdict, withChecks } from "./drills";
+import { drills } from "./drills";
+import { filesOf, isVisible, readVerdict, withChecks } from "./parse";
 
 const Editor = lazy(() => import("../playground/Editor"));
 
@@ -20,11 +21,19 @@ export function Drill({ id }: { id: string }) {
   const [ran, setRan] = useState<{ files: Files; round: number }>();
   return (
     <Practice label={drill.title}>
+      {drill.page && (
+        <div className="grid gap-2 p-4">
+          <p className="font-semibold">{m.drill_page()}</p>
+          <pre className="whitespace-pre-wrap wrap-anywhere rounded-button bg-object p-3 text-caption">
+            {drill.page}
+          </pre>
+        </div>
+      )}
       <div className="grid gap-3 p-4">
         <Suspense fallback={<p role="status">{m.docs_play_loading()}</p>}>
           <Editor
             key={version}
-            file="script.js"
+            file={drill.target}
             label={m.drill_code({ title: drill.title })}
             text={code}
             change={write}
@@ -35,11 +44,7 @@ export function Drill({ id }: { id: string }) {
             main
             onClick={() =>
               setRan((before) => ({
-                files: {
-                  "index.html": "",
-                  "style.css": "",
-                  "script.js": withChecks(code, drill.checks),
-                },
+                files: filesOf(drill, code),
                 round: (before?.round ?? 0) + 1,
               }))
             }
@@ -56,11 +61,21 @@ export function Drill({ id }: { id: string }) {
             {m.drill_reset()}
           </Press>
         </div>
-        {ran && <Verdicts key={ran.round} files={ran.files} title={drill.title} />}
+        {ran && isVisible(drill) && (
+          <Look key={`look-${ran.round}`} files={ran.files} title={drill.title} />
+        )}
+        {ran && (
+          <Verdicts
+            key={ran.round}
+            files={ran.files}
+            checks={drill.checks}
+            title={m.drill_checking({ title: drill.title })}
+          />
+        )}
       </div>
       <details className="p-4">
         <summary className="cursor-pointer">{m.drill_answer()}</summary>
-        <pre className="mt-3 overflow-x-auto rounded-button bg-object p-3 text-caption">
+        <pre className="mt-3 whitespace-pre-wrap wrap-anywhere rounded-button bg-object p-3 text-caption">
           {drill.answer}
         </pre>
       </details>
@@ -68,8 +83,25 @@ export function Drill({ id }: { id: string }) {
   );
 }
 
-function Verdicts({ files, title }: { files: Files; title: string }) {
-  const { frame, done, messages, mistake } = useRun(files, isVerdict);
+/** 学ぶ人が見て、触る画面。確認は別の枠で動かすので、押した回数などが混ざらない */
+function Look({ files, title }: { files: Files; title: string }) {
+  const { frame } = useRun(files);
+  return (
+    <iframe
+      className="h-64 w-full rounded-button border border-border bg-white"
+      ref={frame}
+      sandbox="allow-scripts allow-forms"
+      title={title}
+    />
+  );
+}
+
+function Verdicts({ files, checks, title }: { files: Files; checks: string; title: string }) {
+  const [checked] = useState(() => ({
+    ...files,
+    "script.js": withChecks(files["script.js"], checks),
+  }));
+  const { frame, done, messages, mistake } = useRun(checked, isVerdict);
   const read = messages.map(({ id, kind, text }) => ({
     id,
     kind,
@@ -79,8 +111,14 @@ function Verdicts({ files, title }: { files: Files; title: string }) {
   const verdicts = read.flatMap(({ verdict }) => verdict ?? []);
   const passed = verdicts.filter(({ ok }) => ok).length;
   return (
-    <div className="grid gap-3" role="status">
-      <iframe className="hidden" ref={frame} sandbox="allow-scripts" title={title} />
+    <div className="relative grid gap-3 overflow-hidden" role="status">
+      {/* display: none にすると並びや大きさが決まらず、CSSを確かめられない */}
+      <iframe
+        className="invisible absolute h-64 w-80"
+        ref={frame}
+        sandbox="allow-scripts allow-forms"
+        title={title}
+      />
       <p className="font-semibold">
         {mistake
           ? explain(mistake)
