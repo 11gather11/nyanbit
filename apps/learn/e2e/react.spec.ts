@@ -28,8 +28,8 @@ const mistakes = [
       "const [all] = useState(names);\n  const shown = all.filter((name) => name.includes(word));",
   },
   { number: 5, right: "key={task.id}", wrong: "key={tasks.indexOf(task)}" },
-  { number: 6, right: "      current = false;\n", wrong: "" },
-  { number: 6, right: "if (answer?.id !== id)", wrong: "if (!answer)" },
+  { number: 6, right: "key={id} ", wrong: "" },
+  { number: 6, right: "if (current) setFailed(true);", wrong: "" },
 ];
 
 const test = base.extend<object, { installed: string }>({
@@ -59,11 +59,14 @@ test("the React exercises pass with the answers, and catch common mistakes", asy
     write(new Map([...files, ...changed]), folder);
     await symlink(join(installed, "node_modules"), join(folder, "node_modules"));
     // 間違いなら失敗して終わる。結果はファイルに書かれる
-    await promisify(execFile)(
+    const passed = await promisify(execFile)(
       process.execPath,
       ["node_modules/vitest/vitest.mjs", "run", "--reporter=json", ...filter],
       { cwd: folder },
-    ).catch(() => {});
+    ).then(
+      () => true,
+      () => false,
+    );
     const written = await readFile(join(folder, ".vitest/json/output.json"), "utf8");
     const { testResults } = v.parse(report, JSON.parse(written));
     const failed = testResults
@@ -71,7 +74,7 @@ test("the React exercises pass with the answers, and catch common mistakes", asy
       .map(({ name }) => Number(/(\d)\.test\.tsx$/.exec(name)?.[1]));
     if (changed.size === answers.size) expect(run(folder, npm, ["run", "check"]).status).toBe(0);
     await rm(folder, { recursive: true });
-    return { ran: testResults.length, failed: failed.toSorted((a, b) => a - b) };
+    return { passed, ran: testResults.length, failed: failed.toSorted((a, b) => a - b) };
   };
   const [blank, right, ...wrong] = await Promise.all([
     vitest(new Map()),
@@ -84,9 +87,9 @@ test("the React exercises pass with the answers, and catch common mistakes", asy
     }),
   ]);
   const all = [1, 2, 3, 4, 5, 6];
-  expect(blank).toEqual({ ran: 6, failed: all });
-  expect(right).toEqual({ ran: 6, failed: [] });
+  expect(blank).toEqual({ passed: false, ran: 6, failed: all });
+  expect(right).toEqual({ passed: true, ran: 6, failed: [] });
   mistakes.forEach(({ number, right: from }, index) => {
-    expect(wrong[index], from).toEqual({ ran: 1, failed: [number] });
+    expect(wrong[index], from).toEqual({ passed: false, ran: 1, failed: [number] });
   });
 });

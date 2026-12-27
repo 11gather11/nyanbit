@@ -47,6 +47,17 @@ test("6. 番号が変わったら、読み込み直す。待つ間に前の題�
   expect(screen.queryByText("電話が鳴らない")).not.toBeNull();
 });
 
+test("6. 前に見た番号へ戻っても、読み込み終わるまでは題名を出さない", async () => {
+  const { load, good } = control();
+  const { rerender } = render(<Detail id={1} load={load} />);
+  await good(1, "紙が出ない");
+  rerender(<Detail id={2} load={load} />);
+  rerender(<Detail id={1} load={load} />);
+  expect(screen.queryByText("紙が出ない")).toBeNull();
+  await good(1, "紙が出ない（追記あり）");
+  expect(screen.queryByText("紙が出ない（追記あり）")).not.toBeNull();
+});
+
 test("6. 前の番号の返事が、あとから届いても混ざらない", async () => {
   const { load, good } = control();
   const { rerender } = render(<Detail id={1} load={load} />);

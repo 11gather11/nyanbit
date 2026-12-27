@@ -16,7 +16,8 @@ function control() {
   return { add, asked, answer };
 }
 const input = () => screen.getByLabelText<HTMLInputElement>("困っていること");
-const button = () => screen.getByRole<HTMLButtonElement>("button", { name: "出す" });
+const button = () => screen.getByRole("button", { name: "出す" });
+const isDisabled = () => button().matches(":disabled");
 
 test("3. うまくいったら、欄を空にする", async () => {
   const { add, asked, answer } = control();
@@ -34,11 +35,11 @@ test("3. 返事を待つ間は、もう一度押せない", async () => {
   render(<Request add={add} />);
   await userEvent.type(input(), "紙が出ない");
   await userEvent.click(button());
-  expect(button().disabled).toBe(true);
+  expect(isDisabled()).toBe(true);
   await userEvent.click(button());
   expect(asked).toHaveLength(1);
   await answer(true);
-  expect(button().disabled).toBe(false);
+  expect(isDisabled()).toBe(false);
 });
 
 test("3. だめなら「出せませんでした」と伝え、書いた文字を残す", async () => {
