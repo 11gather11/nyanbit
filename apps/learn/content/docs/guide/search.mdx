@@ -13,10 +13,15 @@ description: 日本語の検索が、思ったより難しい理由。
 
 ```ts
 const { rows } = await db.query(
-  "select id, title from tickets where strpos(lower(title), lower($1)) > 0 order by id desc limit 20",
-  [word],
+  `select id, title from tickets
+   where strpos(lower(title), lower($1)) > 0
+     and ($2 = 'staff' or created_by = $3)
+   order by id desc limit 20`,
+  [word, user.role, user.id],
 );
 ```
+
+3行目の、**見てよい人の条件**を忘れないでください。検索は、一覧とは別の入口です。片方だけ守っても、もう片方から見えてしまいます。
 
 文字を含むかを、1行ずつ見ます。数千件なら、これで困らないことがほとんどです。**まずこれを出して、使ってもらいます。**
 
@@ -41,7 +46,7 @@ select id, title from tickets where title like '%プリンター%';
 
 3つ目は、[文字をそろえた列](/docs/guide/text)を別に作り、探す文字も同じ方法でそろえれば、見つかります。
 
-2つ目と4つ目は、文字の形だけでは分かりません。言い換えの表を作るか、探す道具を変えるかです。その前に、**使う人が何と打って、見つからなかったか**を記録して見ます。10個の言い換えを足すだけで、足りるかもしれません。
+2つ目と4つ目は、文字の形だけでは分かりません。言い換えの表を作るか、探す道具を変えるかです。その前に、**使う人が何と打って、見つからなかったか**を聞いて集めます。打った文字を全部記録すると、人の名前や、知られたくない相談まで残ってしまいます。10個の言い換えを足すだけで、足りるかもしれません。
 
 ## 件数が増えたら
 
@@ -51,14 +56,16 @@ select id, title from tickets where title like '%プリンター%';
 
 ```sql
 create extension pg_trgm;
-create index on tickets using gin (title gin_trgm_ops);
+create index on tickets using gin (lower(title) gin_trgm_ops);
 ```
+
+大文字と小文字を区別しないように、索引も問い合わせも `lower(title)` にそろえます。
 
 同じ20万件で、`like '%会議室%'` は約0.2ミリ秒になりました。
 
 でも、`like '%鍵%'` は、約13ミリ秒のままでした。**1文字や2文字では、3文字の組を作れない**からです。日本語には「鍵」「経費」のような短い言葉が多いので、そのまま当てはまりません。
 
-`strpos` は、この索引を使えません。索引を付けたら、問い合わせも `like` に変えます。
+`strpos` は、この索引を使えません。索引を付けたら、問い合わせも `lower(title) like …` に変えます。
 
 ## 全文検索と、日本語
 
