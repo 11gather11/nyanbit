@@ -61,6 +61,8 @@ create table products (id integer primary key, name text not null, price integer
 create table order_lines (order_id integer, product_id integer, count integer);
 ```
 
+注文した日とお客さんは、`orders` という別の表にあります。
+
 4月に、コーヒー豆を1,000円から1,200円に値上げしました。すると、3月の売り上げの合計まで増えました。
 
 <Accordions>
@@ -78,7 +80,7 @@ create table order_lines (
 );
 ```
 
-最後の `primary key` は、「同じ注文に、同じ商品の行は1つだけ」という決まりです。2つの列の組で見ます。
+最後の `primary key` は、「同じ注文に、同じ商品の行は1つだけ」という決まりです。2つの列の組で見ます。同じ商品を2行に分けたい店なら、行ごとに番号を付けてもかまいません。
 
 「同じことを2か所に書かない」に反するように見えます。でも、この2つは**別のこと**です。`products.price` は「今の値段」、`order_lines.price` は「そのとき売った値段」です。
 

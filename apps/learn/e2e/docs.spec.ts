@@ -94,6 +94,7 @@ test("each folder handed out matches the app built from the text", async ({ page
     "uketsuke-broken": breakApp(release),
     "sql-drills": kit("sql"),
     "api-drills": kit("api"),
+    "react-drills": kit("react"),
   };
   await Promise.all(
     Object.entries(folders).map(async ([name, files]) => {

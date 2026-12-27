@@ -26,6 +26,7 @@ function kits(): { name: string; files: Files }[] {
     { name: "uketsuke-broken", files: breakApp(endOf("release")) },
     { name: "sql-drills", files: kit("sql") },
     { name: "api-drills", files: kit("api") },
+    { name: "react-drills", files: kit("react") },
   ];
 }
 
