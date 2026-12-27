@@ -2,14 +2,16 @@ import { m } from "$paraglide/messages";
 import { useState } from "react";
 
 import { packedItems, type View } from "../part1/packingModel";
-import { Choices, Practice, Step } from "./practice";
+import { Choices, Practice, Press, Step } from "./practice";
 
 export function TryUmbrella() {
   const [marked, mark] = useState(false);
+  /** イでは、一度でも印を付けると記録がなくなる。印を外しても戻らない */
+  const [deleted, setDeleted] = useState(false);
   const [view, look] = useState<View>("残り");
   const copies = [
-    { rule: "hide", label: m.docs_umbrella_hide() },
-    { rule: "delete", label: m.docs_umbrella_delete() },
+    { rule: "hide", used: marked, label: m.docs_umbrella_hide() },
+    { rule: "delete", used: deleted, label: m.docs_umbrella_delete() },
   ] as const;
   return (
     <Practice label={m.docs_umbrella_label()}>
@@ -19,7 +21,10 @@ export function TryUmbrella() {
             className="size-4 accent-primary"
             type="checkbox"
             checked={marked}
-            onChange={() => mark(!marked)}
+            onChange={() => {
+              mark(!marked);
+              setDeleted(true);
+            }}
           />
           {m.docs_umbrella_mark()}
         </label>
@@ -37,11 +42,11 @@ export function TryUmbrella() {
       </div>
       <Step title={m.docs_umbrella_step3()}>
         <div className="grid gap-3 sm:grid-cols-2" aria-live="polite">
-          {copies.map(({ rule, label }) => (
+          {copies.map(({ rule, used, label }) => (
             <div className="rounded-button border border-border p-3" key={rule}>
               <p className="mb-2 font-semibold">{label}</p>
               <ul>
-                {packedItems(rule, marked, view).map(({ item, packed }) => (
+                {packedItems(rule, used, view).map(({ item, packed }) => (
                   <li className="flex justify-between border-t border-border py-2" key={item}>
                     <span>{item}</span>
                     <span className="text-muted-foreground">
@@ -52,6 +57,17 @@ export function TryUmbrella() {
               </ul>
             </div>
           ))}
+        </div>
+        <div>
+          <Press
+            onClick={() => {
+              mark(false);
+              setDeleted(false);
+            }}
+            disabled={!deleted}
+          >
+            {m.docs_umbrella_reset()}
+          </Press>
         </div>
       </Step>
     </Practice>

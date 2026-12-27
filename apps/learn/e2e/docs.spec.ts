@@ -89,7 +89,12 @@ test("chapter 3: the two fixes differ only on the second screen", async ({ page 
   await practice.getByRole("checkbox", { name: "傘を入れた" }).check();
   await expect(practice.getByRole("listitem")).toHaveText(["財布まだ", "財布まだ"]);
   await practice.getByRole("radio", { name: "全部" }).check();
-  await expect(practice.getByRole("listitem").filter({ hasText: "傘" })).toHaveCount(1);
+  const umbrellas = practice.getByRole("listitem").filter({ hasText: "傘" });
+  await expect(umbrellas).toHaveText(["傘✓ 入れた"]);
+  await practice.getByRole("checkbox", { name: "傘を入れた" }).uncheck();
+  await expect(umbrellas).toHaveText(["傘まだ"]);
+  await press(page, "最初に戻す");
+  await expect(umbrellas).toHaveCount(2);
 });
 
 test("chapter 4: a stopped server leaves the page until it is reloaded", async ({ page }) => {
