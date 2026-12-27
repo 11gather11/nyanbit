@@ -105,6 +105,7 @@
   "route_course_page_title": "学習内容 · Nyanbit",
   "route_course_heading": "学習内容",
   "route_course_intro": "6部22章の計画です。初めての人は第1章から順に進むのがおすすめです。準備中の章はまだ開けません。",
+  "route_course_readable_heading": "読んで学べる章",
   "route_course_planned_heading": "準備中の章",
   "route_learn_page_title": "{title}｜第{number}章 · Nyanbit",
   "consult_error_unavailable": "今はAIを利用できません。文は送っていません。見本で同じように練習できます。",
