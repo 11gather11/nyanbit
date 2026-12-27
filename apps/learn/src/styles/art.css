@@ -1,41 +1,8 @@
-/* 挿絵の色。名前は色みと明るさ */
+/* 猫の絵の色。名前は色みと明るさ */
 @layer base {
   :root {
-    --art-blue-82: #a4cddd;
-    --art-blue-69: #73a5ad;
-    --art-blue-67: #649ec1;
-    --art-gray-100: #fffefa;
-    --art-green-94: #e2eee4;
-    --art-green-85: #b7d7c7;
-    --art-green-75: #92b8a7;
-    --art-green-72: #85b29b;
-    --art-green-72b: #88af9e;
-    --art-green-63b: #569881;
-    --art-green-62: #58957c;
-    --art-lime-97: #f7f7ed;
-    --art-lime-96: #f5f4e6;
-    --art-orange-82: #f3b789;
     --art-orange-77: #eca455;
-    --art-orange-77b: #e9a554;
-    --art-orange-76: #e99c50;
-    --art-orange-73: #df9346;
-    --art-orange-68: #cf8532;
-    --art-orange-60: #aa703d;
-    --art-orange-52b: #925836;
-    --art-orange-48: #805330;
-    --art-orange-45: #714a32;
-    --art-red-80: #edaa91;
-    --art-red-78: #efa487;
-    --art-teal-59: #65877b;
-    --art-teal-57: #378879;
-    --art-teal-44: #375956;
     --art-teal-34: #233f3d;
-    --art-teal-32-soft: #173a3520;
-    --art-white: #fff;
-    --art-yellow-99b: #fffaf0;
     --art-yellow-98: #fff9e9;
-    --art-yellow-95: #fff0bd;
-    --art-yellow-87b: #ffcc61;
-    --art-yellow-84: #f7c358;
   }
 }

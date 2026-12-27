@@ -9,7 +9,7 @@ body:
     id: lesson
     attributes:
       label: どのレッスンですか
-      placeholder: 例 第2章「PCでファイルを扱う」、/learn/files/device
+      placeholder: 例 「コードを書く広場」、/docs/playground
   - type: textarea
     id: feedback
     attributes:

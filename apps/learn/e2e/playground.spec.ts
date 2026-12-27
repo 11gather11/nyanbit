@@ -1,5 +1,4 @@
 import { once } from "node:events";
-import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 
 import { expect, type Page } from "@playwright/test";
@@ -9,27 +8,29 @@ import { press } from "./actions";
 
 const result = (page: Page) => page.frameLocator("iframe[title='結果']");
 
-/** 編集する所には見えている行しかないので、見本のファイルから読む */
-const example = (name: string) =>
-  readFile(new URL(`../content/playground/${name}/script.js`, import.meta.url), "utf8");
-
 async function rewrite(page: Page, file: string, text: string) {
   await page.getByRole("textbox", { name: file }).fill(text);
 }
 
-test("suggestions: rewriting the condition by hand hides the handkerchief", async ({ page }) => {
-  await page.goto("/docs/suggestions/write");
-  await press(page, "動かす");
-  await expect(result(page).getByRole("listitem")).toHaveText(["鍵", "財布", "ハンカチ"]);
+test("a rewritten example runs, and can be undone or put back", async ({ page }) => {
+  await page.goto("/docs/playground");
+  await page.getByRole("radio", { name: "script.js" }).check();
   const editor = page.getByRole("textbox", { name: "script.js" });
-  const code = (await editor.locator(".cm-line").allTextContents()).join("\n");
-  await rewrite(page, "script.js", code.replace("item.name !== '本'", "item.when === '毎日'"));
+  const count = result(page).locator("#count");
+  const plus = result(page).getByRole("button", { name: "1杯飲んだ" });
   await press(page, "動かす");
-  await expect(result(page).getByRole("listitem")).toHaveText(["鍵", "財布"]);
+  await plus.click();
+  await expect(count).toHaveText("1");
+  const code = (await editor.locator(".cm-line").allTextContents()).join("\n");
+  await rewrite(page, "script.js", code.replace("count + 1", "count + 2"));
+  await press(page, "動かす");
+  await plus.click();
+  await expect(count).toHaveText("2");
   await editor.press("ControlOrMeta+z");
-  await expect(editor).toContainText("item.name !== '本'");
+  await expect(editor).toContainText("count + 1");
   await press(page, "見本に戻す", "動かす");
-  await expect(result(page).getByRole("listitem")).toHaveText(["鍵", "財布", "ハンカチ"]);
+  await plus.click();
+  await expect(count).toHaveText("1");
 });
 
 test("a mistake shows its error and does not stop the next run", async ({ page }) => {
@@ -49,14 +50,18 @@ test("a mistake shows its error and does not stop the next run", async ({ page }
 
 test("edits stay when another example or file is opened", async ({ page }) => {
   await page.goto("/docs/playground");
-  await rewrite(page, "index.html", "<h1>旅行の持ち物</h1><ul id=list></ul><form id=add></form>");
+  await rewrite(
+    page,
+    "index.html",
+    "<h1>歩いた数</h1><b id=count></b><button id=plus>1歩</button>",
+  );
+  await page.getByRole("radio", { name: "まっさら" }).check();
+  await expect(page.getByRole("textbox", { name: "index.html" })).not.toContainText("歩いた数");
   await page.getByRole("radio", { name: "数を数える" }).check();
-  await expect(page.getByRole("textbox", { name: "index.html" })).toContainText("飲んだ水");
-  await page.getByRole("radio", { name: "買い物リスト" }).check();
   await page.getByRole("radio", { name: "style.css" }).check();
   await expect(page.getByRole("textbox", { name: "style.css" })).toContainText("#193e39");
   await press(page, "動かす");
-  await expect(result(page).getByRole("heading")).toHaveText("旅行の持ち物");
+  await expect(result(page).getByRole("heading")).toHaveText("歩いた数");
 });
 
 test("code written here cannot reach the records of the site or the network", async ({
@@ -130,60 +135,4 @@ test("the frame keeps its limits when it is opened on its own", async ({ request
   const policy = (await request.get("/playground-frame")).headers()["content-security-policy"];
   expect(policy).toContain("sandbox allow-scripts allow-forms");
   expect(policy).toContain("default-src 'none'");
-});
-
-test("reviewing: the test notices the bug before the fix and passes after it", async ({ page }) => {
-  await page.goto("/docs/reviewing/test");
-  await press(page, "動かす");
-  const results = result(page).getByRole("listitem");
-  await expect(results).toHaveText(["OK 1回押すと印が付く", "NG 2回押すと印が外れる"]);
-  const code = await example("test");
-  await rewrite(
-    page,
-    "script.js",
-    code.replace("item.marked = true", "item.marked = !item.marked"),
-  );
-  await press(page, "動かす");
-  await expect(results).toHaveText(["OK 1回押すと印が付く", "OK 2回押すと印が外れる"]);
-});
-
-test("reviewing: the key stays marked however often it is pressed", async ({ page }) => {
-  await page.goto("/docs/reviewing");
-  await press(page, "動かす");
-  const key = result(page).getByRole("button", { name: "鍵" });
-  await key.click();
-  await key.click();
-  await expect(result(page).locator("#remaining")).toHaveText("財布、傘");
-  await expect(result(page).locator("#tomorrow")).toHaveText("鍵、財布");
-});
-
-test("reading-code: the word false hides an item although it is not packed", async ({ page }) => {
-  await page.goto("/docs/reading-code/text-trap");
-  await press(page, "動かす");
-  await expect(result(page).locator("#remaining li")).toHaveText(["財布", "傘"]);
-  const code = await example("pack");
-  await rewrite(
-    page,
-    "script.js",
-    code.replace("'財布', daily: true, marked: false", "'財布', daily: true, marked: 'false'"),
-  );
-  await press(page, "動かす");
-  await expect(result(page).locator("#remaining li")).toHaveText(["傘"]);
-});
-
-test("building: looking at the ID returns only the pressed book", async ({ page }) => {
-  await page.goto("/docs/building/same-title");
-  await press(page, "動かす");
-  const returned = result(page).locator("#returned li");
-  await result(page).getByRole("button", { name: "返した" }).first().click();
-  await expect(returned).toHaveCount(2);
-  const code = await example("books");
-  await rewrite(
-    page,
-    "script.js",
-    code.replace("other.title === book.title", "other.id === book.id"),
-  );
-  await press(page, "動かす");
-  await result(page).getByRole("button", { name: "返した" }).first().click();
-  await expect(returned).toHaveCount(1);
 });

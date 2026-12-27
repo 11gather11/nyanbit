@@ -1,24 +1,3 @@
 {
-  "pages": [
-    "index",
-    "---第1部　ブラウザだけでできる---",
-    "suggestions",
-    "listening",
-    "reading-code",
-    "first-app",
-    "---第2部　自分のPCで動かす---",
-    "files",
-    "running",
-    "history",
-    "reviewing",
-    "---第3部　自分のアプリを作る---",
-    "planning",
-    "building",
-    "improving",
-    "---書いて試す---",
-    "playground",
-    "---資料---",
-    "reference",
-    "glossary"
-  ]
+  "pages": ["index", "playground", "glossary"]
 }

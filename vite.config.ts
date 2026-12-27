@@ -12,16 +12,12 @@ export default defineConfig({
     overrides: [
       {
         // 原稿のコードは、学ぶ人の画面に出す文字と同じにしておく
-        files: ["docs/curriculum/**/*.md", "apps/learn/content/**/*.mdx"],
+        files: ["apps/learn/content/**/*.mdx"],
         options: { embeddedLanguageFormatting: "off" },
       },
       {
         // 本文で説明する書き方に合わせる
-        files: [
-          "apps/learn/content/playground/**/*.js",
-          "kits/bug/{memo,toggle,test}.js",
-          "kits/return/**/memo.js",
-        ],
+        files: ["apps/learn/content/playground/**/*.js"],
         options: { singleQuote: true, arrowParens: "avoid" },
       },
     ],
