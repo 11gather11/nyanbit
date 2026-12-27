@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1040" height="808" viewBox="0 0 1040 808" role="img" aria-labelledby="title desc">
-<title id="title">全員の到達範囲。相談から変更の引き渡しまで</title>
+<title id="title">知識の範囲。相談から変更の引き渡しまで</title>
 <desc id="desc">業務と要件から画面と操作・データと論理へ。PCとファイルから調査・データ・開発環境・Git・AIへ。PC・調査・情報管理からAIとの協働へ。データと開発環境はコード読解と設計の前提で、画面とコードも合わせて設計する。コードからテストへ。設計・テスト・Git・AIの判断が変更のレビューに集まり、引き渡しと運用を支える。</desc>
 <rect x="0" y="0" width="1040" height="808" rx="16" fill="#f5f8fa" stroke="none" stroke-width="1.6"/>
-<text x="24" y="34" fill="#163544" font-family="'Hiragino Sans','Noto Sans CJK JP','Yu Gothic',sans-serif" font-size="21" font-weight="700" text-anchor="start">全員が使う力　相談から変更の引き渡しまで</text><text x="1016" y="33" fill="#365364" font-family="'Hiragino Sans','Noto Sans CJK JP','Yu Gothic',sans-serif" font-size="16.5" font-weight="400" text-anchor="end">矢印の根元が前提。合流する所ではすべてを使う</text>
+<text x="24" y="34" fill="#163544" font-family="'Hiragino Sans','Noto Sans CJK JP','Yu Gothic',sans-serif" font-size="21" font-weight="700" text-anchor="start">使う力　相談から変更の引き渡しまで</text><text x="1016" y="33" fill="#365364" font-family="'Hiragino Sans','Noto Sans CJK JP','Yu Gothic',sans-serif" font-size="16.5" font-weight="400" text-anchor="end">矢印の根元が前提。合流する所ではすべてを使う</text>
 <g data-rel="AF"><path d="M176 136 V163 H106 V184" fill="none" stroke="#426b77" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M100 179 L106 189 L112 179 Z" fill="#426b77"/></g>
 <g data-rel="AE"><path d="M176 136 V163 H268 V184" fill="none" stroke="#426b77" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M262 179 L268 189 L274 179 Z" fill="#426b77"/></g>
 <circle cx="176" cy="163" r="4.5" fill="#426b77"/>

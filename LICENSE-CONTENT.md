@@ -6,11 +6,11 @@ Nyanbit's software uses the [MIT License](LICENSE). Its lessons and original ill
 
 A file can contain both kinds of work. Apply the license for the part you reuse.
 
-| Material                                                                                                                                    | License   |
-| ------------------------------------------------------------------------------------------------------------------------------------------- | --------- |
-| [Lesson manuscripts](docs/curriculum/part-1/), practice text, questions, hints, feedback and prompts in [the app](apps/learn/src/chapters/) | CC BY 4.0 |
-| Original illustrations, including [the cat](apps/learn/public/cat.svg)                                                                      | CC BY 4.0 |
-| Application logic, styles, tests, configuration and code samples shown in lessons                                                           | MIT       |
+| Material                                                                                                                                        | License   |
+| ----------------------------------------------------------------------------------------------------------------------------------------------- | --------- |
+| [Lesson pages](apps/learn/content/docs/), practice text, questions, hints and answers, and prompts in [the app](apps/learn/messages/ja/ui.json) | CC BY 4.0 |
+| Original illustrations, including [the cat](apps/learn/public/cat.svg)                                                                          | CC BY 4.0 |
+| Application logic, styles, tests, configuration and code samples shown in lessons                                                               | MIT       |
 
 Third-party software and assets keep their own licenses. Nyanbit claims no rights over your own notes, drafts, code or other work. Any Nyanbit material you include keeps its original license.
 
@@ -24,11 +24,11 @@ Nyanbitのコードには[MITライセンス](LICENSE)、教材の文章とオ�
 
 同じファイルに文章とコードがある場合は、使う部分に応じてライセンスが決まります。
 
-| 使う部分                                                                                                                    | ライセンス |
-| --------------------------------------------------------------------------------------------------------------------------- | ---------- |
-| [原稿](docs/curriculum/part-1/)、練習用の文章、[画面](apps/learn/src/chapters/)に出る質問、ヒント、結果の説明、AIへの依頼文 | CC BY 4.0  |
-| [猫の絵](apps/learn/public/cat.svg)などのオリジナルの挿絵                                                                   | CC BY 4.0  |
-| アプリの処理、スタイル、テスト、設定、教材に載せるコード例                                                                  | MIT        |
+| 使う部分                                                                                                                             | ライセンス |
+| ------------------------------------------------------------------------------------------------------------------------------------ | ---------- |
+| [教材のページ](apps/learn/content/docs/)、練習用の文章、[画面](apps/learn/messages/ja/ui.json)に出る質問、ヒント、答え、AIへの依頼文 | CC BY 4.0  |
+| [猫の絵](apps/learn/public/cat.svg)などのオリジナルの挿絵                                                                            | CC BY 4.0  |
+| アプリの処理、スタイル、テスト、設定、教材に載せるコード例                                                                           | MIT        |
 
 第三者のソフトウェアや素材にはそれぞれのライセンスが適用されます。学ぶ人自身が作ったメモ、下書き、コードなどについて、Nyanbitは権利を主張しません。作品に取り入れた教材の部分は元のライセンスに従ってください。
 

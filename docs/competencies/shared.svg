@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1040" height="530" viewBox="0 0 1040 530" role="img" aria-labelledby="title desc">
-<title id="title">全員の到達範囲。共有Webアプリの開発</title>
+<title id="title">仕事編の到達範囲。共有Webアプリの開発</title>
 <desc id="desc">コードの読解と変更から通信とAPIへ。データと論理、コードの両方からDBと同時更新へ。情報管理と権利、通信とAPIを組み合わせて認証・認可と入力検証へ。引き渡しと運用、DB、認証・認可を合わせ、検証環境で試した結果と復旧方法を責任者に渡す。</desc>
 <rect x="0" y="0" width="1040" height="530" rx="16" fill="#f5f8fa" stroke="none" stroke-width="1.6"/>
-<text x="24" y="34" fill="#163544" font-family="'Hiragino Sans','Noto Sans CJK JP','Yu Gothic',sans-serif" font-size="21" font-weight="700" text-anchor="start">全員が使う力　共有Webアプリの開発</text><text x="1016" y="33" fill="#365364" font-family="'Hiragino Sans','Noto Sans CJK JP','Yu Gothic',sans-serif" font-size="16.5" font-weight="400" text-anchor="end">上の図から N・E・J・C を引き継ぐ</text>
+<text x="24" y="34" fill="#163544" font-family="'Hiragino Sans','Noto Sans CJK JP','Yu Gothic',sans-serif" font-size="21" font-weight="700" text-anchor="start">仕事編で使う力　共有Webアプリの開発</text><text x="1016" y="33" fill="#365364" font-family="'Hiragino Sans','Noto Sans CJK JP','Yu Gothic',sans-serif" font-size="16.5" font-weight="400" text-anchor="end">上の図から N・E・J・C を引き継ぐ</text>
 <g data-rel="EP"><path d="M301 138 V188" fill="none" stroke="#426b77" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M295 183 L301 193 L307 183 Z" fill="#426b77"/></g>
 <g data-rel="JP"><path d="M590 138 V166 H414 V188" fill="none" stroke="#426b77" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M408 183 L414 193 L420 183 Z" fill="#426b77"/></g>
 <g data-rel="JO"><path d="M590 138 V166 H641 V188" fill="none" stroke="#426b77" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M635 183 L641 193 L647 183 Z" fill="#426b77"/></g>
