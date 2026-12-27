@@ -38,8 +38,9 @@ const db = await openDb();
 const users = await db.query("select id, name, role from users order by id");
 const tickets = await db.query("select * from tickets order by id");
 
-// "sv-SE" は、2027-01-08 の形で日付を書く地域の名前
-const name = `backup-${new Date().toLocaleDateString("sv-SE")}.json`;
+// "sv-SE" は、2027-01-08 09:12:30 の形で日時を書く地域の名前
+const time = new Date().toLocaleString("sv-SE").replaceAll(/[ :]/g, "-");
+const name = `backup-${time}.json`;
 await writeFile(name, JSON.stringify({ users: users.rows, tickets: tickets.rows }, null, 2));
 console.log(`${name} に、${tickets.rows.length} 件の依頼を書き出しました`);
 process.exit();
@@ -64,6 +65,8 @@ backup-*.json
 npm run backup:production
 ```
 
+ファイルの名前には、時刻まで入れました。日付だけだと、同じ日の2回目が、1回目を消してしまいます。間違いに気づいて慌てて取った控えが、よい控えを上書きする、という事故は本当に起きます。
+
 パスワードのハッシュは、わざと書き出していません。控えが漏れたときの被害を小さくするためです。そのかわり、戻したときは、全員のパスワードを登録し直すことになります。
 
 これは、中身が見えるように作った簡単なものです。仕事では、表の形ごと丸ごと写す `pg_dump` という道具や、サービスの自動の控えを使うのが基本です。
@@ -76,22 +79,102 @@ npm run backup:production
 
 取っただけの控えは、まだ控えとは言えません。「毎日取っていたのに、いざ開いたら空だった」という話は、本当にあります。
 
-手元で、戻せるかを試します。
-
-1. 控えのファイルを開き、件数が合っているか見る
-2. 手元の新しいデータベースに入れてみる
-3. 画面で、依頼が読めることを確かめる
-
-2の手順は、自分で書いてみてください。`insert` を1件ずつ動かすだけです。`id` は自動で付く列なので、番号も戻したいなら、`overriding system value` という書き方を調べる必要があります。
+手元で、戻せるかを試します。先に、何に気をつければよいか考えてみてください。
 
 <Accordions>
-<Accordion title="やってみて気づくこと">
+<Accordion title="気をつけること">
 
-- 人の表を先に入れないと、依頼が入らない。`created_by` が指す人がいないから
-- `password_hash` は空にできないので、仮のものを入れることになる
-- 番号を戻すと、次に自動で付く番号が、前の依頼とぶつかることがある
-
-どれも、本番で慌てているときに初めて知りたくはないことです。だから、平和なときに一度試しておきます。
+- 人の表を先に入れる。依頼の `created_by` が指す人が、まだいないと断られる
+- **番号は、前と同じにならない。** 自動で付く番号は、飛ぶことがある。前の番号と新しい番号の対応を覚えておき、`created_by` と `assigned_to` を書き換える
+- `password_hash` は空にできない。適当な文字を入れると、ログインの計算で失敗する。仮のパスワードから、`hashPassword` で作る
+- すでにデータがある所へ戻すと、二重になる
 
 </Accordion>
 </Accordions>
+
+```ts title="server/restore.ts　全体"
+import { readFile } from "node:fs/promises";
+import { createInterface } from "node:readline/promises";
+
+import { hashPassword } from "./auth.ts";
+import { openDb } from "./db.ts";
+
+type Backup = {
+  users: { id: number; name: string; role: string }[];
+  tickets: {
+    title: string;
+    urgent: boolean;
+    reason: string;
+    status: string;
+    created_by: number;
+    assigned_to: number | null;
+    created_at: string;
+  }[];
+};
+
+const file = process.argv[2];
+if (!file) {
+  console.log("使い方: npm run restore -- 控えのファイル");
+  process.exit(1);
+}
+const { users, tickets }: Backup = JSON.parse(await readFile(file, "utf8"));
+
+const db = await openDb();
+const { rows } = await db.query("select id from users limit 1");
+if (rows.length > 0) {
+  console.log("すでに人が登録されています。空のデータベースにだけ戻せます");
+  process.exit(1);
+}
+const input = createInterface({ input: process.stdin, output: process.stdout });
+const password = await input.question("全員の仮のパスワード: ");
+input.close();
+
+/** 前の番号から、新しい番号を引く */
+const newId = new Map<number, number>();
+for (const user of users) {
+  const added = await db.query<{ id: number }>(
+    "insert into users (name, password_hash, role) values ($1, $2, $3) returning id",
+    [user.name, hashPassword(password), user.role],
+  );
+  newId.set(user.id, added.rows[0].id);
+}
+for (const ticket of tickets) {
+  await db.query(
+    `insert into tickets (title, urgent, reason, status, created_by, assigned_to, created_at)
+     values ($1, $2, $3, $4, $5, $6, $7)`,
+    [
+      ticket.title,
+      ticket.urgent,
+      ticket.reason,
+      ticket.status,
+      newId.get(ticket.created_by),
+      ticket.assigned_to === null ? null : newId.get(ticket.assigned_to),
+      ticket.created_at,
+    ],
+  );
+}
+console.log(`${users.length} 人と、${tickets.length} 件の依頼を戻しました`);
+process.exit();
+```
+
+```json title="package.json　今のコード"
+    "backup:production": "node --env-file=.env server/backup.ts",
+```
+
+```json title="package.json　直したあと"
+    "backup": "node server/backup.ts",
+    "backup:production": "node --env-file=.env server/backup.ts",
+    "restore": "node server/restore.ts",
+```
+
+手元のデータで、一度やってみます。
+
+1. サーバーを止めて、`npm run backup` を打つ。出てきたファイル名と件数を控える
+2. `data` フォルダの名前を `data-old` に変える。消さずに、取っておく
+3. `npm run restore -- backup-….json` を打ち、仮のパスワードを決める
+4. サーバーを動かし、仮のパスワードでログインして、件数と中身が合っているか見る
+5. 確かめたら、作られた `data` を消し、`data-old` を `data` に戻す
+
+`restore:production` という命令は、わざと作っていません。本番に書き込むのは、本当に困ったときだけです。そのとき、打つ前に一度立ち止まれるように、簡単には動かないままにしておきます。
+
+仮のパスワードは、全員に同じものを配ることになります。戻したら、すぐ1人ずつ新しいものに変える必要があります。このアプリには、まだその機能がありません。**戻す練習をしてみて初めて、足りない機能に気づく**のも、練習の値打ちです。

@@ -1,6 +1,6 @@
 import { spawn, spawnSync } from "node:child_process";
 import { once } from "node:events";
-import { cp, mkdtemp, rm, symlink } from "node:fs/promises";
+import { cp, mkdtemp, rename, rm, symlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -133,11 +133,11 @@ const addUser = (folder: string, name: string, role: string) =>
     run(folder, process.execPath, ["server/add-user.ts", name, role], { input: "renshu\n" }).output,
   ).toContain(`${name} を登録しました`);
 
-async function enter(page: Page, url: string, name: string) {
+async function enter(page: Page, url: string, name: string, password = "renshu") {
   await page.context().clearCookies();
   await page.goto(url);
   await page.getByLabel("名前").fill(name);
-  await page.getByLabel("パスワード").fill("renshu");
+  await page.getByLabel("パスワード").fill(password);
   await page.getByRole("button", { name: "ログイン" }).click();
   await expect(page.getByText(`${name} さん`)).toBeVisible();
 }
@@ -193,6 +193,36 @@ test("commands for production stop when the database is not set", async ({ build
       expect(output).toContain("DATABASE_URL がありません");
     },
   );
+});
+
+test("a backup can be restored into an empty database, with people and requests still matched", async ({
+  page,
+  build,
+}) => {
+  const folder = await build("release/next");
+  expect(run(folder, npm, ["run", "build"]).status).toBe(0);
+  addUser(folder, "suzuki", "member");
+  addUser(folder, "sato", "member");
+  addUser(folder, "tanaka", "staff");
+  await serve(folder, async (url) => {
+    await enter(page, url, "sato");
+    await submit(page, "レジの画面が動かない", "お客さんが会計できない");
+    await enter(page, url, "tanaka");
+    await rows(page).getByRole("button", { name: "受付" }).click();
+    await expect(rows(page)).toHaveText([/担当：tanaka/]);
+  });
+  const file = /backup-\S+\.json/.exec(run(folder, npm, ["run", "backup"]).output)?.[0] ?? "";
+  const restore = () =>
+    run(folder, process.execPath, ["server/restore.ts", file], { input: "kari\n" }).output;
+  expect(restore()).toContain("空のデータベースにだけ戻せます");
+  await rename(join(folder, "data"), join(folder, "data-old"));
+  expect(restore()).toContain("3 人と、1 件の依頼を戻しました");
+  await serve(folder, async (url) => {
+    await enter(page, url, "sato", "kari");
+    await expect(rows(page)).toHaveText([/^レジ.*お客さんが会計できない.*担当：tanaka.*対応中/]);
+    await enter(page, url, "suzuki", "kari");
+    await expect(page.getByText("依頼はありません")).toBeVisible();
+  });
 });
 
 test("an expired login leads back to the login page, and a request that arrived is not sent twice", async ({
