@@ -118,7 +118,7 @@
   "ch4_browse_title_lead": "ブラウザで",
   "ch4_browse_title_mark": "メモを開く",
   "ch4_browse_intro": "URLの localhost は「このPC自身」、3000 はこのアプリの受付の番号です。",
-  "ch4_browse_screen_done": "第1章のメモが開きました。鍵と財布だけが出て、「今日だけ」の本は出ていません。",
+  "ch4_browse_screen_done": "第1章のメモが開きました。鍵と財布だけが出て、「今日だけ」に設定した本は出ていません。",
   "ch4_browse_screen_next": "このURLについて考える",
   "ch4_address_title_lead": "友人のスマホでも",
   "ch4_address_title_mark": "開けますか？",
@@ -134,7 +134,7 @@
   "ch4_edit_intro_after": "は、画面に何を出すかを書いたファイルです。「h1」に挟まれた文字が見出しになります。",
   "ch4_saved_title_lead": "保存した後の",
   "ch4_saved_title_mark": "画面を見る",
-  "ch4_saved_intro_screen": "ファイルは保存しました。ブラウザの見出しは、まだ「明日の持ち物」のままです。",
+  "ch4_saved_intro_screen": "ファイルは保存しました。ブラウザの見出しはまだ「明日の持ち物」のままです。",
   "ch4_saved_intro_pc": "ブラウザに戻って、見出しを見てください。まだ何も押さないでください。",
   "ch4_saved_question": "変えた見出しを出すには、どうしますか？",
   "ch4_saved_choice_resave": "もう一度保存する",
@@ -176,7 +176,7 @@
   "ch4_end_checklist_1": "ターミナルで、サーバーが動いているか。",
   "ch4_end_checklist_2": "VS Codeで、変えたファイルを保存したか。",
   "ch4_end_checklist_3": "ブラウザで、再読み込みしたか。",
-  "ch4_end_next_chapter": "次の第5章では、どこを変えたかを見つけて元に戻します。今は準備中です。",
-  "ch4_end_stop_reminder": "サーバーは、使い終わったら止めておきましょう。",
+  "ch4_end_next_chapter": "次の第5章ではどこを変えたかを見つけて元に戻します。今は準備中です。",
+  "ch4_end_stop_reminder": "サーバーは使い終わったら止めておきましょう。",
   "ch4_end_try_on_pc": "自分のPCでも試す"
 }

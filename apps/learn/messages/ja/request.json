@@ -149,7 +149,7 @@
   "ch3_reflection_download": "振り返りをファイルにする",
   "ch3_reflection_downloaded_notice": "ダウンロードした場所に「Nyanbit-振り返り.txt」があるか確認してください。",
   "ch3_reflection_note": "書いた文は送信されません。ここを離れると消えるので、紙に書き留めても大丈夫です。",
-  "ch3_reflection_next_chapter": "次は、第1章で直したメモを自分のPCで動かします。",
+  "ch3_reflection_next_chapter": "次は第1章で直したメモを自分のPCで動かします。",
   "ch3_repair_copy_a": "ア",
   "ch3_repair_copy_b": "イ",
   "ch3_repair_copy_name": "コピー {copy}",
@@ -220,7 +220,7 @@
   "ch3_scene_start_title_before": "「傘も、",
   "ch3_scene_start_title_mark": "消して",
   "ch3_scene_start_title_after": "くれる？」",
-  "ch3_scene_start_intro": "友人のユイさんが、持ち物メモを作り始めました。今までとは別の、作りかけのアプリです。",
+  "ch3_scene_start_intro": "友人のユイさんが持ち物メモを作り始めました。今までとは別の、作りかけのアプリです。",
   "ch3_scene_interview_title_before": "「消して」って",
   "ch3_scene_interview_title_mark": "どういうこと？",
   "ch3_scene_interview_intro": "ユイさんが指さしたのは「残り」の画面です。直す前に、どんなことを聞いておきたいですか？",
@@ -272,5 +272,5 @@
   "ch3_scene_photo_trial_intro": "「どうして消したいの？」と聞きました。友人の返事に合わせて、見本の写真で試します。",
   "ch3_scene_end_title_before": "第3章は",
   "ch3_scene_end_title_mark": "ここまでです",
-  "ch3_scene_end_intro": "同じ「消して」でも、使い方によって残したいものが違いました。次の相談でも、まず何を聞きますか？"
+  "ch3_scene_end_intro": "同じ「消して」でも、使い方によって残したいものが違いました。次の相談でもまず何を聞きますか？"
 }
