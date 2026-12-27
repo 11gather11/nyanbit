@@ -11,12 +11,12 @@ GitHubに置いたものは、公開にすると世界中の人が読めます�
 - 使う人の名前や連絡先
 - `data` フォルダ
 
-`git status` で、置くつもりのないファイルが出ていないか確かめてください。`data` と `.env` は `.gitignore` に書いてあるので、出てこないはずです。
+`git status` で、置くつもりのないファイルが出ていないか確かめてください。`data` と、段階5で使う秘密の設定を書く `.env` は、`.gitignore` に書いてあるので、出てこないはずです。
 
 ## GitHubに置く
 
 1. [GitHub](https://github.com/)で登録する。名前は公開されるので、見せてよいものにする
-2. 右上の「＋」から「New repository」を選ぶ
+2. 右上の「＋」から「New repository」を選ぶ。コードと記録を置く場所を**リポジトリ**と呼びます
 3. 名前を `uketsuke` にする。最初は「Private」（自分だけ）で作り、見せたくなったら公開に変える
 4. 「Add a README file」などには印を付けず、「Create repository」を押す
 
@@ -28,7 +28,9 @@ git branch -M main
 git push -u origin main
 ```
 
-`push` は、自分のPCの記録を、GitHubへ送ることです。初めてのときは、ブラウザでログインを求められます。
+`push` は、自分のPCの記録を、GitHubへ送ることです。VS Codeのターミナルから打つと、初めてのときに、GitHubへのログインを求められます。案内に沿って、ブラウザで許可してください。
+
+`Password` を聞かれたときは、GitHubのパスワードを入れても通りません。いったん Ctrl + C で止め、VS Codeの左下にある人の形の絵からGitHubにログインして、もう一度打ちます。
 
 再読み込みして、ファイルが並んだら成功です。「Issues」を開いて「New issue」を押し、前のページで書いたIssueを登録しましょう。`#1` のような番号が付きます。
 

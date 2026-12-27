@@ -34,7 +34,7 @@ import { writeFile } from "node:fs/promises";
 
 import { openDb } from "./db.ts";
 
-const db = await openDb("./data");
+const db = await openDb();
 const users = await db.query("select id, name, role from users order by id");
 const tickets = await db.query("select * from tickets order by id");
 

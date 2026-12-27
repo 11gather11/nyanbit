@@ -1,5 +1,5 @@
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join, relative } from "node:path";
+import { dirname, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -10,6 +10,11 @@ const RESTART = "screen/react";
 
 export type Files = ReadonlyMap<string, string>;
 
+/** 改行の形は、取り出し方で変わることがある */
+const read = (path: string) => readFileSync(path, "utf8").replaceAll("\r\n", "\n");
+/** 配るフォルダの中で動かしたときにできる物 */
+const made = new Set(["node_modules", "dist", "data", ".env"]);
+
 const fence =
   /^```\w+ title="([^"　]+)　(全体|今のコード|直したあと|いちばん下に足す)"\n(.*?)^```$/gms;
 
@@ -19,16 +24,14 @@ export function assemble(): Map<string, Files> {
   let files: Files = new Map();
   for (const page of stages.flatMap(pagesOf)) {
     if (page === RESTART) files = starter();
-    files = apply(files, readFileSync(join(docs, `${page}.mdx`), "utf8"), page);
+    files = apply(files, read(join(docs, `${page}.mdx`)), page);
     steps.set(page, files);
   }
   return steps;
 }
 
 function pagesOf(stage: string): string[] {
-  const { pages }: { pages: string[] } = JSON.parse(
-    readFileSync(join(docs, stage, "meta.json"), "utf8"),
-  );
+  const { pages }: { pages: string[] } = JSON.parse(read(join(docs, stage, "meta.json")));
   return pages.map((name) => `${stage}/${name}`);
 }
 
@@ -65,7 +68,9 @@ export function starter(): Files {
     readdirSync(folder, { recursive: true, withFileTypes: true })
       .filter((entry) => entry.isFile())
       .map((entry) => join(entry.parentPath, entry.name))
-      .map((path) => [relative(folder, path), readFileSync(path, "utf8")]),
+      .map((path) => ({ path, parts: relative(folder, path).split(sep) }))
+      .filter(({ parts }) => !made.has(parts[0] ?? ""))
+      .map(({ path, parts }) => [parts.join("/"), read(path)]),
   );
 }
 

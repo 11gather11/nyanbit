@@ -34,7 +34,7 @@ import { serveStatic } from "@hono/node-server/serve-static";
 import { createApp } from "./app.ts";
 import { openDb } from "./db.ts";
 
-const app = createApp(await openDb("./data"));
+const app = createApp(await openDb());
 app.use("/*", serveStatic({ root: "./dist" }));
 
 serve({ fetch: app.fetch, port: Number(process.env.PORT ?? 3000) }, ({ port }) => {

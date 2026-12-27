@@ -15,11 +15,11 @@ import { test } from "node:test";
 
 import { createApp } from "./app.ts";
 import { hashPassword } from "./auth.ts";
-import { openDb } from "./db.ts";
+import { openEmptyDb } from "./db.ts";
 
 /** 練習用の3人がいる、空のアプリを用意する */
 async function start() {
-  const db = await openDb();
+  const db = await openEmptyDb();
   for (const [name, role] of [
     ["sato", "member"],
     ["suzuki", "member"],
@@ -103,7 +103,7 @@ npm test
 
 ## 読む
 
-`openDb()` に場所を渡していないので、データベースはその場限りです。本物のデータには触りません。テストごとに新しく作るので、ほかのテストの影響も受けません。
+`openEmptyDb()` は、その場限りの空のデータベースを開きます。設定に何が入っていても、本物のデータには触りません。テストごとに新しく作るので、ほかのテストの影響も受けません。
 
 `app.request(…)` は、サーバーを動かさずに頼みごとを送る、Honoの機能です。
 

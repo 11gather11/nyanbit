@@ -16,12 +16,17 @@ function filesAt(page: string): Files {
   if (!files) throw new Error(`ページがありません: ${page}`);
   return files;
 }
-function run(folder: string, command: string, args: string[], input?: string) {
+function run(
+  folder: string,
+  command: string,
+  args: string[],
+  { input, env }: { input?: string; env?: Record<string, string> } = {},
+) {
   const { status, stdout, stderr } = spawnSync(command, args, {
     cwd: folder,
     encoding: "utf8",
     input,
-    env: { ...process.env, DATABASE_URL: "", NODE_ENV: "" },
+    env: { ...process.env, DATABASE_URL: "", NODE_ENV: "", ...env },
   });
   return { status, output: stdout + stderr };
 }
@@ -98,6 +103,9 @@ test("the tests in the text pass, and fail when the rule they guard is broken", 
   const folder = await build("release/next");
   const passed = run(folder, npm, ["test"]);
   expect(passed.status, passed.output).toBe(0);
+  // 本物の接続先が設定に残っていても、テストはそこへつながない
+  const elsewhere = { DATABASE_URL: "postgresql://nobody@127.0.0.1:1/none" };
+  expect(run(folder, npm, ["test"], { env: elsewhere }).status).toBe(0);
   const app = filesAt("release/next").get("server/app.ts") ?? "";
   write(new Map([["server/app.ts", app.replace("$1 = 'staff'", "$1 = $1")]]), folder);
   const failed = run(folder, npm, ["test"]);
@@ -121,7 +129,7 @@ async function serve(folder: string, visit: (url: string) => Promise<void>) {
 }
 const addUser = (folder: string, name: string, role: string) =>
   expect(
-    run(folder, process.execPath, ["server/add-user.ts", name, role], "renshu\n").output,
+    run(folder, process.execPath, ["server/add-user.ts", name, role], { input: "renshu\n" }).output,
   ).toContain(`${name} を登録しました`);
 
 async function enter(page: Page, url: string, name: string) {
@@ -167,5 +175,45 @@ test("requests made before a change of the table survive it, and each person see
     await enter(page, url, "sato");
     await expect(rows(page).first()).toHaveText(/レジ.*担当：tanaka.*対応中/);
     await expect(rows(page).getByRole("button")).toHaveCount(0);
+  });
+});
+
+test("commands for production stop when the database is not set", async ({ build }) => {
+  const folder = await build("release/next");
+  const env = { NODE_ENV: "production" };
+  await forEachInOrder(
+    [["add-user.ts", "tanaka", "staff"], ["backup.ts"]],
+    async ([file, ...args]) => {
+      const { status, output } = run(folder, process.execPath, [`server/${file}`, ...args], {
+        input: "renshu\n",
+        env,
+      });
+      expect(status, output).not.toBe(0);
+      expect(output).toContain("DATABASE_URL がありません");
+    },
+  );
+});
+
+test("an expired login leads back to the login page, and a request that arrived is not sent twice", async ({
+  page,
+  build,
+}) => {
+  const folder = await build("release/next");
+  expect(run(folder, npm, ["run", "build"]).status).toBe(0);
+  addUser(folder, "sato", "member");
+  await serve(folder, async (url) => {
+    await enter(page, url, "sato");
+    // 依頼は届いたのに、一覧を取り直すところだけ失敗する
+    await page.route("**/api/me", (route) => route.abort());
+    await submit(page, "名刺を追加で頼みたい");
+    await expect(page.getByRole("alert")).toBeVisible();
+    await expect(page.getByLabel("困っていること")).toHaveValue("");
+    await page.unroute("**/api/me");
+    await page.reload();
+    await expect(rows(page)).toHaveCount(1);
+    await page.context().clearCookies();
+    await submit(page, "マウスが動かない");
+    await expect(page.getByRole("button", { name: "ログイン" })).toBeVisible();
+    await expect(rows(page)).toHaveCount(0);
   });
 });

@@ -26,15 +26,26 @@ const tables = [
   )`,
 ];
 
-export async function openDb(folder?: string): Promise<Db> {
-  const url = process.env.DATABASE_URL;
-  const db: Db = url ? new pg.Pool({ connectionString: url }) : new PGlite(folder);
+async function prepare(db: Db) {
   for (const table of tables) await db.query(table);
   return db;
 }
+
+/** 記録を残すデータベースを開く */
+export async function openDb() {
+  const url = process.env.DATABASE_URL;
+  return prepare(url ? new pg.Pool({ connectionString: url }) : new PGlite("./data"));
+}
+
+/** その場限りの、空のデータベースを開く。本物には決してつながない */
+export async function openEmptyDb() {
+  return prepare(new PGlite());
+}
 ```
 
-`DATABASE_URL` があれば本物のPostgreSQLに、なければ手元のPGliteにつなぎます。どちらも `query` に同じSQLを渡せます。
+`process.env.DATABASE_URL` は、コードの外から渡す設定です。これがあれば本物のPostgreSQLに、なければ手元のPGliteにつなぎます。どちらも `query` に同じSQLを渡せます。
+
+`openEmptyDb` は、段階4でテストに使います。試すためのデータを本物に書き込まないように、入口から分けておきます。
 
 `type Db` は「`query` ができるもの」という形だけを決めています。サーバーのほかのコードは、相手がどちらかを知らなくて済みます。
 
@@ -114,10 +125,10 @@ const app = createApp();
 import { createApp } from "./app.ts";
 import { openDb } from "./db.ts";
 
-const app = createApp(await openDb("./data"));
+const app = createApp(await openDb());
 ```
 
-`./data` は、記録を残すフォルダです。`.gitignore` に入れてあるので、Gitには入りません。**コードはGitに、データは別に**置きます。
+手元の記録は、`data` というフォルダに残ります。`.gitignore` に入れてあるので、Gitには入りません。**コードはGitに、データは別に**置きます。
 
 ## 残ることを確かめる
 

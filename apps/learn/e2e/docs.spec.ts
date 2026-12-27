@@ -1,6 +1,8 @@
 import { expect } from "@playwright/test";
+import { strFromU8, unzipSync } from "fflate";
 
 import { forEachInOrder } from "../../../scripts/in-order.ts";
+import { assemble, starter } from "../../../scripts/lesson-app.ts";
 import { inspect, test } from "./accessibility";
 import { press } from "./actions";
 
@@ -74,9 +76,47 @@ test("start: the first request to the AI leaves a finished one on top, and askin
   await expect(rows).toHaveCount(12);
 });
 
-test("the finished apps can be downloaded from the pages", async ({ page }) => {
+test("each folder handed out matches the app built from the text", async ({ page, request }) => {
   await page.goto("/docs/screen/react");
   const download = page.waitForEvent("download");
   await page.getByRole("link", { name: "Reactで始めるフォルダをダウンロードする" }).click();
   expect((await download).suggestedFilename()).toBe("uketsuke-start.zip");
+
+  const steps = assemble();
+  const folders = {
+    start: starter(),
+    screen: steps.get("screen/practice"),
+    server: steps.get("server/practice"),
+    team: steps.get("team/practice"),
+    release: steps.get("release/next"),
+  };
+  await Promise.all(
+    Object.entries(folders).map(async ([name, files]) => {
+      const zip = unzipSync(await (await request.get(`/uketsuke-${name}.zip`)).body());
+      const texts = Object.entries(zip).map(([path, bytes]) => [path, strFromU8(bytes)]);
+      const wanted = [...(files ?? [])].map(([path, text]) => [`uketsuke-${name}/${path}`, text]);
+      expect(Object.fromEntries(texts)).toEqual(Object.fromEntries(wanted));
+      expect(wanted.length).toBeGreaterThan(5);
+    }),
+  );
+});
+
+test("drills: a wrong answer shows what came out, and the right one passes every check", async ({
+  page,
+}) => {
+  await page.goto("/docs/drills/conditions");
+  const drill = page.getByRole("region", { name: "営業中か" });
+  const code = drill.getByRole("textbox", { name: "営業中かのコード" });
+  const run = drill.getByRole("button", { name: "動かす" });
+  await code.fill("function isOpen(hour) { return hour > 10 && hour < 19; }");
+  await run.click();
+  await expect(drill.getByText("4つのうち3つが合っています")).toBeVisible();
+  await expect(drill.getByText("✗ 10時ちょうどは営業中")).toContainText("ほしい答え：true");
+  await inspect(page);
+  await code.fill("function isOpen(hour) { return hour >= 10 && hour < 19; }");
+  await run.click();
+  await expect(drill.getByText("全部合いました")).toBeVisible();
+  await code.fill("function isOpen(hour) { return ");
+  await run.click();
+  await expect(drill.getByText("止まったにゃ")).toBeVisible();
 });

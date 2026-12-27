@@ -1,6 +1,6 @@
 ---
 title: 画面とサーバーをつなぐ
-description: 画面から頼み、待っている間と失敗したときも考えます。
+description: 画面からサーバーに頼み、失敗したときの動きも作ります。
 ---
 
 ## 頼むための関数
@@ -20,6 +20,10 @@ export async function call<T>(path: string, method = "GET", body?: unknown): Pro
   if (!response.ok) throw new Error(data.message);
   return data;
 }
+
+export function messageOf(error: unknown) {
+  return error instanceof Error ? error.message : "うまくいきませんでした";
+}
 ```
 
 `fetch` は、サーバーに頼む命令です。返事が来るまで時間がかかるので、`await` で待ちます。中で `await` を使う関数には `async` を付けます。
@@ -33,7 +37,7 @@ export async function call<T>(path: string, method = "GET", body?: unknown): Pro
 ```tsx title="src/App.tsx　全体"
 import { useEffect, useState } from "react";
 
-import { call } from "./api.ts";
+import { call, messageOf } from "./api.ts";
 import { TicketForm } from "./TicketForm.tsx";
 import { TicketList } from "./TicketList.tsx";
 import { next, type Ticket } from "./tickets.ts";
@@ -43,21 +47,30 @@ export function App() {
   const [all, setAll] = useState(false);
   const [message, setMessage] = useState("");
 
-  /** 頼んでから、一覧を取り直す。うまくいったかを返す */
-  async function run(work?: () => Promise<unknown>) {
+  /** 一覧を取り直す */
+  async function load() {
     try {
-      await work?.();
       setTickets(await call<Ticket[]>("/api/tickets"));
       setMessage("");
-      return true;
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "うまくいきませんでした");
-      return false;
+      setMessage(messageOf(error));
     }
   }
 
+  /** 頼んでから、一覧を取り直す。頼んだことがうまくいったかを返す */
+  async function run(work: () => Promise<unknown>) {
+    try {
+      await work();
+    } catch (error) {
+      setMessage(messageOf(error));
+      return false;
+    }
+    await load();
+    return true;
+  }
+
   useEffect(() => {
-    run();
+    load();
   }, []);
 
   return (
@@ -82,9 +95,13 @@ export function App() {
 }
 ```
 
+`try` の中でエラーが起きると、`catch` に移ります。`call` が `throw` したエラーを、ここで受け止めて、画面に文を出しています。
+
 `useEffect(…, [])` は「この部品が最初に画面に出たあと、1回する」という書き方です。ここでは、最初の一覧を取ってきます。
 
 依頼を足したあとは、画面で1件増やすのではなく、**サーバーから一覧を取り直します**。正しいデータはサーバーにあるからです。ほかの人が足した依頼も、このとき一緒に出ます。
+
+「頼む」と「一覧を取り直す」の失敗を、分けていることにも注目してください。依頼は届いたのに、一覧を取り直すところだけ失敗することがあります。それを「失敗しました」とまとめて伝えると、使う人はもう一度出してしまい、同じ依頼が2件になります。
 
 ## 失敗したら、書いた文字を消さない
 

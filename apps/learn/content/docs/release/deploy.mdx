@@ -37,7 +37,7 @@ description: Renderに置いて、ほかの端末から開きます。
 
 記録が流れて、「サーバーが動いています」と出たら成功です。上に出ている `https://` で始まるURLが、あなたのアプリの住所です。
 
-Node.jsの版は、`package.json` の `engines` に書いてあるので、手元と同じ24が使われます。
+Node.jsの版は、`package.json` の `engines` に書いてあるので、そこに合う版が使われます。
 
 `--include=dev` を付けたのは、画面を組み立てる道具も本番のPCに要るからです。`NODE_ENV` を `production` にすると、`npm ci` はそれらを省いてしまいます。
 
@@ -49,20 +49,9 @@ Node.jsの版は、`package.json` の `engines` に書いてあるので、手�
 2. 依頼を出して、PCでも見えることを確かめる
 3. Renderの画面から「Restart」をして、依頼が残っていることを確かめる
 
-3が大事です。`DATABASE_URL` を入れ忘れると、アプリは手元と同じようにPGliteで動いてしまいます。Renderの無料のサーバーは、動き直すとファイルが消えるので、**昨日まで見えていた依頼が、突然なくなります。**
+3が大事です。Renderの無料のサーバーは、動き直すとファイルが消えます。もし手元と同じPGliteで動いていたら、昨日まで見えていた依頼が、突然なくなります。
 
-動くけれど間違っている、という状態は、止まるより見つけにくいです。本番では、足りない設定があったら**動かさない**ほうが安全です。
-
-```ts title="server/db.ts　今のコード"
-  const url = process.env.DATABASE_URL;
-```
-
-```ts title="server/db.ts　直したあと"
-  const url = process.env.DATABASE_URL;
-  if (!url && process.env.NODE_ENV === "production") {
-    throw new Error("DATABASE_URL がありません。本番では、手元のデータベースを使いません");
-  }
-```
+前のページで、`DATABASE_URL` がなければ止まるようにしました。だから、入れ忘れたときは、データが消える代わりに、公開そのものが失敗します。ログに「DATABASE_URL がありません」と出たら、設定を見直してください。
 
 ## 2回目からの届け方
 
