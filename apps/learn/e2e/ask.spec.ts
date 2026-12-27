@@ -16,7 +16,7 @@ async function pretend(page: Page, reply: Reply, open = true) {
     sent.push(route.request().postDataJSON());
     await route.fulfill({ status: reply.status, json: { answer: reply.answer } });
   });
-  await page.goto("/docs/chapter-1/ask-ai");
+  await page.goto("/docs/suggestions/ask-ai");
   return sent;
 }
 const practice = (page: Page) => page.getByRole("region", { name: "本物のAIに頼む" });

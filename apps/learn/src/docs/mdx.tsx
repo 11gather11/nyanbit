@@ -8,6 +8,7 @@ import type { ComponentProps, ReactNode } from "react";
 
 import { Illustration } from "../Illustration";
 import { Cat } from "./Cat";
+import { Chapters } from "./ChapterList";
 import { Playground } from "./playground/Playground";
 import { Glossary, Term } from "./Term";
 import { TryAI } from "./TryAI";
@@ -34,17 +35,9 @@ function CatSays(props: ComponentProps<typeof Callout>) {
 }
 
 /** 練習用のファイル。普通のリンクにすると、教材のページとして開こうとしてしまう */
-function Download({
-  href,
-  saveAs,
-  children,
-}: {
-  href: string;
-  saveAs: string;
-  children: ReactNode;
-}) {
+function Download({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <a href={href} download={saveAs}>
+    <a href={href} download>
       {children}
     </a>
   );
@@ -55,6 +48,7 @@ export const components = {
   Accordion,
   Accordions,
   Callout: CatSays,
+  Chapters,
   Diagram,
   Download,
   File,

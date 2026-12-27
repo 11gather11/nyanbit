@@ -17,8 +17,8 @@ async function rewrite(page: Page, file: string, text: string) {
   await page.getByRole("textbox", { name: file }).fill(text);
 }
 
-test("chapter 1: rewriting the condition by hand hides the handkerchief", async ({ page }) => {
-  await page.goto("/docs/chapter-1/write");
+test("suggestions: rewriting the condition by hand hides the handkerchief", async ({ page }) => {
+  await page.goto("/docs/suggestions/write");
   await press(page, "動かす");
   await expect(result(page).getByRole("listitem")).toHaveText(["鍵", "財布", "ハンカチ"]);
   const editor = page.getByRole("textbox", { name: "script.js" });
@@ -132,8 +132,8 @@ test("the frame keeps its limits when it is opened on its own", async ({ request
   expect(policy).toContain("default-src 'none'");
 });
 
-test("chapter 7: the test notices the bug before the fix and passes after it", async ({ page }) => {
-  await page.goto("/docs/chapter-7/test");
+test("reviewing: the test notices the bug before the fix and passes after it", async ({ page }) => {
+  await page.goto("/docs/reviewing/test");
   await press(page, "動かす");
   const results = result(page).getByRole("listitem");
   await expect(results).toHaveText(["OK 1回押すと印が付く", "NG 2回押すと印が外れる"]);
@@ -147,8 +147,8 @@ test("chapter 7: the test notices the bug before the fix and passes after it", a
   await expect(results).toHaveText(["OK 1回押すと印が付く", "OK 2回押すと印が外れる"]);
 });
 
-test("chapter 7: the key stays marked however often it is pressed", async ({ page }) => {
-  await page.goto("/docs/chapter-7");
+test("reviewing: the key stays marked however often it is pressed", async ({ page }) => {
+  await page.goto("/docs/reviewing");
   await press(page, "動かす");
   const key = result(page).getByRole("button", { name: "鍵" });
   await key.click();
@@ -157,8 +157,8 @@ test("chapter 7: the key stays marked however often it is pressed", async ({ pag
   await expect(result(page).locator("#tomorrow")).toHaveText("鍵、財布");
 });
 
-test("chapter 6: the word false hides an item although it is not packed", async ({ page }) => {
-  await page.goto("/docs/chapter-6/text-trap");
+test("reading-code: the word false hides an item although it is not packed", async ({ page }) => {
+  await page.goto("/docs/reading-code/text-trap");
   await press(page, "動かす");
   await expect(result(page).locator("#remaining li")).toHaveText(["財布", "傘"]);
   const code = await example("pack");
@@ -171,8 +171,8 @@ test("chapter 6: the word false hides an item although it is not packed", async 
   await expect(result(page).locator("#remaining li")).toHaveText(["傘"]);
 });
 
-test("chapter 9: looking at the ID returns only the pressed book", async ({ page }) => {
-  await page.goto("/docs/chapter-9/same-title");
+test("building: looking at the ID returns only the pressed book", async ({ page }) => {
+  await page.goto("/docs/building/same-title");
   await press(page, "動かす");
   const returned = result(page).locator("#returned li");
   await result(page).getByRole("button", { name: "返した" }).first().click();

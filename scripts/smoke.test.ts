@@ -15,7 +15,7 @@ const assets = ["assets/app.js", "assets/lesson.js", "assets/style.css", "practi
 const pages = new Map([
   ["/", 'Nyanbit<script src="/assets/app.js"></script>'],
   ["/docs", "はじめに"],
-  ["/docs/chapter-1", "返した本がメモに残っている"],
+  ["/docs/suggestions", "返した本がメモに残っている"],
   ["/docs/playground", "コードを書く広場"],
   ["/missing", "ページが見つかりません"],
 ]);

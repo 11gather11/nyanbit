@@ -29,13 +29,13 @@ test("an address outside the contents returns 404", async ({ page }) => {
 
 test("a card that leads to a chapter holds no other control", async ({ page }) => {
   await page.goto("/docs");
-  const card = page.getByRole("article").getByRole("link", { name: /第1章/ });
+  const card = page.getByRole("article").getByRole("link", { name: /^1\. / });
   await expect(card).toContainText("AI");
   await expect(card.getByRole("button")).toHaveCount(0);
 });
 
 test("an unfamiliar word explains itself where it appears", async ({ page }) => {
-  await page.goto("/docs/chapter-1/how-it-chooses");
+  await page.goto("/docs/suggestions/how-it-chooses");
   const explanation = page.getByRole("dialog", { name: "条件" });
   const word = page.getByRole("button", { name: "条件", exact: true }).first();
   // React が部品を受け持つ前にフォーカスすると、その合図は届かずに消える
@@ -60,13 +60,13 @@ test("search finds a page by a word in its text", async ({ page }) => {
     .getByRole("option", { name: /条件を変えて試す/ })
     .first()
     .click();
-  await expect(page).toHaveURL(/\/docs\/chapter-1\/try/);
+  await expect(page).toHaveURL(/\/docs\/suggestions\/try/);
 });
 
-test("chapter 1: looking at the setting hides the handkerchief, looking at the name does not", async ({
+test("suggestions: looking at the setting hides the handkerchief, looking at the name does not", async ({
   page,
 }) => {
-  await page.goto("/docs/chapter-1/try");
+  await page.goto("/docs/suggestions/try");
   const result = page.getByText(/^明日のメモに出る物/);
   await expect(result).toHaveText("明日のメモに出る物：鍵、財布、ハンカチ");
   await page.getByRole("radio", { name: "設定が「毎日」と同じ" }).check();
@@ -75,8 +75,8 @@ test("chapter 1: looking at the setting hides the handkerchief, looking at the n
   await expect(result).toHaveText("明日のメモに出る物：鍵、財布、ハンカチ");
 });
 
-test("chapter 2: only the saved copy keeps the blue umbrella", async ({ page }) => {
-  await page.goto("/docs/chapter-2/try");
+test("files: only the saved copy keeps the blue umbrella", async ({ page }) => {
+  await page.goto("/docs/files/try");
   const practice = page.getByRole("region", { name: "コピーを直して保存する" });
   const row = (path: string) => practice.getByRole("row", { name: new RegExp(`^${path}`) });
   await press(page, "「傘」を「青い傘」に書き換える", "保存せずに開き直す");
@@ -87,8 +87,8 @@ test("chapter 2: only the saved copy keeps the blue umbrella", async ({ page }) 
   await expect(row("見本")).toContainText("鍵、財布、傘");
 });
 
-test("chapter 3: the two fixes differ only on the second screen", async ({ page }) => {
-  await page.goto("/docs/chapter-3/try");
+test("listening: the two fixes differ only on the second screen", async ({ page }) => {
+  await page.goto("/docs/listening/try");
   const practice = page.getByRole("region", { name: "2つの直し方を試す" });
   await practice.getByRole("checkbox", { name: "傘を入れた" }).check();
   await expect(practice.getByRole("listitem")).toHaveText(["財布まだ", "財布まだ"]);
@@ -101,8 +101,8 @@ test("chapter 3: the two fixes differ only on the second screen", async ({ page 
   await expect(umbrellas).toHaveCount(2);
 });
 
-test("chapter 4: a stopped server leaves the page until it is reloaded", async ({ page }) => {
-  await page.goto("/docs/chapter-4/stop");
+test("running: a stopped server leaves the page until it is reloaded", async ({ page }) => {
+  await page.goto("/docs/running/stop");
   const screen = page
     .getByRole("region", { name: "画面の中のPCで試す" })
     .getByRole("status")
@@ -116,16 +116,16 @@ test("chapter 4: a stopped server leaves the page until it is reloaded", async (
 });
 
 test("the practice files can be downloaded from the pages", async ({ page }) => {
-  await page.goto("/docs/chapter-2/copy");
+  await page.goto("/docs/files/copy");
   const download = page.waitForEvent("download");
   await page.getByRole("link", { name: "練習用のファイルをダウンロードする" }).click();
-  expect((await download).suggestedFilename()).toBe("Nyanbit-第1部.zip");
+  expect((await download).suggestedFilename()).toBe("nyanbit-files.zip");
 });
 
-test("chapter 5: a commit takes only the chosen change, and the other can be undone", async ({
+test("history: a commit takes only the chosen change, and the other can be undone", async ({
   page,
 }) => {
-  await page.goto("/docs/chapter-5/commit");
+  await page.goto("/docs/history/commit");
   const files = page.getByText(/^見出し：/);
   await press(page, "index.htmlをステージに入れる", "コミットする");
   await expect(files).toHaveText("見出し：明日のかばん　／　色：茶色");
@@ -134,6 +134,6 @@ test("chapter 5: a commit takes only the chosen change, and the other can be und
 });
 
 test("a quoted request is upright, because slanted Japanese is hard to read", async ({ page }) => {
-  await page.goto("/docs/chapter-1/ask-ai");
+  await page.goto("/docs/suggestions/ask-ai");
   await expect(page.locator("blockquote").first()).toHaveCSS("font-style", "normal");
 });

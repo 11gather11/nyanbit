@@ -44,7 +44,7 @@ export async function checkSite(
   });
   const pages = [
     ["/docs", "はじめに"],
-    ["/docs/chapter-1", "返した本がメモに残っている"],
+    ["/docs/suggestions", "返した本がメモに残っている"],
     ["/docs/playground", "コードを書く広場"],
     ["/missing", "ページが見つかりません"],
   ] as const;

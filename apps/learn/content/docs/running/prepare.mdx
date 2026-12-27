@@ -1,0 +1,53 @@
+---
+title: 道具とファイルを用意する
+description: VS CodeとNode.jsを入れて、メモのアプリを開きます。
+---
+
+<Callout title="会社や学校のPCを使う人へ" type="warn">
+  新しいアプリを入れてもよいか、PCを管理している人に先に聞いてください。
+</Callout>
+
+## 1. VS Codeを入れる
+
+[VS Codeの公式サイト](https://code.visualstudio.com/)から、自分のPCに合うものをダウンロードします。
+
+- **Windows**：ダウンロードしたファイルを開き、画面の案内に沿って進めます。
+- **Mac**：ダウンロードしたファイルを開きます。出てきた「Visual Studio Code」を「アプリケーション」フォルダに入れます。
+
+## 2. Node.jsを入れる
+
+[Node.jsの公式サイト](https://nodejs.org/ja)を開き、「LTS」と書かれたものをダウンロードします。ダウンロードしたファイルを開き、画面の案内に沿って進めます。
+
+LTSは、不具合の修正を長い期間続けてもらえる版という意味です。
+
+VS Codeを先に開いていた人は、Node.jsを入れたあとで、一度閉じて開き直してください。
+
+## 3. アプリのファイルを受け取る
+
+<Download href="/nyanbit-memo.zip">メモのアプリをダウンロードする</Download>
+
+[第?章](/docs/files)と同じように、ZIPの中身を取り出します。「nyanbit-memo」というフォルダに、次のファイルが入っています。
+
+<Files>
+  <Folder name="nyanbit-memo" defaultOpen>
+    <File name="package.json" />
+    <File name="server.js" />
+    <File name="index.html" />
+    <File name="style.css" />
+    <File name="memo.js" />
+  </Folder>
+</Files>
+
+「nyanbit-memo」の中に同じ名前のフォルダがあるときは、もう1つ中を開きます。「package.json」がすぐ見えるほうを使います。
+
+## 4. フォルダをVS Codeで開く
+
+1. VS Codeの上のメニューから「File（ファイル）」を押します。
+2. 「Open Folder（フォルダーを開く）」を選びます。Macで見当たらなければ「Open（開く）」を選びます。
+3. 「nyanbit-memo」を選んで開きます。
+
+「このフォルダーの作成者を信頼しますか？」と聞かれます。Nyanbitから受け取ったフォルダだと確かめてから、「Yes（はい）」を押します。
+
+フォルダの中のプログラムは、PCの中のファイルを読んだり変えたりできます。誰が作ったか分からないフォルダなら、「No（いいえ）」を選んでください。
+
+左側に「package.json」が見えたら、準備ができています。

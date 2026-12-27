@@ -1,4 +1,6 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
+import { join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
 
 import { cloudflare } from "@cloudflare/vite-plugin";
 import { paraglideVitePlugin } from "@inlang/paraglide-js";
@@ -9,48 +11,22 @@ import { zipSync } from "fflate";
 import { fumadocsMdx } from "fumadocs-mdx/vite";
 import { defineConfig } from "vite-plus";
 
-const manuscripts = new URL("../../docs/curriculum/", import.meta.url);
-/** 学ぶ人に渡す練習用のファイル。from の中の files を、folder に入れてまとめる */
+/** 学ぶ人に渡すフォルダ。名前がそのまま、展開したときのフォルダの名前になる */
 const kits = [
-  {
-    name: "part-1.zip",
-    from: "part-1/",
-    folder: "Nyanbit-第1部/",
-    files: ["見本/持ち物.txt", "練習/相談.txt", "ユイさん役.txt"],
-  },
-  {
-    name: "part-2.zip",
-    from: "part-2/nyanbit-memo/",
-    folder: "nyanbit-memo/",
-    files: ["package.json", "server.js", "index.html", "style.css", "memo.js"],
-  },
-  {
-    name: "chapter-7.zip",
-    from: "part-2/nyanbit-bug/",
-    folder: "nyanbit-bug/",
-    files: [
-      "package.json",
-      "server.js",
-      "index.html",
-      "style.css",
-      "memo.js",
-      "toggle.js",
-      "test.js",
-    ],
-  },
-  {
-    name: "part-3.zip",
-    from: "part-3/nyanbit-return/",
-    folder: "nyanbit-return/",
-    files: ["package.json", "server.js", "index.html", "style.css", "memo.js", "完成見本/memo.js"],
-  },
+  { name: "nyanbit-files", from: "files" },
+  { name: "nyanbit-memo", from: "memo" },
+  { name: "nyanbit-bug", from: "bug" },
+  { name: "nyanbit-return", from: "return" },
 ];
 
-function pack({ from, folder, files }: (typeof kits)[number]) {
-  const entries = files.map((file) => [
-    folder + file,
-    readFileSync(new URL(from + file, manuscripts)),
-  ]);
+function pack({ name, from }: (typeof kits)[number]) {
+  const root = new URL(`../../kits/${from}/`, import.meta.url);
+  const files = readdirSync(root, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .map((entry) => relative(fileURLToPath(root), join(entry.parentPath, entry.name)));
+  const entries = files.map((file) => [`${name}/${file}`, readFileSync(new URL(file, root))]);
+  // コピーを入れる空のフォルダ
+  if (from === "files") entries.push([`${name}/練習/`, Buffer.alloc(0)]);
   return zipSync(Object.fromEntries(entries), { mtime: new Date(2026, 0, 1) });
 }
 
@@ -77,7 +53,7 @@ export default defineConfig({
           name: "practice-kits",
           configureServer(server) {
             for (const kit of kits) {
-              server.middlewares.use("/" + kit.name, (_request, response) => {
+              server.middlewares.use(`/${kit.name}.zip`, (_request, response) => {
                 response.setHeader("Content-Type", "application/zip");
                 response.end(pack(kit));
               });
@@ -86,7 +62,7 @@ export default defineConfig({
           generateBundle() {
             if (this.environment.name !== "client") return;
             for (const kit of kits) {
-              this.emitFile({ type: "asset", fileName: kit.name, source: pack(kit) });
+              this.emitFile({ type: "asset", fileName: `${kit.name}.zip`, source: pack(kit) });
             }
           },
         },

@@ -13,6 +13,7 @@
   "route_home_hero_line2": "はじめてのアプリ開発",
   "route_home_hero_intro": "PCやAI、プログラミングに初めて触れる人向けの教材です。AIに頼み、返ってきたコードを試して、使うかどうかを自分で決めます。",
   "home_start": "第1章から読む",
+  "home_chapters": "学ぶこと",
   "home_note": "登録はいりません。第1部は、スマホのブラウザだけでも進められます。",
   "home_source": "教材の原稿とコード（GitHub）",
   "home_playground": "コードを書く広場",

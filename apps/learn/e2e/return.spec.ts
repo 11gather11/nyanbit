@@ -9,9 +9,7 @@ import { expect, type Page } from "@playwright/test";
 
 import { test as base } from "./accessibility";
 
-const kit = fileURLToPath(
-  new URL("../../../docs/curriculum/part-3/nyanbit-return", import.meta.url),
-);
+const kit = fileURLToPath(new URL("../../../kits/return", import.meta.url));
 
 /** 完成見本に入れ替えた返却メモを、学ぶ人と同じ方法で動かす */
 const test = base.extend<{ memo: string }>({
