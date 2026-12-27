@@ -1,6 +1,6 @@
 // 題 カートが混ざる
 // はじめ
-// 例：newCart("A") に put(…, "パン") しても、newCart("B") の items は []
+// 例：const a = newCart("A"); put(a, "パン"); newCart("B").items → []
 // Aさんのかごに入れた物が、Bさんのかごにも入ってしまう
 const empty = [];
 

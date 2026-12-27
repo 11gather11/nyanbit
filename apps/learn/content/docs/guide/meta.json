@@ -1,0 +1,25 @@
+{
+  "title": "解説",
+  "description": "気になった技術を、1つずつ深く知るためのページです。",
+  "pages": [
+    "index",
+    "---Webの仕組み---",
+    "url-to-screen",
+    "cache",
+    "cors",
+    "attacks",
+    "---JavaScriptとReact---",
+    "async",
+    "reference",
+    "rendering",
+    "effect",
+    "---データベース---",
+    "index-speed",
+    "transaction",
+    "---道具と進め方---",
+    "ai-coding",
+    "docker",
+    "nextjs",
+    "rust"
+  ]
+}
