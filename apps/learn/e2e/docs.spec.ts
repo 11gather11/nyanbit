@@ -75,6 +75,53 @@ test("chapter 1: looking at the setting hides the handkerchief, looking at the n
   await expect(result).toHaveText("明日のメモに出る物：鍵、財布、ハンカチ");
 });
 
+test("chapter 2: only the saved copy keeps the blue umbrella", async ({ page }) => {
+  await page.goto("/docs/chapter-2/try");
+  const practice = page.getByRole("region", { name: "コピーを直して保存する" });
+  const row = (path: string) => practice.getByRole("row", { name: new RegExp(`^${path}`) });
+  await press(page, "「傘」を「青い傘」に書き換える", "保存せずに開き直す");
+  await expect(practice.getByText("保存した内容と同じです")).toBeVisible();
+  await expect(row("練習")).toContainText("鍵、財布、傘");
+  await press(page, "「傘」を「青い傘」に書き換える", "保存する");
+  await expect(row("練習")).toContainText("鍵、財布、青い傘");
+  await expect(row("見本")).toContainText("鍵、財布、傘");
+});
+
+test("chapter 3: the two fixes differ only on the second screen", async ({ page }) => {
+  await page.goto("/docs/chapter-3/try");
+  const practice = page.getByRole("region", { name: "2つの直し方を試す" });
+  await practice.getByRole("checkbox", { name: "傘を入れた" }).check();
+  await expect(practice.getByRole("listitem")).toHaveText(["財布まだ", "財布まだ"]);
+  await practice.getByRole("radio", { name: "全部" }).check();
+  const umbrellas = practice.getByRole("listitem").filter({ hasText: "傘" });
+  await expect(umbrellas).toHaveText(["傘✓ 入れた"]);
+  await practice.getByRole("checkbox", { name: "傘を入れた" }).uncheck();
+  await expect(umbrellas).toHaveText(["傘まだ"]);
+  await press(page, "最初に戻す");
+  await expect(umbrellas).toHaveCount(2);
+});
+
+test("chapter 4: a stopped server leaves the page until it is reloaded", async ({ page }) => {
+  await page.goto("/docs/chapter-4/stop");
+  const screen = page
+    .getByRole("region", { name: "画面の中のPCで試す" })
+    .getByRole("status")
+    .first();
+  await press(page, "npm run dev を実行する", "URLを開く");
+  await expect(screen).toContainText("明日の持ち物");
+  await press(page, "サーバーを止める");
+  await expect(screen).toContainText("明日の持ち物");
+  await press(page, "再読み込みする");
+  await expect(screen).toHaveText("このサイトにアクセスできません");
+});
+
+test("the practice files can be downloaded from the pages", async ({ page }) => {
+  await page.goto("/docs/chapter-2/copy");
+  const download = page.waitForEvent("download");
+  await page.getByRole("link", { name: "練習用のファイルをダウンロードする" }).click();
+  expect((await download).suggestedFilename()).toBe("Nyanbit-第1部.zip");
+});
+
 test("a quoted request is upright, because slanted Japanese is hard to read", async ({ page }) => {
   await page.goto("/docs/chapter-1/ask-ai");
   await expect(page.locator("blockquote").first()).toHaveCSS("font-style", "normal");

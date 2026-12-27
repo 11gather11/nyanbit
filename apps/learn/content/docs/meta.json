@@ -1,1 +1,14 @@
-{ "pages": ["index", "---第1部　持ち物メモをAIと直す---", "chapter-1", "---資料---", "glossary"] }
+{
+  "pages": [
+    "index",
+    "---第1部　持ち物メモをAIと直す---",
+    "chapter-1",
+    "chapter-2",
+    "chapter-3",
+    "---第2部　自分のPCで動かす---",
+    "chapter-4",
+    "---資料---",
+    "reference",
+    "glossary"
+  ]
+}

@@ -7,6 +7,8 @@ function draw(chart: string) {
       bg: "var(--color-fd-background)",
       fg: "var(--color-fd-foreground)",
       accent: "var(--color-fd-primary)",
+      line: "var(--color-fd-muted-foreground)",
+      muted: "var(--color-fd-muted-foreground)",
       transparent: true,
     })
       // 外からフォントを読み込まない。図の中の指定がページのほかの部分に効くのも防ぐ
