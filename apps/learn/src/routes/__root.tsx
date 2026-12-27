@@ -3,9 +3,10 @@ import { createRootRoute, HeadContent, Link, Scripts } from "@tanstack/react-rou
 import type { ReactNode } from "react";
 
 import stylesheet from "../styles/app.css?url";
+import docsStylesheet from "../styles/docs.css?url";
 
 export const Route = createRootRoute({
-  head: () => ({
+  head: ({ matches }) => ({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
@@ -18,7 +19,12 @@ export const Route = createRootRoute({
     ],
     links: [
       { rel: "icon", href: "/cat.svg" },
-      { rel: "stylesheet", href: stylesheet },
+      {
+        rel: "stylesheet",
+        href: matches.some((match) => match.fullPath.startsWith("/docs"))
+          ? docsStylesheet
+          : stylesheet,
+      },
     ],
   }),
   shellComponent: Document,
@@ -39,7 +45,7 @@ export const Route = createRootRoute({
 
 function Document({ children }: { children: ReactNode }) {
   return (
-    <html lang="ja">
+    <html lang="ja" suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>

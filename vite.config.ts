@@ -12,7 +12,7 @@ export default defineConfig({
     overrides: [
       {
         // 原稿のコードは、学ぶ人の画面に出す文字と同じにしておく
-        files: ["docs/curriculum/**/*.md"],
+        files: ["docs/curriculum/**/*.md", "apps/learn/content/**/*.mdx"],
         options: { embeddedLanguageFormatting: "off" },
       },
     ],

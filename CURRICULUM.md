@@ -26,7 +26,7 @@ PCもAIも初めての人が、使う人の話を聞き、技術を調べ、AI�
 
 ## 設計書とWeb教材
 
-画面に出す本文の正本は Web 教材のメッセージファイル（[apps/learn/messages/ja/](apps/learn/messages/ja/)、Paraglide JS）に一本化しています。`docs/curriculum/part-*/README.md` には本文を複製せず、章ごとの判断ポイント・山場・つまずき対策だけを置きます。
+教材の本文の正本は [apps/learn/content/docs/](apps/learn/content/docs/) の MDX です。用語の説明は [glossary.json](apps/learn/content/glossary.json)、画面の部品が出す文言はメッセージファイル（[apps/learn/messages/ja/](apps/learn/messages/ja/)、Paraglide JS）に置きます。`docs/curriculum/part-*/README.md` には本文を複製せず、章ごとの判断ポイント・山場・つまずき対策だけを置きます。
 
 第1部の手引きは [PCの手引き](docs/curriculum/part-1/pc.md) と [別のAIサービスで練習するときの手引き](docs/curriculum/part-1/ai.md) に分かれています。`docs/curriculum/part-1/` にある3個のテキストファイルから、配布用の練習セットを組み立てます。
 
