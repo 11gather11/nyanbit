@@ -1,5 +1,4 @@
 import { m } from "$paraglide/messages";
-import { useHydrated } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 
 import { holds, inWords, parse, wordsIn } from "./ask/condition";
@@ -28,8 +27,6 @@ type Stage =
 
 /** 頼む、送る内容を確かめる、返事を読む、結果を見る。下書きは保存しない */
 export function TryAI() {
-  // 画面の準備ができる前に打った文字は消えてしまうので、それまで入力を止める
-  const ready = useHydrated();
   const [draft, write] = useState<string>(m.docs_ask_first());
   const [stage, go] = useState<Stage>({ at: "write" });
   const asking = useRef<AbortController>(null);
@@ -56,7 +53,6 @@ export function TryAI() {
             <textarea
               className="w-full rounded-button border border-input-border bg-background p-3"
               rows={3}
-              disabled={!ready}
               maxLength={MAX_TEXT}
               value={draft}
               onChange={(event) => write(event.target.value)}
