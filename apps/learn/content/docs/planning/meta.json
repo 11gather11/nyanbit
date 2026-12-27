@@ -1,0 +1,5 @@
+{
+  "title": "作るものを決める",
+  "description": "困っている場面から、自分のアプリに入れることを決めます。",
+  "pages": ["index", "need", "shape", "scope"]
+}

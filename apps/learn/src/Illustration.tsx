@@ -1,4 +1,8 @@
-export function Illustration({ chapter }: { chapter: "tomorrow" | "files" | "request" | "run" }) {
+export function Illustration({
+  chapter,
+}: {
+  chapter: "suggestions" | "files" | "listening" | "running";
+}) {
   return (
     <svg
       className="my-4 block h-auto w-full max-w-[384px]"
@@ -15,7 +19,7 @@ export function Illustration({ chapter }: { chapter: "tomorrow" | "files" | "req
         stroke="none"
         d="M44 216C20 171 48 132 91 125 90 32 182 22 217 65 262-13 377 37 355 126 421 131 417 204 381 216Z"
       />
-      {chapter === "tomorrow" ? (
+      {chapter === "suggestions" ? (
         <g stroke="var(--art-green-75)" strokeWidth="2">
           <path d="M221 214v-114h143v114M236 215v-88h112v88" fill="var(--art-lime-97)" />
           <path d="m206 96 86-49 88 49v8H206Zm47-8 39-22 40 22Z" fill="var(--art-green-85)" />
@@ -113,7 +117,7 @@ export function Illustration({ chapter }: { chapter: "tomorrow" | "files" | "req
           <path d="M256 122q0-50 28-65 27 18 26 65-29-16-54 0" fill="var(--art-blue-82)" />
           <path d="M227 94q8-13 21-18" stroke="var(--art-white)" strokeWidth="5" />
         </g>
-      ) : chapter === "run" ? (
+      ) : chapter === "running" ? (
         <g strokeWidth="3.4">
           <path d="M214 112h118q9 0 9 9v76H205v-76q0-9 9-9Z" fill="var(--art-blue-67)" />
           <path d="M218 125h110v61H218Z" fill="var(--art-yellow-98)" strokeWidth="2.4" />

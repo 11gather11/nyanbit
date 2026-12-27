@@ -19,8 +19,8 @@ export default defineConfig({
         // 本文で説明する書き方に合わせる
         files: [
           "apps/learn/content/playground/**/*.js",
-          "docs/curriculum/part-2/nyanbit-bug/{memo,toggle,test}.js",
-          "docs/curriculum/part-3/**/memo.js",
+          "kits/bug/{memo,toggle,test}.js",
+          "kits/return/**/memo.js",
         ],
         options: { singleQuote: true, arrowParens: "avoid" },
       },

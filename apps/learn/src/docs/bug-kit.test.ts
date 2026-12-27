@@ -6,10 +6,8 @@ import { fileURLToPath } from "node:url";
 
 import { afterEach, beforeEach, expect, test } from "vite-plus/test";
 
-const kit = fileURLToPath(
-  new URL("../../../../docs/curriculum/part-2/nyanbit-bug", import.meta.url),
-);
-const lesson = new URL("../../content/docs/chapter-7/test.mdx", import.meta.url);
+const kit = fileURLToPath(new URL("../../../../kits/bug", import.meta.url));
+const lesson = new URL("../../content/docs/reviewing/test.mdx", import.meta.url);
 let folder = "";
 
 beforeEach(async () => {

@@ -1,6 +1,8 @@
 import { m } from "$paraglide/messages";
 import { createFileRoute, Link } from "@tanstack/react-router";
 
+import { Chapters } from "../docs/ChapterList";
+import { chapters } from "../docs/chapters";
 import { Illustration } from "../Illustration";
 
 export const Route = createFileRoute("/")({ component: Home });
@@ -23,14 +25,18 @@ function Home() {
           <Link
             className="w-fit rounded-button bg-primary px-6 py-3 font-semibold text-primary-foreground hover:opacity-90"
             to="/docs/$"
-            params={{ _splat: "chapter-1" }}
+            params={{ _splat: chapters[0]?.slug ?? "" }}
           >
             {m.home_start()}
           </Link>
           <p className="text-caption text-muted-foreground">{m.home_note()}</p>
         </div>
-        <Illustration chapter="tomorrow" />
+        <Illustration chapter="suggestions" />
       </div>
+      <section className="grid gap-4">
+        <h2 className="text-title font-bold">{m.home_chapters()}</h2>
+        <Chapters />
+      </section>
       <footer className="flex flex-wrap gap-x-6 border-t border-border pt-6 text-caption">
         <Link className="underline" to="/docs/$" params={{ _splat: "playground" }}>
           {m.home_playground()}

@@ -2,8 +2,8 @@ import { readFile } from "node:fs/promises";
 
 import { expect, test } from "vite-plus/test";
 
-const curriculum = new URL("../../../../docs/curriculum/", import.meta.url);
-const pages = new URL("../../content/docs/chapter-9/", import.meta.url);
+const kit = new URL("../../../../kits/return/", import.meta.url);
+const pages = new URL("../../content/docs/building/", import.meta.url);
 const read = (path: string, base: URL) => readFile(new URL(path, base), "utf8");
 
 /** 本文の、題名が付いたコード */
@@ -19,10 +19,10 @@ function part(code: string, name: string) {
   return found;
 }
 
-test("第9章の手順どおりに直すと、完成見本と同じコードになる", async () => {
+test("本文の手順どおりに直すと、完成見本と同じコードになる", async () => {
   const [start, finished, save, fail] = await Promise.all([
-    read("part-3/nyanbit-return/memo.js", curriculum),
-    read("part-3/nyanbit-return/完成見本/memo.js", curriculum),
+    read("memo.js", kit),
+    read("完成見本/memo.js", kit),
     read("save.mdx", pages),
     read("fail.mdx", pages),
   ]);

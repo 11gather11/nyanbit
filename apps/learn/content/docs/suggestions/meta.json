@@ -1,0 +1,6 @@
+{
+  "title": "AIの案を試す",
+  "description": "返した本が消えないメモを、AIと一緒に直します。",
+  "defaultOpen": true,
+  "pages": ["index", "how-it-chooses", "read-the-code", "try", "write", "ask-ai"]
+}

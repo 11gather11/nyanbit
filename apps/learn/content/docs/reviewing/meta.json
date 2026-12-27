@@ -1,0 +1,5 @@
+{
+  "title": "AIの修正を選ぶ",
+  "description": "不具合を直してもらい、必要な変更だけを取り入れます。",
+  "pages": ["index", "find", "ask", "choose", "test"]
+}
