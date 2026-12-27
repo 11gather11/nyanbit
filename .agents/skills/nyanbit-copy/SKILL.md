@@ -1,6 +1,6 @@
 ---
 name: nyanbit-copy
-description: Nyanbitの画面文言（apps/learn/messages/ja/*.json）を書き、suikoと未経験者目線で校正するための手順。章の文言を追加・修正するときに使う。
+description: Nyanbitの本文と画面文言（apps/learn/content と apps/learn/messages/ja）を書き、suikoと未経験者目線で校正するための手順。章の文言を追加・修正するときに使う。
 ---
 
 # Nyanbit コピー校正手順
@@ -14,9 +14,9 @@ description: Nyanbitの画面文言（apps/learn/messages/ja/*.json）を書き�
 ```sh
 pnpm copy:check
 # 特定の章だけ見るとき
-pnpm copy:check -- --file tomorrow
+pnpm copy:check --file chapter-1
 # 本文をキー付きで通し読みするとき
-pnpm copy:check -- --dump --file tomorrow
+pnpm copy:check --dump --file chapter-1
 ```
 
 太字やリンクを挟むために分けた文は、`suiko lint` には句点のある側だけが渡る。画面で通して読み、前半とのつながりを確かめる。
@@ -35,4 +35,4 @@ pnpm copy:check -- --dump --file tomorrow
 1. **画面の部品と本文をつなげて読む**: 見出し・本文・リストのラベル（例: 「今日だけ」「毎日」）・ボタンを並べて読み、説明なしで急に出てくる言葉や前提の抜けがないか確かめる。
 2. **無理に1文へ圧縮しない**: 「『今日だけ』の本」のような省略修飾を避け、1文1情報で書く。
 3. **翻訳調・AI臭を避ける**: 「〜しました。けれど、〜」「〜にあります」「〜することができます」のような硬い言い回しを避け、話し言葉に近い自然な日本語にする。
-4. **正本を守る**: 画面の文言は必ず `apps/learn/messages/ja/*.json` に置き、`.tsx` に直書きしない。`docs/curriculum/part-*/README.md` には本文を複製せず、設計と判断ポイントだけを書く。
+4. **正本を守る**: 教材の本文は `apps/learn/content/docs/`、用語の説明は `apps/learn/content/glossary.json`、部品の文言は `apps/learn/messages/ja/*.json` に置き、`.tsx` に直書きしない。`docs/curriculum/part-*/README.md` には本文を複製せず、設計と判断ポイントだけを書く。
