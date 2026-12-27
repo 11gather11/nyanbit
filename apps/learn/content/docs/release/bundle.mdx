@@ -1,0 +1,59 @@
+---
+title: 1つのサーバーにまとめる
+description: 画面を組み立てて、サーバーから配ります。
+---
+
+手元では、画面用（5173）とサーバー用（3000）の2つを動かしていました。本番では、1つにまとめます。
+
+## 画面を組み立てる
+
+ブラウザは、TypeScriptやJSXをそのままでは読めません。`npm run dev` は、開くたびにその場で直して渡しています。本番では、先に全部直しておきます。これを**ビルド**と呼びます。
+
+```json title="package.json　今のコード"
+    "check": "tsc",
+```
+
+```json title="package.json　直したあと"
+    "build": "vite build",
+    "start": "node server/index.ts",
+    "check": "tsc",
+```
+
+```sh
+npm run build
+```
+
+`dist` というフォルダができます。中のJavaScriptは、空白や長い名前が削られて、小さくなっています。読みにくいですが、直すのはいつも `src` のほうです。`dist` は何度でも作り直せるので、Gitには入れません。
+
+## サーバーから配る
+
+```ts title="server/index.ts　全体"
+import { serve } from "@hono/node-server";
+import { serveStatic } from "@hono/node-server/serve-static";
+
+import { createApp } from "./app.ts";
+import { openDb } from "./db.ts";
+
+const app = createApp(await openDb());
+app.use("/*", serveStatic({ root: "./dist" }));
+
+serve({ fetch: app.fetch, port: Number(process.env.PORT ?? 3000) }, ({ port }) => {
+  console.log(`サーバーが動いています: http://localhost:${port}`);
+});
+```
+
+`serveStatic` は、`dist` の中のファイルをそのまま渡します。`/api/` で始まる頼みごとは、先に書いた `createApp` の手順が受け取ります。
+
+`process.env.PORT` は、外から渡される設定です。本番では、使う番号を置き場所のほうが決めます。
+
+## 確かめる
+
+`npm run dev` と `npm run server` を両方止めてから、本番と同じ形で動かします。
+
+```sh
+npm start
+```
+
+今度は `http://localhost:3000/` を開きます。ログインして依頼を出せれば、まとまっています。
+
+`src` を直しても、もう一度 `npm run build` をするまで画面は変わりません。作っている間は、今までどおり `npm run dev` と `npm run server` を使います。

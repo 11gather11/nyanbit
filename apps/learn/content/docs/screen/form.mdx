@@ -1,0 +1,101 @@
+---
+title: 依頼を足せるようにする
+description: 使う人が書いた文字を受け取って、一覧に足します。
+---
+
+## 入力欄を置く
+
+```html title="index.html　今のコード"
+    <ul id="list"></ul>
+```
+
+```html title="index.html　直したあと"
+    <form id="new">
+      <label>困っていること <input id="title" required maxlength="100" /></label>
+      <label><input id="urgent" type="checkbox" /> 急ぎ</label>
+      <button>出す</button>
+    </form>
+    <ul id="list"></ul>
+```
+
+| 書き方            | 役目                                                 |
+| ----------------- | ---------------------------------------------------- |
+| `<form>`          | 入力欄とボタンをまとめる。Enterキーでも送れる        |
+| `<label>`         | 何を書く欄かを伝える。文字を押しても入力欄が選ばれる |
+| `required`        | 空のままでは送れない                                 |
+| `maxlength="100"` | 100文字までにする                                    |
+| `type="checkbox"` | 印を付ける四角                                       |
+
+`<label>` がないと、読み上げソフトを使う人には、何の欄か分かりません。
+
+見た目も少し整えます。
+
+```css title="style.css　いちばん下に足す"
+form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+input:not([type="checkbox"]) {
+  min-height: 40px;
+  padding: 0 8px;
+  font-size: 16px;
+}
+```
+
+## 押されたときの手順を書く
+
+```js title="script.js　今のコード"
+show();
+```
+
+```js title="script.js　直したあと"
+document.querySelector("#new").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const title = document.querySelector("#title");
+  const urgent = document.querySelector("#urgent");
+  tickets.push({ title: title.value, urgent: urgent.checked, status: "open" });
+  title.value = "";
+  urgent.checked = false;
+  show();
+});
+
+show();
+```
+
+`addEventListener` は「この合図が来たら、この手順をして」と頼んでおく書き方です。合図のことを**イベント**と呼びます。`submit` は、フォームが送られたときのイベントです。
+
+`(event) => { … }` は、名前のない関数です。その場で1回だけ使うときに書きます。
+
+## 流れを追う
+
+ボタンを押してから画面が変わるまでに、4つのことが起きています。
+
+1. `event.preventDefault()`：ブラウザがもともとする「ページを開き直す」を止める
+2. `tickets.push(…)`：データに1件足す
+3. `title.value = ""`：入力欄を空にする
+4. `show()`：データから画面を作り直す
+
+**データを変えてから、画面を作り直す。** 順番はいつもこれです。画面の部品を直接いじって1行足すことはしません。
+
+## 試す
+
+1. 何も書かずに「出す」を押す。ブラウザが止めてくれる
+2. 急ぎに印を付けて出す。赤い太字になる
+3. `show();` が2か所にある。イベントの中のほうを消すと、何が起きるか予想してから試す
+
+<Accordions>
+<Accordion title="3の答え">
+
+入力欄は空になりますが、一覧は変わりません。データには足されていますが、画面を作り直していないからです。
+
+「保存したのに画面に出ない」という不具合は、仕事でもよくあります。**データが変わっていないのか、画面が古いのか**を分けて考えると、早く見つかります。
+
+</Accordion>
+</Accordions>
+
+試したら、消した `show();` を元に戻しておいてください。
+
+再読み込みすると、足した依頼は消えます。まだ、どこにも残していないからです。残す方法は段階3で作ります。

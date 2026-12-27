@@ -1,0 +1,14 @@
+// 題 一覧の1件だけを書き換える
+// はじめ
+// 例：rename([{ id: 1, name: "あべ" }], 1, "阿部") → [{ id: 1, name: "阿部" }]
+function rename(members, id, name) {
+}
+// 答え
+function rename(members, id, name) {
+  return members.map((member) => (member.id === id ? { ...member, name } : member));
+}
+// 確認
+const members = [{ id: 1, name: "あべ" }, { id: 2, name: "いとう" }];
+check("その人だけ変わる", () => rename(members, 2, "伊藤"), [{ id: 1, name: "あべ" }, { id: 2, name: "伊藤" }]);
+check("もとの一覧は変わらない", () => { rename(members, 2, "伊藤"); return members[1].name; }, "いとう");
+check("いない番号なら、そのまま", () => rename(members, 9, "誰か"), [{ id: 1, name: "あべ" }, { id: 2, name: "いとう" }]);

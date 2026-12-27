@@ -1,0 +1,14 @@
+// 題 状態ごとに数える
+// はじめ
+// 例：countByStatus([{ status: "準備中" }, { status: "準備中" }]) → { 準備中: 2 }
+function countByStatus(orders) {
+}
+// 答え
+function countByStatus(orders) {
+  const counts = {};
+  for (const order of orders) counts[order.status] = (counts[order.status] ?? 0) + 1;
+  return counts;
+}
+// 確認
+check("状態ごとの件数", () => countByStatus([{ status: "準備中" }, { status: "発送済み" }, { status: "準備中" }]), { 準備中: 2, 発送済み: 1 });
+check("注文がなければ空", () => countByStatus([]), {});

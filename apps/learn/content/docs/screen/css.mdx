@@ -1,0 +1,105 @@
+---
+title: CSSで見た目を整える
+description: 色、大きさ、余白を決めます。
+---
+
+新しいファイル `style.css` を作ります。
+
+```css title="style.css　全体"
+body {
+  max-width: 640px;
+  margin: 32px auto;
+  padding: 0 16px;
+  color: #222222;
+  font-family: sans-serif;
+}
+
+h1 {
+  font-size: 24px;
+}
+
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 12px;
+  border-bottom: 1px solid #dddddd;
+}
+
+button {
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid #888888;
+  border-radius: 8px;
+  background: #ffffff;
+  font-size: 16px;
+}
+
+.urgent {
+  color: #b3261e;
+  font-weight: bold;
+}
+
+.done {
+  color: #666666;
+  text-decoration: line-through;
+}
+```
+
+HTMLから、このファイルを使うように伝えます。
+
+```html title="index.html　今のコード"
+    <title>困りごと受付</title>
+```
+
+```html title="index.html　直したあと"
+    <title>困りごと受付</title>
+    <link rel="stylesheet" href="style.css" />
+```
+
+2つとも保存して再読み込みすると、行の間に線が入ります。
+
+## 書き方は「どれを」「どうする」
+
+```css
+h1 {
+  font-size: 24px;
+}
+```
+
+`h1` が「どれを」、`{ }` の中が「どうする」です。`font-size`（文字の大きさ）を `24px` にする、と読みます。
+
+`.urgent` のように点で始まるものは、**クラス**という名札です。HTMLで `class="urgent"` と付けた所にだけ効きます。`urgent`、`done`、`button` は、まだ画面にありません。このあと使います。
+
+## 余白と並び方
+
+| 書き方                           | 決めること                   |
+| -------------------------------- | ---------------------------- |
+| `margin`                         | 箱の外側の余白               |
+| `padding`                        | 箱の内側の余白               |
+| `border-bottom`                  | 下の線                       |
+| `display: flex`                  | 中のものを横に並べる         |
+| `justify-content: space-between` | 両端に離して置く             |
+| `max-width`                      | これより広がらないようにする |
+
+`margin: 32px auto` は「上下は32、左右は自動」という意味です。左右が同じになるので、真ん中に来ます。
+
+## 開発者ツールで試す
+
+CSSは、ブラウザの中で試し書きができます。
+
+1. 一覧の行をマウスの右ボタンで押し、「検証」を選ぶ。Edgeでは「開発者ツールで調査する」
+2. 右か下に出た画面で、`padding: 12px;` の `12px` を押す
+3. `30px` に変えて Enter か return を押す
+
+すぐに行の幅が変わります。これは試し書きなので、再読み込みすると戻ります。気に入った数字が見つかったら、`style.css` に書きます。
+
+<Callout title="文字の色を薄くしすぎない">
+  薄い灰色の文字は、おしゃれに見えても、明るい部屋や年配の人には読めません。文字と背景の差が十分かは、開発者ツールで色の四角を押すと「コントラスト」として出ます。
+</Callout>

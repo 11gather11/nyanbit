@@ -1,0 +1,110 @@
+---
+title: 依頼を受け付けるAPI
+description: 届いたデータを確かめてから、受け付けます。
+---
+
+見るだけでなく、依頼を出したり、状態を変えたりできるようにします。
+
+## 届いたものは、まず疑う
+
+画面の入力欄には `required` と `maxLength` を付けました。でも、サーバーへの頼みごとは、画面を通さずに送れます。開発者ツールから、誰でも、どんな形のものでも送れます。
+
+だから、**サーバーで、もう一度確かめます**。画面の確認は使う人への親切、サーバーの確認は守りです。役目が違うので、両方要ります。
+
+## 作る
+
+`server/app.ts` を書き換えます。
+
+```ts title="server/app.ts　全体"
+import { Hono } from "hono";
+
+import type { Status, Ticket } from "../src/tickets.ts";
+
+const tickets: Ticket[] = [
+  { id: 1, title: "プリンターから紙が出ない", urgent: false, status: "open" },
+];
+
+/** 届いた文字を読む。JSONのオブジェクトでなければ、空として扱う */
+async function readBody(request: Request): Promise<Record<string, unknown>> {
+  const body: unknown = await request.json().catch(() => null);
+  return typeof body === "object" && body !== null ? { ...body } : {};
+}
+
+function isStatus(value: unknown): value is Status {
+  return value === "open" || value === "working" || value === "done";
+}
+
+export function createApp() {
+  const app = new Hono();
+
+  app.get("/api/tickets", (c) => c.json(tickets));
+
+  app.post("/api/tickets", async (c) => {
+    const { title, urgent } = await readBody(c.req.raw);
+    if (typeof title !== "string" || title.trim() === "" || title.length > 100) {
+      return c.json({ message: "困りごとは、1文字から100文字で書いてください" }, 400);
+    }
+    tickets.push({
+      id: tickets.length + 1,
+      title: title.trim(),
+      urgent: urgent === true,
+      status: "open",
+    });
+    return c.json({ message: "受け付けました" }, 201);
+  });
+
+  app.patch("/api/tickets/:id", async (c) => {
+    const { status } = await readBody(c.req.raw);
+    if (!isStatus(status)) return c.json({ message: "知らない状態です" }, 400);
+    const ticket = tickets.find(({ id }) => id === Number(c.req.param("id")));
+    if (!ticket) return c.json({ message: "依頼が見つかりません" }, 404);
+    ticket.status = status;
+    return c.json({ message: "変えました" });
+  });
+
+  return app;
+}
+```
+
+## 確かめる順番
+
+`POST` の手順は、いつもこの形になります。
+
+1. 届いたものを読む
+2. おかしければ、理由を付けて断る（400）
+3. 問題なければ、データを変える
+4. どうなったかを返す（201）
+
+`unknown` は「何が入っているか分からない」という型です。`typeof title !== "string"` で確かめるまで、文字列として使わせてくれません。確かめ忘れを、TypeScriptが見つけてくれます。
+
+`urgent === true` と書いたのは、`"yes"` や `1` のような、はい・いいえではないものを「急ぎ」として受け取らないためです。
+
+`:id` の部分には、`/api/tickets/1` の `1` が入ります。
+
+`async` と `await` は「届くまで待つ」ための書き方です。次に使う `fetch` は、JavaScriptからサーバーに頼む命令です。どちらも、次のページでくわしく見ます。
+
+## 画面なしで試す
+
+ブラウザで `http://localhost:3000/api/tickets` を開き、開発者ツールのコンソールで、1つずつ打ってください。
+
+```js
+await (await fetch("/api/tickets", { method: "POST", body: JSON.stringify({ title: "名刺を頼みたい" }) })).json();
+```
+
+```js
+await (await fetch("/api/tickets", { method: "POST", body: JSON.stringify({ title: "" }) })).json();
+```
+
+```js
+await (await fetch("/api/tickets/1", { method: "PATCH", body: JSON.stringify({ status: "working" }) })).json();
+```
+
+1つ目は「受け付けました」、2つ目は断られ、3つ目は「変えました」と返ります。再読み込みすると、一覧が変わっています。
+
+<Callout title="貼り付けられないとき">
+  Chromeは、コンソールに初めて貼るときに注意を出します。悪い人にだまされてコードを貼る被害があるからです。自分で読んで、意味が分かるものだけを貼ってください。
+</Callout>
+
+## まだ残らない
+
+サーバーを Ctrl + C で止めて、もう一度動かすと、足した依頼は消えます。サーバーのメモリーに置いてあるだけだからです。先に画面とつないでから、残るようにします。

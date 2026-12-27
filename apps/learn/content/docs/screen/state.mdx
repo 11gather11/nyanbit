@@ -1,0 +1,102 @@
+---
+title: 変わる値を、Reactに預ける
+description: 状態を使って、依頼の一覧とボタンを作ります。
+---
+
+`src/App.tsx` を、全部書き換えます。
+
+```tsx title="src/App.tsx　全体"
+import { useState } from "react";
+
+import { inOrder, labels, next, type Ticket } from "./tickets.ts";
+
+const examples: Ticket[] = [
+  { id: 1, title: "プリンターから紙が出ない", urgent: false, status: "open" },
+  { id: 2, title: "予約の電話がつながらない", urgent: true, status: "done" },
+  { id: 3, title: "レジの画面が動かない", urgent: true, status: "open" },
+];
+
+export function App() {
+  const [tickets, setTickets] = useState(examples);
+
+  function change(id: number) {
+    setTickets(
+      tickets.map((ticket) =>
+        ticket.id === id ? { ...ticket, status: next[ticket.status] } : ticket,
+      ),
+    );
+  }
+
+  return (
+    <main>
+      <h1>困りごと受付</h1>
+      <ul>
+        {inOrder(tickets).map((ticket) => (
+          <li key={ticket.id}>
+            <span className={ticket.status === "done" ? "done" : ticket.urgent ? "urgent" : ""}>
+              {ticket.title}
+            </span>
+            <button onClick={() => change(ticket.id)}>{labels[ticket.status]}</button>
+          </li>
+        ))}
+      </ul>
+    </main>
+  );
+}
+```
+
+ボタンを押すと、状態が変わって並び順も変わります。どこにも `show()` がないことに注目してください。
+
+## 前のコードと比べる
+
+| していること       | 前の `script.js`               | React                               |
+| ------------------ | ------------------------------ | ----------------------------------- |
+| 1件ずつ行を作る    | `for` と `createElement`       | `map` とJSX                         |
+| 押されたときの手順 | `addEventListener("click", …)` | `onClick={…}`                       |
+| データを変える     | `ticket.status = …`            | `setTickets(…)`                     |
+| 画面を作り直す     | 自分で `show()` を呼ぶ         | `setTickets` を呼ぶと、自動で起きる |
+
+## useState
+
+```tsx
+const [tickets, setTickets] = useState(examples);
+```
+
+「変わると画面も変わる値」を、Reactに預けます。これを**state（状態）**と呼びます。
+
+- `tickets`：今の値
+- `setTickets`：新しい値に取り替える関数
+- `examples`：最初の値
+
+`{ }` の中にはJavaScriptを書けます。`{ticket.title}` は、題名の文字に置き換わります。
+
+## 書き換えずに、新しく作る
+
+次のように書いても、画面は変わりません。
+
+```tsx
+ticket.status = "done";
+```
+
+Reactは、**前と違うものが渡されたか**を見ています。中身だけをこっそり変えても、同じものに見えます。
+
+そこで、変えたい1件だけを新しく作った、新しい一覧を渡します。
+
+```tsx
+tickets.map((ticket) => (ticket.id === id ? { ...ticket, status: next[ticket.status] } : ticket));
+```
+
+- `map`：1件ずつ見て、新しい一覧を作る
+- `条件 ? A : B`：条件に合えばA、合わなければB
+- `{ ...ticket, status: … }`：中身を全部写してから、`status` だけを取り替える
+
+## key
+
+`key={ticket.id}` は、行を見分けるための名札です。並び順が変わっても、「これはさっきの3番」と分かるようになります。書き忘れると、コンソールに注意が出ます。
+
+動いたら、記録しておきます。
+
+```sh
+git add .
+git commit -m "依頼の一覧と状態の切り替えを作った"
+```

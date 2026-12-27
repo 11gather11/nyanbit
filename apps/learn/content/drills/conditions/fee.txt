@@ -1,0 +1,18 @@
+// 題 入館料
+// はじめ
+// 例：fee(30) → 1000
+function fee(age) {
+}
+// 答え
+function fee(age) {
+  if (age < 6) return 0;
+  if (age < 18 || age >= 65) return 500;
+  return 1000;
+}
+// 確認
+check("30歳は1000円", () => fee(30), 1000);
+check("5歳は無料", () => fee(5), 0);
+check("6歳は500円", () => fee(6), 500);
+check("17歳は500円", () => fee(17), 500);
+check("18歳は1000円", () => fee(18), 1000);
+check("65歳は500円", () => fee(65), 500);

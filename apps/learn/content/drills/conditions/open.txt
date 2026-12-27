@@ -1,0 +1,18 @@
+// 題 営業中か
+// はじめ
+// 例：isOpen(12) → true
+function isOpen(hour) {
+}
+// 答え
+function isOpen(hour) {
+  return hour >= 10 && hour < 19;
+}
+// 間違い
+function isOpen(hour) {
+  return hour > 10 && hour <= 19;
+}
+// 確認
+check("12時は営業中", () => isOpen(12), true);
+check("10時ちょうどは営業中", () => isOpen(10), true);
+check("19時ちょうどは閉店", () => isOpen(19), false);
+check("9時は開店前", () => isOpen(9), false);

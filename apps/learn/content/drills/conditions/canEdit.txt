@@ -1,0 +1,21 @@
+// 題 書き直してよい人
+// はじめ
+// 例：canEdit({ id: 1, role: "staff" }, { authorId: 1, locked: false }) → true
+function canEdit(user, report) {
+}
+// 答え
+function canEdit(user, report) {
+  if (report.locked) return false;
+  return user.role === "manager" || user.id === report.authorId;
+}
+// 間違い
+function canEdit(user, report) {
+  return user.role === "manager" || (user.id === report.authorId && !report.locked);
+}
+// 確認
+const report = { authorId: 1, locked: false };
+check("書いた本人は直せる", () => canEdit({ id: 1, role: "staff" }, report), true);
+check("ほかの人は直せない", () => canEdit({ id: 2, role: "staff" }, report), false);
+check("店長は直せる", () => canEdit({ id: 9, role: "manager" }, report), true);
+check("締めたあとは、本人も直せない", () => canEdit({ id: 1, role: "staff" }, { authorId: 1, locked: true }), false);
+check("締めたあとは、店長も直せない", () => canEdit({ id: 9, role: "manager" }, { authorId: 1, locked: true }), false);

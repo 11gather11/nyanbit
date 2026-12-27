@@ -15,15 +15,12 @@ export default defineConfig({
         files: ["apps/learn/content/**/*.mdx"],
         options: { embeddedLanguageFormatting: "off" },
       },
-      {
-        // 本文で説明する書き方に合わせる
-        files: ["apps/learn/content/playground/**/*.js"],
-        options: { singleQuote: true, arrowParens: "avoid" },
-      },
     ],
   },
   lint: {
     ignorePatterns: [
+      // 学ぶ人に配る別のアプリ。使う部品も型の設定も違うので、e2e/app.spec.ts が中で検査する
+      "kits/**",
       "**/.cloudflare/**",
       "**/.paraglide/**",
       "**/test-results/**",

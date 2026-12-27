@@ -1,3 +1,16 @@
 {
-  "pages": ["index", "playground", "glossary"]
+  "pages": [
+    "index",
+    "---道---",
+    "start",
+    "screen",
+    "server",
+    "team",
+    "release",
+    "---練習---",
+    "drills",
+    "---道具---",
+    "playground",
+    "glossary"
+  ]
 }

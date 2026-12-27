@@ -1,0 +1,13 @@
+// 題 金額の書き方
+// はじめ
+// 例：yen(1500) → "1,500円"
+function yen(amount) {
+}
+// 答え
+function yen(amount) {
+  return amount.toLocaleString("ja-JP") + "円";
+}
+// 確認
+check("3けたごとに区切る", () => yen(1234567), "1,234,567円");
+check("小さい数はそのまま", () => yen(80), "80円");
+check("0円", () => yen(0), "0円");

@@ -1,0 +1,348 @@
+---
+title: ログインを作る
+description: 一度確かめた人を、次の頼みごとでも見分けます。
+---
+
+HTTPの頼みごとは、1回ずつ別のものです。サーバーは「さっきの人」を覚えていません。毎回パスワードを送ってもらうわけにもいかないので、**合い札**を渡します。
+
+```mermaid
+sequenceDiagram
+  accTitle: ログインすると合い札が渡される。次の頼みごとでは、ブラウザが合い札を一緒に送り、サーバーが誰かを確かめる
+  participant A as ブラウザ
+  participant B as サーバー
+  A->>B: 名前とパスワード
+  B-->>A: 合い札を渡す
+  A->>B: 一覧をください（合い札付き）
+  B->>B: 合い札の持ち主を調べる
+  B-->>A: 一覧
+```
+
+合い札が使える間のことを**セッション**と呼びます。
+
+## 合い札を残す表
+
+```ts title="server/db.ts　今のコード"
+    role text not null check (role in ('member', 'staff'))
+  )`,
+```
+
+```ts title="server/db.ts　直したあと"
+    role text not null check (role in ('member', 'staff'))
+  )`,
+  `create table if not exists sessions (
+    token text primary key,
+    user_id integer not null references users (id),
+    expires_at timestamptz not null
+  )`,
+```
+
+`references users (id)` が、前に出てきた外部キーです。
+
+## 合い札を作る、調べる
+
+```ts title="server/auth.ts　今のコード"
+import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
+```
+
+```ts title="server/auth.ts　直したあと"
+import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
+
+import type { Db } from "./db.ts";
+
+export type User = { id: number; name: string; role: "member" | "staff" };
+```
+
+```ts title="server/auth.ts　いちばん下に足す"
+/** 名前とパスワードが合っていれば、新しい合い札を返す */
+export async function login(db: Db, name: string, password: string) {
+  const { rows } = await db.query<{ id: number; password_hash: string }>(
+    "select id, password_hash from users where name = $1",
+    [name],
+  );
+  const user = rows[0];
+  if (!user || !matches(password, user.password_hash)) return null;
+  const token = randomBytes(32).toString("hex");
+  await db.query(
+    "insert into sessions (token, user_id, expires_at) values ($1, $2, now() + interval '7 days')",
+    [token, user.id],
+  );
+  return token;
+}
+
+/** 合い札の持ち主を返す。期限が切れていれば、いないものとして扱う */
+export async function userOf(db: Db, token: string) {
+  const { rows } = await db.query<User>(
+    `select users.id, users.name, users.role
+     from sessions join users on users.id = sessions.user_id
+     where sessions.token = $1 and sessions.expires_at > now()`,
+    [token],
+  );
+  return rows[0] ?? null;
+}
+```
+
+`join` は、2つの表をつなげて1つの表のように見る書き方です。「合い札の表の `user_id` と、人の表の `id` が同じ行」をつなげています。
+
+合い札は、当てられないように、とても長いでたらめな文字にします。
+
+## サーバーの入口に置く
+
+```ts title="server/app.ts　今のコード"
+import { Hono } from "hono";
+
+import type { Status } from "../src/tickets.ts";
+import type { Db } from "./db.ts";
+```
+
+```ts title="server/app.ts　直したあと"
+import { Hono } from "hono";
+import { deleteCookie, getCookie, setCookie } from "hono/cookie";
+
+import type { Status } from "../src/tickets.ts";
+import { login, userOf, type User } from "./auth.ts";
+import type { Db } from "./db.ts";
+```
+
+```ts title="server/app.ts　今のコード"
+  const app = new Hono();
+```
+
+```ts title="server/app.ts　直したあと"
+  const app = new Hono<{ Variables: { user: User } }>();
+
+  app.post("/api/login", async (c) => {
+    const { name, password } = await readBody(c.req.raw);
+    if (typeof name !== "string" || typeof password !== "string") {
+      return c.json({ message: "名前とパスワードを入れてください" }, 400);
+    }
+    const token = await login(db, name, password);
+    if (!token) return c.json({ message: "名前かパスワードが違います" }, 401);
+    setCookie(c, "session", token, {
+      httpOnly: true,
+      sameSite: "Lax",
+      secure: process.env.NODE_ENV === "production",
+      path: "/",
+      maxAge: 60 * 60 * 24 * 7,
+    });
+    return c.json({ message: "ログインしました" });
+  });
+
+  // ここから下は、ログインした人だけが通れる
+  app.use("/api/*", async (c, next) => {
+    const user = await userOf(db, getCookie(c, "session") ?? "");
+    if (!user) return c.json({ message: "ログインしてください" }, 401);
+    c.set("user", user);
+    await next();
+  });
+
+  app.post("/api/logout", async (c) => {
+    await db.query("delete from sessions where token = $1", [getCookie(c, "session")]);
+    deleteCookie(c, "session", { path: "/" });
+    return c.json({ message: "ログアウトしました" });
+  });
+
+  app.get("/api/me", (c) => c.json(c.get("user")));
+```
+
+`app.use` は、手順の前に必ず通る**関所**です。1つずつの手順に確認を書くと、いつか書き忘れます。入口で止めれば、あとから手順を足しても守られます。
+
+断るときの文は「名前かパスワードが違います」です。「その名前の人はいません」と教えると、誰が登録しているかを調べられてしまいます。
+
+## Cookie
+
+合い札は、**Cookie**という仕組みで渡します。ブラウザが預かり、同じサイトへの頼みごとに、自動で付けてくれます。
+
+| 付けた印          | 守れること                                                         |
+| ----------------- | ------------------------------------------------------------------ |
+| `httpOnly`        | 画面のJavaScriptから読めない。悪いコードが混ざっても、盗まれにくい |
+| `sameSite: "Lax"` | ほかのサイトのページから送られた `POST` には付かない               |
+| `secure`          | `https://` のときだけ送る。公開したときに有効にする                |
+| `maxAge`          | 7日たったら、ブラウザが捨てる                                      |
+
+## 画面を作る
+
+```tsx title="src/LoginForm.tsx　全体"
+import { useState, type FormEvent } from "react";
+
+export function LoginForm({
+  login,
+}: {
+  login: (name: string, password: string) => Promise<boolean>;
+}) {
+  const [name, setName] = useState("");
+  const [password, setPassword] = useState("");
+
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    login(name, password);
+  }
+
+  return (
+    <form onSubmit={submit}>
+      <label>
+        名前{" "}
+        <input
+          required
+          autoComplete="username"
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+        />
+      </label>
+      <label>
+        パスワード{" "}
+        <input
+          required
+          type="password"
+          autoComplete="current-password"
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+        />
+      </label>
+      <button>ログイン</button>
+    </form>
+  );
+}
+```
+
+合い札は、7日で切れます。使っている途中で切れたら、サーバーは401を返します。そのとき、ログインの画面に戻れるように、番号もエラーに入れておきます。
+
+```ts title="src/api.ts　今のコード"
+export async function call<T>(path: string, method = "GET", body?: unknown): Promise<T> {
+```
+
+```ts title="src/api.ts　直したあと"
+export class ApiError extends Error {
+  status: number;
+  constructor(message: string, status: number) {
+    super(message);
+    this.status = status;
+  }
+}
+
+export async function call<T>(path: string, method = "GET", body?: unknown): Promise<T> {
+```
+
+```ts title="src/api.ts　今のコード"
+  if (!response.ok) throw new Error(data.message);
+```
+
+```ts title="src/api.ts　直したあと"
+  if (!response.ok) throw new ApiError(data.message, response.status);
+```
+
+`class ApiError extends Error` は「ふつうのエラーに、`status` を足したもの」という意味です。
+
+`App` では、誰がログインしているかも state にします。
+
+```tsx title="src/App.tsx　今のコード"
+import { call, messageOf } from "./api.ts";
+```
+
+```tsx title="src/App.tsx　直したあと"
+import { ApiError, call, messageOf } from "./api.ts";
+import { LoginForm } from "./LoginForm.tsx";
+```
+
+```tsx title="src/App.tsx　今のコード"
+export function App() {
+  const [tickets, setTickets] = useState<Ticket[]>([]);
+```
+
+```tsx title="src/App.tsx　直したあと"
+type User = { id: number; name: string; role: "member" | "staff" };
+
+export function App() {
+  const [user, setUser] = useState<User | null>(null);
+  const [tickets, setTickets] = useState<Ticket[]>([]);
+```
+
+失敗したときの手順を1つにまとめ、401なら、前の人の依頼を画面から消します。
+
+```tsx title="src/App.tsx　今のコード"
+  /** 一覧を取り直す */
+  async function load() {
+    try {
+      setTickets(await call<Ticket[]>("/api/tickets"));
+      setMessage("");
+    } catch (error) {
+      setMessage(messageOf(error));
+    }
+  }
+```
+
+```tsx title="src/App.tsx　直したあと"
+  /** 失敗を伝える。ログインが切れていたら、ログインの画面に戻す */
+  function fail(error: unknown) {
+    setMessage(messageOf(error));
+    if (error instanceof ApiError && error.status === 401) {
+      setUser(null);
+      setTickets([]);
+    }
+  }
+
+  /** 誰が使っているかと、一覧を取り直す */
+  async function load() {
+    try {
+      setUser(await call<User>("/api/me"));
+      setTickets(await call<Ticket[]>("/api/tickets"));
+      setMessage("");
+    } catch (error) {
+      fail(error);
+    }
+  }
+```
+
+```tsx title="src/App.tsx　今のコード"
+      await work();
+    } catch (error) {
+      setMessage(messageOf(error));
+```
+
+```tsx title="src/App.tsx　直したあと"
+      await work();
+    } catch (error) {
+      fail(error);
+```
+
+```tsx title="src/App.tsx　今のコード"
+  return (
+    <main>
+      <h1>困りごと受付</h1>
+      {message && <p role="alert">{message}</p>}
+```
+
+```tsx title="src/App.tsx　直したあと"
+  if (!user) {
+    return (
+      <main>
+        <h1>困りごと受付</h1>
+        {message && <p role="alert">{message}</p>}
+        <LoginForm
+          login={(name, password) => run(() => call("/api/login", "POST", { name, password }))}
+        />
+      </main>
+    );
+  }
+
+  return (
+    <main>
+      <h1>困りごと受付</h1>
+      <p>
+        {user.name} さん{" "}
+        <button onClick={() => run(() => call("/api/logout", "POST"))}>ログアウト</button>
+      </p>
+      {message && <p role="alert">{message}</p>}
+```
+
+ログアウトのあとも、いつもどおり一覧を取り直します。もう合い札がないので401が返り、ログインの画面に戻ります。ログアウト専用の手順を書かなくても、同じ道を通ります。
+
+## 確かめる
+
+`npm run server` を動かし直し、`npm run dev` も動かして、`http://localhost:5173/` を開きます。
+
+1. 開くと、ログインの画面が出る
+2. 違うパスワードでは入れない
+3. `sato` で入ると、一覧が出る。再読み込みしても、入ったまま
+4. ログアウトして `http://localhost:3000/api/tickets` を開く。「ログインしてください」と返る
+
+4が大事です。画面を隠しただけでは守れません。**直接頼まれても断る**ことを確かめます。

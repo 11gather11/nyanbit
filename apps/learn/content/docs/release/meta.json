@@ -1,0 +1,5 @@
+{
+  "title": "5. 世に出す",
+  "description": "公開して守り、自分の作品にして、作った理由を説明します。",
+  "pages": ["index", "bundle", "secrets", "deploy", "logs", "backup", "your-app", "explain", "next"]
+}

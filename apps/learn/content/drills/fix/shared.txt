@@ -1,0 +1,24 @@
+// 題 カートが混ざる
+// はじめ
+// 例：newCart("A") に put(…, "パン") しても、newCart("B") の items は []
+// Aさんのかごに入れた物が、Bさんのかごにも入ってしまう
+const empty = [];
+
+function newCart(name) {
+  return { name, items: empty };
+}
+
+function put(cart, item) {
+  cart.items.push(item);
+}
+// 答え
+function newCart(name) {
+  return { name, items: [] };
+}
+
+function put(cart, item) {
+  cart.items.push(item);
+}
+// 確認
+check("入れた人のかごに入る", () => { const a = newCart("A"); put(a, "パン"); return a.items; }, ["パン"]);
+check("ほかの人のかごは空のまま", () => { const a = newCart("A"); const b = newCart("B"); put(a, "牛乳"); return b.items; }, []);

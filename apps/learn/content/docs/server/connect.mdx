@@ -1,0 +1,156 @@
+---
+title: 画面とサーバーをつなぐ
+description: 画面からサーバーに頼み、失敗したときの動きも作ります。
+---
+
+## 頼むための関数
+
+`src/api.ts` を作ります。
+
+```ts title="src/api.ts　全体"
+export async function call<T>(path: string, method = "GET", body?: unknown): Promise<T> {
+  const response = await fetch(path, {
+    method,
+    headers: { "Content-Type": "application/json" },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  const data = await response
+    .json()
+    .catch(() => ({ message: "サーバーから返事がありません" }));
+  if (!response.ok) throw new Error(data.message);
+  return data;
+}
+
+export function messageOf(error: unknown) {
+  return error instanceof Error ? error.message : "うまくいきませんでした";
+}
+```
+
+`fetch` は、サーバーに頼む命令です。返事が来るまで時間がかかるので、`await` で待ちます。中で `await` を使う関数には `async` を付けます。
+
+`fetch` は、400や500が返ってきても「失敗」とは考えません。返事は届いたからです。そこで、`response.ok`（200番台か）を自分で見て、違っていたら `throw` でエラーにします。
+
+`<T>` は「返ってくるものの型を、使うときに決める」という印です。
+
+## 画面を書き換える
+
+```tsx title="src/App.tsx　全体"
+import { useEffect, useState } from "react";
+
+import { call, messageOf } from "./api.ts";
+import { TicketForm } from "./TicketForm.tsx";
+import { TicketList } from "./TicketList.tsx";
+import { next, type Ticket } from "./tickets.ts";
+
+export function App() {
+  const [tickets, setTickets] = useState<Ticket[]>([]);
+  const [all, setAll] = useState(false);
+  const [message, setMessage] = useState("");
+
+  /** 一覧を取り直す */
+  async function load() {
+    try {
+      setTickets(await call<Ticket[]>("/api/tickets"));
+      setMessage("");
+    } catch (error) {
+      setMessage(messageOf(error));
+    }
+  }
+
+  /** 頼んでから、一覧を取り直す。頼んだことがうまくいったかを返す */
+  async function run(work: () => Promise<unknown>) {
+    try {
+      await work();
+    } catch (error) {
+      setMessage(messageOf(error));
+      return false;
+    }
+    await load();
+    return true;
+  }
+
+  useEffect(() => {
+    load();
+  }, []);
+
+  return (
+    <main>
+      <h1>困りごと受付</h1>
+      {message && <p role="alert">{message}</p>}
+      <TicketForm
+        add={(title, urgent) => run(() => call("/api/tickets", "POST", { title, urgent }))}
+      />
+      <label>
+        <input type="checkbox" checked={all} onChange={(event) => setAll(event.target.checked)} />{" "}
+        完了も見る
+      </label>
+      <TicketList
+        tickets={all ? tickets : tickets.filter((ticket) => ticket.status !== "done")}
+        change={(ticket) =>
+          run(() => call(`/api/tickets/${ticket.id}`, "PATCH", { status: next[ticket.status] }))
+        }
+      />
+    </main>
+  );
+}
+```
+
+`try` の中でエラーが起きると、`catch` に移ります。`call` が `throw` したエラーを、ここで受け止めて、画面に文を出しています。
+
+`useEffect(…, [])` は「この部品が最初に画面に出たあと、1回する」という書き方です。ここでは、最初の一覧を取ってきます。
+
+依頼を足したあとは、画面で1件増やすのではなく、**サーバーから一覧を取り直します**。正しいデータはサーバーにあるからです。ほかの人が足した依頼も、このとき一緒に出ます。
+
+「頼む」と「一覧を取り直す」の失敗を、分けていることにも注目してください。依頼は届いたのに、一覧を取り直すところだけ失敗することがあります。それを「失敗しました」とまとめて伝えると、使う人はもう一度出してしまい、同じ依頼が2件になります。
+
+## 失敗したら、書いた文字を消さない
+
+今の入力欄は、「出す」を押すとすぐ空になります。サーバーが断ったら、書いた文字が消えてしまいます。うまくいったときだけ空にします。
+
+```tsx title="src/TicketForm.tsx　今のコード"
+export function TicketForm({ add }: { add: (title: string, urgent: boolean) => void }) {
+```
+
+```tsx title="src/TicketForm.tsx　直したあと"
+export function TicketForm({
+  add,
+}: {
+  add: (title: string, urgent: boolean) => Promise<boolean>;
+}) {
+```
+
+```tsx title="src/TicketForm.tsx　今のコード"
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    add(title, urgent);
+    setTitle("");
+```
+
+```tsx title="src/TicketForm.tsx　直したあと"
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    if (!(await add(title, urgent))) return;
+    setTitle("");
+```
+
+## 動かす
+
+ターミナルを2つ開きます。片方で `npm run server`、もう片方で `npm run dev` を動かし、`http://localhost:5173/` を開いてください。
+
+画面は5173、サーバーは3000で動いています。`vite.config.ts` に、次の行が入れてあります。
+
+```ts
+server: { proxy: { "/api": "http://localhost:3000" } },
+```
+
+「`/api` で始まる頼みごとは、3000に回す」という設定です。ブラウザから見ると、1つの場所で動いているように見えます。
+
+## うまくいかない場面を試す
+
+動いたら、わざと失敗させます。
+
+1. サーバーを止めて、依頼を出す。「サーバーから返事がありません」と出て、書いた文字が残る
+2. サーバーを動かして、もう一度出す。今度は一覧に増える
+3. 開発者ツールの「Network」で、`tickets` の行のステータスを見る
+
+使う人にとって、いちばん困るのは「失敗したのに、何も言われない」ことです。**うまくいかないときの画面も、作るもののうち**です。

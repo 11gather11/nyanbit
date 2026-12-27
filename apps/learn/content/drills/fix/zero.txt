@@ -1,0 +1,15 @@
+// 題 ポイントの表示
+// はじめ
+// 例：pointLabel({ points: 0 }) → "0ポイント"、pointLabel({}) → "未登録"
+// 0ポイントの人に「未登録」と出てしまう
+function pointLabel(member) {
+  return member.points ? member.points + "ポイント" : "未登録";
+}
+// 答え
+function pointLabel(member) {
+  return member.points === undefined ? "未登録" : member.points + "ポイント";
+}
+// 確認
+check("120ポイント", () => pointLabel({ points: 120 }), "120ポイント");
+check("0ポイントの人", () => pointLabel({ points: 0 }), "0ポイント");
+check("まだ登録していない人", () => pointLabel({}), "未登録");

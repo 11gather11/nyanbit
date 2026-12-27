@@ -1,0 +1,15 @@
+// 題 10件ずつ見せる
+// はじめ
+// 例：pageOf([1, 2, 3], 1) → [1, 2, 3]、pageOf([1, 2, 3], 2) → []
+function pageOf(rows, page) {
+}
+// 答え
+function pageOf(rows, page) {
+  const start = (page - 1) * 10;
+  return rows.slice(start, start + 10);
+}
+// 確認
+const rows = Array.from({ length: 23 }, (_, index) => index + 1);
+check("1ページ目は1から10", () => pageOf(rows, 1), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+check("3ページ目は、残りの3件", () => pageOf(rows, 3), [21, 22, 23]);
+check("ないページは空", () => pageOf(rows, 4), []);

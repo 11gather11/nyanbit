@@ -1,0 +1,217 @@
+---
+title: 急ぐ理由を作る
+description: 失敗するテストから始めて、画面まで通します。
+---
+
+## 1. できたと言えることを、先にテストにする
+
+```ts title="server/app.test.ts　いちばん下に足す"
+test("急ぎの依頼には、理由が要る", async () => {
+  const { enter } = await start();
+  const sato = await enter("sato");
+  const tanaka = await enter("tanaka");
+  const title = "レジの画面が動かない";
+  assert.equal((await sato("/api/tickets", "POST", { title, urgent: true })).status, 400);
+  assert.equal(
+    (await sato("/api/tickets", "POST", { title, urgent: true, reason: "会計できない" })).status,
+    201,
+  );
+  assert.equal((await tanaka("/api/tickets")).data[0].reason, "会計できない");
+});
+
+test("急ぎでなければ、理由は要らず、届いても残さない", async () => {
+  const { enter } = await start();
+  const sato = await enter("sato");
+  await sato("/api/tickets", "POST", { title: "名刺を頼みたい", reason: "書きかけ" });
+  assert.equal((await sato("/api/tickets")).data[0].reason, "");
+});
+```
+
+`npm test` を動かすと、この2つだけが失敗します。まだ作っていないので、正しい失敗です。
+
+## 2. データを消さずに、列を足す
+
+段階3では、`data` フォルダを消して作り直しました。もう使っている人がいるので、消せません。**今ある表を残したまま**、列を足します。
+
+```ts title="server/db.ts　今のコード"
+    created_by integer not null references users (id),
+    created_at timestamptz not null default now()
+  )`,
+```
+
+```ts title="server/db.ts　直したあと"
+    created_by integer not null references users (id),
+    created_at timestamptz not null default now()
+  )`,
+  `alter table tickets add column if not exists reason text not null default ''`,
+```
+
+`alter table` は、表の形を変える命令です。`default ''` があるので、前からある行には空の文字が入ります。`if not exists` があるので、何度動かしても大丈夫です。
+
+表の形を変えていくことを**マイグレーション**と呼びます。仕事では、変えた順番を1つずつファイルに残す道具を使うことが多いです。
+
+<Callout title="列を消す、名前を変えるときは慎重に" type="warn">
+  足すのは比較的安全ですが、消すと中身は戻りません。先にバックアップを取り、コードがその列を使わなくなってから消します。
+</Callout>
+
+## 3. APIで確かめて、残す
+
+```ts title="server/app.ts　今のコード"
+    const { title, urgent } = await readBody(c.req.raw);
+    if (typeof title !== "string" || title.trim() === "" || title.length > 100) {
+      return c.json({ message: "困りごとは、1文字から100文字で書いてください" }, 400);
+    }
+    await db.query("insert into tickets (title, urgent, created_by) values ($1, $2, $3)", [
+      title.trim(),
+      urgent === true,
+      c.get("user").id,
+    ]);
+```
+
+```ts title="server/app.ts　直したあと"
+    const { title, urgent, reason } = await readBody(c.req.raw);
+    if (!isShortText(title)) {
+      return c.json({ message: "困りごとは、1文字から100文字で書いてください" }, 400);
+    }
+    if (urgent === true && !isShortText(reason)) {
+      return c.json({ message: "急ぐ理由は、1文字から100文字で書いてください" }, 400);
+    }
+    await db.query(
+      "insert into tickets (title, urgent, reason, created_by) values ($1, $2, $3, $4)",
+      [
+        title.trim(),
+        urgent === true,
+        urgent === true && isShortText(reason) ? reason.trim() : "",
+        c.get("user").id,
+      ],
+    );
+```
+
+題名と理由で同じ確認をするので、関数にまとめました。
+
+```ts title="server/app.ts　今のコード"
+function isStatus(value: unknown): value is Status {
+```
+
+```ts title="server/app.ts　直したあと"
+function isShortText(value: unknown): value is string {
+  return typeof value === "string" && value.trim() !== "" && value.length <= 100;
+}
+
+function isStatus(value: unknown): value is Status {
+```
+
+一覧にも、理由を入れます。
+
+```ts title="server/app.ts　今のコード"
+      `select tickets.id, tickets.title, tickets.urgent, tickets.status, users.name as author
+```
+
+```ts title="server/app.ts　直したあと"
+      `select tickets.id, tickets.title, tickets.urgent, tickets.reason, tickets.status,
+         users.name as author
+```
+
+`npm test` が、6つとも通るはずです。
+
+## 4. 画面を作る
+
+```ts title="src/tickets.ts　今のコード"
+  urgent: boolean;
+```
+
+```ts title="src/tickets.ts　直したあと"
+  urgent: boolean;
+  reason: string;
+```
+
+```tsx title="src/TicketForm.tsx　今のコード"
+  add: (title: string, urgent: boolean) => Promise<boolean>;
+}) {
+  const [title, setTitle] = useState("");
+  const [urgent, setUrgent] = useState(false);
+```
+
+```tsx title="src/TicketForm.tsx　直したあと"
+  add: (title: string, urgent: boolean, reason: string) => Promise<boolean>;
+}) {
+  const [title, setTitle] = useState("");
+  const [urgent, setUrgent] = useState(false);
+  const [reason, setReason] = useState("");
+```
+
+```tsx title="src/TicketForm.tsx　今のコード"
+    if (!(await add(title, urgent))) return;
+    setTitle("");
+    setUrgent(false);
+```
+
+```tsx title="src/TicketForm.tsx　直したあと"
+    if (!(await add(title, urgent, reason))) return;
+    setTitle("");
+    setUrgent(false);
+    setReason("");
+```
+
+```tsx title="src/TicketForm.tsx　今のコード"
+        急ぎ
+      </label>
+```
+
+```tsx title="src/TicketForm.tsx　直したあと"
+        急ぎ
+      </label>
+      {urgent && (
+        <label>
+          急ぐ理由{" "}
+          <input
+            required
+            maxLength={100}
+            placeholder="例：お客さんが会計できない"
+            value={reason}
+            onChange={(event) => setReason(event.target.value)}
+          />
+        </label>
+      )}
+```
+
+`{urgent && (…)}` は「急ぎのときだけ出す」です。
+
+```tsx title="src/App.tsx　今のコード"
+        add={(title, urgent) => run(() => call("/api/tickets", "POST", { title, urgent }))}
+```
+
+```tsx title="src/App.tsx　直したあと"
+        add={(title, urgent, reason) =>
+          run(() => call("/api/tickets", "POST", { title, urgent, reason }))
+        }
+```
+
+```tsx title="src/TicketList.tsx　今のコード"
+            {staff && `（${ticket.author}）`}
+          </span>
+```
+
+```tsx title="src/TicketList.tsx　直したあと"
+            {staff && `（${ticket.author}）`}
+            {ticket.reason && <small> 理由：{ticket.reason}</small>}
+          </span>
+```
+
+`npm run check` を動かしてください。`reason` を渡し忘れた所があれば、型が教えてくれます。
+
+## 5. 使って確かめる
+
+テストは、APIの決まりしか見ていません。画面は自分の目で確かめます。
+
+1. 急ぎに印を付けると、理由の欄が出る。外すと消える
+2. 理由を空にして出そうとすると、止められる
+3. `tanaka` で入ると、理由が読める
+4. **この変更の前に出した依頼**も、そのまま見える
+
+4を忘れないでください。新しいデータだけで試すと、前からあるデータで壊れていても気づけません。
+
+```sh
+git add .
+git commit -m "急ぎの依頼に、急ぐ理由を書いてもらう"
+```

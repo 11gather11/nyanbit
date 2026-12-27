@@ -1,0 +1,16 @@
+{
+  "title": "4. 仕事の進め方を知る",
+  "description": "話を聞いて決め、テストとレビューを通して、人と一緒に直します。",
+  "pages": [
+    "index",
+    "requirement",
+    "plan",
+    "github",
+    "test",
+    "build",
+    "ai-diff",
+    "review",
+    "ci",
+    "practice"
+  ]
+}

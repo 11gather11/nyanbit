@@ -1,0 +1,85 @@
+---
+title: TypeScriptで形を決める
+description: データの形を書いておき、間違いを動かす前に見つけます。
+---
+
+ファイルの名前が `.js` ではなく `.tsx` になっています。これは**TypeScript**です。JavaScriptに「この値は、どんな形か」を書き足せるようにした言葉です。
+
+## 何がうれしいのか
+
+前の `script.js` で、`urgent` を `urgnet` と打ち間違えたとします。
+
+```js
+if (ticket.urgnet) title.classList.add("urgent");
+```
+
+JavaScriptは何も言いません。急ぎの依頼が赤くならないだけです。気づくのは、画面をよく見た人だけです。
+
+TypeScriptなら、書いた瞬間に赤い線で教えてくれます。
+
+## 依頼の形を書く
+
+`src` の中に、`tickets.ts` を作ります。
+
+```ts title="src/tickets.ts　全体"
+export type Status = "open" | "working" | "done";
+
+export type Ticket = {
+  id: number;
+  title: string;
+  urgent: boolean;
+  status: Status;
+};
+
+export const labels: Record<Status, string> = {
+  open: "受付",
+  working: "対応中",
+  done: "完了",
+};
+
+export const next: Record<Status, Status> = {
+  open: "working",
+  working: "done",
+  done: "open",
+};
+
+export function inOrder(tickets: Ticket[]) {
+  return tickets.toSorted((a, b) => {
+    if (a.status !== b.status) {
+      if (a.status === "done") return 1;
+      if (b.status === "done") return -1;
+    }
+    if (a.urgent !== b.urgent) return a.urgent ? -1 : 1;
+    return 0;
+  });
+}
+```
+
+`inOrder` の中身は、前に書いたものと同じです。増えたのは `type` と `:` の部分だけです。
+
+| 書き方                          | 意味                                            |
+| ------------------------------- | ----------------------------------------------- |
+| `type Ticket = { … }`           | 依頼とは、この4つを持つものだ、と決める         |
+| `title: string`                 | 文字列                                          |
+| `urgent: boolean`               | 真偽値                                          |
+| `"open" \| "working" \| "done"` | この3つの文字のどれか。ほかの文字は入れられない |
+| `Record<Status, string>`        | 状態ごとに1つずつ、文字列がある                 |
+| `export`                        | ほかのファイルから使えるようにする              |
+
+`id` も足しました。同じ題名の依頼が2件あっても、見分けられるようにするためです。
+
+## 型に見つけてもらう
+
+`labels` から、`done: "完了",` の行を消してみてください。`labels` に赤い線が出ます。マウスを合わせると、`done` がない、と書いてあります。
+
+全部のファイルをまとめて調べる命令もあります。
+
+```sh
+npm run check
+```
+
+線を見たら、行を元に戻して、もう一度 `npm run check` を打ちます。何も言われなければ合格です。
+
+<Callout title="型が合っていても、正しいとは限らない">
+  型は「形」しか見ません。`inOrder` の `-1` と `1` を逆に書いても、型は何も言いません。順番が正しいかは、動かして確かめます。
+</Callout>

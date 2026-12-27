@@ -1,0 +1,164 @@
+---
+title: コードを読む
+description: 動かさずに、何が起きるかを言い当てます。
+---
+
+AIのコードも、先輩のコードも、まず読めなければ判断できません。ここでは、**動かす前に、答えを紙に書いて**ください。
+
+## 読む順番
+
+1. 名前から、何をするものかを想像する
+2. 何を受け取り、何を返すかを見る
+3. 例を1つ決めて、1行ずつ値を書く
+4. 想像と違った所を、もう一度見る
+
+## 1. 何が返るか
+
+```js
+function pick(rows) {
+  const seen = new Set();
+  return rows.filter((row) => {
+    if (seen.has(row.email)) return false;
+    seen.add(row.email);
+    return true;
+  });
+}
+
+pick([
+  { email: "a@example.com", name: "青木" },
+  { email: "b@example.com", name: "馬場" },
+  { email: "a@example.com", name: "秋山" },
+]);
+```
+
+<Accordions>
+<Accordion title="1の答え">
+
+青木さんと馬場さんの2件です。同じメールアドレスが2回目に出てきたら、捨てています。
+
+**よりよい名前**を考えてみてください。`pick`（選ぶ）では、何を選ぶのか分かりません。`firstPerEmail` なら、読まなくても想像できます。
+
+もう1つ、気になることがあります。秋山さんは、青木さんと同じ人なのでしょうか。家族で1つのアドレスを使っているのかもしれません。だまって捨ててよいかは、コードからは分かりません。
+
+</Accordion>
+</Accordions>
+
+## 2. いつ、おかしくなるか
+
+```js
+async function transfer(db, from, to, amount) {
+  const { rows } = await db.query("select points from members where id = $1", [from]);
+  if (rows[0].points < amount) throw new Error("ポイントが足りません");
+  await db.query("update members set points = points - $1 where id = $2", [amount, from]);
+  await db.query("update members set points = points + $1 where id = $2", [amount, to]);
+}
+```
+
+ふだんは、正しく動きます。おかしくなる場面を、2つ以上見つけてください。
+
+<Accordions>
+<Accordion title="2の答え">
+
+- **途中で止まったとき**：4行目で引いたあと、5行目の前にサーバーが落ちると、ポイントが消える
+- **同時に2回押されたとき**：2回とも「足りている」と見てから、2回引いてしまい、マイナスになる
+- `amount` がマイナスだったとき：相手から自分へ、ポイントが動く
+- `from` の人がいないとき：`rows[0]` が `undefined` で、分かりにくいエラーになる
+- `to` の人がいないとき：引かれるだけで、誰にも増えない
+
+1つ目は、データベースの**トランザクション**で防ぎます。「全部うまくいくか、全部なかったことにするか」のどちらかにする仕組みです。
+
+2つ目は、トランザクションで囲むだけでは防げません。2つの頼みごとが、どちらも「足りている」と見てから進めるからです。確かめることと引くことを、1つの命令にまとめます。
+
+```sql
+update members set points = points - 100 where id = 1 and points >= 100
+```
+
+変わった行が0なら、足りなかったと分かります。
+
+</Accordion>
+</Accordions>
+
+## 3. 何が見えてしまうか
+
+```js
+app.get("/api/users/:id", async (c) => {
+  const { rows } = await db.query("select * from users where id = $1", [c.req.param("id")]);
+  if (rows.length === 0) return c.json({ message: "見つかりません" }, 404);
+  return c.json(rows[0]);
+});
+```
+
+`$1` で渡しているので、SQLインジェクションは起きません。ほかに、困ることはありませんか。
+
+<Accordions>
+<Accordion title="3の答え">
+
+- **`select *` で、全部の列を返している。** `password_hash` も一緒に出ていきます。画面で使っていなくても、開発者ツールで見えます。あとで列を足すと、それも自動で漏れます
+- **誰でも、誰の情報でも見られる。** ログインしているか、本人かを確かめていません。番号を1つずつ変えれば、全員分を集められます
+
+返す列を1つずつ書くだけで、1つ目は防げます。
+
+</Accordion>
+</Accordions>
+
+## 4. 画面のコード
+
+```tsx
+function Search() {
+  const [word, setWord] = useState("");
+  const [items, setItems] = useState<Item[]>([]);
+
+  useEffect(() => {
+    call<Item[]>(`/api/items?word=${word}`).then(setItems);
+  }, [word]);
+
+  return (
+    <>
+      <input value={word} onChange={(event) => setWord(event.target.value)} />
+      {items.map((item) => (
+        <p>{item.name}</p>
+      ))}
+    </>
+  );
+}
+```
+
+1文字打つたびに、検索の結果が変わります。4つの問題を探してください。
+
+<Accordions>
+<Accordion title="4の答え">
+
+1. **1文字ごとに、サーバーへ頼んでいる。** 「りんご」と打つ間に3回以上頼みます。少し待ってから頼むようにします
+2. **順番が入れ替わることがある。** 「り」の返事が「りんご」の返事より遅く着くと、画面には「り」の結果が残ります
+3. **`word` を、そのままURLにつないでいる。** `&` や `#` が入ると、違う意味になります。`encodeURIComponent(word)` を通します
+4. **`key` がない。** それに、入力欄に `<label>` がなく、失敗したときの表示もありません
+
+2は、手元では速すぎて起きません。開発者ツールの「Network」には、通信をわざと遅くする機能があります。
+
+</Accordion>
+</Accordions>
+
+## 5. 知らない書き方に出会ったら
+
+```js
+const total = orders.reduce((sum, order) => sum + order.price, 0);
+```
+
+`reduce` を、まだこの教材では使っていません。調べる前に、**名前と形から想像**してみてください。
+
+<Accordions>
+<Accordion title="5の答え">
+
+注文の値段の合計です。`sum` という名前と、`sum + order.price`、最後の `0` から見当が付きます。
+
+`0` から始めて、1件ずつ「今までの合計」に足しています。次の書き方と同じです。
+
+```js
+let total = 0;
+for (const order of orders) total += order.price;
+```
+
+想像してから[MDNの説明](https://developer.mozilla.org/ja/docs/Web/JavaScript/Reference/Global_Objects/Array/reduce)を読むと、合っていた所と違っていた所が、記憶に残ります。
+
+</Accordion>
+</Accordions>

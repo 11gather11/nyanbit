@@ -1,0 +1,22 @@
+// 題 少なくなった在庫
+// はじめ
+// 例：lowStock([{ name: "皿", count: 2, min: 5 }]) → ["皿"]
+function lowStock(items) {
+}
+// 答え
+function lowStock(items) {
+  return items.filter((item) => item.count <= item.min).map((item) => item.name);
+}
+// 間違い
+function lowStock(items) {
+  return items.filter((item) => item.count < item.min).map((item) => item.name);
+}
+// 確認
+const items = [
+  { name: "紙コップ", count: 20, min: 50 },
+  { name: "ストロー", count: 80, min: 30 },
+  { name: "ナプキン", count: 40, min: 40 },
+];
+check("決めた数以下の物の名前だけを返す", () => lowStock(items), ["紙コップ", "ナプキン"]);
+check("足りていれば、空の一覧", () => lowStock([{ name: "皿", count: 9, min: 1 }]), []);
+check("何もなければ、空の一覧", () => lowStock([]), []);

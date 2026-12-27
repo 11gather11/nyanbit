@@ -1,0 +1,24 @@
+// 題 働いた時間
+// はじめ
+// 例：workedMinutes("9:00", "17:30", 60) → 450
+function workedMinutes(start, end, rest) {
+}
+// 答え
+function toMinutes(time) {
+  const [hours, minutes] = time.split(":").map(Number);
+  return hours * 60 + minutes;
+}
+
+function workedMinutes(start, end, rest) {
+  let minutes = toMinutes(end) - toMinutes(start);
+  if (minutes < 0) minutes += 24 * 60;
+  return minutes - rest;
+}
+// 間違い
+function workedMinutes(start, end, rest) {
+  return (Number(end.split(":")[0]) - Number(start.split(":")[0])) * 60 - rest;
+}
+// 確認
+check("9:00から17:30、休み60分", () => workedMinutes("9:00", "17:30", 60), 450);
+check("分の引き算がまたがる", () => workedMinutes("9:45", "10:15", 0), 30);
+check("夜勤は日をまたぐ", () => workedMinutes("22:00", "6:00", 60), 420);

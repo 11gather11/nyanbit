@@ -1,0 +1,101 @@
+---
+title: SQLを書いてみる
+description: 表を作り、入れて、探して、変えます。
+---
+
+データベースに頼むときの言葉が**SQL**です。練習用のファイルで試します。`server/try.ts` を作ってください。
+
+```ts title="server/try.ts　全体"
+import { PGlite } from "@electric-sql/pglite";
+
+const db = new PGlite();
+
+await db.query(`
+  create table tickets (
+    id integer generated always as identity primary key,
+    title text not null,
+    urgent boolean not null default false,
+    status text not null default 'open' check (status in ('open', 'working', 'done')),
+    created_at timestamptz not null default now()
+  )`);
+
+await db.query("insert into tickets (title) values ('プリンターから紙が出ない')");
+await db.query("insert into tickets (title, urgent) values ('レジの画面が動かない', true)");
+await db.query("insert into tickets (title, status) values ('名刺を頼みたい', 'done')");
+
+const { rows } = await db.query("select id, title, urgent, status from tickets order by id");
+console.table(rows);
+```
+
+```sh
+node server/try.ts
+```
+
+表が出ます。`id`、`urgent`、`status` は、書かなくても入っています。表を作るときに決めたとおりです。
+
+このファイルのデータベースは、動かすたびに新しく作られ、終わると消えます。安心して何度でも試せます。
+
+## 4つの言葉
+
+| SQL                                                 | すること |
+| --------------------------------------------------- | -------- |
+| `insert into tickets (title) values ('…')`          | 入れる   |
+| `select id, title from tickets where urgent = true` | 探す     |
+| `update tickets set status = 'done' where id = 1`   | 変える   |
+| `delete from tickets where id = 1`                  | 消す     |
+
+`where` は「どの行か」です。**`update` と `delete` で `where` を忘れると、全部の行が変わります。** 仕事でも起きる、怖い間違いです。先に同じ `where` で `select` をして、選ばれる行を見てから変える人が多いです。
+
+## 試す
+
+いちばん下の `select` を、1つずつ書き換えて動かしてください。結果を予想してから動かします。
+
+1. 終わっていない依頼だけを出す
+2. 急ぎを先に出す
+3. 状態ごとの件数を数える
+
+<Accordions>
+<Accordion title="答えを見る">
+
+```sql
+select id, title from tickets where status <> 'done' order by id
+```
+
+```sql
+select id, title, urgent from tickets order by urgent desc, id
+```
+
+```sql
+select status, count(*) from tickets group by status
+```
+
+`<>` は「〜ではない」、`desc` は「大きい順」です。`true` は `false` より大きいと決まっているので、急ぎが先に来ます。
+
+</Accordion>
+</Accordions>
+
+## 決まりを破ってみる
+
+```ts
+await db.query("insert into tickets (title, status) values ('テスト', 'owari')");
+```
+
+これを `select` の前に足すと、`violates check constraint` というエラーで止まります。知らない状態は、入れさせてくれませんでした。
+
+## 文字をつないで作らない
+
+使う人が書いた題名を入れるとき、次のように書きたくなります。
+
+```ts title="危ない書き方"
+await db.query("insert into tickets (title) values ('" + title + "')");
+```
+
+`title` に `'); delete from tickets; --` のような文字を入れられると、SQLの一部として動いてしまうことがあります。**SQLインジェクション**という、昔からあって、今も起きている攻撃です。
+
+```ts title="正しい書き方"
+await db.query("insert into tickets (title) values ($1)", [title]);
+```
+
+`$1` は「1番目の値が入る場所」です。値を別に渡すと、どんな文字が入っていても、ただの文字として扱われます。使う人から来た値は、**必ず**こう渡します。AIが書いたコードでも、ここは毎回見てください。
+
+試し終わったら、`server/try.ts` は消してかまいません。

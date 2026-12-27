@@ -1,0 +1,16 @@
+// 題 残りの席の案内
+// はじめ
+// 例：seatLabel(2) → "残り2席"
+function seatLabel(seats) {
+}
+// 答え
+function seatLabel(seats) {
+  if (seats === 0) return "満席";
+  if (seats <= 3) return `残り${seats}席`;
+  return "空席あり";
+}
+// 確認
+check("0席は満席", () => seatLabel(0), "満席");
+check("1席", () => seatLabel(1), "残り1席");
+check("3席", () => seatLabel(3), "残り3席");
+check("4席からは空席あり", () => seatLabel(4), "空席あり");

@@ -1,0 +1,25 @@
+// 題 CSVを1行読む
+// はじめ
+// 例：readLine("りんご, 120") → { name: "りんご", price: 120 }
+function readLine(line) {
+}
+// 答え
+function readLine(line) {
+  const [name = "", price = ""] = line.split(",").map((part) => part.trim());
+  const amount = Number(price);
+  if (name === "" || price === "" || !Number.isInteger(amount) || amount < 0) return null;
+  return { name, price: amount };
+}
+// 間違い
+function readLine(line) {
+  const [name, price] = line.split(",").map((part) => part.trim());
+  return name && Number(price) > 0 ? { name, price: Number(price) } : null;
+}
+// 確認
+check("名前と値段に分ける", () => readLine("りんご, 120"), { name: "りんご", price: 120 });
+check("値段が数でなければ null", () => readLine("りんご,百円"), null);
+check("値段が空なら null", () => readLine("りんご,"), null);
+check("名前が空なら null", () => readLine(",120"), null);
+check("マイナスなら null", () => readLine("りんご,-5"), null);
+check("小数なら null", () => readLine("りんご,1.5"), null);
+check("0円は受け取る", () => readLine("試供品,0"), { name: "試供品", price: 0 });

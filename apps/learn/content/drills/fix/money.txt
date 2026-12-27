@@ -1,0 +1,16 @@
+// 題 1円ずれる
+// はじめ
+// 例：withTax(105) → 115
+// 税込みの金額が、ときどき小数になる。1円未満は切り捨てると決まっている
+function withTax(price) {
+  return price * 1.1;
+}
+// 答え
+function withTax(price) {
+  return Math.floor((price * 110) / 100);
+}
+// 確認
+check("100円は110円", () => withTax(100), 110);
+check("105円は115円", () => withTax(105), 115);
+check("3円は3円", () => withTax(3), 3);
+check("1000円は1100円", () => withTax(1000), 1100);

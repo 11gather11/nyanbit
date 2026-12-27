@@ -1,0 +1,22 @@
+// 題 全部見る前に終わる
+// はじめ
+// 例：hasDefect([{ defect: false }, { defect: true }]) → true
+// 1つでも不良品があれば true のはずが、最初の1つしか見ていない
+function hasDefect(products) {
+  for (const product of products) {
+    if (product.defect) {
+      return true;
+    } else {
+      return false;
+    }
+  }
+}
+// 答え
+function hasDefect(products) {
+  return products.some((product) => product.defect);
+}
+// 確認
+check("最初が不良品", () => hasDefect([{ defect: true }, { defect: false }]), true);
+check("2つ目が不良品", () => hasDefect([{ defect: false }, { defect: true }]), true);
+check("全部よい品", () => hasDefect([{ defect: false }]), false);
+check("何もない", () => hasDefect([]), false);

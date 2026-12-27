@@ -34,5 +34,217 @@
     "id": "css",
     "term": "CSS",
     "description": "画面の色や大きさ、余白を決めるための言葉。"
+  },
+  {
+    "id": "server",
+    "term": "サーバー",
+    "description": "頼まれたことを確かめて、答えを返すプログラム。それを動かすコンピューターを指すこともあります。"
+  },
+  {
+    "id": "database",
+    "term": "データベース",
+    "description": "記録を残して、探せるようにする仕組み。この教材ではPostgreSQLを使います。"
+  },
+  {
+    "id": "file",
+    "term": "ファイル",
+    "description": "文章やコードに名前を付けて、保存したもの。"
+  },
+  {
+    "id": "folder",
+    "term": "フォルダ",
+    "aliases": ["フォルダー"],
+    "description": "ファイルをまとめて入れておく場所。"
+  },
+  {
+    "id": "devtools",
+    "term": "開発者ツール",
+    "description": "ブラウザに入っている、ページの中身や通信を調べる道具。"
+  },
+  {
+    "id": "console",
+    "term": "コンソール",
+    "description": "コードから出た文字やエラーを見る場所。コードを1行ずつ動かすこともできます。"
+  },
+  {
+    "id": "vscode",
+    "term": "VS Code",
+    "description": "コードを読み書きするためのアプリ。無料で使えます。"
+  },
+  {
+    "id": "terminal",
+    "term": "ターミナル",
+    "description": "文字で命令して、PCを動かす画面。"
+  },
+  {
+    "id": "nodejs",
+    "term": "Node.js",
+    "description": "JavaScriptを、ブラウザの外で動かす道具。"
+  },
+  {
+    "id": "npm",
+    "term": "npm",
+    "description": "ほかの人が作った部品を集めて、使えるようにする道具。"
+  },
+  {
+    "id": "git",
+    "term": "Git",
+    "description": "ファイルの変化を記録して、前の状態に戻せるようにする道具。"
+  },
+  {
+    "id": "github",
+    "term": "GitHub",
+    "description": "Gitの記録をインターネットに置いて、人と一緒に使うサービス。"
+  },
+  {
+    "id": "commit",
+    "term": "コミット",
+    "description": "選んだ変更を、Gitの記録として残すこと。その1回分の記録のこと。"
+  },
+  {
+    "id": "diff",
+    "term": "差分",
+    "description": "前と今の違い。消えた行と、増えた行で表します。"
+  },
+  {
+    "id": "branch",
+    "term": "ブランチ",
+    "description": "ほかの人に影響しないように分けた、作業用の枝。"
+  },
+  {
+    "id": "issue",
+    "term": "Issue",
+    "description": "何を、なぜ直すのかを書いて、みんなで見られるようにしたもの。"
+  },
+  {
+    "id": "pullrequest",
+    "term": "プルリクエスト",
+    "aliases": ["PR"],
+    "description": "自分の変更を取り込んでもらうための申し込み。"
+  },
+  {
+    "id": "review",
+    "term": "レビュー",
+    "description": "ほかの人が変更を読んで、間違いや分かりにくい所を伝えること。"
+  },
+  {
+    "id": "ci",
+    "term": "CI",
+    "description": "変更を送るたびに、検査とテストを自動で動かす仕組み。"
+  },
+  {
+    "id": "test",
+    "term": "テスト",
+    "description": "思ったとおりに動くかを確かめること。確かめる手順を書いたコードのこと。"
+  },
+  {
+    "id": "react",
+    "term": "React",
+    "description": "データに合わせて画面を作り直してくれる、JavaScriptの部品。"
+  },
+  {
+    "id": "component",
+    "term": "コンポーネント",
+    "description": "画面の一部を作る、名前の付いた部品。"
+  },
+  {
+    "id": "typescript",
+    "term": "TypeScript",
+    "description": "JavaScriptに、値の形を書き足せるようにした言葉。動かす前に間違いを見つけます。"
+  },
+  {
+    "id": "function",
+    "term": "関数",
+    "description": "ひとまとまりの手順に名前を付けたもの。"
+  },
+  {
+    "id": "array",
+    "term": "配列",
+    "description": "値を順番に並べたもの。[ ] で書きます。"
+  },
+  {
+    "id": "object",
+    "term": "オブジェクト",
+    "description": "いくつかの値を、名前を付けてまとめたもの。{ } で書きます。"
+  },
+  {
+    "id": "http",
+    "term": "HTTP",
+    "description": "ブラウザとサーバーが話すときの、決まった形。"
+  },
+  {
+    "id": "api",
+    "term": "API",
+    "description": "プログラムどうしが、決まった形で頼んだり答えたりする窓口。"
+  },
+  {
+    "id": "json",
+    "term": "JSON",
+    "description": "データをやりとりするときによく使う、文字の形。"
+  },
+  {
+    "id": "cookie",
+    "term": "Cookie",
+    "description": "サーバーから渡された小さな値を、ブラウザが預かって、次から自動で送る仕組み。"
+  },
+  {
+    "id": "session",
+    "term": "セッション",
+    "description": "ログインしてから、終わるまでのつながり。"
+  },
+  {
+    "id": "sql",
+    "term": "SQL",
+    "description": "データベースに頼むときの言葉。"
+  },
+  {
+    "id": "postgresql",
+    "term": "PostgreSQL",
+    "description": "仕事で広く使われているデータベース。"
+  },
+  {
+    "id": "hash",
+    "term": "ハッシュ",
+    "description": "元に戻せない形に変える計算と、その結果。パスワードを残すときに使います。"
+  },
+  {
+    "id": "env",
+    "term": "環境変数",
+    "description": "コードの外から渡す設定。場所ごとに変わる値や、秘密の値に使います。"
+  },
+  {
+    "id": "deploy",
+    "term": "デプロイ",
+    "description": "新しい版を、使う人のいる環境に届けること。"
+  },
+  {
+    "id": "production",
+    "term": "本番",
+    "description": "実際に使う人がいる環境。"
+  },
+  {
+    "id": "log",
+    "term": "ログ",
+    "description": "プログラムが、起きたことを順番に残した記録。"
+  },
+  {
+    "id": "migration",
+    "term": "マイグレーション",
+    "description": "残っているデータを守りながら、表の形を変えていくこと。"
+  },
+  {
+    "id": "error",
+    "term": "エラー",
+    "description": "プログラムが、続けられない理由を知らせる文。"
+  },
+  {
+    "id": "cloud",
+    "term": "クラウド",
+    "description": "インターネットの向こうのコンピューターを、必要な分だけ借りる仕組み。"
+  },
+  {
+    "id": "repository",
+    "term": "リポジトリ",
+    "description": "コードと、Gitの記録をまとめて置いておく場所。"
   }
 ]

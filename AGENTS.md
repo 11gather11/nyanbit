@@ -1,9 +1,10 @@
 # Nyanbitで作業を始めるとき
 
-[開発手順](CONTRIBUTING.md)と[教材の設計](CURRICULUM.md)を入口にする。別の仕事をしている人が、Webエンジニアとして働けるようになるための教材。前の教材はすべて消して、目標から作り直している途中なので、履歴にある前の題材や章立てを土台にしない。
+[開発手順](CONTRIBUTING.md)と[教材の設計](CURRICULUM.md)を入口にする。別の仕事をしている人が、Webエンジニアとして働けるようになるための教材。前の教材はすべて消したので、履歴にある前の題材や章立てを土台にしない。
 
 - 内容を書く前に、教材の設計で「まだ決めていないこと」を確かめ、決まっていないことはユーザーに聞く。新しい用語には、誰が何のために使うのかを添える。
 - 実装は `apps/learn`。教材の本文は `content/docs/` の MDX、用語の説明は `content/glossary.json`、部品が出す文言は Paraglide JS のメッセージファイル（`messages/ja/ui.json`）を正本にし、`.tsx` に直書きしない。設計書に本文を複製しない。TanStack Startのルート、Paraglide の型、Worker型は自動生成される。
+- 段階2から5の本文のコードは、学ぶ人が作るアプリの正本。題名の書き方と、組み立てる仕組みは[アプリの案内](apps/learn/README.md)にある。
 - 検証には架空の値を使う。テストで見た動きと、初めて使う人から得た結果を分けて報告する。
 - ルートで `pnpm install --frozen-lockfile`、`pnpm check`、`pnpm test`、`pnpm e2e` を実行できる。[テストの詳細](docs/testing.md)を参照する。リポジトリへの変更と本番反映の境界は[配信手順](docs/releasing.md)にある。
 - lint などの違反はコードを直してなくし、抑制コメントや例外を足さない。長くなったファイルは役割の切れ目で分ける。順番に待つ繰り返しには [forEachInOrder](scripts/in-order.ts) を使う。
@@ -28,6 +29,7 @@
 | 画面のコードに、`theme.css` にない色、`text-[13px]` のような任意の値（置き場所と大きさは除く）、`style` での見た目の指定、Tailwind にないクラスを書かない | `shadcn/*`（`vp check --deny-warnings`）                                                            |
 | 自前の CSS は、要素に当たる規則を `@layer` に入れ、Tailwind のクラスより優先させない                                                                      | `lint/repository.test.js`                                                                           |
 | 読みにくい色、名前のないボタン、見出しの順番の乱れ、スマホの幅での横はみ出しを残さない                                                                    | `apps/learn/e2e/accessibility.ts`・`apps/learn/e2e/actions.ts`（`pnpm e2e`）                        |
+| 本文のコードを順番に当てはめると、型検査とテストが通り、書いたとおりに動く                                                                                | `scripts/lesson-app.ts`（`pnpm build`）・`apps/learn/e2e/app.spec.ts`                               |
 | 使っていない文言と、色や大きさの変数を残さない                                                                                                            | `lint/repository.test.js`                                                                           |
 | 外部の GitHub Actions はコミット SHA で固定し、Vite+ と `vite-plus-core` の版を揃える                                                                     | `lint/repository.test.js`                                                                           |
 | CI の検査は必須の `Check` にまとめ、すべて通った後にだけ本番とリリースの鍵を使う                                                                          | `lint/repository.test.js`                                                                           |
