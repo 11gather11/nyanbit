@@ -30,5 +30,97 @@
     "id": "data",
     "term": "データ",
     "description": "コンピューターが扱う情報。たとえば、持ち物の名前と「毎日」「今日だけ」の設定がデータです。"
+  },
+  {
+    "id": "file",
+    "term": "ファイル",
+    "description": "文章や写真などに名前を付けて、PCやスマホに保存したもの。"
+  },
+  {
+    "id": "folder",
+    "term": "フォルダ",
+    "aliases": ["フォルダー"],
+    "description": "ファイルをまとめて入れておく場所。フォルダの中に、別のフォルダも入れられます。"
+  },
+  {
+    "id": "zip",
+    "term": "ZIP",
+    "description": "いくつかのファイルを1つにまとめたファイル。使う前に中身を取り出します。"
+  },
+  {
+    "id": "path",
+    "term": "パス",
+    "description": "フォルダを順にたどって、ファイルの場所を表した文字。"
+  },
+  {
+    "id": "extension",
+    "term": "拡張子",
+    "description": "ファイルの名前の最後に付く「.txt」などの文字。何のファイルかが分かります。"
+  },
+  {
+    "id": "browser",
+    "term": "ブラウザ",
+    "description": "Webページを見るためのアプリ。Chrome、Edge、Safariなどがあります。"
+  },
+  {
+    "id": "url",
+    "term": "URL",
+    "description": "Webページの場所を表す文字。「https://」などで始まります。"
+  },
+  {
+    "id": "cloud",
+    "term": "クラウド",
+    "description": "インターネットの向こうにあるコンピューターを借りて使う仕組み。ファイルを置く場所としても使います。"
+  },
+  {
+    "id": "sync",
+    "term": "同期",
+    "description": "ある端末でファイルを変えると、ほかの端末の同じファイルにも届くこと。"
+  },
+  {
+    "id": "vscode",
+    "term": "VS Code",
+    "description": "コードを読んだり書いたりするためのアプリ。無料で使えます。"
+  },
+  {
+    "id": "nodejs",
+    "term": "Node.js",
+    "description": "JavaScriptで書いたプログラムを、ブラウザの外で動かす道具。"
+  },
+  {
+    "id": "javascript",
+    "term": "JavaScript",
+    "description": "アプリやWebページの動きを書くための言葉。プログラミング言語の1つです。"
+  },
+  {
+    "id": "program",
+    "term": "プログラム",
+    "description": "コンピューターにさせることを順番に書いたもの。コードで書きます。"
+  },
+  {
+    "id": "server",
+    "term": "サーバー",
+    "description": "ほかのアプリに頼まれて、画面やデータを渡すプログラム。それを動かすコンピューターを指すこともあります。"
+  },
+  {
+    "id": "terminal",
+    "term": "ターミナル",
+    "description": "PCへの命令を文字で打つ場所。"
+  },
+  {
+    "id": "localhost",
+    "term": "localhost",
+    "description": "今使っている、その端末自身を表す名前。"
+  },
+  {
+    "id": "reload",
+    "term": "再読み込み",
+    "aliases": ["リロード"],
+    "description": "ブラウザがサーバーに、同じページをもう一度頼むこと。"
+  },
+  {
+    "id": "error",
+    "term": "エラー",
+    "description": "プログラムが、続けられない理由を知らせる文。"
   }
 ]
