@@ -1,0 +1,14 @@
+// 題 予約が重なるか
+// はじめ
+function overlaps(a, b) {
+}
+// 答え
+function overlaps(a, b) {
+  return a.start < b.end && b.start < a.end;
+}
+// 確認
+check("途中から重なる", () => overlaps({ start: 10, end: 12 }, { start: 11, end: 13 }), true);
+check("すっぽり入る", () => overlaps({ start: 10, end: 15 }, { start: 11, end: 12 }), true);
+check("外側から包む", () => overlaps({ start: 11, end: 12 }, { start: 10, end: 15 }), true);
+check("終わりと始まりが同じなら、重ならない", () => overlaps({ start: 10, end: 11 }, { start: 11, end: 12 }), false);
+check("離れている", () => overlaps({ start: 10, end: 11 }, { start: 14, end: 15 }), false);

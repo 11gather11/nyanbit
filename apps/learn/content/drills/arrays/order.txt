@@ -1,0 +1,13 @@
+// 題 早く返す順に並べる
+// はじめ
+function byDue(loans) {
+}
+// 答え
+function byDue(loans) {
+  return loans.toSorted((a, b) => (a.due < b.due ? -1 : a.due > b.due ? 1 : 0));
+}
+// 確認
+const loans = [{ id: 1, due: "2027-03-10" }, { id: 2, due: "2027-02-28" }, { id: 3, due: "2027-03-01" }];
+check("返す日が早い順", () => byDue(loans).map((loan) => loan.id), [2, 3, 1]);
+check("もとの一覧は、順番が変わらない", () => { byDue(loans); return loans.map((loan) => loan.id); }, [1, 2, 3]);
+check("同じ日なら、もとの順番のまま", () => byDue([{ id: 5, due: "2027-01-01" }, { id: 4, due: "2027-01-01" }]).map((loan) => loan.id), [5, 4]);

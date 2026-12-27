@@ -1,0 +1,17 @@
+{
+  "title": "練習",
+  "description": "別の題材で、自分の力で書く、直す、読む、作る。",
+  "pages": [
+    "index",
+    "conditions",
+    "arrays",
+    "objects",
+    "text",
+    "fix",
+    "rules",
+    "reading",
+    "project-booking",
+    "project-stock",
+    "project-report"
+  ]
+}

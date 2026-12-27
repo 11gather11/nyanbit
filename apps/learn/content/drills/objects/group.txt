@@ -1,0 +1,17 @@
+// 題 部署ごとにまとめる
+// はじめ
+function byTeam(people) {
+}
+// 答え
+function byTeam(people) {
+  const teams = {};
+  for (const { name, team } of people) {
+    teams[team] ??= [];
+    teams[team].push(name);
+  }
+  return teams;
+}
+// 確認
+const people = [{ name: "佐野", team: "営業" }, { name: "林", team: "倉庫" }, { name: "東", team: "営業" }];
+check("部署ごとに名前が並ぶ", () => byTeam(people), { 営業: ["佐野", "東"], 倉庫: ["林"] });
+check("誰もいなければ空", () => byTeam([]), {});

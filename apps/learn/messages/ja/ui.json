@@ -66,5 +66,19 @@
   "home_title2": "Webエンジニアへ",
   "home_start": "アプリを触ってみる",
   "home_note": "登録も準備も要りません。最初の段階は、ブラウザだけで進められます。",
-  "home_stages": "5つの段階"
+  "home_stages": "5つの段階",
+  "drill_code": "{title}のコード",
+  "drill_reset": "最初に戻す",
+  "drill_all": "全部合いました。{count}つとも通っています。",
+  "drill_some": "{count}つのうち{passed}つが合っています。違う所を見てください。",
+  "drill_none": "確認まで進めませんでした。",
+  "drill_ok": "✓ {name}",
+  "drill_ng": "✗ {name}",
+  "drill_got": "出た答え：{got}",
+  "drill_want": "ほしい答え：{want}",
+  "drill_answer": "答えの例を見る",
+  "drill_result": "確認の結果",
+  "drill_running": "確かめています。",
+  "home_drills": "段階の合間に、別の題材を自分の力で書く練習もあります。",
+  "home_drills_link": "練習を見る"
 }

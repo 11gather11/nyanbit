@@ -1,0 +1,18 @@
+// 題 足りない日を見つける
+// はじめ
+function shortDays(shifts, needed) {
+}
+// 答え
+function shortDays(shifts, needed) {
+  return Object.entries(needed)
+    .map(([day, people]) => ({
+      day,
+      short: people - shifts.filter((shift) => shift.day === day).length,
+    }))
+    .filter(({ short }) => short > 0);
+}
+// 確認
+const shifts = [{ day: "土", name: "木村" }, { day: "日", name: "木村" }, { day: "日", name: "谷" }];
+check("足りない日と人数", () => shortDays(shifts, { 土: 3, 日: 2 }), [{ day: "土", short: 2 }]);
+check("誰も入っていない日", () => shortDays(shifts, { 月: 1 }), [{ day: "月", short: 1 }]);
+check("多すぎる日は出さない", () => shortDays(shifts, { 日: 1 }), []);

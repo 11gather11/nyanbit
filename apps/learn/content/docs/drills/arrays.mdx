@@ -1,0 +1,91 @@
+---
+title: 配列
+description: たくさんの中から、選ぶ、数える、並べる。
+---
+
+どれを使うか迷ったら、**何を返したいか**で選びます。
+
+| 返したいもの                | 使うもの           |
+| --------------------------- | ------------------ |
+| 条件に合うものだけの一覧    | `filter`           |
+| 1つずつ別のものに変えた一覧 | `map`              |
+| 条件に合う最初の1つ         | `find`             |
+| 1つでもあるか、はい・いいえ | `some`             |
+| 並べ替えた一覧              | `toSorted`         |
+| 合計や、まとめた1つの値     | `for` で足していく |
+
+## 1. 少なくなった在庫
+
+`count`（今の数）が `min`（これ以下なら注文する数）**以下**の物の、名前だけを一覧で返してください。
+
+<Drill id="arrays/low" />
+
+<Accordions>
+<Accordion title="1のヒント">
+
+選んでから、名前に変えます。`items.filter(…).map(…)` のように、続けて書けます。
+
+</Accordion>
+</Accordions>
+
+## 2. 注文の合計
+
+`price`（1つの値段）と `count`（個数）をかけて、全部足した数を返してください。
+
+<Drill id="arrays/total" />
+
+## 3. 予約を探す
+
+番号が `id` と同じ予約を返します。見つからなければ `null` を返してください。
+
+<Drill id="arrays/find" />
+
+<Accordions>
+<Accordion title="3のヒント">
+
+`find` は、見つからないと `undefined` を返します。`??` を使うと、「左がなければ右」と書けます。
+
+</Accordion>
+</Accordions>
+
+## 4. 早く返す順に並べる
+
+`due`（返す日）が早い順に並べます。もとの一覧の順番は変えないでください。
+
+<Drill id="arrays/order" />
+
+<Accordions>
+<Accordion title="4のヒント">
+
+日付は `2027-03-10` の形にそろっているので、文字のまま `<` で比べられます。`sort` はもとの一覧を並べ替えてしまいます。
+
+</Accordion>
+</Accordions>
+
+## 5. 来た人の一覧
+
+同じ人が何度も来た記録から、名前を1回ずつ出してください。順番は、最初に来た順です。
+
+<Drill id="arrays/unique" />
+
+<Accordions>
+<Accordion title="5のヒント">
+
+`new Set(一覧)` は、同じものを1つにまとめます。`[...集まり]` で、一覧に戻せます。
+
+</Accordion>
+</Accordions>
+
+## 6. 10件ずつ見せる
+
+1ページ目なら1件目から10件目、2ページ目なら11件目から20件目を返します。
+
+<Drill id="arrays/page" />
+
+<Accordions>
+<Accordion title="6のヒント">
+
+`rows.slice(始め, 終わり)` は、始めの番号から、終わりの**1つ前**までを取り出します。番号は0から数えます。2ページ目の始めは10です。
+
+</Accordion>
+</Accordions>

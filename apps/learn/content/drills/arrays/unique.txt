@@ -1,0 +1,12 @@
+// 題 来た人の一覧
+// はじめ
+function visitors(records) {
+}
+// 答え
+function visitors(records) {
+  return [...new Set(records.map((record) => record.name))];
+}
+// 確認
+const records = [{ name: "石井" }, { name: "森" }, { name: "石井" }, { name: "原" }];
+check("同じ人は1回だけ出す", () => visitors(records), ["石井", "森", "原"]);
+check("誰も来なければ、空の一覧", () => visitors([]), []);

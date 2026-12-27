@@ -1,0 +1,22 @@
+// 題 いちばん得な割引
+// はじめ
+function bestPrice(price, coupons) {
+}
+// 答え
+function bestPrice(price, coupons) {
+  const prices = coupons
+    .filter((coupon) => price >= coupon.from)
+    .map((coupon) =>
+      coupon.kind === "percent"
+        ? Math.floor((price * (100 - coupon.value)) / 100)
+        : Math.max(0, price - coupon.value),
+    );
+  return Math.min(price, ...prices);
+}
+// 確認
+const coupons = [{ kind: "percent", value: 10, from: 0 }, { kind: "yen", value: 500, from: 3000 }];
+check("2000円は、10%引きだけ使える", () => bestPrice(2000, coupons), 1800);
+check("4000円は、500円引きが得", () => bestPrice(4000, coupons), 3500);
+check("8000円は、10%引きが得", () => bestPrice(8000, coupons), 7200);
+check("使える物がなければ、そのまま", () => bestPrice(1000, []), 1000);
+check("0円より下にはならない", () => bestPrice(300, [{ kind: "yen", value: 500, from: 0 }]), 0);

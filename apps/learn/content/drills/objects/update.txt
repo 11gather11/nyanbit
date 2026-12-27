@@ -1,0 +1,12 @@
+// 題 1つだけ書き換える
+// はじめ
+function markPaid(invoice) {
+}
+// 答え
+function markPaid(invoice) {
+  return { ...invoice, paid: true };
+}
+// 確認
+const invoice = { id: 3, amount: 8000, paid: false };
+check("支払い済みになる", () => markPaid(invoice), { id: 3, amount: 8000, paid: true });
+check("もとの請求書は変わらない", () => { markPaid(invoice); return invoice.paid; }, false);

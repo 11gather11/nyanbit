@@ -1,0 +1,14 @@
+// 題 いちばん新しいお知らせ
+// はじめ
+// 新しいお知らせを返してほしいのに、いつも undefined になる
+function latest(news) {
+  return news[news.length];
+}
+// 答え
+function latest(news) {
+  return news.at(-1) ?? null;
+}
+// 確認
+check("最後の1件を返す", () => latest(["1月のお知らせ", "2月のお知らせ"]), "2月のお知らせ");
+check("1件だけでも返す", () => latest(["1月のお知らせ"]), "1月のお知らせ");
+check("なければ null", () => latest([]), null);

@@ -31,6 +31,12 @@ function Home() {
       <section>
         <h2 className="text-title font-bold">{m.home_stages()}</h2>
         <Stages />
+        <p>
+          {m.home_drills()}{" "}
+          <Link className="text-primary underline" to="/docs/$" params={{ _splat: "drills" }}>
+            {m.home_drills_link()}
+          </Link>
+        </p>
       </section>
       <footer className="flex flex-wrap gap-x-6 border-t border-border pt-6 text-caption">
         <Link className="underline" to="/docs/$" params={{ _splat: "playground" }}>

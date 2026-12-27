@@ -1,0 +1,13 @@
+// 題 期限を過ぎたか
+// はじめ
+function isOverdue(due, today) {
+}
+// 答え
+function isOverdue(due, today) {
+  return due < today;
+}
+// 確認
+check("昨日までの物は、過ぎている", () => isOverdue("2027-04-09", "2027-04-10"), true);
+check("今日までの物は、まだ過ぎていない", () => isOverdue("2027-04-10", "2027-04-10"), false);
+check("月をまたいでも合う", () => isOverdue("2027-03-31", "2027-04-01"), true);
+check("年をまたいでも合う", () => isOverdue("2026-12-31", "2027-01-01"), true);

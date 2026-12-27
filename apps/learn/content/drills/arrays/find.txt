@@ -1,0 +1,13 @@
+// 題 予約を探す
+// はじめ
+function findBooking(bookings, id) {
+}
+// 答え
+function findBooking(bookings, id) {
+  return bookings.find((booking) => booking.id === id) ?? null;
+}
+// 確認
+const bookings = [{ id: 7, name: "中村" }, { id: 12, name: "小林" }];
+check("番号の合う予約を返す", () => findBooking(bookings, 12), { id: 12, name: "小林" });
+check("なければ null を返す", () => findBooking(bookings, 99), null);
+check("文字の \"7\" では見つからない", () => findBooking(bookings, "7"), null);

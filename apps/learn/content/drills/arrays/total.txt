@@ -1,0 +1,14 @@
+// 題 注文の合計
+// はじめ
+function totalOf(lines) {
+}
+// 答え
+function totalOf(lines) {
+  let total = 0;
+  for (const line of lines) total += line.price * line.count;
+  return total;
+}
+// 確認
+check("値段と個数をかけて足す", () => totalOf([{ price: 300, count: 2 }, { price: 150, count: 1 }]), 750);
+check("0個の行は足さない", () => totalOf([{ price: 300, count: 0 }]), 0);
+check("注文がなければ0円", () => totalOf([]), 0);

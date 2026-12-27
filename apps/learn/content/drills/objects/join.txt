@@ -1,0 +1,15 @@
+// 題 番号から名前を付ける
+// はじめ
+function withNames(bookings, users) {
+}
+// 答え
+function withNames(bookings, users) {
+  return bookings.map((booking) => {
+    const user = users.find(({ id }) => id === booking.userId);
+    return { time: booking.time, name: user ? user.name : "退会した人" };
+  });
+}
+// 確認
+const users = [{ id: 1, name: "大野" }, { id: 2, name: "白石" }];
+check("番号を名前に置き換える", () => withNames([{ time: "10:00", userId: 2 }, { time: "11:00", userId: 1 }], users), [{ time: "10:00", name: "白石" }, { time: "11:00", name: "大野" }]);
+check("いない人は「退会した人」", () => withNames([{ time: "12:00", userId: 5 }], users), [{ time: "12:00", name: "退会した人" }]);

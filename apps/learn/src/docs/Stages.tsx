@@ -7,10 +7,17 @@ const metas = import.meta.glob<Meta>("../../content/docs/*/meta.json", {
   eager: true,
   import: "default",
 });
-const stages = contents.pages.flatMap((slug) => {
-  const meta = metas[`../../content/docs/${slug}/meta.json`];
-  return meta ? [{ slug, ...meta }] : [];
-});
+/** 「道」の見出しから、次の見出しまでが段階 */
+const path = contents.pages.slice(contents.pages.indexOf("---道---") + 1);
+const stages = path
+  .slice(
+    0,
+    path.findIndex((entry) => entry.startsWith("---")),
+  )
+  .flatMap((slug) => {
+    const meta = metas[`../../content/docs/${slug}/meta.json`];
+    return meta ? [{ slug, ...meta }] : [];
+  });
 export const firstStage = stages[0]?.slug ?? "";
 
 /** 段階の一覧。並びは content/docs/meta.json で決まる */

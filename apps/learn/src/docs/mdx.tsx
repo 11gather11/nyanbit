@@ -7,6 +7,7 @@ import type { ComponentProps, ReactNode } from "react";
 
 import { Cat } from "./Cat";
 import { Desk } from "./desk/Desk";
+import { Drill } from "./drill/Drill";
 import { Playground } from "./playground/Playground";
 import { Stages } from "./Stages";
 import { Glossary, Term } from "./Term";
@@ -44,6 +45,7 @@ export const components = {
   Desk,
   Diagram,
   Download,
+  Drill,
   Glossary,
   Playground,
   Stages,

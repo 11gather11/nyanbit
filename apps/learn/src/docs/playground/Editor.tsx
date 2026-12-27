@@ -40,10 +40,12 @@ const colors = syntaxHighlighting(
 /** text は最初に出す文字。あとの変更は change で知らせる。別の文字に替えるときは key を変える */
 export default function Editor({
   file,
+  label = file,
   text,
   change,
 }: {
   file: keyof Files;
+  label?: string;
   text: string;
   change: (text: string) => void;
 }) {
@@ -61,13 +63,13 @@ export default function Editor({
         look,
         colors,
         EditorView.lineWrapping,
-        EditorView.contentAttributes.of({ "aria-label": file, tabindex: "0" }),
+        EditorView.contentAttributes.of({ "aria-label": label, tabindex: "0" }),
         EditorView.updateListener.of((update) => {
           if (update.docChanged) changed(update.state.doc.toString());
         }),
       ],
     });
     return () => view.destroy();
-  }, [file]);
+  }, [file, label]);
   return <div ref={place} />;
 }

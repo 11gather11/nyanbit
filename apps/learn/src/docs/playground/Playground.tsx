@@ -1,71 +1,31 @@
 import { m } from "$paraglide/messages";
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
-import * as v from "valibot";
+import { lazy, Suspense, useState } from "react";
 
 import { Cat } from "../Cat";
 import { Choices, Practice, Press, Step } from "../practice";
-import { adviseOn, type Advice } from "./advice";
 import { open, type Files } from "./examples";
+import { explain } from "./explain";
+import { useRun } from "./run";
 
 const Editor = lazy(() => import("./Editor"));
 
-const incoming = v.object({
-  kind: v.picklist(["ready", "done", "log", "error"]),
-  text: v.string(),
-});
 /** 広場で選べる見本の名前 */
 const exampleLabel: Record<string, () => string> = {
   counter: m.docs_play_example_counter,
   blank: m.docs_play_example_blank,
 };
 
-const advice: Record<Advice, () => string> = {
-  name: m.docs_play_advice_name,
-  symbol: m.docs_play_advice_symbol,
-  part: m.docs_play_advice_part,
-  other: m.docs_play_advice_other,
-};
 const everyFile = ["index.html", "style.css", "script.js"] as const;
 
 /** 書いたコードを動かして、結果を見る場所 */
 function Result({ code }: { code: Files }) {
-  const frame = useRef<HTMLIFrameElement>(null);
-  const [done, finish] = useState(false);
-  const [mistake, setMistake] = useState<string>();
-  const [messages, setMessages] = useState<{ kind: "log" | "error"; text: string; id: number }[]>(
-    [],
-  );
-  useEffect(() => {
-    const receive = (event: MessageEvent) => {
-      const target = frame.current?.contentWindow;
-      if (!target || event.source !== target) return;
-      const { success, output } = v.safeParse(incoming, event.data);
-      if (!success) return;
-      const { kind, text } = output;
-      if (kind === "ready") target.postMessage(code, "*");
-      else if (kind === "done") finish(true);
-      else {
-        if (kind === "error") setMistake((first) => first ?? text);
-        setMessages((before) =>
-          [...before, { kind, text, id: (before.at(-1)?.id ?? 0) + 1 }].slice(-50),
-        );
-      }
-    };
-    window.addEventListener("message", receive);
-    // 受け取る準備ができてから枠を開く。先に開くと、最初の知らせを聞き逃す
-    if (frame.current) frame.current.src = "/playground-frame";
-    return () => window.removeEventListener("message", receive);
-  }, [code]);
+  const { frame, done, messages, mistake } = useRun(code);
   return (
     <>
       <p className="flex min-h-11 items-center gap-3" role="status">
         <Cat mood={mistake ? "troubled" : done ? "happy" : "calm"} />
         <span>
-          {mistake
-            ? advice[adviseOn(mistake)]()
-            : done
-              ? m.docs_play_done()
-              : m.docs_play_running()}
+          {mistake ? explain(mistake) : done ? m.docs_play_done() : m.docs_play_running()}
         </span>
       </p>
       <iframe

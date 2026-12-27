@@ -1,0 +1,21 @@
+// 題 進めてよい状態
+// はじめ
+function move(order, to) {
+}
+// 答え
+const allowed = {
+  受付: ["準備中", "取り消し"],
+  準備中: ["発送済み", "取り消し"],
+  発送済み: [],
+  取り消し: [],
+};
+
+function move(order, to) {
+  if (!allowed[order.status].includes(to)) return null;
+  return { ...order, status: to };
+}
+// 確認
+check("受付から準備中へ", () => move({ id: 1, status: "受付" }, "準備中"), { id: 1, status: "準備中" });
+check("準備中から取り消しへ", () => move({ id: 1, status: "準備中" }, "取り消し"), { id: 1, status: "取り消し" });
+check("受付から、いきなり発送はできない", () => move({ id: 1, status: "受付" }, "発送済み"), null);
+check("発送したら、取り消せない", () => move({ id: 1, status: "発送済み" }, "取り消し"), null);
