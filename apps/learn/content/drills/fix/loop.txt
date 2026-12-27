@@ -1,5 +1,6 @@
 // 題 全部見る前に終わる
 // はじめ
+// 例：hasDefect([{ defect: false }, { defect: true }]) → true
 // 1つでも不良品があれば true のはずが、最初の1つしか見ていない
 function hasDefect(products) {
   for (const product of products) {

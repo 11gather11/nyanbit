@@ -1,5 +1,6 @@
 // 題 いちばん新しいお知らせ
 // はじめ
+// 例：latest(["1月のお知らせ", "2月のお知らせ"]) → "2月のお知らせ"
 // いちばん新しいお知らせを返してほしいのに、いつも undefined になる。1件もなければ null を返す
 function latest(news) {
   return news[news.length];

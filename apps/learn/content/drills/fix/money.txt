@@ -1,5 +1,6 @@
 // 題 1円ずれる
 // はじめ
+// 例：withTax(105) → 115
 // 税込みの金額が、ときどき小数になる。1円未満は切り捨てると決まっている
 function withTax(price) {
   return price * 1.1;

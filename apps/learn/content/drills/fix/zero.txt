@@ -1,5 +1,6 @@
 // 題 ポイントの表示
 // はじめ
+// 例：pointLabel({ points: 0 }) → "0ポイント"、pointLabel({}) → "未登録"
 // 0ポイントの人に「未登録」と出てしまう
 function pointLabel(member) {
   return member.points ? member.points + "ポイント" : "未登録";
