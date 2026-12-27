@@ -24,7 +24,16 @@ test("4. 今日返すのはよい", async () => {
 
 test("4. 返す日がおかしければ400で断り、借りたことにしない", async () => {
   const { send } = await start();
-  for (const due of ["2027-03-31", "来週", "", 20270410, null, "2027-06-31", undefined]) {
+  for (const due of [
+    "2027-03-31",
+    "来週",
+    "",
+    20270410,
+    null,
+    "2027-06-31",
+    "2027-13-01",
+    undefined,
+  ]) {
     assert.equal((await send("/api/items/1/borrow", { body: { due } })).status, 400, String(due));
   }
   assert.equal((await send("/api/items/1")).data.available, true);

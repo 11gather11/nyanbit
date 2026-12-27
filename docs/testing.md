@@ -32,6 +32,7 @@ LEARN_BROWSER=webkit pnpm e2e
 | 本文のコードで、アプリが動く         | [app.spec.ts](../apps/learn/e2e/app.spec.ts) が、本文から組み立てたアプリに部品を入れ、型検査、本文のテスト、画面の操作を確かめます。部品を集めるので、通信が要ります。 |
 | 練習の答えが、確認を全部通る         | [drills.test.ts](../apps/learn/src/docs/drill/drills.test.ts) が、答えと書きかけの両方を動かします。                                                                    |
 | 画面の練習の答え合わせ               | [drills.spec.ts](../apps/learn/e2e/drills.spec.ts) が、本物のブラウザの枠で、答えが通り、書きかけとよくある間違いが落ちることを確かめます。                             |
+| Reactの問題集の答え合わせ            | [react.spec.ts](../apps/learn/e2e/react.spec.ts) が、答えが通り、書きかけとよくある間違いが落ちることを確かめます。                                                     |
 | 壊れたアプリと、SQLとAPIの答え合わせ | [repair.spec.ts](../apps/learn/e2e/repair.spec.ts) が、仕込んだ不具合が本文のとおりに起きることと、よくある間違いのSQLとAPIが合格しないことを確かめます。               |
 | 書いたコードが、外へ届かない         | [playground.spec.ts](../apps/learn/e2e/playground.spec.ts) が、保存された記録、親のページ、通信に触れないことを確かめます。                                             |
 
