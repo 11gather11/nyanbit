@@ -1,4 +1,4 @@
-const items = ['鍵', '財布'];
+const items = ['牛乳', '卵'];
 
 // 一覧を画面に出す
 function show() {
@@ -11,13 +11,6 @@ function show() {
   }
 }
 
-// 「足す」を押したときの動き
-document.querySelector('#add').addEventListener('submit', event => {
-  event.preventDefault();
-  const form = event.target;
-  items.push(form.item.value);
-  form.reset();
-  show();
-});
-
 show();
+
+items.push('パン');

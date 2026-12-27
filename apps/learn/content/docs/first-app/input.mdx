@@ -1,0 +1,81 @@
+---
+title: 入力した物を足す
+description: 使う人が打った文字を受け取って、一覧に入れます。
+---
+
+ここまでは、コードに書いた物しか出せませんでした。使う人が入力できるようにします。
+
+## 入力欄とボタン
+
+HTMLに、入力欄とボタンを置いてあります。
+
+```html title="index.html"
+<form id="add">
+  <label>買う物 <input id="name" required /></label>
+  <button>足す</button>
+</form>
+```
+
+`form` は、入力欄とボタンをまとめる枠です。ボタンを押しても、入力欄でEnterかreturnを押しても、「送る」という合図が出ます。
+
+`required` は「空のままでは送れない」という印です。
+
+## 合図を待つ
+
+```js
+document.querySelector('#add').addEventListener('submit', event => {
+  event.preventDefault();
+  // 合図が来たときに動く
+});
+```
+
+`addEventListener` は「この合図が来たら、この動きをして」と頼んでおく書き方です。`submit` は「送る」の合図です。
+
+`event.preventDefault()` は、ブラウザがもともとする動きを止めます。止めないと、ページを開き直そうとして、足した物が消えてしまいます。
+
+## 入力した文字を受け取る
+
+```js
+const box = document.querySelector('#name');
+```
+
+`box.value` に、入力欄の文字が入っています。空にしたいときは `box.value = '';` と書きます。
+
+## 試す
+
+<Playground examples={["shop-input"]} files={["script.js"]} />
+
+動かして、何か入れて「足す」を押してください。入力欄は空になりますが、一覧には増えません。一覧に入れるコードが抜けています。
+
+入力した文字を `items` に足してください。
+
+<Accordions>
+  <Accordion title="ヒントを見る">
+
+一覧の最後に足すのは `items.push( )` です。足したい文字は `box.value` に入っています。入力欄を空にする**前**に書きます。
+
+  </Accordion>
+  <Accordion title="書き足した形を見る">
+
+```js title="今の行"
+  // ここに、一覧に足すコードを書く
+```
+
+```js title="答え"
+  items.push(box.value);
+```
+
+  </Accordion>
+</Accordions>
+
+## 書く順番で結果が変わる
+
+答えの行を、`box.value = '';` の後ろに書くとどうなるでしょうか。予想してから試してください。
+
+<Accordions>
+  <Accordion title="順番を変えたときの答えを見る">
+
+空の行が増えます。先に入力欄を空にしたので、`box.value` は空の文字になっています。コードは、上から順番に動きます。
+
+  </Accordion>
+</Accordions>

@@ -1,5 +1,5 @@
 {
   "title": "使う人に聞いて直す",
   "description": "「消して」の意味を聞いて、合う直し方を選びます。",
-  "pages": ["index", "ask-first", "write-request", "try", "report", "yui"]
+  "pages": ["index", "ask-first", "questions", "write-request", "try", "report", "practice", "yui"]
 }

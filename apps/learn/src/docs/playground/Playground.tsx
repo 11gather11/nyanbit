@@ -5,7 +5,7 @@ import * as v from "valibot";
 import { Cat } from "../Cat";
 import { Choices, Practice, Press, Step } from "../practice";
 import { adviseOn, type Advice } from "./advice";
-import { open, type Example, type Files } from "./examples";
+import { open, type Files } from "./examples";
 
 const Editor = lazy(() => import("./Editor"));
 
@@ -13,13 +13,9 @@ const incoming = v.object({
   kind: v.picklist(["ready", "done", "log", "error"]),
   text: v.string(),
 });
-const exampleLabel: Record<Example, () => string> = {
-  condition: m.docs_play_example_condition,
-  pack: m.docs_play_example_pack,
-  bug: m.docs_play_example_bug,
-  test: m.docs_play_example_test,
-  books: m.docs_play_example_books,
-  memo: m.docs_play_example_memo,
+/** 広場で選べる見本の名前 */
+const exampleLabel: Record<string, () => string> = {
+  shop: m.docs_play_example_shop,
   counter: m.docs_play_example_counter,
   blank: m.docs_play_example_blank,
 };
@@ -98,20 +94,20 @@ export function Playground({
   examples,
   files = everyFile,
 }: {
-  examples: readonly [Example, ...Example[]];
+  examples: readonly [string, ...string[]];
   /** 書き換えてもらうファイル。ほかのファイルは見本のまま動かす */
   files?: readonly (keyof Files)[];
 }) {
   const [example, choose] = useState(examples[0]);
   /** 書きかけのコード。見本を行き来しても残す */
-  const [drafts, setDrafts] = useState<Partial<Record<Example, Files>>>({});
+  const [drafts, setDrafts] = useState<Record<string, Files>>({});
   return (
     <Practice label={m.docs_play_label()}>
       {examples.length > 1 && (
         <div className="p-4">
           <Choices
             title={m.docs_play_choose()}
-            options={examples.map((value) => ({ value, label: exampleLabel[value]() }))}
+            options={examples.map((value) => ({ value, label: exampleLabel[value]?.() ?? value }))}
             value={example}
             choose={choose}
           />

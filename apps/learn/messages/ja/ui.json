@@ -103,8 +103,7 @@
   "docs_desk_reload": "再読み込みする",
   "docs_play_label": "コードを書いて動かす",
   "docs_play_choose": "見本を選ぶ",
-  "docs_play_example_condition": "持ち物を選ぶ条件",
-  "docs_play_example_memo": "持ち物メモ",
+  "docs_play_example_shop": "買い物リスト",
   "docs_play_example_counter": "数を数える",
   "docs_play_example_blank": "まっさら",
   "docs_play_file": "書き換えるファイル",
@@ -139,9 +138,5 @@
   "docs_history_heading_old": "明日の持ち物",
   "docs_history_color_new": "茶色",
   "docs_history_color_old": "緑",
-  "docs_history_reset": "最初に戻す",
-  "docs_play_example_pack": "2つの一覧",
-  "docs_play_example_bug": "戻らない印",
-  "docs_play_example_test": "テスト",
-  "docs_play_example_books": "返却メモ"
+  "docs_history_reset": "最初に戻す"
 }
