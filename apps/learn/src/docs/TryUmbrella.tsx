@@ -1,7 +1,7 @@
 import { m } from "$paraglide/messages";
 import { useState } from "react";
 
-import { packedItems, type View } from "../part1/packingModel";
+import { packedItems, type View } from "./packing";
 import { Choices, Practice, Press, Step } from "./practice";
 
 export function TryUmbrella() {

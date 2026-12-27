@@ -1,8 +1,8 @@
-import { type Ask, isKind, MAX_TEXT } from "../src/consult.ts";
+import { MAX_TEXT } from "../src/docs/ask/consult.ts";
 
 const MAX_BYTES = 2048;
 
-export async function readAsk(request: Request): Promise<Ask | 400 | 413> {
+export async function readAsk(request: Request): Promise<string | 400 | 413> {
   if (!request.body) return 400;
   const decoder = new TextDecoder("utf-8", { fatal: true, ignoreBOM: false });
   let bytes = 0;
@@ -19,11 +19,11 @@ export async function readAsk(request: Request): Promise<Ask | 400 | 413> {
   }
 }
 
-function parseAsk(value: unknown): Ask | undefined {
+function parseAsk(value: unknown): string | undefined {
   if (typeof value !== "object" || value === null) return undefined;
-  if (Object.keys(value).length !== 2 || !("kind" in value) || !("text" in value)) return undefined;
-  const { kind, text } = value;
-  if (!isKind(kind) || typeof text !== "string") return undefined;
+  if (Object.keys(value).length !== 1 || !("text" in value)) return undefined;
+  const { text } = value;
+  if (typeof text !== "string") return undefined;
   if (text.trim() === "" || text.length > MAX_TEXT) return undefined;
-  return { kind, text };
+  return text;
 }

@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, expect, it } from "vite-plus/test";
 
 const kit = fileURLToPath(
-  new URL("../../../../../docs/curriculum/part-2/nyanbit-memo", import.meta.url),
+  new URL("../../../../docs/curriculum/part-2/nyanbit-memo", import.meta.url),
 );
 let folder = "";
 

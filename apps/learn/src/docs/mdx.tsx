@@ -10,6 +10,7 @@ import { Illustration } from "../Illustration";
 import { Cat } from "./Cat";
 import { Playground } from "./playground/Playground";
 import { Glossary, Term } from "./Term";
+import { TryAI } from "./TryAI";
 import { TryCondition } from "./TryCondition";
 import { TryDesk } from "./TryDesk";
 import { TryFiles } from "./TryFiles";
@@ -65,6 +66,7 @@ export const components = {
   Tab,
   Tabs,
   Term,
+  TryAI,
   TryCondition,
   TryDesk,
   TryFiles,

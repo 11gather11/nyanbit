@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test";
 
-import { type Ask, instruction } from "../src/consult.ts";
+import { instruction } from "../src/docs/ask/consult.ts";
 import { DailyBudget } from "./budget.ts";
 import { handleAsk, type Env } from "./consult.ts";
 
@@ -10,7 +10,7 @@ vi.mock("cloudflare:workers", () => ({
   },
 }));
 
-const tomorrow: Ask = { kind: "tomorrow", text: " 毎日の物だけ残したいです。\n" };
+const tomorrow = { text: " 毎日の物だけ残したいです。\n" };
 
 beforeEach(() => {
   vi.useFakeTimers({ now: new Date("2026-09-01T10:00:00Z") });
@@ -55,7 +55,7 @@ it("sends the AI the shown instruction and the unchanged text, and nothing else"
       "@cf/meta/llama-3.1-8b-instruct-fp8-fast",
       {
         messages: [
-          { role: "system", content: instruction("tomorrow") },
+          { role: "system", content: instruction },
           { role: "user", content: " 毎日の物だけ残したいです。\n" },
         ],
         max_tokens: 128,
@@ -66,17 +66,13 @@ it("sends the AI the shown instruction and the unchanged text, and nothing else"
 });
 
 it.each([
-  ["packed", "hide", "hide"],
-  ["packed", " delete\n", "delete"],
-  ["packed", "unsure", "unsure"],
-  ["packed", "item.when === '毎日'", undefined],
-  ["tomorrow", "```js\nitem.name !== '本'\n```", "item.name !== '本'"],
-  ["tomorrow", "unsure", "unsure"],
-  ["tomorrow", "hide", undefined],
-  ["tomorrow", "fetch('/')", undefined],
-] as const)("for %s, turns the reply %j into %j", async (kind, reply, answer) => {
+  ["```js\nitem.name !== '本'\n```", "item.name !== '本'"],
+  ["unsure", "unsure"],
+  ["hide", undefined],
+  ["fetch('/')", undefined],
+] as const)("turns the reply %j into %j", async (reply, answer) => {
   const { env } = site(() => ({ response: reply }));
-  const response = await handleAsk(post({ kind, text: "傘も消して" }), env);
+  const response = await handleAsk(post({ text: "本を消して" }), env);
   expect(response.status).toBe(answer ? 200 : 502);
   if (answer) expect(await response.json()).toEqual({ answer });
 });
@@ -85,7 +81,7 @@ it.each([
   { response: "daily です" },
   { response: "toString" },
   { response: "" },
-  { response: { answer: "hide" } },
+  { response: { answer: "unsure" } },
   {},
   "daily",
   null,
@@ -103,13 +99,12 @@ it.each([
   ["broken JSON", "{", 400],
   ["a list", [], 400],
   ["null", "null", 400],
-  ["a missing key", { kind: "packed" }, 400],
+  ["a missing key", {}, 400],
   ["an extra key", { ...tomorrow, items: ["鍵"] }, 400],
-  ["an unknown kind", { kind: "constructor", text: "相談" }, 400],
-  ["text of another type", { kind: "packed", text: 1 }, 400],
-  ["blank text", { kind: "packed", text: " \n　" }, 400],
-  ["241 characters", { kind: "packed", text: "あ".repeat(241) }, 400],
-  ["a large body", { kind: "packed", text: "あ".repeat(2000) }, 413],
+  ["text of another type", { text: 1 }, 400],
+  ["blank text", { text: " \n　" }, 400],
+  ["241 characters", { text: "あ".repeat(241) }, 400],
+  ["a large body", { text: "あ".repeat(2000) }, 413],
 ])("refuses %s without spending the budget", async (_name, body, status) => {
   const { env, run, stored } = site();
 
@@ -122,7 +117,7 @@ it.each([
 
 it("accepts 240 characters in their longest JSON form", async () => {
   const { env, run } = site();
-  const body = `{"kind":"tomorrow","text":"${"\\u3042".repeat(240)}"}`;
+  const body = `{"text":"${"\\u3042".repeat(240)}"}`;
 
   expect((await handleAsk(post(body), env)).status).toBe(200);
   expect(run.mock.calls[0]?.[1]).toMatchObject({
