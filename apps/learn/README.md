@@ -25,6 +25,8 @@
 - [glossary.json](content/glossary.json) に言葉を足すと、本文に出てくるその言葉に、説明が開く点線が[自動で付きます](src/docs/remark-terms.ts)。見出し・リンク・コードには付きません。外したいページでは、先頭の `skipTerms` に言葉を並べます。
 - `mermaid` のコードは、ビルドのときに[図の絵へ変わります](src/docs/remark-diagrams.ts)。読み上げのために `accTitle:` で図の内容を書きます。
 - 途中で試す部品は `src/docs/Try*.tsx` に置き、[mdx.tsx](src/docs/mdx.tsx) に登録します。飛ばしても本文が分かるように書きます。
+- [コードを書く広場](src/docs/playground/Playground.tsx)の見本は [content/playground](content/playground) に置きます。書いたコードは `/playground-frame` の[別のサイト扱いの枠](src/routes/playground-frame.ts)で動かし、教材の記録、親のページ、通信に触れさせません。
+- 囲み（`Callout`）は猫のひとことになります。「にゃ」は広場の反応だけに使い、説明の文には使いません。
 - 直したら、ルートで `pnpm copy:check --file content` を実行して日本語を確かめます。
 
 ## URLと進み具合

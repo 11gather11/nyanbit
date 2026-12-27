@@ -1,0 +1,128 @@
+import { once } from "node:events";
+import { createServer } from "node:http";
+
+import { expect, type Page } from "@playwright/test";
+
+import { inspect, test } from "./accessibility";
+import { press } from "./actions";
+
+const result = (page: Page) => page.frameLocator("iframe[title='結果']");
+
+async function rewrite(page: Page, file: string, text: string) {
+  await page.getByRole("textbox", { name: file }).fill(text);
+}
+
+test("chapter 1: rewriting the condition by hand hides the handkerchief", async ({ page }) => {
+  await page.goto("/docs/chapter-1/write");
+  await press(page, "動かす");
+  await expect(result(page).getByRole("listitem")).toHaveText(["鍵", "財布", "ハンカチ"]);
+  const editor = page.getByRole("textbox", { name: "script.js" });
+  const code = (await editor.locator(".cm-line").allTextContents()).join("\n");
+  await rewrite(page, "script.js", code.replace("item.name !== '本'", "item.when === '毎日'"));
+  await press(page, "動かす");
+  await expect(result(page).getByRole("listitem")).toHaveText(["鍵", "財布"]);
+  await editor.press("ControlOrMeta+z");
+  await expect(editor).toContainText("item.name !== '本'");
+  await press(page, "見本に戻す", "動かす");
+  await expect(result(page).getByRole("listitem")).toHaveText(["鍵", "財布", "ハンカチ"]);
+});
+
+test("a mistake shows its error and does not stop the next run", async ({ page }) => {
+  await page.goto("/docs/playground");
+  await page.getByRole("radio", { name: "まっさら" }).check();
+  await page.getByRole("radio", { name: "script.js" }).check();
+  await rewrite(page, "script.js", "console.log(nimotsu);");
+  await press(page, "動かす");
+  await expect(page.getByRole("log")).toContainText("エラー：");
+  await expect(page.getByText("知らない名前があるようです")).toBeVisible();
+  await inspect(page);
+  await rewrite(page, "script.js", "console.log('動きました');");
+  await press(page, "動かす");
+  await expect(page.getByRole("log")).toHaveText("動きました");
+  await expect(page.getByText("動いたにゃ！")).toBeVisible();
+});
+
+test("edits stay when another example or file is opened", async ({ page }) => {
+  await page.goto("/docs/playground");
+  await rewrite(page, "index.html", "<h1>旅行の持ち物</h1><ul id=list></ul><form id=add></form>");
+  await page.getByRole("radio", { name: "数を数える" }).check();
+  await expect(page.getByRole("textbox", { name: "index.html" })).toContainText("飲んだ水");
+  await page.getByRole("radio", { name: "持ち物メモ" }).check();
+  await page.getByRole("radio", { name: "style.css" }).check();
+  await expect(page.getByRole("textbox", { name: "style.css" })).toContainText("#006b57");
+  await press(page, "動かす");
+  await expect(result(page).getByRole("heading")).toHaveText("旅行の持ち物");
+});
+
+test("code written here cannot reach the records of the site or the network", async ({
+  page,
+  request,
+}) => {
+  // 応答が読めないだけでなく、そもそも届いていないことを、受ける側で数える
+  let arrived = 0;
+  const receiver = createServer((_, response) => {
+    arrived += 1;
+    response.writeHead(200, { "Access-Control-Allow-Origin": "*" }).end();
+  });
+  receiver.listen(0, "127.0.0.1");
+  await once(receiver, "listening");
+  const address = receiver.address();
+  if (typeof address !== "object" || !address) throw new Error("受信先を開けませんでした");
+  const url = `http://127.0.0.1:${address.port}/`;
+  await request.get(url);
+  expect(arrived).toBe(1);
+
+  await page.goto("/docs/playground");
+  await page.evaluate(() => localStorage.setItem("nyanbit:test", "本人の記録"));
+  await page.getByRole("radio", { name: "まっさら" }).check();
+  await page.getByRole("radio", { name: "script.js" }).check();
+  await rewrite(
+    page,
+    "script.js",
+    [
+      "const attempt = async (name, run) => {",
+      "  try { await run(); console.log(name + ' できた'); }",
+      "  catch { console.log(name + ' 止められた'); }",
+      "};",
+      "await attempt('記録', () => localStorage.getItem('nyanbit:test'));",
+      "await attempt('親', () => parent.document.title);",
+      `await attempt('通信', () => fetch('${url}'));`,
+      `await attempt('画像', async () => { const i = new Image(); i.src = '${url}'; await i.decode(); });`,
+    ].join("\n"),
+  );
+  await press(page, "動かす");
+  await expect(page.getByRole("log").getByRole("listitem")).toHaveText([
+    "記録 止められた",
+    "親 止められた",
+    "通信 止められた",
+    "画像 止められた",
+  ]);
+  expect(arrived).toBe(1);
+  receiver.close();
+});
+
+test("an unclosed tag does not swallow the code or leave the cat waiting", async ({ page }) => {
+  await page.goto("/docs/playground");
+  await page.getByRole("radio", { name: "まっさら" }).check();
+  await rewrite(
+    page,
+    "index.html",
+    "<script>const show = 1, send = 2;</script><h1>メモ</h1><textarea>閉じ忘れ<!--",
+  );
+  await page.getByRole("radio", { name: "script.js" }).check();
+  await rewrite(
+    page,
+    "script.js",
+    "document.body.replaceChildren('作り直した');\nconsole.log('</script>の後も動いた');",
+  );
+  await press(page, "動かす");
+  await expect(page.getByRole("log")).toHaveText("</script>の後も動いた");
+  await expect(page.getByText("動いたにゃ！")).toBeVisible();
+  await expect(result(page).locator("head style")).toHaveCount(1);
+});
+
+test("the frame keeps its limits when it is opened on its own", async ({ request }) => {
+  const policy = (await request.get("/playground-frame")).headers()["content-security-policy"];
+  expect(policy).toContain("sandbox allow-scripts allow-forms");
+  expect(policy).toContain("default-src 'none'");
+});

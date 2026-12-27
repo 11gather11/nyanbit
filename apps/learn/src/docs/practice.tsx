@@ -1,5 +1,7 @@
 import type { ComponentProps, ReactNode } from "react";
 
+import { cn } from "@/lib/utils";
+
 /** 本文の途中に置く練習の枠 */
 export function Practice({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -53,10 +55,19 @@ export function Choices<T extends string>({
   );
 }
 
-export function Press(props: Omit<ComponentProps<"button">, "className" | "type">) {
+/** main は、その練習で次に押してほしいボタン */
+export function Press({
+  main = false,
+  ...props
+}: Omit<ComponentProps<"button">, "className" | "type"> & { main?: boolean }) {
   return (
     <button
-      className="min-h-11 cursor-pointer rounded-button border border-input-border bg-background px-3 hover:bg-secondary-hover disabled:cursor-default disabled:opacity-50"
+      className={cn(
+        "min-h-11 cursor-pointer rounded-button border px-3 disabled:cursor-default disabled:opacity-50",
+        main
+          ? "border-primary bg-primary font-semibold text-primary-foreground hover:opacity-90"
+          : "border-input-border bg-background hover:bg-secondary-hover",
+      )}
       type="button"
       {...props}
     />

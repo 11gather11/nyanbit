@@ -1,6 +1,6 @@
 import { m } from "$paraglide/messages";
 import { ClientOnly, createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, BookOpen } from "lucide-react";
 
 import { SheetTitle } from "@/components/sheet";
 import { Badge } from "@/components/ui/badge";
@@ -18,7 +18,11 @@ export const Route = createFileRoute("/")({ component: Home });
 function Start({ chapter, again }: { chapter: Chapter; again: boolean }) {
   const number = chapterNumber(chapter);
   return (
-    <Link className={buttonVariants()} to={lessonPath} params={{ chapter, scene: undefined }}>
+    <Link
+      className={buttonVariants({ variant: "secondary" })}
+      to={lessonPath}
+      params={{ chapter, scene: undefined }}
+    >
       {again ? m.route_home_resume({ number }) : m.route_home_start({ number })}
       <ArrowRight aria-hidden size={21} />
     </Link>
@@ -43,6 +47,10 @@ function Home() {
             <mark>{m.route_home_hero_line2()}</mark>
           </h1>
           <p className="text-intro font-medium text-foreground-soft">{m.route_home_hero_intro()}</p>
+          <a className={buttonVariants()} href="/docs/chapter-1">
+            <BookOpen aria-hidden size={21} />
+            {m.route_home_read()}
+          </a>
           <div className="grid min-h-[3.7rem]">
             {/* 記録を読む前に押せると、行き先が途中で変わってしまう */}
             <ClientOnly>

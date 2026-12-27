@@ -13,7 +13,10 @@ const inspected = new Set<string>();
 function scan(page: Page) {
   return page.evaluate(async () => {
     // 動きの途中は透けていて、色の濃さを正しく測れない
-    for (const animation of document.getAnimations()) animation.finish();
+    for (const animation of document.getAnimations()) {
+      if (animation.effect?.getComputedTiming().endTime === Infinity) animation.cancel();
+      else animation.finish();
+    }
     // 背景に絵や模様があると、axe はその上の文字の色を調べずに飛ばす
     const plain = new CSSStyleSheet();
     plain.replaceSync("* { background-image: none !important; }");
