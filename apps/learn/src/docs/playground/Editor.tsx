@@ -1,6 +1,8 @@
 import { css } from "@codemirror/lang-css";
 import { html } from "@codemirror/lang-html";
 import { javascript } from "@codemirror/lang-javascript";
+import { HighlightStyle, syntaxHighlighting } from "@codemirror/language";
+import { tags } from "@lezer/highlight";
 import { basicSetup, EditorView } from "codemirror";
 import { useEffect, useEffectEvent, useRef } from "react";
 
@@ -21,6 +23,19 @@ const look = EditorView.theme({
   },
   ".cm-activeLine, .cm-activeLineGutter": { backgroundColor: "transparent" },
 });
+
+/** 既定の色には、白い背景で読みにくいものがある */
+const colors = syntaxHighlighting(
+  HighlightStyle.define([
+    { tag: [tags.keyword, tags.operatorKeyword, tags.modifier], color: "#7a3e9d" },
+    { tag: [tags.string, tags.special(tags.string), tags.regexp, tags.escape], color: "#a3341c" },
+    { tag: [tags.number, tags.bool, tags.null, tags.color, tags.unit], color: "#1c5fa8" },
+    { tag: [tags.propertyName, tags.attributeName], color: "#1c5fa8" },
+    { tag: [tags.tagName, tags.definition(tags.variableName)], color: "#006b57" },
+    { tag: tags.comment, color: "#5f6b66" },
+    { tag: tags.invalid, color: "#b3261e" },
+  ]),
+);
 
 /** text は最初に出す文字。あとの変更は change で知らせる。別の文字に替えるときは key を変える */
 export default function Editor({
@@ -44,6 +59,7 @@ export default function Editor({
         basicSetup,
         languages[file](),
         look,
+        colors,
         EditorView.lineWrapping,
         EditorView.contentAttributes.of({ "aria-label": file, tabindex: "0" }),
         EditorView.updateListener.of((update) => {

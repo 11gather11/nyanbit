@@ -16,7 +16,7 @@ const show = (value) => {
     return String(value);
   }
 };
-const put = (name, text) => {
+const put = (place, name, text) => {
   const part = document.createElement(name);
   part.textContent = text;
   if (name === "script") {
@@ -24,7 +24,7 @@ const put = (name, text) => {
     // 足した順に動かす。最後の知らせが、書いたコードを追い越さないようにする
     part.async = false;
   }
-  document.body.append(part);
+  place.append(part);
 };
 addEventListener("message", ({ source, data }) => {
   if (source !== parent) return;
@@ -36,9 +36,9 @@ addEventListener("message", ({ source, data }) => {
   addEventListener("unhandledrejection", (event) => send("error", String(event.reason)));
   document.write('<!doctype html><html lang="ja"><meta charset="utf-8">' + data["index.html"]);
   document.close();
-  put("style", data["style.css"]);
-  put("script", data["script.js"]);
-  put("script", 'parent.postMessage({ kind: "done", text: "" }, "*")');
+  put(document.head, "style", data["style.css"]);
+  put(document.body, "script", data["script.js"]);
+  put(document.body, "script", 'parent.postMessage({ kind: "done", text: "" }, "*")');
 });
 send("ready");
 }</script>`;

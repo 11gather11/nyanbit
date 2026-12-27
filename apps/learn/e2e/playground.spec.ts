@@ -1,3 +1,6 @@
+import { once } from "node:events";
+import { createServer } from "node:http";
+
 import { expect, type Page } from "@playwright/test";
 
 import { inspect, test } from "./accessibility";
@@ -51,11 +54,26 @@ test("edits stay when another example or file is opened", async ({ page }) => {
   await expect(result(page).getByRole("heading")).toHaveText("旅行の持ち物");
 });
 
-test("code written here cannot reach the records of the site or the network", async ({ page }) => {
+test("code written here cannot reach the records of the site or the network", async ({
+  page,
+  request,
+}) => {
+  // 応答が読めないだけでなく、そもそも届いていないことを、受ける側で数える
+  let arrived = 0;
+  const receiver = createServer((_, response) => {
+    arrived += 1;
+    response.writeHead(200, { "Access-Control-Allow-Origin": "*" }).end();
+  });
+  receiver.listen(0, "127.0.0.1");
+  await once(receiver, "listening");
+  const address = receiver.address();
+  if (typeof address !== "object" || !address) throw new Error("受信先を開けませんでした");
+  const url = `http://127.0.0.1:${address.port}/`;
+  await request.get(url);
+  expect(arrived).toBe(1);
+
   await page.goto("/docs/playground");
   await page.evaluate(() => localStorage.setItem("nyanbit:test", "本人の記録"));
-  const answers: string[] = [];
-  page.on("response", (response) => answers.push(response.url()));
   await page.getByRole("radio", { name: "まっさら" }).check();
   await page.getByRole("radio", { name: "script.js" }).check();
   await rewrite(
@@ -68,11 +86,9 @@ test("code written here cannot reach the records of the site or the network", as
       "};",
       "await attempt('記録', () => localStorage.getItem('nyanbit:test'));",
       "await attempt('親', () => parent.document.title);",
-      "await attempt('通信', () => fetch(new URL('/cat.svg?fetch', 'http://' + 'HOST')));",
-      "await attempt('画像', async () => { const i = new Image(); i.src = 'http://' + 'HOST' + '/cat.svg?image'; await i.decode(); });",
-    ]
-      .join("\n")
-      .replaceAll("HOST", new URL(page.url()).host),
+      `await attempt('通信', () => fetch('${url}'));`,
+      `await attempt('画像', async () => { const i = new Image(); i.src = '${url}'; await i.decode(); });`,
+    ].join("\n"),
   );
   await press(page, "動かす");
   await expect(page.getByRole("log").getByRole("listitem")).toHaveText([
@@ -81,7 +97,8 @@ test("code written here cannot reach the records of the site or the network", as
     "通信 止められた",
     "画像 止められた",
   ]);
-  expect(answers.filter((url) => url.includes("cat.svg?"))).toEqual([]);
+  expect(arrived).toBe(1);
+  receiver.close();
 });
 
 test("an unclosed tag does not swallow the code or leave the cat waiting", async ({ page }) => {
@@ -93,10 +110,15 @@ test("an unclosed tag does not swallow the code or leave the cat waiting", async
     "<script>const show = 1, send = 2;</script><h1>メモ</h1><textarea>閉じ忘れ<!--",
   );
   await page.getByRole("radio", { name: "script.js" }).check();
-  await rewrite(page, "script.js", "console.log('</script>の後も動いた');");
+  await rewrite(
+    page,
+    "script.js",
+    "document.body.replaceChildren('作り直した');\nconsole.log('</script>の後も動いた');",
+  );
   await press(page, "動かす");
   await expect(page.getByRole("log")).toHaveText("</script>の後も動いた");
   await expect(page.getByText("動いたにゃ！")).toBeVisible();
+  await expect(result(page).locator("head style")).toHaveCount(1);
 });
 
 test("the frame keeps its limits when it is opened on its own", async ({ request }) => {
