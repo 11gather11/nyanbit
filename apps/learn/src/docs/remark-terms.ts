@@ -4,10 +4,14 @@ import type { VFile } from "vfile";
 import { splitTerms, terms } from "./terms";
 
 const untouched = new Set(["heading", "link", "linkReference", "code", "inlineCode"]);
+/** href のある部品は全体がリンクになる。中に説明を開く場所を作ると、押したときの動きがぶつかる */
+const isLink = (node: Nodes) =>
+  "attributes" in node &&
+  node.attributes.some((a) => a.type === "mdxJsxAttribute" && a.name === "href");
 const blocks = new Set(["paragraph", "tableCell"]);
 
 function wrap(node: Nodes, seen: Set<string>, skipped: readonly string[]) {
-  if (untouched.has(node.type) || !("children" in node)) return;
+  if (untouched.has(node.type) || isLink(node) || !("children" in node)) return;
   const here = blocks.has(node.type) ? new Set(skipped) : seen;
   // 親の種類ごとに子の型が違うので、置き換えは同じ配列の中で行う
   const siblings: Nodes[] = node.children;

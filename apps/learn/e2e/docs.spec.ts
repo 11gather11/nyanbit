@@ -27,6 +27,13 @@ test("an address outside the contents returns 404", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "ページが見つかりません" })).toBeVisible();
 });
 
+test("a card that leads to a chapter holds no other control", async ({ page }) => {
+  await page.goto("/docs");
+  const card = page.getByRole("article").getByRole("link", { name: /第1章/ });
+  await expect(card).toContainText("AI");
+  await expect(card.getByRole("button")).toHaveCount(0);
+});
+
 test("an unfamiliar word explains itself where it appears", async ({ page }) => {
   await page.goto("/docs/chapter-1/how-it-chooses");
   const explanation = page.getByRole("dialog", { name: "条件" });
