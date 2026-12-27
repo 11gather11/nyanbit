@@ -23,10 +23,12 @@ button.addEventListener('click', () => {
 印を変えているのは `toggle` です。PCのフォルダでは「toggle.js」に入っています。中を見てみます。
 
 ```js title="toggle.js"
-function toggle(item) {
+export function toggle(item) {
   item.marked = true;
 }
 ```
+
+先頭の `export` は、ほかのファイルからも使えるようにする印です。広場では1つのファイルにまとめてあるので、付いていません。
 
 ## 1行ずつ読む
 
@@ -51,4 +53,4 @@ function toggle(item) {
 }
 ```
 
-[前のページ](/docs/chapter-7)の広場で書き足して、鍵を2回押してみてください。広場では、文字は結果の下に出ます。2回目は「前 true」「後 true」と出て、変わっていないことが分かります。
+[前のページ](/docs/chapter-7)の広場で書き足して、「動かす」を押してから、鍵を2回押してみてください。広場では、文字は結果の下に出ます。2回目は「前 true」「後 true」と出て、変わっていないことが分かります。
