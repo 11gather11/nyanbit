@@ -10,6 +10,7 @@ test("長い言葉を優先する", () => {
 });
 test("別の言葉の一部には付けない", () => {
   expect(found("バーコードを読む。AIRを使う")).toEqual([]);
+  expect(found("画像生成AIを使う")).toEqual(["AI"]);
 });
 test("同じ段落では最初の1回だけ付ける", () => {
   expect(found("コードを読む。コードを直す")).toEqual(["コード"]);

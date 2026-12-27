@@ -2,7 +2,7 @@
 
 [教材を開く](https://nyanbit.11gather11.workers.dev/)　[開発に参加する](CONTRIBUTING.md)　[English](README.md)
 
-Nyanbitは、別の仕事をしている人が、Webエンジニアとして働けるようになるための日本語の教材です。AIがコードを書くことが増えても役に立つ、仕組みの理解、良し悪しの判断、何を作るかを決める力を目指します。
+Nyanbitは、別の仕事をしている人が、Webエンジニアとして働けるようになるための日本語の教材です。AIがコードを書くことが増えても役に立つ、仕組みの理解、良し悪しの判断、何を作るかを決める力を身につけることを目指します。
 
 **今、目標から作り直しています。** 前の教材は消しました。Gitの履歴に残っています。今は、[コードを書く広場](https://nyanbit.11gather11.workers.dev/docs/playground)でHTML、CSS、JavaScriptを試せます。
 

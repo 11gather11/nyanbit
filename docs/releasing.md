@@ -1,6 +1,6 @@
 # Nyanbitを配信する
 
-[本番](https://nyanbit.11gather11.workers.dev/)では、一つのCloudflare WorkerがTanStack Startのページを配信します。[CIの定義](../.github/workflows/ci.yml)が実行する手順を確認できます。
+[本番](https://nyanbit.11gather11.workers.dev/)では、一つのCloudflare WorkerがTanStack Startのページを配信します。実行する手順は[CIの定義](../.github/workflows/ci.yml)で確認できます。
 
 ## PRを出す前
 

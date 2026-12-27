@@ -28,6 +28,7 @@ test("a rewritten example runs, and can be undone or put back", async ({ page })
   await expect(count).toHaveText("2");
   await editor.press("ControlOrMeta+z");
   await expect(editor).toContainText("count + 1");
+  await rewrite(page, "script.js", code.replace("count + 1", "count + 3"));
   await press(page, "見本に戻す", "動かす");
   await plus.click();
   await expect(count).toHaveText("1");
