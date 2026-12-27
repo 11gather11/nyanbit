@@ -48,7 +48,7 @@ const cases: Answer[] = [
     example: "shop-names",
     answers: [0],
     before: { "#result": ["牛乳を2本買う"] },
-    after: { "#result": ["卵を3本買う"] },
+    after: { "#result": ["お茶を3本買う"] },
   },
   {
     page: "first-app/lists",
