@@ -35,8 +35,9 @@ export function extractProse(source: string): CopyEntry[] {
     }
     if (inCode || /^(?:---|import |\|[\s|:-]+\|$)/.test(raw)) return [];
     const text = raw
+      .split(/<\/?[A-Za-z][^>]*>/)
+      .join("")
       .replace(/^(?:title|description): /, "")
-      .replaceAll(/<\/?[A-Za-z][^>]*>/g, "")
       .replaceAll(/\[([^\]]*)\]\([^)]*\)/g, "$1")
       .replace(/^\s*(?:[-*>]|\d+\.|#+)\s+/, "")
       .replaceAll(/\*\*|`/g, "")
