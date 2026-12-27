@@ -38,6 +38,10 @@ test("an unfamiliar word explains itself where it appears", async ({ page }) => 
   await page.goto("/docs/chapter-1/how-it-chooses");
   const explanation = page.getByRole("dialog", { name: "条件" });
   const word = page.getByRole("button", { name: "条件", exact: true }).first();
+  // React が部品を受け持つ前にフォーカスすると、その合図は届かずに消える
+  await expect
+    .poll(() => word.evaluate((node) => Object.keys(node).some((key) => key.startsWith("__react"))))
+    .toBe(true);
   await word.focus();
   await expect(explanation).toContainText("答えが決まる問い");
   await inspect(page);
