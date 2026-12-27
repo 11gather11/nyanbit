@@ -5,8 +5,7 @@ import * as v from "valibot";
 import { Cat } from "../Cat";
 import { Choices, Practice, Press, Step } from "../practice";
 import { adviseOn, type Advice } from "./advice";
-import { open, type Example } from "./examples";
-import { assemble, type Files, type Message } from "./frame";
+import { open, type Example, type Files } from "./examples";
 
 const Editor = lazy(() => import("./Editor"));
 
@@ -29,12 +28,14 @@ const advice: Record<Advice, () => string> = {
 };
 const everyFile = ["index.html", "style.css", "script.js"] as const;
 
-/** 書いたコードを動かして、結果を見る場所。run が変わるたびに、枠を新しく開く */
-function Result({ page }: { page: string }) {
+/** 書いたコードを動かして、結果を見る場所 */
+function Result({ code }: { code: Files }) {
   const frame = useRef<HTMLIFrameElement>(null);
   const [done, finish] = useState(false);
   const [mistake, setMistake] = useState<string>();
-  const [messages, setMessages] = useState<(Message & { id: number })[]>([]);
+  const [messages, setMessages] = useState<{ kind: "log" | "error"; text: string; id: number }[]>(
+    [],
+  );
   useEffect(() => {
     const receive = (event: MessageEvent) => {
       const target = frame.current?.contentWindow;
@@ -42,7 +43,7 @@ function Result({ page }: { page: string }) {
       const { success, output } = v.safeParse(incoming, event.data);
       if (!success) return;
       const { kind, text } = output;
-      if (kind === "ready") target.postMessage(page, "*");
+      if (kind === "ready") target.postMessage(code, "*");
       else if (kind === "done") finish(true);
       else {
         if (kind === "error") setMistake((first) => first ?? text);
@@ -55,7 +56,7 @@ function Result({ page }: { page: string }) {
     // 受け取る準備ができてから枠を開く。先に開くと、最初の知らせを聞き逃す
     if (frame.current) frame.current.src = "/playground-frame";
     return () => window.removeEventListener("message", receive);
-  }, [page]);
+  }, [code]);
   return (
     <>
       <p className="flex min-h-11 items-center gap-3" role="status">
@@ -98,6 +99,8 @@ export function Playground({
   files?: readonly (keyof Files)[];
 }) {
   const [example, choose] = useState(examples[0]);
+  /** 書きかけのコード。見本を行き来しても残す */
+  const [drafts, setDrafts] = useState<Partial<Record<Example, Files>>>({});
   return (
     <Practice label={m.docs_play_label()}>
       {examples.length > 1 && (
@@ -110,22 +113,37 @@ export function Playground({
           />
         </div>
       )}
-      <Workspace key={example} example={example} files={files} />
+      <Workspace
+        key={example}
+        code={drafts[example] ?? open(example)}
+        write={(change) =>
+          setDrafts((before) => ({
+            ...before,
+            [example]: { ...(before[example] ?? open(example)), ...change },
+          }))
+        }
+        reset={() => setDrafts((before) => ({ ...before, [example]: open(example) }))}
+        files={files}
+      />
     </Practice>
   );
 }
 
-function Workspace({ example, files }: { example: Example; files: readonly (keyof Files)[] }) {
-  const [code, write] = useState(() => open(example));
+function Workspace({
+  code,
+  write,
+  reset,
+  files,
+}: {
+  code: Files;
+  write: (change: Partial<Files>) => void;
+  reset: () => void;
+  files: readonly (keyof Files)[];
+}) {
   const [file, look] = useState(files[0] ?? "script.js");
-  const [round, setRound] = useState(0);
   /** 見本に戻すたびに、書く場所を作り直す */
   const [version, setVersion] = useState(0);
-  const [ran, setRan] = useState<{ page: string; round: number }>();
-  const run = (next: Files) => {
-    setRound(round + 1);
-    setRan({ page: assemble(next), round: round + 1 });
-  };
+  const [ran, setRan] = useState<{ code: Files; round: number }>();
   return (
     <>
       <div className="grid gap-3 p-4">
@@ -142,16 +160,19 @@ function Workspace({ example, files }: { example: Example; files: readonly (keyo
             key={`${file}${version}`}
             file={file}
             text={code[file]}
-            change={(text) => write((before) => ({ ...before, [file]: text }))}
+            change={(text) => write({ [file]: text })}
           />
         </Suspense>
         <div className="flex flex-wrap gap-2">
-          <Press main onClick={() => run(code)}>
+          <Press
+            main
+            onClick={() => setRan((before) => ({ code, round: (before?.round ?? 0) + 1 }))}
+          >
             {m.docs_play_run()}
           </Press>
           <Press
             onClick={() => {
-              write(open(example));
+              reset();
               setRan(undefined);
               setVersion(version + 1);
             }}
@@ -161,7 +182,7 @@ function Workspace({ example, files }: { example: Example; files: readonly (keyo
         </div>
       </div>
       <Step title={m.docs_play_result()}>
-        {ran ? <Result key={ran.round} page={ran.page} /> : <p>{m.docs_play_before()}</p>}
+        {ran ? <Result key={ran.round} code={ran.code} /> : <p>{m.docs_play_before()}</p>}
       </Step>
     </>
   );

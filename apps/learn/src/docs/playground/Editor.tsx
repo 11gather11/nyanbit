@@ -4,7 +4,7 @@ import { javascript } from "@codemirror/lang-javascript";
 import { basicSetup, EditorView } from "codemirror";
 import { useEffect, useEffectEvent, useRef } from "react";
 
-import type { Files } from "./frame";
+import type { Files } from "./examples";
 
 const languages = { "index.html": html, "style.css": css, "script.js": javascript };
 

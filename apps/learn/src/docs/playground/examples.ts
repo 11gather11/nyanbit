@@ -1,4 +1,4 @@
-import type { Files } from "./frame";
+export type Files = Record<"index.html" | "style.css" | "script.js", string>;
 
 const sources = import.meta.glob<string>("../../../content/playground/*/*", {
   query: "?raw",
