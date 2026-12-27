@@ -7,6 +7,8 @@ import { test } from "node:test";
 
 import { isScalar, parse, parseDocument, visit } from "yaml";
 
+import playwright from "../apps/learn/playwright.config.ts";
+
 const read = (path) => readFileSync(path, "utf8");
 
 await test("Vite+ とバンドルされた vite-plus-core の版が揃う", () => {
@@ -52,10 +54,14 @@ await test("本番の鍵は、すべての検査をまとめた Check が通っ�
   }
 });
 
-await test("Check は、成功していない検査や、別のビルドを調べた分割があれば落ちる", () => {
+await test("Check は、成功していない検査や、別のビルドを調べた組があれば落ち、画面の試験はどの組も動く", () => {
   const { check, test_web } = parse(read(".github/workflows/ci.yml")).jobs;
-  const { shard } = test_web.strategy.matrix;
-  const names = shard.map((number) => "build_" + number);
+  const { project } = test_web.strategy.matrix;
+  assert.deepEqual(
+    project,
+    playwright.projects.map(({ name }) => name),
+  );
+  const names = project.map((name) => "build_" + name);
   assert.deepEqual(Object.keys(test_web.outputs), names);
 
   const exitCode = (result, digests) =>

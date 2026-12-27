@@ -19,6 +19,8 @@ git --version
 
 記録する人の名前を決めます。あとで公開すると**ほかの人にも見える**ので、見られてもよい名前とメールアドレスにしてください。
 
+**もう仕事などでGitを使っているPCなら、次の2行は打ちません。** 下の `git init` のあとで、`--global` を外して打ってください。`--global` は「このPCのGit全体で使う」という意味で、外すと、このフォルダの中だけの名前になります。
+
 ```sh
 git config --global user.name "nyan"
 git config --global user.email "nyan@example.com"

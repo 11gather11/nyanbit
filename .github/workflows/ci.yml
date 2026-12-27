@@ -36,20 +36,20 @@ jobs:
       - uses: ./.github/actions/setup-ci-deps
       - run: pnpm test
 
-  # Each shard builds for itself instead of waiting for another job. `check`
-  # compares the digests, so the build that shard 1 uploads for `deploy` is the
-  # one every shard tested.
+  # Each half builds for itself instead of waiting for another job. `check`
+  # compares the digests, so the build that `app` uploads for `deploy` is the
+  # one both halves tested.
   test_web:
-    name: Test Web ${{ matrix.shard }}
+    name: Test Web ${{ matrix.project }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2]
+        project: [app, site]
     outputs:
-      build_1: ${{ steps.digest.outputs.build_1 }}
-      build_2: ${{ steps.digest.outputs.build_2 }}
+      build_app: ${{ steps.digest.outputs.build_app }}
+      build_site: ${{ steps.digest.outputs.build_site }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -66,11 +66,11 @@ jobs:
         shell: bash
         run: |
           digest=$(find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum | cut -d ' ' -f 1)
-          echo "build_${{ matrix.shard }}=$digest" >> "$GITHUB_OUTPUT"
+          echo "build_${{ matrix.project }}=$digest" >> "$GITHUB_OUTPUT"
       # --with-deps also installs the Japanese fonts that the layout checks measure.
       - run: pnpm --filter @nyanbit/learn exec playwright install --with-deps --only-shell chromium
-      - run: pnpm e2e --shard ${{ matrix.shard }}/${{ strategy.job-total }}
-      - if: matrix.shard == 1 && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)
+      - run: pnpm e2e --project ${{ matrix.project }}
+      - if: matrix.project == 'app' && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: nyanbit-output
@@ -94,8 +94,8 @@ jobs:
         run: |
           jq -r 'to_entries[] | "\(.key): \(.value.result)"' <<< "$RESULTS"
           jq -e 'all(.[]; .result == "success")' <<< "$RESULTS" > /dev/null
-          jq -e '.test_web.outputs | (.build_1 // "") != "" and .build_1 == .build_2' <<< "$RESULTS" > /dev/null || {
-            echo "::error::The Test Web shards did not test the same build"
+          jq -e '.test_web.outputs | (.build_app // "") != "" and .build_app == .build_site' <<< "$RESULTS" > /dev/null || {
+            echo "::error::The Test Web jobs did not test the same build"
             exit 1
           }
 

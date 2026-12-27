@@ -35,6 +35,49 @@ description: AIと小さなページを作り、自分のPCに残します。
 
 合格の文のとおりに動くか、確かめます。違っていたら、起きたことを書いて頼み直します。
 
+<Accordions>
+<Accordion title="AIを使えない人は、この見本から始められます">
+
+「開店前にすること」の一覧です。上の枠の3つのファイルに、それぞれ貼ってください。
+
+```html title="index.html"
+<h1>開店前にすること</h1>
+<ul id="list"></ul>
+```
+
+```css title="style.css"
+body {
+  margin: 24px;
+  font-family: sans-serif;
+}
+
+li {
+  margin: 8px 0;
+  cursor: pointer;
+}
+
+.done {
+  color: #666666;
+  text-decoration: line-through;
+}
+```
+
+```js title="script.js"
+const jobs = ["レジの電源を入れる", "看板を出す", "床をふく"];
+
+for (const job of jobs) {
+  const line = document.createElement("li");
+  line.textContent = job;
+  line.addEventListener("click", () => line.classList.toggle("done"));
+  document.querySelector("#list").append(line);
+}
+```
+
+動いたら、1の自分の一覧に作り変えます。`jobs` の3つを自分のものにして、見出しと色も変えてみてください。`click` の行が「押されたら、線を引いたり消したりする」という意味です。
+
+</Accordion>
+</Accordions>
+
 ## 4. PCに残す
 
 上の枠に書いたコードは、ページを移ると消えます。PCがある人は、ファイルに残しましょう。
@@ -71,7 +114,7 @@ description: AIと小さなページを作り、自分のPCに残します。
 誰かに見せるつもりで、次の3つを言葉にしてください。
 
 - 誰の、どんな困りごとのためのページか
-- AIに頼み直したのは、どこか。なぜ違うと分かったか
+- 途中で直したのは、どこか。なぜ違うと分かったか（見本から始めた人は、自分で変えた所と、動きの確かめ方）
 - 自分で説明できない行は、どこか
 
 3つ目が出てくるのは、自然なことです。書き留めておくと、段階2を読むときに役立ちます。

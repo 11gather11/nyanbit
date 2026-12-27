@@ -11,9 +11,17 @@ description: もとのデータを変えずに、新しい形を作ります。
 
 <Drill id="objects/update" />
 
+<Accordions>
+<Accordion title="1のヒント">
+
+`{ ...invoice, 変えたい所: 新しい値 }` で、残りを写したまま、1か所だけ違うものを作れます。
+
+</Accordion>
+</Accordions>
+
 ## 2. 一覧の1件だけを書き換える
 
-番号が `id` の人の名前だけを変えた、新しい一覧を返してください。
+番号が `id` の人の名前だけを変えた、新しい一覧を返してください。その番号の人がいなければ、同じ内容の一覧を返します。
 
 <Drill id="objects/updateOne" />
 
@@ -45,6 +53,14 @@ description: もとのデータを変えずに、新しい形を作ります。
 
 <Drill id="objects/group" />
 
+<Accordions>
+<Accordion title="4のヒント">
+
+3と同じように、空の `{}` から始めます。初めて出てきた部署なら、先に空の一覧 `[]` を入れてから、名前を `push` で足します。
+
+</Accordion>
+</Accordions>
+
 ## 5. 番号から名前を付ける
 
 予約には、名前ではなく、人の番号（`userId`）が入っています。人の一覧の `id` と同じ番号です。人の一覧から名前を探して、`{ time, name }` の一覧にしてください。いなくなった人は「退会した人」とします。
@@ -52,6 +68,11 @@ description: もとのデータを変えずに、新しい形を作ります。
 <Drill id="objects/join" />
 
 <Accordions>
+<Accordion title="5のヒント">
+
+`map` で予約を1件ずつ見て、`users.find(…)` で人を探します。見つからないときは `undefined` になるので、`user ? user.name : "退会した人"` のように分けます。
+
+</Accordion>
 <Accordion title="5を解いたあとに">
 
 これは、SQLの `join` がしていることと同じです。いない人の行も残しているので、`left join` のほうに当たります。

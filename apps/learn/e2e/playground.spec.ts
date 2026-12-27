@@ -1,4 +1,5 @@
 import { once } from "node:events";
+import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 
 import { expect, type Page } from "@playwright/test";
@@ -136,4 +137,48 @@ test("the frame keeps its limits when it is opened on its own", async ({ request
   const policy = (await request.get("/playground-frame")).headers()["content-security-policy"];
   expect(policy).toContain("sandbox allow-scripts allow-forms");
   expect(policy).toContain("default-src 'none'");
+});
+
+/** 本文に載せたコードを、題名か、中の文字で取り出す */
+async function codeIn(name: string, mark: string) {
+  const text = await readFile(new URL(`../content/docs/${name}.mdx`, import.meta.url), "utf8");
+  const blocks = [...text.matchAll(/^```\w+[^\n]*\n.*?^```$/gms)].map(([block]) => block);
+  const found = blocks.find((block) => block.includes(mark)) ?? "";
+  return found.split("\n").slice(1, -1).join("\n");
+}
+
+test("start: a page of one's own can be made without an AI", async ({ page }) => {
+  await page.goto("/docs/start/own-page");
+  await rewrite(page, "index.html", await codeIn("start/own-page", 'title="index.html"'));
+  await page.getByRole("radio", { name: "style.css" }).check();
+  await rewrite(page, "style.css", await codeIn("start/own-page", 'title="style.css"'));
+  await page.getByRole("radio", { name: "script.js" }).check();
+  await rewrite(page, "script.js", await codeIn("start/own-page", 'title="script.js"'));
+  await press(page, "動かす");
+  const sign = result(page).getByRole("listitem").filter({ hasText: "看板を出す" });
+  await sign.click();
+  await expect(sign).toHaveCSS("text-decoration-line", "line-through");
+  await sign.click();
+  await expect(sign).toHaveCSS("text-decoration-line", "none");
+});
+
+test("start: the order of two lines decides whether a finished request gets in the way", async ({
+  page,
+}) => {
+  await page.goto("/docs/start/inside");
+  const code = await readFile(
+    new URL("../content/playground/desk/script.js", import.meta.url),
+    "utf8",
+  );
+  const sort = await codeIn("start/inside", "tickets.sort(");
+  const [first, done = "", urgent = "", ...rest] = sort.split("\n");
+  const rows = result(page).getByRole("listitem");
+  await page.getByRole("radio", { name: "script.js" }).check();
+  await rewrite(page, "script.js", code.replace("for (", `${sort}\nfor (`));
+  await press(page, "動かす");
+  await expect(rows).toHaveText([/^レジ/, /^名刺/, /^予約/]);
+  const swapped = [first, urgent, done, ...rest].join("\n");
+  await rewrite(page, "script.js", code.replace("for (", `${swapped}\nfor (`));
+  await press(page, "動かす");
+  await expect(rows).toHaveText([/^レジ/, /^予約/, /^名刺/]);
 });
