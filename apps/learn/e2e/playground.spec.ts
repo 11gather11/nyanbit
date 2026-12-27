@@ -52,9 +52,9 @@ test("edits stay when another example or file is opened", async ({ page }) => {
   await rewrite(page, "index.html", "<h1>旅行の持ち物</h1><ul id=list></ul><form id=add></form>");
   await page.getByRole("radio", { name: "数を数える" }).check();
   await expect(page.getByRole("textbox", { name: "index.html" })).toContainText("飲んだ水");
-  await page.getByRole("radio", { name: "持ち物メモ" }).check();
+  await page.getByRole("radio", { name: "買い物リスト" }).check();
   await page.getByRole("radio", { name: "style.css" }).check();
-  await expect(page.getByRole("textbox", { name: "style.css" })).toContainText("#006b57");
+  await expect(page.getByRole("textbox", { name: "style.css" })).toContainText("#193e39");
   await press(page, "動かす");
   await expect(result(page).getByRole("heading")).toHaveText("旅行の持ち物");
 });

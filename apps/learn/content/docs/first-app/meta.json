@@ -1,0 +1,5 @@
+{
+  "title": "小さなアプリを作る",
+  "description": "買い物リストを、ブラウザだけで完成させます。",
+  "pages": ["index", "names", "lists", "functions", "input", "press", "practice"]
+}

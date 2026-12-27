@@ -6,19 +6,10 @@ const sources = import.meta.glob<string>("../../../content/playground/*/*", {
   eager: true,
 });
 
-export type Example =
-  | "condition"
-  | "pack"
-  | "bug"
-  | "test"
-  | "books"
-  | "memo"
-  | "counter"
-  | "blank";
-
-export function open(example: Example): Files {
+export function open(example: string): Files {
   const read = (file: keyof Files) =>
     sources[`../../../content/playground/${example}/${file}`] ?? "";
+  if (!read("index.html")) throw new Error(`見本がありません: ${example}`);
   return {
     "index.html": read("index.html"),
     "style.css": read("style.css"),

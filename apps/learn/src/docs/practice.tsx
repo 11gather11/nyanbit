@@ -1,15 +1,18 @@
+import { useHydrated } from "@tanstack/react-router";
 import type { ComponentProps, ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
-/** 本文の途中に置く練習の枠 */
+/** 本文の途中に置く練習の枠。画面の準備ができる前の操作は消えてしまうので、それまで止める */
 export function Practice({ label, children }: { label: string; children: ReactNode }) {
   return (
     <section
-      className="not-prose my-6 divide-y divide-border overflow-hidden rounded-panel border border-border bg-card"
+      className="not-prose my-6 overflow-hidden rounded-panel border border-border bg-card"
       aria-label={label}
     >
-      {children}
+      <fieldset className="min-w-0 divide-y divide-border" disabled={!useHydrated()}>
+        {children}
+      </fieldset>
     </section>
   );
 }

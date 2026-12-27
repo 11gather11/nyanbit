@@ -1,5 +1,5 @@
 {
   "title": "変更を記録して戻す",
   "description": "Gitで変えた所を見つけ、いらない変更だけを戻します。",
-  "pages": ["index", "prepare", "diff", "commit", "undo"]
+  "pages": ["index", "prepare", "diff", "commit", "undo", "when", "practice"]
 }

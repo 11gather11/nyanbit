@@ -1,0 +1,89 @@
+---
+title: 自分でやってみる　薬のメモ
+description: 条件を組み合わせて、今飲む薬だけを出します。
+---
+
+家族の薬をまとめたメモです。架空の薬なので、本当の薬の飲み方とは関係ありません。
+
+```js
+{ name: '白い粒', time: '朝', left: 3, taken: false }
+```
+
+| 書いてあること | 意味                   |
+| -------------- | ---------------------- |
+| `time: '朝'`   | 朝に飲む               |
+| `left: 3`      | 残りは3つ              |
+| `taken: false` | 今日はまだ飲んでいない |
+
+<Playground examples={["medicine"]} files={["script.js"]} />
+
+## 1. 今の条件を読む
+
+```js title="今の行"
+const now = medicines.filter(medicine => medicine.time === '朝');
+```
+
+動かす前に、何が出るか予想してください。もう飲んだ薬はどうなるでしょうか。
+
+<Accordions>
+<Accordion title="何が出るか、答えを見る">
+
+朝に飲む薬が、飲んだかどうかに関係なく全部出ます。条件が `time` しか見ていないからです。
+
+</Accordion>
+</Accordions>
+
+## 2. まだ飲んでいない薬だけにする
+
+朝の薬のうち、**まだ飲んでいない物だけ**を出してください。
+
+<Accordions>
+<Accordion title="朝の薬のヒントを見る">
+
+「まだ飲んでいない」は `!medicine.taken` です。「朝」と「まだ飲んでいない」の両方に当てはまる物がほしいので、`&&` でつなぎます。
+
+</Accordion>
+<Accordion title="朝の薬の答えを見る">
+
+```js title="答え"
+const now = medicines.filter(medicine => medicine.time === '朝' && !medicine.taken);
+```
+
+「白い粒」だけが出れば合っています。
+
+</Accordion>
+</Accordions>
+
+## 3. 残りが少ない薬を知らせる
+
+もう1つの一覧「そろそろなくなる薬」には、残りが**2つ以下**の薬を出したいです。`few` の行を書き換えてください。
+
+```js title="今の行"
+const few = medicines.filter(medicine => medicine.left < 2);
+```
+
+<Accordions>
+<Accordion title="残りが少ない薬の答えを見る">
+
+```js title="答え"
+const few = medicines.filter(medicine => medicine.left <= 2);
+```
+
+「黄色い粒」（残り2つ）と「青い粒」（残り1つ）が出れば合っています。残り2つの薬が、境目を確かめる例になっています。
+
+</Accordion>
+</Accordions>
+
+## 4. わざと間違えてみる
+
+2の答えの `&&` を `||` に変えると、何が出るでしょうか。1つずつ「この薬は当てはまるか」と考えてから、動かしてください。
+
+<Accordions>
+<Accordion title="間違えたときの答えを見る">
+
+4つとも出ます。`||` は「朝の薬」か「まだ飲んでいない薬」の、どちらかに当てはまれば選びます。赤い粒は夜の薬ですが、まだ飲んでいないので当てはまります。
+
+記号1つで、飲まなくてよい薬まで出てしまいました。
+
+</Accordion>
+</Accordions>

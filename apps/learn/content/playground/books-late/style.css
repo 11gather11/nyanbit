@@ -1,0 +1,20 @@
+body {
+  margin: 16px;
+  color: #193e39;
+  font-family: sans-serif;
+}
+
+h1,
+h2 {
+  margin: 8px 0;
+  font-size: 1.1rem;
+}
+
+label {
+  display: block;
+  margin: 4px 0;
+}
+
+button {
+  padding: 4px 12px;
+}

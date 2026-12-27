@@ -1,0 +1,72 @@
+---
+title: 一覧を画面に出す
+description: 値を並べて、1つずつ取り出します。
+---
+
+買う物は1つではありません。いくつかの値を `[ ]` で囲んで、一覧にします。
+
+```js
+const items = ['牛乳', '卵', 'パン'];
+```
+
+## 1つずつ取り出す
+
+一覧の全部に同じことをするときは、`for` を使います。
+
+```js
+for (const item of items) {
+  // ここが、1つにつき1回ずつ動く
+}
+```
+
+`{ }` の中が3回動きます。1回目は `item` が「牛乳」、2回目は「卵」、3回目は「パン」です。
+
+## 画面の部品を作る
+
+HTMLには、一覧を入れる空の場所を用意してあります。
+
+```html title="index.html"
+<ul id="list"></ul>
+```
+
+`id` は、コードから探すための名札です。コードでは、次の3つをします。
+
+```js
+const line = document.createElement('li');
+line.textContent = item;
+document.querySelector('#list').append(line);
+```
+
+| 書き方                            | すること                        |
+| --------------------------------- | ------------------------------- |
+| `document.createElement('li')`    | 一覧の1行になる部品を作る       |
+| `line.textContent = item`         | 部品に文字を入れる              |
+| `document.querySelector('#list')` | `list` の名札が付いた場所を探す |
+| `.append(line)`                   | その場所の最後に、部品を入れる  |
+
+部品を作っただけでは、画面に出ません。`append` で置いて、初めて見えます。
+
+## 試す
+
+<Playground examples={["shop-lists"]} files={["script.js"]} />
+
+動かしたら、次の2つを試してください。
+
+1. `items` に「りんご」を足す
+2. `line.textContent = item;` を変えて、「・牛乳を買う」のように出す
+
+<Accordions>
+<Accordion title="答えを見る">
+
+```js title="今の行"
+  line.textContent = item;
+```
+
+```js title="答え"
+  line.textContent = '・' + item + 'を買う';
+```
+
+1か所を直しただけで、全部の行が変わりました。`{ }` の中が、1つずつ同じように動くからです。
+
+</Accordion>
+</Accordions>
