@@ -61,7 +61,11 @@ const ticket = (await response.json()) as Ticket;
 
 型は、組み立てるときに消えます。**動いている間は、誰も見ていません。** だから、外から来た値は、コードで確かめます。
 
+話を短くするために、ここの `Ticket` は `id` と `title` だけの型とします。
+
 ```ts
+type Ticket = { id: number; title: string };
+
 function isTicket(value: unknown): value is Ticket {
   return (
     typeof value === "object" &&
@@ -73,6 +77,8 @@ function isTicket(value: unknown): value is Ticket {
   );
 }
 ```
+
+**必ずある項目は、全部を確かめます。** 1つでも抜けると、確かめたはずの値が後ろで壊れます。
 
 `unknown` は「まだ何か分からない」です。確かめるまで、使わせてもらえません。似た名前の `any` は「何でもよいことにする」で、確かめるのをやめてしまいます。
 
