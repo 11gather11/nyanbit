@@ -117,3 +117,14 @@ test("the practice files can be downloaded from the pages", async ({ page }) => 
   await page.getByRole("link", { name: "練習用のファイルをダウンロードする" }).click();
   expect((await download).suggestedFilename()).toBe("Nyanbit-第1部.zip");
 });
+
+test("chapter 5: a commit takes only the chosen change, and the other can be undone", async ({
+  page,
+}) => {
+  await page.goto("/docs/chapter-5/commit");
+  const files = page.getByText(/^見出し：/);
+  await press(page, "index.htmlをステージに入れる", "コミットする");
+  await expect(files).toHaveText("見出し：明日のかばん　／　色：茶色");
+  await press(page, "style.cssを元に戻す");
+  await expect(files).toHaveText("見出し：明日のかばん　／　色：緑");
+});

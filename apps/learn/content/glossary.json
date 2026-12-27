@@ -137,5 +137,46 @@
     "id": "function",
     "term": "関数",
     "description": "ひとまとまりの動きに名前を付けたもの。名前を書くと、その動きを何度でも使えます。"
+  },
+  {
+    "id": "git",
+    "term": "Git",
+    "description": "ファイルをいつ、どう変えたかを記録する道具。"
+  },
+  {
+    "id": "repository",
+    "term": "リポジトリ",
+    "description": "Gitで変更を記録しているフォルダ。"
+  },
+  {
+    "id": "commit",
+    "term": "コミット",
+    "description": "選んだ変更を、Gitの記録として残すこと。残した記録もコミットと呼びます。"
+  },
+  {
+    "id": "diff",
+    "term": "差分",
+    "description": "前の内容と今の内容の違い。なくなった行と、増えた行で表します。"
+  },
+  {
+    "id": "stage",
+    "term": "ステージ",
+    "description": "次のコミットに入れる変更を選んでおく場所。"
+  },
+  {
+    "id": "boolean",
+    "term": "真偽値",
+    "description": "「はい」を表す true と、「いいえ」を表す false のこと。"
+  },
+  {
+    "id": "bug",
+    "term": "不具合",
+    "aliases": ["バグ"],
+    "description": "プログラムが思ったとおりに動かないこと。"
+  },
+  {
+    "id": "test",
+    "term": "テスト",
+    "description": "プログラムが思ったとおりに動くかを確かめること。確かめる手順を書いたコードも、テストと呼びます。"
   }
 ]
