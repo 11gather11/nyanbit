@@ -117,3 +117,8 @@ test("the practice files can be downloaded from the pages", async ({ page }) => 
   await page.getByRole("link", { name: "練習用のファイルをダウンロードする" }).click();
   expect((await download).suggestedFilename()).toBe("Nyanbit-第1部.zip");
 });
+
+test("a quoted request is upright, because slanted Japanese is hard to read", async ({ page }) => {
+  await page.goto("/docs/chapter-1/ask-ai");
+  await expect(page.locator("blockquote").first()).toHaveCSS("font-style", "normal");
+});
