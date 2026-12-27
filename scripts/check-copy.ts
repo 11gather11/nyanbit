@@ -11,10 +11,22 @@ export interface CopyEntry {
   text: string;
 }
 
-export function extractSentenceEntries(messages: Record<string, unknown>): CopyEntry[] {
-  const entries: CopyEntry[] = [];
+/** 太字などを挟むために分けた文。_before と _after、_part1 と _part2 などを続けて読む */
+const FRAGMENT = /_(?:before|after|part\d+|term(?:_\w+)?|emphasis|file)$/;
+
+function joinFragments(messages: Record<string, unknown>): [string, string][] {
+  const joined = new Map<string, string>();
   for (const [key, value] of Object.entries(messages)) {
     if (key === "$schema" || typeof value !== "string") continue;
+    const sentence = key.replace(FRAGMENT, "");
+    joined.set(sentence, (joined.get(sentence) ?? "") + value);
+  }
+  return [...joined];
+}
+
+export function extractSentenceEntries(messages: Record<string, unknown>): CopyEntry[] {
+  const entries: CopyEntry[] = [];
+  for (const [key, value] of joinFragments(messages)) {
     const lines = value
       .split("\n")
       .map((line) => line.trim())
