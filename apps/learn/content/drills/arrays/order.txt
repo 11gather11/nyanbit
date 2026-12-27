@@ -6,6 +6,10 @@ function byDue(loans) {
 function byDue(loans) {
   return loans.toSorted((a, b) => (a.due < b.due ? -1 : a.due > b.due ? 1 : 0));
 }
+// 間違い
+function byDue(loans) {
+  return loans.sort((a, b) => (a.due < b.due ? -1 : 1));
+}
 // 確認
 const loans = [{ id: 1, due: "2027-03-10" }, { id: 2, due: "2027-02-28" }, { id: 3, due: "2027-03-01" }];
 check("返す日が早い順", () => byDue(loans).map((loan) => loan.id), [2, 3, 1]);

@@ -13,6 +13,10 @@ function workedMinutes(start, end, rest) {
   if (minutes < 0) minutes += 24 * 60;
   return minutes - rest;
 }
+// 間違い
+function workedMinutes(start, end, rest) {
+  return (Number(end.split(":")[0]) - Number(start.split(":")[0])) * 60 - rest;
+}
 // 確認
 check("9:00から17:30、休み60分", () => workedMinutes("9:00", "17:30", 60), 450);
 check("分の引き算がまたがる", () => workedMinutes("9:45", "10:15", 0), 30);

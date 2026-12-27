@@ -6,6 +6,11 @@ function markPaid(invoice) {
 function markPaid(invoice) {
   return { ...invoice, paid: true };
 }
+// 間違い
+function markPaid(invoice) {
+  invoice.paid = true;
+  return invoice;
+}
 // 確認
 const invoice = { id: 3, amount: 8000, paid: false };
 check("支払い済みになる", () => markPaid(invoice), { id: 3, amount: 8000, paid: true });

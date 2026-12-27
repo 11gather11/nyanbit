@@ -9,6 +9,8 @@ import { drills, readVerdict, withChecks } from "./drills";
 
 const Editor = lazy(() => import("../playground/Editor"));
 
+const isVerdict = (text: string) => readVerdict(text) !== undefined;
+
 /** 書いて動かすと、その場で合っているか分かる問題 */
 export function Drill({ id }: { id: string }) {
   const drill = drills[id];
@@ -67,7 +69,7 @@ export function Drill({ id }: { id: string }) {
 }
 
 function Verdicts({ files, title }: { files: Files; title: string }) {
-  const { frame, done, messages, mistake } = useRun(files);
+  const { frame, done, messages, mistake } = useRun(files, isVerdict);
   const read = messages.map(({ id, kind, text }) => ({
     id,
     kind,

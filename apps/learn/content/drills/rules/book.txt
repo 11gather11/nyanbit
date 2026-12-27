@@ -12,9 +12,21 @@ function book(bookings, wanted) {
   if (taken) return { ok: false, reason: "埋まっている" };
   return { ok: true, bookings: [...bookings, wanted] };
 }
+// 間違い
+function book(bookings, wanted) {
+  if (wanted.start === wanted.end) return { ok: false, reason: "時間がおかしい" };
+  const first = bookings[0];
+  if (first && first.room === wanted.room && first.start < wanted.end && wanted.start < first.end) {
+    return { ok: false, reason: "埋まっている" };
+  }
+  return { ok: true, bookings: [...bookings, wanted] };
+}
 // 確認
 const now = [{ room: "A", start: 10, end: 12 }];
 check("空いていれば足す", () => book(now, { room: "A", start: 12, end: 13 }), { ok: true, bookings: [{ room: "A", start: 10, end: 12 }, { room: "A", start: 12, end: 13 }] });
 check("同じ部屋で重なれば断る", () => book(now, { room: "A", start: 11, end: 13 }), { ok: false, reason: "埋まっている" });
 check("違う部屋なら受け付ける", () => book(now, { room: "B", start: 11, end: 13 }).ok, true);
-check("終わりが始まりより前なら断る", () => book(now, { room: "B", start: 13, end: 13 }), { ok: false, reason: "時間がおかしい" });
+check("始まりと終わりが同じなら断る", () => book(now, { room: "B", start: 13, end: 13 }), { ok: false, reason: "時間がおかしい" });
+const two = [{ room: "A", start: 9, end: 10 }, { room: "A", start: 14, end: 16 }];
+check("2件目とだけ重なっても断る", () => book(two, { room: "A", start: 15, end: 17 }).ok, false);
+check("終わりが始まりより前でも断る", () => book([], { room: "A", start: 13, end: 11 }), { ok: false, reason: "時間がおかしい" });

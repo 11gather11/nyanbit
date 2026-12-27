@@ -7,9 +7,15 @@ function cleanPhone(text) {
   const digits = text.normalize("NFKC").replaceAll(/[^0-9]/g, "");
   return digits.length === 10 || digits.length === 11 ? digits : null;
 }
+// 間違い
+function cleanPhone(text) {
+  const digits = text.normalize("NFKC").replaceAll(/[^0-9]/g, "");
+  return digits.length >= 10 ? digits : null;
+}
 // 確認
 check("線を取る", () => cleanPhone("090-0000-1234"), "09000001234");
 check("空白とかっこを取る", () => cleanPhone(" 03 (0000) 1234 "), "0300001234");
 check("全角の数字を半角にする", () => cleanPhone("０９０００００１２３４"), "09000001234");
 check("けたが足りなければ null", () => cleanPhone("090-123"), null);
 check("何もなければ null", () => cleanPhone(""), null);
+check("けたが多すぎれば null", () => cleanPhone("090-0000-12345"), null);

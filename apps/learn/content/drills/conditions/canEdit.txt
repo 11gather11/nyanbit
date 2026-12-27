@@ -7,6 +7,10 @@ function canEdit(user, report) {
   if (report.locked) return false;
   return user.role === "manager" || user.id === report.authorId;
 }
+// 間違い
+function canEdit(user, report) {
+  return user.role === "manager" || (user.id === report.authorId && !report.locked);
+}
 // 確認
 const report = { authorId: 1, locked: false };
 check("書いた本人は直せる", () => canEdit({ id: 1, role: "staff" }, report), true);

@@ -6,6 +6,10 @@ function lowStock(items) {
 function lowStock(items) {
   return items.filter((item) => item.count <= item.min).map((item) => item.name);
 }
+// 間違い
+function lowStock(items) {
+  return items.filter((item) => item.count < item.min).map((item) => item.name);
+}
 // 確認
 const items = [
   { name: "紙コップ", count: 20, min: 50 },
