@@ -19,21 +19,3 @@ void test("extractSentenceEntries keeps only sentences and skips schema and shor
     { key: "mixed", text: "ここに本文が入ります。" },
   ]);
 });
-
-void test("extractSentenceEntries joins a sentence that was split around an emphasised word", () => {
-  const entries = extractSentenceEntries({
-    sync_intro_part1: "ファイルを置けるサービスを",
-    sync_intro_term_cloud: "クラウド",
-    sync_intro_part2: "といいます。",
-    ask_intro_term: "生成AI",
-    ask_intro_body: "は、文章を書いてくれる道具です。",
-    destination_before: "この文を",
-    destination_service: "Workers AI",
-    destination_after: "に渡します。",
-  });
-  assert.deepEqual(entries, [
-    { key: "sync_intro", text: "ファイルを置けるサービスをクラウドといいます。" },
-    { key: "ask_intro", text: "生成AIは、文章を書いてくれる道具です。" },
-    { key: "destination", text: "この文をWorkers AIに渡します。" },
-  ]);
-});

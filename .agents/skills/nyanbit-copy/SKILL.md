@@ -19,6 +19,8 @@ pnpm copy:check -- --file tomorrow
 pnpm copy:check -- --dump --file tomorrow
 ```
 
+太字やリンクを挟むために分けた文は、`suiko lint` には句点のある側だけが渡る。画面で通して読み、前半とのつながりを確かめる。
+
 確認するポイント:
 
 - `short_subject_comma` / `short_topic_comma`: 短い主語・主題の後ろの不要な読点を削る。掛かり先を分けるためや同じ語の連続を避けるために必要な読点は残す。

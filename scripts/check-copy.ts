@@ -11,23 +11,10 @@ export interface CopyEntry {
   text: string;
 }
 
-/** 太字などを挟むために分けた文。_before と _after、_part1 と _part2 などを続けて読む */
-const FRAGMENT =
-  /_(?:(?:before|after)(?:_shortcut)?|part\d+|term(?:_\w+)?|emphasis|file|service|link|body)$/;
-
-function joinFragments(messages: Record<string, unknown>): [string, string][] {
-  const joined = new Map<string, string>();
-  for (const [key, value] of Object.entries(messages)) {
-    if (key === "$schema" || typeof value !== "string") continue;
-    const sentence = key.replace(FRAGMENT, "");
-    joined.set(sentence, (joined.get(sentence) ?? "") + value);
-  }
-  return [...joined];
-}
-
 export function extractSentenceEntries(messages: Record<string, unknown>): CopyEntry[] {
   const entries: CopyEntry[] = [];
-  for (const [key, value] of joinFragments(messages)) {
+  for (const [key, value] of Object.entries(messages)) {
+    if (key === "$schema" || typeof value !== "string") continue;
     const lines = value
       .split("\n")
       .map((line) => line.trim())
@@ -51,12 +38,12 @@ function listMessageFiles(filter?: string): string[] {
   return matched.map((name) => join(MESSAGES_DIR, name));
 }
 
-function readEntries(filePath: string): CopyEntry[] {
+function readMessages(filePath: string): Record<string, unknown> {
   const parsed: unknown = JSON.parse(readFileSync(filePath, "utf8"));
   if (typeof parsed !== "object" || parsed === null) {
     throw new Error(`メッセージJSONの形式が不正です: ${filePath}`);
   }
-  return extractSentenceEntries(Object.fromEntries(Object.entries(parsed)));
+  return Object.fromEntries(Object.entries(parsed));
 }
 
 function runSuiko(args: string[], input: string): number {
@@ -106,10 +93,12 @@ function main(): void {
   const allTexts: string[] = [];
 
   for (const filePath of files) {
-    const entries = readEntries(filePath);
+    const messages = readMessages(filePath);
+    const entries = extractSentenceEntries(messages);
     const label = basename(filePath);
     const text = entries.map((entry) => entry.text).join("\n");
-    allTexts.push(text);
+    // 太字などを挟む文は、いくつかの文言に分かれている。用語は句点のない側にもあるので、全部を渡す
+    allTexts.push(...Object.values(messages).filter((value) => typeof value === "string"));
 
     if (options.dump) {
       process.stdout.write(`=== ${label} ===\n`);
