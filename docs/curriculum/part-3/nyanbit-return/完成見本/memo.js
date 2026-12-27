@@ -1,19 +1,31 @@
 // 記録に付ける名前
 const place = 'nyanbit-return';
+// 前の記録を読めたか。読めなかったら、上書きしない
+let readable = true;
 let books = load();
 
 // 前の記録を読む
 function load() {
-  const text = localStorage.getItem(place);
-  if (text === null) {
+  try {
+    const text = localStorage.getItem(place);
+    if (text === null) {
+      return [];
+    }
+    return JSON.parse(text);
+  } catch {
+    readable = false;
+    document.querySelector('#message').textContent = '前の記録を読めませんでした。';
     return [];
   }
-  return JSON.parse(text);
 }
 
 // 今の記録を残す
 function save() {
   const message = document.querySelector('#message');
+  if (!readable) {
+    message.textContent = '前の記録を守るため、保存していません。閉じると、今の変更は消えます。';
+    return;
+  }
   try {
     localStorage.setItem(place, JSON.stringify(books));
     message.textContent = '';

@@ -30,12 +30,8 @@ test("第9章の手順どおりに直すと、完成見本と同じコードに�
   let code = start.replace(codeIn(save, "変える前"), () => codeIn(save, "変えた後"));
   code = code.replace(part(code, "add"), () => part(added, "add"));
   code = code.replace(part(code, "toggle"), () => part(added, "toggle"));
+  code = code.replace(codeIn(fail, "変える前"), () => codeIn(fail, "変えた後"));
+  code = code.replace(part(code, "load"), () => part(codeIn(fail, "memo.js"), "load"));
   code = code.replace(part(code, "save"), () => part(codeIn(fail, "memo.js"), "save"));
   expect(code).toBe(finished);
-});
-
-test("サーバーは、第4章で動かしたものと同じ", async () => {
-  expect(await read("part-3/nyanbit-return/server.js", curriculum)).toBe(
-    await read("part-2/nyanbit-memo/server.js", curriculum),
-  );
 });

@@ -63,3 +63,17 @@ test("a failed save says what will be lost", async ({ page, memo }) => {
   await expect(page.getByRole("status")).toContainText("保存できませんでした");
   await expect(books(page, "borrowed")).toHaveCount(1);
 });
+
+test("records that cannot be read are kept, not replaced with an empty list", async ({
+  page,
+  memo,
+}) => {
+  await page.goto(memo);
+  await page.evaluate(() => localStorage.setItem("nyanbit-return", "[読めない記録"));
+  await page.reload();
+  await expect(page.getByRole("status")).toHaveText("前の記録を読めませんでした。");
+  await borrow(page, "星の本", "2027-02-05");
+  await expect(books(page, "borrowed")).toHaveCount(1);
+  await expect(page.getByRole("status")).toContainText("保存していません");
+  expect(await page.evaluate(() => localStorage.getItem("nyanbit-return"))).toBe("[読めない記録");
+});

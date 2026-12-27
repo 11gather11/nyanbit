@@ -7,17 +7,55 @@ description: うまくいかなかったことを、使う人に伝えます。
 
 ## 何も言わないと困る
 
-保存に失敗しても、画面には本が出ています。使う人は、残ったと思ってブラウザを閉じます。次に開くと消えています。
+今のコードは、保存に失敗するとそこで止まります。「足す」を押しても何も起きないように見えて、理由が分かりません。
+
+だからといって、失敗を無視して画面にだけ本を出すと、もっと困ります。使う人は残ったと思ってブラウザを閉じ、次に開いたときに消えています。
 
 失敗したことより、**失敗に気づけないこと**のほうが困ります。
 
+## 前の記録を、上書きしない
+
+もう1つ、気をつけることがあります。前の記録を読めなかったのに、空の一覧から始めて保存すると、残っていた記録が消えてしまいます。
+
+読めなかったときは、保存しないことにします。
+
 ## 失敗を伝える
 
-`save` を次のように書き換えます。
+「memo.js」の2か所を書き換えます。
+
+```js title="変える前"
+let books = load();
+```
+
+```js title="変えた後"
+// 前の記録を読めたか。読めなかったら、上書きしない
+let readable = true;
+let books = load();
+```
+
+次に、`load` と `save` を入れ替えます。
 
 ```js title="memo.js"
+function load() {
+  try {
+    const text = localStorage.getItem(place);
+    if (text === null) {
+      return [];
+    }
+    return JSON.parse(text);
+  } catch {
+    readable = false;
+    document.querySelector('#message').textContent = '前の記録を読めませんでした。';
+    return [];
+  }
+}
+
 function save() {
   const message = document.querySelector('#message');
+  if (!readable) {
+    message.textContent = '前の記録を守るため、保存していません。閉じると、今の変更は消えます。';
+    return;
+  }
   try {
     localStorage.setItem(place, JSON.stringify(books));
     message.textContent = '';
@@ -38,7 +76,7 @@ function save() {
 
 ふつうに使っていると、保存の失敗はなかなか起きません。わざと起こして確かめます。
 
-`try {` のすぐ下に、次の1行を足してください。
+`save` の中の `try {` のすぐ下に、次の1行を足してください。
 
 ```js
     throw new Error('練習');
@@ -53,5 +91,6 @@ function save() {
 - 同じ題名の本は、IDで見分ける
 - `localStorage` に文字で保存すると、閉じても残る
 - 変わるたびに保存し、開いたときに読む
+- 前の記録を読めなかったら、上書きしない
 - 保存できなかったら、起きたことと、このあとどうなるかを伝える
 - 起きにくい失敗は、わざと起こして確かめる
