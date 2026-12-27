@@ -61,7 +61,7 @@ export async function checkSite(
       assert.ok((await page.text()).includes(title), path);
     });
   });
-  const files = ["cat.svg", "part-1.zip", "part-2.zip", "chapter-7.zip"];
+  const files = ["cat.svg", "part-1.zip", "part-2.zip", "chapter-7.zip", "part-3.zip"];
   for (const path of await readdir(join(client, "assets"), {
     recursive: true,
     withFileTypes: true,

@@ -1,0 +1,88 @@
+---
+title: 閉じても記録を残す
+description: ブラウザに記録を保存し、開き直したときに読みます。
+---
+
+今の返却メモは、再読み込みすると空になります。足した本を、プログラムが動いている間だけ覚えているからです。
+
+## 記録を置く場所
+
+ブラウザには、文字を残しておける場所があります。`localStorage` と呼びます。鍵の付いた引き出しのようなもので、名前を付けて入れ、同じ名前で取り出します。
+
+| 書き方                             | すること                                  |
+| ---------------------------------- | ----------------------------------------- |
+| `localStorage.setItem(名前, 文字)` | 名前を付けて、文字を入れる                |
+| `localStorage.getItem(名前)`       | 同じ名前の文字を取り出す。なければ `null` |
+
+入れられるのは文字だけです。一覧は、入れる前に文字に変えます。
+
+| 書き方                  | すること           |
+| ----------------------- | ------------------ |
+| `JSON.stringify(books)` | 一覧を文字に変える |
+| `JSON.parse(text)`      | 文字を一覧に戻す   |
+
+## 1. 読む動きを足す
+
+「memo.js」のいちばん上を書き換えます。
+
+```js title="変える前"
+let books = [];
+```
+
+```js title="変えた後"
+// 記録に付ける名前
+const place = 'nyanbit-return';
+let books = load();
+
+// 前の記録を読む
+function load() {
+  const text = localStorage.getItem(place);
+  if (text === null) {
+    return [];
+  }
+  return JSON.parse(text);
+}
+
+// 今の記録を残す
+function save() {
+  localStorage.setItem(place, JSON.stringify(books));
+}
+```
+
+初めて開いたときは、まだ記録がありません。そのときは `null` が返るので、空の一覧から始めます。
+
+## 2. 変わるたびに保存する
+
+一覧が変わるのは、本を足したときと、印を変えたときです。`add` と `toggle` の最後に、`save();` を足します。
+
+```js title="memo.js"
+function add(title, due) {
+  books.push({ id: crypto.randomUUID(), title: title, due: due, returned: false });
+  save();
+}
+
+function toggle(book) {
+  for (const other of books) {
+    if (other.id === book.id) {
+      other.returned = !other.returned;
+    }
+  }
+  save();
+}
+```
+
+`toggle` の `save();` は、`for` の `}` より後ろに書きます。
+
+## 3. 確かめる
+
+1. 「memo.js」を保存して、ブラウザで再読み込みする
+2. 本を2冊足して、1冊を返す
+3. もう一度、再読み込みする
+4. ブラウザを閉じて、開き直す
+5. 返した本と借りている本が、前と同じように出る
+
+うまくいったら、コミットします。
+
+<Callout title="この記録が残る範囲">
+  記録は、このPCの、このブラウザの中だけにあります。別のブラウザやスマホでは見えません。ブラウザの記録を消すと、返却メモの記録も消えます。
+</Callout>

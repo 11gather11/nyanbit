@@ -38,6 +38,12 @@ const kits = [
       "test.js",
     ],
   },
+  {
+    name: "part-3.zip",
+    from: "part-3/nyanbit-return/",
+    folder: "nyanbit-return/",
+    files: ["package.json", "server.js", "index.html", "style.css", "memo.js", "完成見本/memo.js"],
+  },
 ];
 
 function pack({ from, folder, files }: (typeof kits)[number]) {

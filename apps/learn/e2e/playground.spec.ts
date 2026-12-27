@@ -1,4 +1,5 @@
 import { once } from "node:events";
+import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 
 import { expect, type Page } from "@playwright/test";
@@ -7,6 +8,10 @@ import { inspect, test } from "./accessibility";
 import { press } from "./actions";
 
 const result = (page: Page) => page.frameLocator("iframe[title='結果']");
+
+/** 編集する所には見えている行しかないので、見本のファイルから読む */
+const example = (name: string) =>
+  readFile(new URL(`../content/playground/${name}/script.js`, import.meta.url), "utf8");
 
 async function rewrite(page: Page, file: string, text: string) {
   await page.getByRole("textbox", { name: file }).fill(text);
@@ -132,8 +137,7 @@ test("chapter 7: the test notices the bug before the fix and passes after it", a
   await press(page, "動かす");
   const results = result(page).getByRole("listitem");
   await expect(results).toHaveText(["OK 1回押すと印が付く", "NG 2回押すと印が外れる"]);
-  const editor = page.getByRole("textbox", { name: "script.js" });
-  const code = (await editor.locator(".cm-line").allTextContents()).join("\n");
+  const code = await example("test");
   await rewrite(
     page,
     "script.js",
@@ -155,10 +159,9 @@ test("chapter 7: the key stays marked however often it is pressed", async ({ pag
 
 test("chapter 6: the word false hides an item although it is not packed", async ({ page }) => {
   await page.goto("/docs/chapter-6/text-trap");
-  const editor = page.getByRole("textbox", { name: "script.js" });
   await press(page, "動かす");
   await expect(result(page).locator("#remaining li")).toHaveText(["財布", "傘"]);
-  const code = (await editor.locator(".cm-line").allTextContents()).join("\n");
+  const code = await example("pack");
   await rewrite(
     page,
     "script.js",
@@ -166,4 +169,21 @@ test("chapter 6: the word false hides an item although it is not packed", async 
   );
   await press(page, "動かす");
   await expect(result(page).locator("#remaining li")).toHaveText(["傘"]);
+});
+
+test("chapter 9: looking at the ID returns only the pressed book", async ({ page }) => {
+  await page.goto("/docs/chapter-9/same-title");
+  await press(page, "動かす");
+  const returned = result(page).locator("#returned li");
+  await result(page).getByRole("button", { name: "返した" }).first().click();
+  await expect(returned).toHaveCount(2);
+  const code = await example("books");
+  await rewrite(
+    page,
+    "script.js",
+    code.replace("other.title === book.title", "other.id === book.id"),
+  );
+  await press(page, "動かす");
+  await result(page).getByRole("button", { name: "返した" }).first().click();
+  await expect(returned).toHaveCount(1);
 });
