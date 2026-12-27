@@ -4,7 +4,14 @@ if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error("Invali
 const baseURL = process.env.LEARN_URL ?? `http://127.0.0.1:${port}`;
 export default defineConfig({
   testDir: "./e2e",
+  // 時間のかかる試験が同じファイルに集まっているので、試験ごとに分けて並べる
+  fullyParallel: true,
   workers: 2,
+  // CIは、この2つを別々の機械で動かす
+  projects: [
+    { name: "app", testMatch: "app.spec.ts" },
+    { name: "site", testIgnore: "app.spec.ts" },
+  ],
   use: {
     baseURL,
     locale: "ja-JP",
