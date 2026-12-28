@@ -1,5 +1,6 @@
 import { m } from "$paraglide/messages";
 import { lazy, Suspense, useRef, useState, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 
 import { Choices, Practice, Press, Step } from "../practice";
 import { open, type Files } from "./examples";
@@ -26,7 +27,7 @@ function Result({ code }: { code: Files }) {
         {mistake ? explain(mistake) : done ? m.docs_play_done() : m.docs_play_running()}
       </p>
       <iframe
-        className="h-64 w-full @3xl:h-48 rounded-button border border-border bg-white"
+        className="h-64 w-full @3xl:in-data-guided:h-48 rounded-button border border-border bg-white"
         ref={frame}
         sandbox="allow-scripts allow-forms"
         title={m.docs_play_result()}
@@ -74,8 +75,11 @@ export function Playground({
             now={step}
             last={steps.length - 1}
             go={(next) => {
-              setStep(next);
-              look(steps[next]?.props.file ?? file);
+              // 題名が替わってからフォーカスを移さないと、前の手順の題名が読み上げられる
+              flushSync(() => {
+                setStep(next);
+                look(steps[next]?.props.file ?? file);
+              });
               title.current?.focus();
             }}
           />
@@ -88,7 +92,10 @@ export function Playground({
             title={m.docs_play_choose()}
             options={examples.map((value) => ({ value, label: exampleLabel[value]?.() ?? value }))}
             value={example}
-            choose={choose}
+            choose={(next) => {
+              choose(next);
+              look(files[0] ?? "script.js");
+            }}
           />
         </div>
       )}

@@ -57,6 +57,7 @@ test("edits stay when another example or file is opened", async ({ page }) => {
     "index.html",
     "<h1>歩いた数</h1><b id=count></b><button id=plus>1歩</button>",
   );
+  await page.getByRole("radio", { name: "script.js" }).check();
   await page.getByRole("radio", { name: "まっさら" }).check();
   await expect(page.getByRole("textbox", { name: "index.html" })).not.toContainText("歩いた数");
   await page.getByRole("radio", { name: "数を数える" }).check();
@@ -190,7 +191,7 @@ test("start: every step stays beside the code it talks about", async ({ page }) 
   const next = work.getByRole("button", { name: "次へ" });
   await expect(work.getByRole("button", { name: "前へ" })).toBeDisabled();
   await press(page, "動かす", "次へ");
-  await expect(work.getByText("見出しを変える", { exact: true })).toBeVisible();
+  await expect(page.locator(":focus")).toHaveText("手順 2 / 6見出しを変える");
   await rewrite(page, "index.html", '<h1>店の困りごと</h1><ul id="list"></ul>');
   await press(page, "次へ");
   await expect(page.getByRole("textbox", { name: "style.css" })).toBeVisible();

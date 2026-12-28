@@ -27,6 +27,7 @@ export function Practice({
           "min-w-0",
           guide && "@3xl:grid @3xl:grid-cols-[2fr_3fr] @3xl:grid-rows-[auto_1fr]",
         )}
+        data-guided={guide ? "" : undefined}
         disabled={!useHydrated()}
       >
         {guide}
