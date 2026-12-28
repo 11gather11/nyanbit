@@ -4,6 +4,8 @@ import { judge, type Way } from "./judge";
 
 const type = (value: string, want: string, reading?: string) =>
   judge(value, { want, reading, way: "type", acted: false });
+const paste = (value: string, acted: boolean) =>
+  judge(value, { want: "レジの画面が動かない", way: "paste", acted });
 const by = (way: Way, acted: boolean) => judge("メモ", { want: "メモ", way, acted });
 
 test("見本と同じ文が入ったら、できたと分かる", () => {
@@ -40,4 +42,15 @@ test("貼る練習と戻す練習では、手で入れた文を分ける", () =>
   expect(by("paste", true)).toBe("done");
   expect(by("undo", false)).toBe("retyped");
   expect(by("undo", true)).toBe("done");
+});
+
+test("足りない範囲を貼ったら、入力の途中とは言わずに選び直してもらう", () => {
+  expect(paste("レジの画面", true)).toBe("repaste");
+  expect(paste("", false)).toBe("empty");
+});
+
+test("⌘を押し損ねて入った文字では、日本語への切り替えを案内しない", () => {
+  expect(paste("v", false)).toBe("slip");
+  expect(judge("会議z", { want: "会議は3時から", way: "undo", acted: false })).toBe("slip");
+  expect(judge("会議", { want: "会議は3時から", way: "undo", acted: false })).toBe("empty");
 });

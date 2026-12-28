@@ -84,6 +84,17 @@ test("copying and pasting counts only when it is really pasted, and undo brings 
   await field.fill("レジの画面が動かない");
   await expect(paste.getByRole("status")).toContainText("コピーして貼ってください");
   await field.fill("");
+  await field.pressSequentially("v");
+  await expect(paste.getByRole("status")).toContainText("⌘を押したまま");
+  await field.fill("レジの");
+  await field.press("ControlOrMeta+a");
+  await page.keyboard.press("ControlOrMeta+c");
+  await field.fill("");
+  await page.keyboard.press("ControlOrMeta+v");
+  await expect(paste.getByRole("status")).toContainText("文字を選び直して");
+  await field.pressSequentially("画面が動かない");
+  await expect(paste.getByRole("status")).toContainText("コピーして貼ってください");
+  await field.fill("");
   await paste.getByText("レジの画面が動かない").click({ clickCount: 3 });
   await page.keyboard.press("ControlOrMeta+c");
   await field.click();

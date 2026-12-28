@@ -10,6 +10,8 @@ const advice: Record<Exclude<Verdict, "done" | "empty">, () => string> = {
   extra: m.first_fill_extra,
   different: m.first_fill_different,
   typed: m.first_fill_typed,
+  repaste: m.first_fill_repaste,
+  slip: m.first_fill_slip,
   retyped: m.first_fill_retyped,
 };
 
@@ -34,12 +36,11 @@ export function Fill({
 }) {
   const [verdict, setVerdict] = useState<Verdict>("empty");
   const [composing, setComposing] = useState(false);
-  const [acted, setActed] = useState(false);
   // 終わった欄に、次の練習の文字を入れてしまったか
   const [over, setOver] = useState(false);
-  const check = (value: string, now: boolean) => {
+  const check = (value: string, acted: boolean) => {
     if (verdict === "done") setOver(value !== want);
-    else setVerdict(judge(value, { want, reading, way, acted: now }));
+    else setVerdict(judge(value, { want, reading, way, acted }));
   };
   const message = (): string | false => {
     if (verdict === "done") return over ? m.first_fill_over() : m.first_done();
@@ -70,16 +71,11 @@ export function Fill({
             // 変換の途中の文字は、まだ決まっていないので比べない
             if (nativeEvent.isComposing) return;
             const { inputType } = nativeEvent;
-            const now =
-              way === "undo"
-                ? inputType === "historyUndo"
-                : inputType === "insertFromPaste" || (acted && value !== "");
-            setActed(now);
-            check(value, now);
+            check(value, inputType === (way === "undo" ? "historyUndo" : "insertFromPaste"));
           }}
           onCompositionEnd={({ currentTarget }) => {
             setComposing(false);
-            check(currentTarget.value, acted);
+            check(currentTarget.value, false);
           }}
           onCompositionStart={() => setComposing(true)}
         />
