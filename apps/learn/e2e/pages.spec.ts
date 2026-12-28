@@ -9,7 +9,7 @@ test("the top page leads to the first thing to try", async ({ page }) => {
   const start = page.getByRole("link", { name: "段階1から歩き始める" });
   await expect(start).toBeInViewport({ ratio: 1 });
   await start.press("Enter");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("困りごと受付を使ってみる");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("MacBookでこのページを開く");
   await page.getByRole("link", { name: "つくりみち" }).first().press("Enter");
   await expect(page).toHaveURL(/\/$/);
 });

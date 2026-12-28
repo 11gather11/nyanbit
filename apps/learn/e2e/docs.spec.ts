@@ -94,7 +94,7 @@ test("search finds a page by a word in its text", async ({ page }) => {
 test("start: the first request to the AI leaves a finished one on top, and asking again fixes it", async ({
   page,
 }) => {
-  await page.goto("/docs/start");
+  await page.goto("/docs/start/use");
   const practice = page.getByRole("region", { name: "困りごと受付を使ってみる" });
   const rows = practice.getByRole("list").last().getByRole("listitem");
   await page.getByLabel("困っていること").fill("マウスが動かない");

@@ -44,7 +44,7 @@ export async function checkSite(
   });
   const pages = [
     ["/docs", "はじめに"],
-    ["/docs/start", "困りごと受付を使ってみる"],
+    ["/docs/start", "MacBookでこのページを開く"],
     ["/docs/playground", "コードを書く広場"],
     ["/missing", "ページが見つかりません"],
   ] as const;

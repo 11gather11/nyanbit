@@ -15,7 +15,7 @@ const assets = ["assets/app.js", "assets/lesson.js", "assets/style.css", "app.zi
 const pages = new Map([
   ["/", 'つくりみち<script src="/assets/app.js"></script>'],
   ["/docs", "はじめに"],
-  ["/docs/start", "困りごと受付を使ってみる"],
+  ["/docs/start", "MacBookでこのページを開く"],
   ["/docs/playground", "コードを書く広場"],
   ["/missing", "ページが見つかりません"],
 ]);
