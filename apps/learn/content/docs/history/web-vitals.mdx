@@ -14,21 +14,61 @@ Googleは、ページの速さを測る道具をいくつも出していまし�
 
 お店のサイトを持つ人が「うちは遅いのか」を知りたくても、どの数字を見ればよいか分かりません。速さの専門家でなくても分かる、目安が必要でした。
 
+## 「中身が出た」を測るのは難しい
+
+ページが開いたのは、いつでしょうか。画面に最初の何かが映った時か、全部がそろった時か。見る人にとって大事なのは、読みたいものが出た時です。
+
+Googleは、以前「意味のある中身が出た時」を測る数字を勧めていました。しかし、計算が複雑で説明しにくく、[間違うことも多かった](https://web.dev/articles/lcp)と認めています。
+
+そこで、もっと単純な測り方にしました。画面の中でいちばん大きな絵や文章が出た時を、中身が出た時とみなすのです。
+
 ## そこで生まれた
 
-Googleが2020年5月に、まず見る数字を3つに絞りました。主な中身が出るまでの時間、最初の操作への反応、表示中のずれです。押そうとしたボタンが急に動くような困りごとも、数字になりました。
+Googleが2020年5月に、まず見る数字を3つに絞りました。今の3つは、次のとおりです。
+
+| 名前 | 分かること                                                 | よいとされる目安 |
+| ---- | ---------------------------------------------------------- | ---------------- |
+| LCP  | 主な中身が出るまでの時間                                   | 2.5秒以内        |
+| INP  | 押す、打つなどの操作から、次に画面が描き直されるまでの時間 | 0.2秒以内        |
+| CLS  | 表示中に、中身が思いがけずどれだけずれたか                 | 0.1以下          |
+
+INPは、後から入れ替わったものです。2020年には、最初の操作への反応を測るFIDという数字でした。
+
+目安は、作った人の新しいパソコンで測った値ではありません。実際に見た人の記録を使い、[4回に3回は届いているか](https://web.dev/articles/defining-core-web-vitals-thresholds)で判断します。
+
+## 絵が出たとたん、文章が下がる
+
+記事を読み始めたら、上に写真が現れて、文章が下へ逃げる。押そうとしたボタンが、急に動く。こうした困りごとも、CLSで数えられるようになりました。
+
+Yahoo! JAPANのニュースでも、記事の写真が出るときに、文章が押し下げられていました。写真の場所を先に空けておくと、ずれは減ります。1回の訪問で見られるページは、[15％増えました](https://web.dev/case-studies/yahoo-japan-news)。
+
+測り方のほうにも、直す所が見つかります。初めのCLSは、ページを長く開いているほど、ずれが足されて悪くなりました。2021年に、短い時間に区切って、いちばん悪い所を見る形へ改められています。
 
 ## 広まった理由
 
-Googleは、この数字を検索の順番を決める材料にも加えました。2021年6月から、少しずつ使い始めました。ページの速さを測る自社の道具にも、同じ数字を載せました。
+Googleは、この数字を検索の順番を決める材料にも加えました。2021年6月から、少しずつ使い始めます。[料理に味を少しずつ足していくようなもの](https://developers.google.com/search/blog/2021/04/more-details-page-experience)だと説明し、急に順番が入れ替わるわけではないと伝えました。
+
+いちばん大事なのは中身だとも書いています。速いだけのページが、役に立つページに勝つわけではありません。
+
+ページの速さを測る自社の道具にも、同じ数字を載せました。[Chromeの開発者ツール](/docs/history/devtools)でも見られます。
 
 ## 次の困りごと
 
-最初の操作だけでは、その後の反応の遅さが分かりません。2024年3月に、ページを開いている間の操作を広く見るINPへ替わりました。数字の顔ぶれは、これからも変わります。
+FIDは、最初の操作だけを見ます。測るのも、[ブラウザ](/docs/history/browser)が動き始めるまでの待ち時間だけでした。その後の反応が遅くても、分かりません。
+
+2023年の時点で、スマホでのFIDは[93％のサイトが合格](https://web.dev/blog/inp-cwv)でした。操作全体を見るINPで測ると、合格は65％に減ります。見えていなかった遅さが、数字に出ました。2024年3月に、FIDはINPへ替わります。
+
+測れるブラウザにも偏りがありました。iPhoneやMacのSafariで[LCPと操作への反応を測れるようになった](https://webkit.org/blog/17640/webkit-features-for-safari-26-2/)のは、2025年12月のことです。
 
 ## 確かめたもの
 
 - [Web Vitalsの紹介（Chromium）](https://blog.chromium.org/2020/05/introducing-web-vitals-essential-metrics.html)
+- [LCPとは（web.dev）](https://web.dev/articles/lcp)
+- [目安の数字の決め方（web.dev）](https://web.dev/articles/defining-core-web-vitals-thresholds)
+- [Yahoo! JAPANニュースの改善（web.dev）](https://web.dev/case-studies/yahoo-japan-news)
+- [CLSの測り方を直す（web.dev）](https://web.dev/articles/evolving-cls)
 - [ページの使い心地を検索に生かす（Google）](https://developers.google.com/search/blog/2020/05/evaluating-page-experience)
-- [INPがCore Web Vitalsに入る（web.dev）](https://web.dev/blog/inp-cwv-march-12)
 - [検索での扱いの詳しい予定（Google）](https://developers.google.com/search/blog/2021/04/more-details-page-experience)
+- [INPをCore Web Vitalsへ（web.dev）](https://web.dev/blog/inp-cwv)
+- [INPがCore Web Vitalsに入る（web.dev）](https://web.dev/blog/inp-cwv-march-12)
+- [Safari 26.2の新機能（WebKit）](https://webkit.org/blog/17640/webkit-features-for-safari-26-2/)

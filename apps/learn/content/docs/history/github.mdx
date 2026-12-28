@@ -8,23 +8,70 @@ year: 2008
 
 ## それまでは
 
-Gitを使えば、手元で変更の履歴を残せます。ただ、仲間に見せるには、自分たちでサーバーに置き場所を作ることが多くありました。置かせてくれるサイトも、少しはありました。
+[Git](/docs/history/git)を使えば、手元で変更の履歴を残せます。ただ、仲間に見せるには、自分たちでサーバーに置き場所を作ることが多くありました。置かせてくれるサイトも、少しはありました。
 
 ## 困ったこと
 
-サーバーを用意して、誰が見てよいかを決めるのは手間がかかります。開いたころのGitHubの宣伝文句は「Gitの置き場所は、もう悩みの種ではない」という意味の言葉でした。裏を返せば、悩みの種だったのです。
+サーバーを用意して、誰が見てよいかを決めるのは手間がかかります。コードを書きたいだけなのに、その前にサーバーの世話が始まってしまいます。
+
+開いたころのGitHubの表紙には、[「Gitの置き場所は、もう悩みの種ではない」](https://web.archive.org/web/20080514210148/http://github.com/)と書いてありました。元の英語は、もう少し口の悪い言い方です。裏を返せば、悩みの種だったのです。
+
+## スポーツバーの「乗った」
+
+2007年10月の木曜の夜、サンフランシスコのスポーツバーに、Rubyという言語を使う人たちが集まっていました。トム・プレストン＝ワーナーは、一人で席に座って休んでいました。
+
+そこへクリス・ワンストラスが入ってきます。友達と呼べるか迷うくらいの、顔見知りでした。
+
+トムは手招きして、作りかけのプログラムを見せました。そして、Gitの履歴を分け合うサイトの案を話します。
+
+名前は、もう「GitHub」と決めていました。返事は「乗った。やろう」だったと、本人は振り返っています。
 
 ## そこで生まれた
 
-2007年の秋、トム・プレストン＝ワーナーは、スポーツバーでクリス・ワンストラスに声をかけました。Gitの履歴を分け合うサイトの案を話すと、答えは「乗った」。翌日の夜に作り始め、2008年4月に公開しました。
+翌日の夜10時24分、クリスが最初のコードを記録しました。契約も、細かな約束もありませんでした。
+
+二人は別の仕事をしながら、夜と週末に作り続けます。土曜日に会って、見た目や値段を話し合いました。3か月後に友人を招いて試してもらい、2008年4月に公開しました。
+
+## 30万ドルの誘いを断る
+
+公開から3か月ほどたった7月、トムの勤め先がMicrosoftに買われました。残れば、給料のほかに3年で30万ドルが出るという誘いです。
+
+GitHubはまだ小さく、うまくいく保証はありません。トムには借金もありました。それでも誘いを断り、GitHubに専念すると決めます。
+
+年を取って振り返ったとき、「安全だった」より「冒険だった」と言いたい。[本人は、その年の秋にそう書いています](https://tom.preston-werner.com/2008/10/18/how-i-turned-down-300k.html)。
+
+話には続きがあります。10年後の2018年、Microsoftは[75億ドルでGitHubを買う](https://news.microsoft.com/source/2018/06/04/microsoft-to-acquire-github-for-7-5-billion/)と発表しました。
 
 ## 広まった理由
 
-他の人のコードを見て、直した分を「取り込んで」と頼むことが、Webの上でできました。2011年には、取り込む作業もボタン1つになります。2023年には、使う開発者が1億人を超えたと発表しています。
+他の人のコードを見て、直した分を「取り込んで」と頼むことが、Webの上でできました。この頼みごとが[プルリクエスト](/docs/history/pull-request)です。2011年には、取り込む作業もボタン1つになります。
+
+開いて間もないころから、Ruby on RailsというWebを作る道具も置かれていました。2023年には、GitHubを使う開発者が1億人を超えたと発表しています。
+
+## 北極の炭鉱に眠るコード
+
+2020年、GitHubは公開されているコードを、1000年残す計画を進めました。その年の2月2日の時点のコードを、186巻のフィルムに写しています。
+
+置き場所は、北極圏のスバールバル諸島です。使われなくなった炭鉱の、凍った地面の奥深くにしまわれました。
+
+社員が付き添って運ぶ予定でしたが、感染症の流行で行けなくなります。現地の協力者が引き継ぎ、[7月8日に無事に納めました](https://github.blog/news-insights/company-news/github-archive-program-the-journey-of-the-worlds-open-source-code-to-the-arctic/)。
+
+## 次の困りごと
+
+みんなが1か所に集まると、そこが止まったときに、大勢の手が止まります。
+
+2018年10月、設備の交換で、GitHubの拠点どうしのつながりが切れました。切れていたのは[たった43秒](https://github.blog/news-insights/company-news/oct21-post-incident-analysis/)です。それでもデータの食い違いが起き、元どおりになるまで24時間11分かかりました。
+
+ただ、[Git](/docs/history/git)の履歴は、一人ひとりの手元にもあります。GitHubが止まっている間も、記録を残しながら作業は続けられます。
 
 ## 確かめたもの
 
+- [2018年10月21日の障害の報告（GitHub）](https://github.blog/news-insights/company-news/oct21-post-incident-analysis/)
 - [30万ドルを断ってGitHubに専念した話（トム・プレストン＝ワーナー）](https://tom.preston-werner.com/2008/10/18/how-i-turned-down-300k.html)
-- [開発者が1億人に（GitHub）](https://github.blog/news-insights/company-news/100-million-developers-and-counting/)
+- [公開しました（GitHub、2008年）](https://github.blog/news-insights/we-launched/)
 - [2008年5月のGitHubの表紙（Internet Archive）](https://web.archive.org/web/20080514210148/http://github.com/)
 - [マージボタンの発表（GitHub）](https://github.blog/news-insights/the-merge-button/)
+- [MicrosoftがGitHubを買収へ（Microsoft、2018年）](https://news.microsoft.com/source/2018/06/04/microsoft-to-acquire-github-for-7-5-billion/)
+- [開発者が1億人に（GitHub）](https://github.blog/news-insights/company-news/100-million-developers-and-counting/)
+- [世界のコードが北極に届くまで（GitHub、2020年）](https://github.blog/news-insights/company-news/github-archive-program-the-journey-of-the-worlds-open-source-code-to-the-arctic/)
+- [北極のコード保管庫（GitHub）](https://archiveprogram.github.com/arctic-vault/)

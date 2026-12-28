@@ -8,26 +8,69 @@ year: 2013
 
 ## それまでは
 
-アプリを動かすには、土台になるソフトや設定も要ります。開発用、確認用、本番用のコンピューターに、それぞれ入れて整えていました。
+アプリは、書いたコードだけでは動きません。コードを動かすためのソフトや部品、細かい設定も要ります。
+
+開発する人のパソコン、確認用のサーバー、本番のサーバー。そのそれぞれに、人が同じものを入れて整えていました。
 
 ## 困ったこと
 
-入っているソフトの版が、少しずつ違ってしまいます。部品どうしがぶつかり、設定のメモはなくなり、別の場所に移すたびに動かなくなりました。
+同じにしたつもりでも、少しずつ違ってきます。入れた時期が違えば版が変わり、ほかのアプリの部品とぶつかることもあります。
+
+ある技術者は当時、[どの職場でも環境が同じだったことは一度もない](https://www.infoq.com/news/2013/03/Docker/)と書いています。確認用では動いたのに、という言い訳は、聞き飽きるほどありふれていました。
+
+## コーヒーの袋と付箋
+
+Dockerの最初の説明書には、この困りごとを貨物にたとえた話が載っています。
+
+コンテナがなかったころ、粉のコーヒーの袋は、10か所で10人の手を渡って運ばれました。50袋に1袋は消え、20袋に1袋は傷みます。大きさの揃った鉄の箱に入れると、中身が何でも、同じクレーンと同じ船で運べるようになりました。
+
+ソフトも同じだと、説明書は続けます。10人が10台のコンピューターで手を加えるうちに、部品はぶつかり、[設定を書いた付箋はなくなる](https://raw.githubusercontent.com/moby/moby/v0.1.0/README.md)、というのです。
 
 ## そこで生まれた
 
-dotCloudという会社は、アプリと必要なものを一つにまとめて動かす仕組みを、社内で使っていました。2013年、ソロモン・ハイクスが短い発表で見せ、Dockerの名で公開します。説明書では、貨物船のコンテナにたとえました。
+dotCloudという会社は、客のアプリを預かって動かすサービスをしていました。社内では、Linuxという基本ソフトの機能を使い、アプリを一つずつ区切って動かしていました。
+
+どうやっているのかと、よく聞かれます。けれど仕組みが込み入っていて、それまでは話していませんでした。
+
+2013年3月、ソロモン・ハイクスがPythonの大きな集まりで、その中身を見せます。持ち時間は、わずか5分ほどでした。アプリと必要なものを一つにまとめ、どこでも同じように動かす道具、Dockerです。
+
+区切って動かす仕組みは、前からLinuxにありました。Dockerは、それを少ない命令で扱えるようにしたのです。
+
+## 会社の名前まで変わった
+
+反響は、会社の進む道を変えました。公開から7か月で、[10万回以上ダウンロードされます](https://web.archive.org/web/20131101000000/http://blog.docker.io/2013/10/dotcloud-is-becoming-docker-inc/)。手伝った人は200人近くになり、その9割は社外の人でした。
+
+2013年10月、dotCloudは社名をDockerに変えます。翌年には、もとの本業だったサービスを、ほかの会社に売りました。
 
 ## 広まった理由
 
-手元で作った箱を、そのままサーバーでも動かせます。翌年には、Amazonのクラウドも、この箱を受け取って動かせるようになりました。
+手順を短いファイルに書いておけば、誰でも同じ箱を作れます。今の書き方では、たとえばこうなります。
+
+```dockerfile
+FROM node:22
+WORKDIR /app
+COPY . .
+RUN npm ci
+CMD ["node", "server.js"]
+```
+
+上から順に、[Node.js](/docs/history/nodejs)の入った箱を土台にし、作業する場所を決め、自分のコードを入れ、部品をそろえ、最後に動かします。付箋に書いていた作業が、そのまま実行できる形になりました。
+
+箱を受け取る側も増えました。2014年には、Amazonの[クラウド](/docs/history/cloud)でも、この箱を渡して動かせるようになります。
 
 ## 次の困りごと
 
-箱が増えると、どのサーバーで動かすか、止まったらどうするかを決める仕事が生まれます。この困りごとが、Kubernetesにつながりました。
+箱が増えると、どのサーバーで動かすか、止まったらどうするかを決める仕事が生まれます。この困りごとが、[Kubernetes](/docs/history/kubernetes)につながりました。
+
+また、箱の中の部品も古くなります。一度作って終わりにはできず、ときどき作り直さなければなりません。
 
 ## 確かめたもの
 
 - [Docker 0.1の説明書（Docker）](https://raw.githubusercontent.com/moby/moby/v0.1.0/README.md)
 - [dotCloudがDockerを公開（InfoQ、2013年）](https://www.infoq.com/news/2013/03/Docker/)
+- [発表「Linuxコンテナの未来」の記録（PyVideo、2013年）](https://pyvideo.org/pycon-us-2013/the-future-of-linux-containers.html)
+- [Dockerの5分の発表にふれた記事（Kubernetes）](https://kubernetes.io/blog/2024/06/06/10-years-of-kubernetes/)
+- [dotCloudからDockerへの社名変更（Docker、2013年の保存版）](https://web.archive.org/web/20131101000000/http://blog.docker.io/2013/10/dotcloud-is-becoming-docker-inc/)
+- [DockerがdotCloudを売却（TechCrunch、2014年）](https://techcrunch.com/2014/08/04/docker-sells-dotcloud-to-cloudcontrol-to-focus-on-core-container-business/)
+- [Dockerfileの書き方（Docker）](https://docs.docker.com/get-started/docker-concepts/building-images/writing-a-dockerfile/)
 - [Elastic BeanstalkがDockerに対応（AWS、2014年）](https://aws.amazon.com/blogs/aws/aws-elastic-beanstalk-for-docker/)
