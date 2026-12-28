@@ -1,0 +1,33 @@
+---
+title: ReactのHooks（useState、useEffect）
+description: 同じ動きを、別の部品で使い回すのが難しかった
+year: 2018
+---
+
+<Milestone />
+
+## それまでは
+
+数を覚えておくような部品は、「クラス」という少し長い書き方で作っていました。データを取りに行く処理は、「表示された時」「更新された時」のように、時期ごとに分けて書きます。
+
+## 困ったこと
+
+通信を始める処理と片付ける処理が、離れた場所に分かれてしまいます。片方を直し忘れると、不具合になります。動きを使い回そうとすると、部品を別の部品で何重にも包むことになりました。
+
+## そこで生まれた
+
+2018年の発表会で、Sophie AlpertとDan AbramovがHooksを紹介しました。useStateは値を覚え、useEffectは通信など画面の外とのやり取りを受け持ちます。関係のある処理を、1か所にまとめられます。
+
+## 広まった理由
+
+2019年2月に正式に使えるようになりました。今ある部品を書き直さなくても、新しい部品から少しずつ試せました。
+
+## 次の困りごと
+
+useEffectは、要らない場面でも使われがちです。公式の説明書には「そのEffectは要らないかも」というページがあります。
+
+## 確かめたもの
+
+- [Hooksの紹介（React公式）](https://legacy.reactjs.org/docs/hooks-intro.html)
+- [Hooksが入ったReact 16.8（React公式）](https://legacy.reactjs.org/blog/2019/02/06/react-v16.8.0.html)
+- [そのEffectは要らないかも（React公式）](https://react.dev/learn/you-might-not-need-an-effect)

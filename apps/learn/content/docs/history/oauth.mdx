@@ -1,0 +1,29 @@
+---
+title: OAuthとOpenID Connect
+description: 別のサービスに、パスワードを教えていた
+year: 2007
+---
+
+<Milestone />
+
+## それまでは
+
+写真を印刷するサービスに、別のサイトに置いた写真を使ってほしいとします。印刷する側が、写真のサイトのパスワードを尋ねてくることがありました。
+
+## 困ったこと
+
+パスワードを渡すと、写真を見る以外のことも全部できてしまいます。パスワードを変えられて、自分が締め出されるおそれもありました。
+
+## そこで生まれた
+
+2006年の終わり、Twitterにいたブレイン・クックたちが、共通の決まりがないことに気づきます。2007年に、できることを絞った「合い鍵」だけを渡すOAuthをまとめました。高級車に付いてくる、駐車係に渡す専用の鍵にたとえられています。
+
+## 広まった理由
+
+Googleなどは似た仕組みを別々に作っていて、OAuthはその良い所を集めたものでした。新しい版のOAuth 2.0を土台に、2014年には、本人だと伝える決まりOpenID Connectもできます。「Googleでログイン」のように、別のサイトがパスワードを預からずに済む形で使われています。
+
+## 確かめたもの
+
+- [Introduction（OAuth公式、2007年の解説より）](https://oauth.net/about/introduction/)
+- [The OAuth 1.0 Protocol（IETF、RFC 5849）](https://www.rfc-editor.org/rfc/rfc5849.txt)
+- [The OpenID Foundation Launches the OpenID Connect Standard（OpenID Foundation）](https://openid.net/the-openid-foundation-launches-the-openid-connect-standard/)

@@ -8,7 +8,7 @@ import type { ReactNode } from "react";
 import { About } from "./About";
 import { Desk } from "./desk/Desk";
 import { Drill } from "./drill/Drill";
-import { Origin, Origins } from "./Origin";
+import { Milestone, Origin, Origins } from "./Origin";
 import { Playground } from "./playground/Playground";
 import { Stages } from "./Stages";
 import { Glossary, Term } from "./Term";
@@ -46,6 +46,7 @@ export const components = {
   Download,
   Drill,
   Glossary,
+  Milestone,
   Origin,
   Origins,
   Playground,
