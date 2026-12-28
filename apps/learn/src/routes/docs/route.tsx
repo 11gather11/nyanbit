@@ -24,7 +24,7 @@ function Layout() {
       nav={{
         title: (
           <>
-            <img src="/cat.svg" alt="" width="28" height="28" />
+            <img src="/logo.svg" alt="" width="28" height="28" />
             {m.site_name()}
           </>
         ),

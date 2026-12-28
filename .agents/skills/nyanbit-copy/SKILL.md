@@ -1,9 +1,9 @@
 ---
 name: nyanbit-copy
-description: Nyanbitの本文と画面文言（apps/learn/content と apps/learn/messages/ja）を書き、suikoと未経験者目線で校正するための手順。文言を追加・修正するときに使う。
+description: つくりみちの本文と画面文言（apps/learn/content と apps/learn/messages/ja）を書き、suikoと未経験者目線で校正するための手順。文言を追加・修正するときに使う。
 ---
 
-# Nyanbit コピー校正手順
+# つくりみち コピー校正手順
 
 対象読者は、別の仕事をしていて、Webエンジニアを目指す人。コードの前提知識なしで読める自然な日本語にする。
 

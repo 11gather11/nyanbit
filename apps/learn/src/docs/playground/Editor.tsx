@@ -15,8 +15,8 @@ const look = EditorView.theme({
   "&": {
     border: "1px solid var(--color-input-border)",
     borderRadius: "var(--radius-button)",
-    backgroundColor: "var(--art-white)",
-    color: "var(--art-teal-34)",
+    backgroundColor: "var(--color-white)",
+    color: "var(--art-navy-26)",
     fontSize: "0.9rem",
     maxHeight: "26rem",
     overflow: "hidden",

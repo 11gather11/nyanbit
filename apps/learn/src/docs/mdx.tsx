@@ -3,10 +3,9 @@ import { Callout } from "fumadocs-ui/components/callout";
 import { Tab, Tabs } from "fumadocs-ui/components/tabs";
 import defaultComponents from "fumadocs-ui/mdx";
 import type { MDXComponents } from "mdx/types";
-import type { ComponentProps, ReactNode } from "react";
+import type { ReactNode } from "react";
 
 import { About } from "./About";
-import { Cat } from "./Cat";
 import { Desk } from "./desk/Desk";
 import { Drill } from "./drill/Drill";
 import { Playground } from "./playground/Playground";
@@ -24,11 +23,6 @@ function Diagram({ svg, label }: { svg: string; label: string }) {
   );
 }
 
-/** コツや注意は、猫からのひとこととして出す */
-function CatSays(props: ComponentProps<typeof Callout>) {
-  return <Callout icon={<Cat mood={props.type === "warn" ? "troubled" : "calm"} />} {...props} />;
-}
-
 /** 配るファイル。普通のリンクにすると、教材のページとして開こうとしてしまう */
 function Download({ href, children }: { href: string; children: ReactNode }) {
   return (
@@ -43,7 +37,7 @@ export const components = {
   About,
   Accordion,
   Accordions,
-  Callout: CatSays,
+  Callout,
   Desk,
   Diagram,
   Download,

@@ -47,7 +47,7 @@ test("a mistake shows its error and does not stop the next run", async ({ page }
   await rewrite(page, "script.js", "console.log('動きました');");
   await press(page, "動かす");
   await expect(page.getByRole("log")).toHaveText("動きました");
-  await expect(page.getByText("動いたにゃ！")).toBeVisible();
+  await expect(page.getByText("動きました。")).toBeVisible();
 });
 
 test("edits stay when another example or file is opened", async ({ page }) => {
@@ -129,7 +129,7 @@ test("an unclosed tag does not swallow the code or leave the cat waiting", async
   );
   await press(page, "動かす");
   await expect(page.getByRole("log")).toHaveText("</script>の後も動いた");
-  await expect(page.getByText("動いたにゃ！")).toBeVisible();
+  await expect(page.getByText("動きました。")).toBeVisible();
   await expect(result(page).locator("head style")).toHaveCount(1);
 });
 

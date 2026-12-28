@@ -1,8 +1,8 @@
-# Nyanbit
+# つくりみち (Tsukurimichi)
 
 [日本語](README.ja.md) · [Open the course](https://nyanbit.11gather11.workers.dev/) · [Contributing](CONTRIBUTING.md)
 
-Nyanbit is a course in Japanese for people who work in another field and want to become web engineers. It aims at the fundamentals that stay useful as AI writes more of the code: how systems work, how to judge a change, and how to decide what to build.
+Tsukurimichi, "the road you build along", is a course in Japanese for people who work in another field and want to become web engineers. It aims at the fundamentals that stay useful as AI writes more of the code: how systems work, how to judge a change, and how to decide what to build.
 
 The course grows one app, a desk that takes requests from coworkers, through five stages: try it, build the screen, build the server and database, work with others, and ship it. It uses HTML, CSS, JavaScript, TypeScript, React, Node.js and PostgreSQL. A playground runs code in the page.
 

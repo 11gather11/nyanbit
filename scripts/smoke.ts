@@ -38,7 +38,7 @@ export async function checkSite(
     assert.equal(home.headers.get("X-Nyanbit-Revision"), revision);
     assert.equal(home.status, 200);
     const text = await home.text();
-    assert.match(text, /Nyanbit/);
+    assert.match(text, /つくりみち/);
     assert.match(text, /\/assets\/[^"\s]+\.js/);
     return text;
   });
@@ -59,7 +59,7 @@ export async function checkSite(
       assert.ok((await page.text()).includes(title), path);
     });
   });
-  const files = ["cat.svg", ...(await readdir(client)).filter((name) => name.endsWith(".zip"))];
+  const files = ["logo.svg", ...(await readdir(client)).filter((name) => name.endsWith(".zip"))];
   for (const path of await readdir(join(client, "assets"), {
     recursive: true,
     withFileTypes: true,

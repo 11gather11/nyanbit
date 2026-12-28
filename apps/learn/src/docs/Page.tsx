@@ -1,3 +1,4 @@
+import { m } from "$paraglide/messages";
 import { notFound } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { DocsBody, DocsDescription, DocsPage, DocsTitle } from "fumadocs-ui/layouts/docs/page";
@@ -5,7 +6,9 @@ import { Suspense, use } from "react";
 import * as v from "valibot";
 
 import { components } from "./mdx";
+import { whereIs } from "./route";
 import { docsClient, source } from "./source";
+import { Arrival, Departure, Where } from "./Where";
 
 export async function openPage(slugs: string[]) {
   const data = await loadPage({ data: slugs });
@@ -27,29 +30,34 @@ const loadPage = createServerFn({ method: "GET" })
     if (!page) return null;
     return {
       path: page.path,
+      url: page.url,
       title: page.data.title ?? "",
       description: page.data.description ?? "",
     };
   });
 
-type PageData = Record<"path" | "title" | "description", string>;
+type PageData = Record<"path" | "url" | "title" | "description", string>;
 
 export const pageHead = (title: string | undefined) => ({
-  meta: [{ title: title ? `${title} · Nyanbit` : "Nyanbit" }],
+  meta: [{ title: title ? `${title} · ${m.site_name()}` : m.site_name() }],
 });
 
-function Content({ path, title, description }: PageData) {
+function Content({ path, url, title, description }: PageData) {
   const page = docsClient.getPage(path);
   if (!page) throw new Error(`ページがありません: ${path}`);
   const { toc } = use(page.load());
   const Body = page.body;
+  const place = whereIs(url);
   return (
-    <DocsPage toc={toc}>
+    <DocsPage toc={toc} breadcrumb={{ enabled: !place }}>
+      {place && <Where place={place} />}
       <DocsTitle>{title}</DocsTitle>
       <DocsDescription>{description}</DocsDescription>
+      {place && <Departure place={place} />}
       <DocsBody>
         <Body components={components} />
       </DocsBody>
+      {place && <Arrival place={place} />}
     </DocsPage>
   );
 }

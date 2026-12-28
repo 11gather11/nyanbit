@@ -154,3 +154,13 @@ await test("使っていない色や大きさの変数を残さない", () => {
   });
   assert.deepEqual(unused, []);
 });
+
+await test("どこにも書いていない色や大きさの変数を使わない", () => {
+  const source = learnSource();
+  const declared = new Set(source.match(/--[a-z][\w-]*(?=:)/g));
+  // 名前が --fd- で始まるものは Fumadocs の CSS が決める
+  const missing = [...source.matchAll(/var\((--[a-z][\w-]*)\)/g)]
+    .map(([, variable]) => variable)
+    .filter((variable) => !declared.has(variable) && !variable.startsWith("--fd-"));
+  assert.deepEqual([...new Set(missing)], []);
+});

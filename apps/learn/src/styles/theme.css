@@ -2,18 +2,22 @@
 @theme {
   --color-*: initial;
   --color-white: #fff;
-  --color-background: #f9f8f0;
-  --color-foreground: #193e39;
-  --color-muted-foreground: #516960;
-  --color-card: #fffefa;
-  --color-border: #d6dfd7;
-  --color-ring: #1469b7;
-  --color-backdrop: #09282163;
-  --color-primary: #006b57;
+  --color-background: #fff;
+  --color-foreground: #14243a;
+  --color-muted-foreground: #4d5f78;
+  --color-card: #fff;
+  --color-border: #d3dce8;
+  --color-ring: #a35a00;
+  --color-backdrop: #0a1c3363;
+  --color-primary: #0b4ea2;
   --color-primary-foreground: #fff;
-  --color-secondary-hover: #edf8ef;
-  --color-object: #f5f5eb;
-  --color-input-border: #8fa99c;
+  /* 案内板。暗い画面でも同じ色にする */
+  --color-sign: #0b4ea2;
+  --color-mark: #f7c600;
+  --color-mark-foreground: #14243a;
+  --color-secondary-hover: #eaf2fc;
+  --color-object: #f2f5f9;
+  --color-input-border: #8496ae;
 
   --font-sans:
     "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic Medium", Meiryo, system-ui, sans-serif;
@@ -28,7 +32,8 @@
   --radius-*: initial;
   --radius-button: 10px;
   --radius-panel: 12px;
+  --radius-full: 9999px;
 
   --shadow-*: initial;
-  --shadow-dialog: 0 12px 60px #1a403c26;
+  --shadow-dialog: 0 12px 60px #14243a26;
 }
