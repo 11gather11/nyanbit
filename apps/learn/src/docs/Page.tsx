@@ -33,23 +33,24 @@ const loadPage = createServerFn({ method: "GET" })
       url: page.url,
       title: page.data.title ?? "",
       description: page.data.description ?? "",
+      full: page.data.full ?? false,
     };
   });
 
-type PageData = Record<"path" | "url" | "title" | "description", string>;
+type PageData = Record<"path" | "url" | "title" | "description", string> & { full: boolean };
 
 export const pageHead = (title: string | undefined) => ({
   meta: [{ title: title ? `${title} · ${m.site_name()}` : m.site_name() }],
 });
 
-function Content({ path, url, title, description }: PageData) {
+function Content({ path, url, title, description, full }: PageData) {
   const page = docsClient.getPage(path);
   if (!page) throw new Error(`ページがありません: ${path}`);
   const { toc } = use(page.load());
   const Body = page.body;
   const place = whereIs(url);
   return (
-    <DocsPage toc={toc} breadcrumb={{ enabled: !place }}>
+    <DocsPage toc={toc} full={full} breadcrumb={{ enabled: !place }}>
       {place && <Where place={place} />}
       <DocsTitle>{title}</DocsTitle>
       <DocsDescription>{description}</DocsDescription>

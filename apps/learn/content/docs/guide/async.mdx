@@ -1,6 +1,7 @@
 ---
 title: 非同期　待っている間に、ほかのことをする
 description: 順番どおりに動かないように見える理由を理解します。
+full: true
 ---
 
 <About depth="掘る">
@@ -15,11 +16,15 @@ JavaScriptは、待つ用事を預けておいて、ほかのことを先に進�
 
 ## 試す
 
+<Playground examples={["order"]} files={["script.js"]}>
+<Try title="1つずつ待つ">
+
 「動かす」を押すと、ごはん、みそ汁、テーブルの順に、1つずつ進みます。
 
-<Playground examples={["order"]} files={["script.js"]} />
+</Try>
+<Try title="待たずに進める">
 
-次に、`await cook("ごはん", 900);` と `await cook("みそ汁", 300);` から、**2つの `await` を消します**。動かす前に、出る順番を紙に書いてください。
+`await cook("ごはん", 900);` と `await cook("みそ汁", 300);` から、**2つの `await` を消します**。出る順番を紙に書いてから、「動かす」を押してください。
 
 <Accordions>
 <Accordion title="出る順番">
@@ -34,6 +39,9 @@ JavaScriptは、待つ用事を預けておいて、ほかのことを先に進�
 
 </Accordion>
 </Accordions>
+
+</Try>
+</Playground>
 
 全部できあがるまでの時間は、どちらが短いでしょうか。待つだけの用事なら、重ねたほうが早く終わります。
 

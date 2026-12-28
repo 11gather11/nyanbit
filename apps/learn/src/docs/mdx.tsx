@@ -10,6 +10,7 @@ import { Desk } from "./desk/Desk";
 import { Drill } from "./drill/Drill";
 import { Milestone, Origin, Origins } from "./Origin";
 import { Playground } from "./playground/Playground";
+import { Try } from "./playground/Try";
 import { Stages } from "./Stages";
 import { Glossary, Term } from "./Term";
 
@@ -54,4 +55,5 @@ export const components = {
   Tab,
   Tabs,
   Term,
+  Try,
 } satisfies MDXComponents;

@@ -57,6 +57,7 @@ test("edits stay when another example or file is opened", async ({ page }) => {
     "index.html",
     "<h1>歩いた数</h1><b id=count></b><button id=plus>1歩</button>",
   );
+  await page.getByRole("radio", { name: "script.js" }).check();
   await page.getByRole("radio", { name: "まっさら" }).check();
   await expect(page.getByRole("textbox", { name: "index.html" })).not.toContainText("歩いた数");
   await page.getByRole("radio", { name: "数を数える" }).check();
@@ -181,4 +182,32 @@ test("start: the order of two lines decides whether a finished request gets in t
   await rewrite(page, "script.js", code.replace("for (", `${swapped}\nfor (`));
   await press(page, "動かす");
   await expect(rows).toHaveText([/^レジ/, /^予約/, /^名刺/]);
+});
+
+test("start: every step stays beside the code it talks about", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/docs/start/inside");
+  const work = page.getByRole("region", { name: "コードを書いて動かす" });
+  const next = work.getByRole("button", { name: "次へ" });
+  await expect(work.getByRole("button", { name: "前へ" })).toBeDisabled();
+  await press(page, "動かす", "次へ");
+  await expect(page.locator(":focus")).toHaveText("手順 2 / 6見出しを変える");
+  await rewrite(page, "index.html", '<h1>店の困りごと</h1><ul id="list"></ul>');
+  await press(page, "次へ");
+  await expect(page.getByRole("textbox", { name: "style.css" })).toBeVisible();
+  await press(page, "次へ");
+  await expect(page.getByRole("textbox", { name: "script.js" })).toBeVisible();
+  await press(page, "次へ", "動かす");
+  await expect(result(page).getByRole("heading")).toHaveText("店の困りごと");
+  await work.evaluate((element) => element.scrollIntoView({ block: "center" }));
+  await expect(work.getByText("tickets.sort(")).toBeInViewport({ ratio: 1 });
+  await expect(work.getByRole("textbox")).toBeInViewport({ ratio: 0.9 });
+  await expect(result(page).getByRole("heading")).toBeInViewport({ ratio: 1 });
+  await inspect(page);
+  await press(page, "次へ");
+  await expect(next).toBeDisabled();
+  // スマホでは結果の下に「次へ」があるので、押したら手順の頭まで戻す
+  await page.setViewportSize({ width: 390, height: 844 });
+  await press(page, "前へ");
+  await expect(work.getByText("並べ替えを足す", { exact: true })).toBeInViewport({ ratio: 1 });
 });
