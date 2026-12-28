@@ -1,0 +1,24 @@
+{
+  "name": "GraphQL",
+  "year": 2015,
+  "hook": "1つの画面のために、何度もデータを取りに行った",
+  "before": "Facebookのスマホアプリは、Webサイトをアプリの枠に入れて見せるものでした。投稿の一覧も、出来上がった画面として届いていました。",
+  "trouble": "アプリは遅く、よく落ちました。2012年に作り直しを始めると、今度は画面に出すデータだけが必要になります。今までの取り方では、欲しい形と届く形が合いません。",
+  "answer": "Facebookの数人が、欲しい項目を書いて送ると、その形のまま返ってくる仕組みを作りました。2012年から社内で使い、2015年に公開します。",
+  "spread": "GitHubも2016年に取り入れました。それまでの窓口は、要らないものまで返すのに、必要なものは2、3回聞かないとそろわなかったそうです。",
+  "next": "頼み方が自由なぶん、サーバーに重い注文も届きます。一度に頼める量を絞るなどの備えが要ります。",
+  "sources": [
+    {
+      "title": "GraphQL：データを尋ねる言葉（Meta）",
+      "url": "https://engineering.fb.com/2015/09/14/core-infra/graphql-a-data-query-language/"
+    },
+    {
+      "title": "GitHubのGraphQL API（GitHub）",
+      "url": "https://github.blog/2016-09-14-the-github-graphql-api/"
+    },
+    {
+      "title": "GraphQLの速さと負荷（GraphQL公式）",
+      "url": "https://graphql.org/learn/performance/"
+    }
+  ]
+}

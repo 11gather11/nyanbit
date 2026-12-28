@@ -1,0 +1,27 @@
+{
+  "name": "GitHub",
+  "year": 2008,
+  "hook": "Gitで作ったものを、仲間と分け合うのが面倒",
+  "before": "Gitを使えば、手元で変更の履歴を残せます。ただ、仲間に見せるには、自分たちでサーバーに置き場所を作ることが多くありました。置かせてくれるサイトも、少しはありました。",
+  "trouble": "サーバーを用意して、誰が見てよいかを決めるのは手間がかかります。開いたころのGitHubの宣伝文句は「Gitの置き場所は、もう悩みの種ではない」という意味の言葉でした。裏を返せば、悩みの種だったのです。",
+  "answer": "2007年の秋、トム・プレストン＝ワーナーは、スポーツバーでクリス・ワンストラスに声をかけました。Gitの履歴を分け合うサイトの案を話すと、答えは「乗った」。翌日の夜に作り始め、2008年4月に公開しました。",
+  "spread": "他の人のコードを見て、直した分を「取り込んで」と頼むことが、Webの上でできました。2011年には、取り込む作業もボタン1つになります。2023年には、使う開発者が1億人を超えたと発表しています。",
+  "sources": [
+    {
+      "title": "30万ドルを断ってGitHubに専念した話（トム・プレストン＝ワーナー）",
+      "url": "https://tom.preston-werner.com/2008/10/18/how-i-turned-down-300k.html"
+    },
+    {
+      "title": "開発者が1億人に（GitHub）",
+      "url": "https://github.blog/news-insights/company-news/100-million-developers-and-counting/"
+    },
+    {
+      "title": "2008年5月のGitHubの表紙（Internet Archive）",
+      "url": "https://web.archive.org/web/20080514210148/http://github.com/"
+    },
+    {
+      "title": "マージボタンの発表（GitHub）",
+      "url": "https://github.blog/news-insights/the-merge-button/"
+    }
+  ]
+}

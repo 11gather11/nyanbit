@@ -1,0 +1,24 @@
+{
+  "name": "SvelteとSvelteKit",
+  "year": 2016,
+  "hook": "小さな画面にも、大きな道具を丸ごと送っていた",
+  "before": "ReactなどでWebの画面を作ると、自分のコードに加えて、道具そのものも見る人のブラウザに送ります。",
+  "trouble": "届いたJavaScriptは、ブラウザが読み解いてから動かします。その間は、押しても反応しません。スマホでは、この待ち時間がすぐに積み重なりました。",
+  "answer": "Rich Harrisは、道具の仕事を公開前に済ませてしまうSvelteを作りました。ブラウザには、小さなJavaScriptだけが届きます。2016年の発表では、やることリストの見本が全部で3.6KBでした。当時のReactは、道具だけで約45KBです（どちらも縮めて送る大きさ）。",
+  "spread": "2019年のSvelte 3では、書く量も減りました。数を1つ増やすと書けば、画面も変わります。2021年には、1年で利用が2倍になったと発表されました。",
+  "next": "ページの切り替えやデータの取り方は、自分で決める必要がありました。それに答えるSvelteKitが、2022年に正式に公開されます。",
+  "sources": [
+    {
+      "title": "枠組みのない枠組み：Svelteの発表（Svelte公式）",
+      "url": "https://svelte.dev/blog/frameworks-without-the-framework"
+    },
+    {
+      "title": "SvelteKit 1.0の発表（Svelte公式）",
+      "url": "https://svelte.dev/blog/announcing-sveltekit-1.0"
+    },
+    {
+      "title": "Rich HarrisがVercelへ（Vercel）",
+      "url": "https://vercel.com/blog/vercel-welcomes-rich-harris-creator-of-svelte"
+    }
+  ]
+}

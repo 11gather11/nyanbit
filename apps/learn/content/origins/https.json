@@ -1,0 +1,24 @@
+{
+  "name": "HTTPS（SSL/TLS）",
+  "year": 1994,
+  "hook": "カード番号が、途中で丸見えになる",
+  "before": "HTTPは、中身をそのままの文字で送ります。途中の通信をのぞける人がいれば、書いてあることを読めました。",
+  "trouble": "ネットのお店で買い物をするなら、名前やカード番号を送ります。途中で読まれたり、書き換えられたり、つないだ先が別のコンピューターにすり替わっていたりしたら困ります。",
+  "answer": "Netscape社が、中身を暗号にし、つないだ先がその住所の持ち主かも確かめる仕組みSSLを作りました。1994年のブラウザから使えました。のちに標準の団体が引き継ぎ、名前がTLSに変わります。",
+  "spread": "2010年にも、暗号にするのはログインの瞬間だけ、というサイトが多くありました。同じWi-Fiにいる人になりすませると示す道具が公開されました。2015年には、暗号に使う「証明書」が無料で手に入るようになります。Firefoxで開かれたページのうち、HTTPSの割合は30％未満から、5年ほどで約80％になりました。",
+  "next": "確かめられるのは、その住所の持ち主につながったことまでです。偽のお店でも、自分の住所の証明書は取れます。証明書には期限もあり、更新を忘れるとブラウザに警告が出ます。",
+  "sources": [
+    {
+      "title": "Netscape Communications Offers New Network Navigator Free（Netscape、1994年の発表の保存版）",
+      "url": "https://web.archive.org/web/2007/http://wp.netscape.com/newsref/pr/newsrelease1.html"
+    },
+    {
+      "title": "Firesheep（エリック・バトラー）",
+      "url": "https://codebutler.com/2010/10/24/firesheep/"
+    },
+    {
+      "title": "10 Years of Let's Encrypt Certificates（Let's Encrypt）",
+      "url": "https://letsencrypt.org/2025/12/09/10-years"
+    }
+  ]
+}
