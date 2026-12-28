@@ -1,10 +1,11 @@
 import type { Nodes, Root } from "mdast";
 
-import { readOrigins } from "./origins";
+import { readOrigins, type Origin } from "./origins";
 
 /** `<Origin id>` と `<Origins from to>` に、技術の生まれた話を渡す。ページごとに、使う話だけを届ける */
 export function remarkOrigins() {
   return (tree: Root) => {
+    let all: Origin[] | undefined;
     const walk = (node: Nodes) => {
       if (node.type === "mdxJsxFlowElement" && /^Origins?$/.test(node.name ?? "")) {
         const given = (name: string) => {
@@ -15,7 +16,8 @@ export function remarkOrigins() {
         };
         const id = given("id");
         const [from, to] = [Number(given("from") ?? 0), Number(given("to") ?? Infinity)];
-        const stories = readOrigins().filter((one) =>
+        all ??= readOrigins();
+        const stories = all.filter((one) =>
           node.name === "Origin" ? one.id === id : from <= one.year && one.year <= to,
         );
         if (stories.length === 0)
