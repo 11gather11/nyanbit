@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
 import { Cat } from "../docs/Cat";
+import { Branch, Road } from "../docs/Road";
 import { stages } from "../docs/route";
 import { Stages } from "../docs/Stages";
 
@@ -10,37 +11,63 @@ export const Route = createFileRoute("/")({ component: Home });
 
 function Home() {
   return (
-    <main className="mx-auto grid max-w-[46rem] gap-8 px-6 py-8">
-      <p className="flex items-center gap-2 text-xl font-bold">
-        <img src="/logo.svg" alt="" width="32" height="32" />
+    <main className="@container mx-auto max-w-[90rem] bg-sign text-white">
+      <nav className="flex divide-x divide-sign-line border-b border-sign-line text-caption font-semibold">
+        <span className="grow p-3">
+          <img src="/logo.svg" alt="" width="28" height="28" />
+        </span>
+        <NavLink to="">{m.home_nav_docs()}</NavLink>
+        <NavLink to="drills">{m.home_nav_drills()}</NavLink>
+      </nav>
+      <p className="border-b border-sign-line py-2 text-center text-wordmark leading-tight font-bold whitespace-nowrap">
         {m.site_name()}
       </p>
-      <div className="grid gap-5">
-        <Sign />
-        <p>{m.home_intro()}</p>
+      <div className="grid border-b border-sign-line sm:grid-cols-2">
+        <h1 className="p-5 text-heading leading-snug font-bold">
+          {m.home_title_from()}
+          <br />
+          {m.home_title_to()}
+        </h1>
+        <p className="border-sign-line p-5 max-sm:border-t sm:border-s">{m.home_intro()}</p>
+      </div>
+      <div className="grid sm:grid-cols-2">
         <Link
-          className="w-fit rounded-button bg-mark px-6 py-3 font-bold text-mark-foreground hover:opacity-90"
+          className="flex items-center justify-between bg-mark p-5 text-title leading-snug font-bold text-mark-foreground hover:underline"
           to="/docs/$"
           params={{ _splat: stages[0]?.slug }}
         >
           {m.home_start()}
+          <span aria-hidden="true">→</span>
         </Link>
-        <p className="text-caption text-muted-foreground">{m.home_note()}</p>
+        <p className="p-5 text-caption">{m.home_note()}</p>
       </div>
-      <section>
-        <h2 className="text-title font-bold">{m.home_stages()}</h2>
+      <div className="relative pt-14">
+        <span className="absolute end-[6%] top-1 size-14 sm:top-0 sm:size-16">
+          <Cat />
+        </span>
+        <Road
+          className="h-28 stroke-6 sm:h-44 sm:stroke-10 lg:h-56 lg:stroke-14"
+          lanes={5}
+          own={3}
+          steps={3}
+          rows={8}
+        />
+      </div>
+      <section className="bg-sign-dark pt-10">
+        <h2 className="px-5 text-heading font-bold">{m.home_stages()}</h2>
         <Stages />
-        <p>
+        <p className="px-5 pb-10">
           {m.home_drills()}{" "}
-          <Link className="text-primary underline" to="/docs/$" params={{ _splat: "drills" }}>
+          <Link className="underline" to="/docs/$" params={{ _splat: "drills" }}>
             {m.home_drills_link()}
           </Link>
         </p>
       </section>
-      <section className="grid gap-4">
-        <h2 className="text-title font-bold">{m.home_detours()}</h2>
-        <p>{m.home_detours_intro()}</p>
-        <ul className="grid gap-4 sm:grid-cols-2">
+      <section className="bg-object pt-10 text-foreground">
+        <h2 className="px-5 text-heading font-bold">{m.home_detours()}</h2>
+        <p className="px-5 pt-2 pb-6">{m.home_detours_intro()}</p>
+        <Branch className="h-20 stroke-10" />
+        <ul className="grid divide-border border-y border-border max-sm:divide-y sm:grid-cols-2 sm:divide-x">
           <Detour to="history" name={m.home_detour_history()}>
             {m.home_detour_history_about()}
           </Detour>
@@ -49,7 +76,7 @@ function Home() {
           </Detour>
         </ul>
       </section>
-      <footer className="flex flex-wrap gap-x-6 border-t border-border pt-6 text-caption">
+      <footer className="flex flex-wrap gap-x-6 bg-sign-dark p-5 text-caption">
         <Link className="underline" to="/docs/$" params={{ _splat: "playground" }}>
           {m.home_playground()}
         </Link>
@@ -61,54 +88,30 @@ function Home() {
   );
 }
 
+function NavLink({ to, children }: { to: string; children: ReactNode }) {
+  return (
+    <Link
+      className="grid place-items-center px-5 hover:bg-sign-hover"
+      to="/docs/$"
+      params={{ _splat: to }}
+    >
+      {children}
+    </Link>
+  );
+}
+
 /** 道から脇へそれる入口 */
 function Detour({ to, name, children }: { to: string; name: string; children: ReactNode }) {
   return (
     <li className="grid">
       <Link
-        className="detour grid content-start gap-1 rounded-panel bg-card p-4 hover:bg-secondary-hover"
+        className="group grid content-start gap-1 p-5 hover:bg-secondary-hover"
         to="/docs/$"
         params={{ _splat: to }}
       >
-        <span className="font-semibold">{name}</span>
+        <span className="text-title font-bold group-hover:underline">{name}</span>
         <span className="text-caption text-muted-foreground">{children}</span>
       </Link>
     </li>
-  );
-}
-
-/** 道路の案内板。後ろから、道案内の猫がのぞく */
-function Sign() {
-  return (
-    <div className="relative pt-12">
-      <span className="absolute end-8 top-0 size-16">
-        <Cat />
-      </span>
-      <div className="relative rounded-panel bg-sign p-1.5 text-white">
-        <h1 className="flex flex-col items-center justify-center gap-x-8 gap-y-3 rounded-button border-3 border-white px-4 py-6 text-center text-heading leading-snug font-bold sm:flex-row sm:text-start">
-          <Place label={m.home_from()}>{m.home_from_place()}</Place>
-          <svg
-            className="my-5 w-16 rotate-90 stroke-white sm:my-0 sm:w-20 sm:rotate-0"
-            viewBox="0 0 90 40"
-            fill="none"
-            strokeWidth="8"
-            role="img"
-            aria-label={m.home_way()}
-          >
-            <path d="M2 20h76M62 5l17 15-17 15" />
-          </svg>
-          <Place label={m.home_to()}>{m.home_to_place()}</Place>
-        </h1>
-      </div>
-    </div>
-  );
-}
-
-function Place({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <span>
-      <span className="block text-caption font-semibold text-mark">{label}</span>
-      {children}
-    </span>
   );
 }

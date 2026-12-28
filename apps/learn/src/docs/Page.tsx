@@ -1,14 +1,14 @@
 import { m } from "$paraglide/messages";
 import { notFound } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
-import { DocsBody, DocsDescription, DocsPage, DocsTitle } from "fumadocs-ui/layouts/docs/page";
+import { DocsBody, DocsPage } from "fumadocs-ui/layouts/docs/page";
 import { Suspense, use } from "react";
 import * as v from "valibot";
 
 import { components } from "./mdx";
-import { whereIs } from "./route";
+import { isDetour, whereIs } from "./route";
 import { docsClient, source } from "./source";
-import { Arrival, Departure, Where } from "./Where";
+import { Arrival, Departure, Masthead } from "./Where";
 
 export async function openPage(slugs: string[]) {
   const data = await loadPage({ data: slugs });
@@ -51,9 +51,7 @@ function Content({ path, url, title, description, full }: PageData) {
   const place = whereIs(url);
   return (
     <DocsPage toc={toc} full={full} breadcrumb={{ enabled: !place }}>
-      {place && <Where place={place} />}
-      <DocsTitle>{title}</DocsTitle>
-      <DocsDescription>{description}</DocsDescription>
+      <Masthead title={title} description={description} place={place} detour={isDetour(url)} />
       {place && <Departure place={place} />}
       <DocsBody>
         <Body components={components} />

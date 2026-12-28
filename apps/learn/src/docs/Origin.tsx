@@ -11,7 +11,7 @@ const readWithPages = (stories: string): Story[] => JSON.parse(stories);
 export function Origin({ stories }: { stories: string }) {
   return read(stories).map(({ id, name, year, hook }) => (
     <Link
-      className="not-prose detour my-6 flex items-center gap-4 rounded-panel bg-card p-4 hover:bg-secondary-hover"
+      className="not-prose detour my-6 flex items-center gap-4 bg-card p-4 hover:bg-secondary-hover"
       key={id}
       to="/docs/$"
       params={{ _splat: `history/${id}` }}
@@ -36,7 +36,7 @@ export function Origins({ stories }: { stories: string }) {
           key={id}
         >
           <Link
-            className="group relative flex items-start gap-4 rounded-panel hover:bg-secondary-hover"
+            className="group relative flex items-start gap-4 hover:bg-secondary-hover"
             to="/docs/$"
             params={{ _splat: `history/${id}` }}
           >
@@ -76,7 +76,7 @@ export function Milestone({ stories }: { stories: string }) {
 
 function Year({ year }: { year: number }) {
   return (
-    <span className="w-14 shrink-0 rounded-button bg-sign py-1 text-center text-caption font-bold text-white">
+    <span className="w-14 shrink-0 bg-sign py-1 text-center text-caption font-bold text-white">
       {year}
     </span>
   );

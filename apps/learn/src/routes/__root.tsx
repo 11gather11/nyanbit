@@ -11,6 +11,7 @@ import { RootProvider } from "fumadocs-ui/provider/tanstack";
 import type { ReactNode } from "react";
 
 import { Cat } from "../docs/Cat";
+import { Road } from "../docs/Road";
 import { translations } from "../docs/translations";
 
 import stylesheet from "../styles/app.css?url";
@@ -35,12 +36,19 @@ export const Route = createRootRoute({
   shellComponent: Document,
   component: Site,
   notFoundComponent: () => (
-    <main className="mx-auto my-[16vh] grid max-w-[34rem] gap-4 p-6 [&_a]:text-primary [&_a]:underline">
-      <span className="size-20">
-        <Cat mood="troubled" />
-      </span>
-      <h1 className="text-title font-bold">{m.route_not_found_title()}</h1>
-      <Link to="/">{m.route_not_found_link()}</Link>
+    <main className="mx-auto my-[12vh] max-w-[40rem] bg-sign text-white">
+      <div className="flex items-end gap-4 p-6">
+        <div className="grid grow gap-4">
+          <h1 className="text-title font-bold">{m.route_not_found_title()}</h1>
+          <Link className="w-fit bg-mark px-5 py-3 font-bold text-mark-foreground" to="/">
+            {m.route_not_found_link()}
+          </Link>
+        </div>
+        <span className="size-20 shrink-0">
+          <Cat mood="troubled" />
+        </span>
+      </div>
+      <Road className="h-20 stroke-10" lanes={1} rows={3} progress={0.6} />
     </main>
   ),
   errorComponent: () => (

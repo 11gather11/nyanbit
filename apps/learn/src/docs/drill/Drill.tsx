@@ -24,7 +24,7 @@ export function Drill({ id }: { id: string }) {
       {drill.page && (
         <div className="grid gap-2 p-4">
           <p className="font-semibold">{m.drill_page()}</p>
-          <pre className="whitespace-pre-wrap wrap-anywhere rounded-button bg-object p-3 text-caption">
+          <pre className="whitespace-pre-wrap wrap-anywhere bg-object p-3 text-caption">
             {drill.page}
           </pre>
         </div>
@@ -75,7 +75,7 @@ export function Drill({ id }: { id: string }) {
       </div>
       <details className="p-4">
         <summary className="cursor-pointer">{m.drill_answer()}</summary>
-        <pre className="mt-3 whitespace-pre-wrap wrap-anywhere rounded-button bg-object p-3 text-caption">
+        <pre className="mt-3 whitespace-pre-wrap wrap-anywhere bg-object p-3 text-caption">
           {drill.answer}
         </pre>
       </details>
@@ -88,7 +88,7 @@ function Look({ files, title }: { files: Files; title: string }) {
   const { frame } = useRun(files);
   return (
     <iframe
-      className="h-64 w-full rounded-button border border-border bg-white"
+      className="h-64 w-full border border-border bg-white"
       ref={frame}
       sandbox="allow-scripts allow-forms"
       title={title}

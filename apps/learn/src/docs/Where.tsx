@@ -5,42 +5,55 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 import { Cat } from "./Cat";
-import { stages, whereIs } from "./route";
+import { Branch, Road } from "./Road";
+import type { whereIs } from "./route";
 
 type Place = NonNullable<ReturnType<typeof whereIs>>;
 
-/** 段階のページの先頭に出す、道のどこにいるか */
-export function Where({ place: { stage, page, pages } }: { place: Place }) {
+/** ページの先頭の案内板。段階のページでは、道の本数が段階、黄色の長さがどこまで進んだかを表す */
+export function Masthead({
+  title,
+  description,
+  place,
+  detour,
+}: {
+  title: string;
+  description: string;
+  place: Place | undefined;
+  detour: boolean;
+}) {
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-caption">
-      <span className="flex items-center" aria-hidden="true">
-        {stages.map(({ slug, number }) => (
-          <span className="flex items-center" key={slug}>
-            {number > 1 && (
-              <span
-                className={cn("h-1 w-3", number <= stage.number ? "bg-primary" : "bg-border")}
-              />
-            )}
-            <span
-              className={cn(
-                "grid size-6 place-items-center rounded-full border-2 font-bold",
-                number === stage.number
-                  ? "border-primary bg-primary text-primary-foreground"
-                  : number < stage.number
-                    ? "border-primary text-primary"
-                    : "border-border text-muted-foreground",
-              )}
-            >
-              {number}
-            </span>
-          </span>
-        ))}
-      </span>
-      <span>
-        <b className="me-2">{m.where_stage({ number: stage.number, name: stage.name })}</b>
-        {m.where_page({ page, pages })}
-      </span>
-    </div>
+    <header
+      className={cn(
+        "mb-4",
+        detour ? "border border-border bg-object" : "bg-sign text-white",
+        place && "sm:grid sm:grid-cols-[1fr_32%]",
+      )}
+    >
+      <div>
+        {place && (
+          <p className="flex flex-wrap justify-between gap-x-4 border-b border-sign-line px-5 py-2 text-caption font-semibold">
+            <span>{m.where_stage({ number: place.stage.number, name: place.stage.name })}</span>
+            <span>{m.where_page({ page: place.page, pages: place.pages })}</span>
+          </p>
+        )}
+        <div className="grid gap-2 px-5 py-6">
+          <h1 className="text-heading leading-snug font-bold">{title}</h1>
+          <p>{description}</p>
+        </div>
+      </div>
+      {place && (
+        <div className="relative h-20 border-sign-line max-sm:border-t sm:h-auto sm:border-s">
+          <Road
+            className="absolute inset-0 h-full stroke-6 sm:stroke-10"
+            lanes={place.stage.number}
+            rows={7}
+            progress={place.page / place.pages}
+          />
+        </div>
+      )}
+      {detour && <Branch className="h-12 stroke-6" />}
+    </header>
   );
 }
 
@@ -71,7 +84,7 @@ export function Arrival({ place: { stage, page, pages, next } }: { place: Place 
 
 function Guide({ mood, children }: { mood: "calm" | "happy"; children: ReactNode }) {
   return (
-    <div className="flex items-center gap-4 rounded-panel bg-object p-4">
+    <div className="flex items-center gap-4 bg-object p-4">
       <span className="size-12 shrink-0">
         <Cat mood={mood} />
       </span>

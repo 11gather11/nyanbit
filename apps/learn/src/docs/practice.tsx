@@ -19,7 +19,7 @@ export function Practice({
 }) {
   return (
     <section
-      className="@container my-6 overflow-hidden rounded-panel border border-border bg-card"
+      className="@container my-6 overflow-hidden border border-border bg-card"
       aria-label={label}
     >
       <fieldset
@@ -95,7 +95,7 @@ export function Press({
   return (
     <button
       className={cn(
-        "min-h-11 cursor-pointer rounded-button border px-3 disabled:cursor-default disabled:opacity-50",
+        "min-h-11 cursor-pointer border px-3 disabled:cursor-default disabled:opacity-50",
         main
           ? "border-primary bg-primary font-semibold text-primary-foreground hover:opacity-90"
           : "border-input-border bg-background hover:bg-secondary-hover",

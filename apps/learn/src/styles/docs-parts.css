@@ -49,12 +49,12 @@
   & :is(.node, .entity, .actor) > :is(rect, polygon, line, ellipse) {
     stroke-width: 1.75;
   }
-  & :is(.node, .actor) > rect:not([stroke="none"]) {
-    rx: 8px;
-    ry: 8px;
+  & rect {
+    rx: 0;
+    ry: 0;
   }
   & :is(.edge, .message > *, .er-relationship) {
-    stroke-width: 1.75;
+    stroke-width: 2;
   }
   & .message > text {
     stroke: var(--bg);
@@ -65,15 +65,15 @@
     font-size: 12px;
     font-weight: 400;
   }
+  & :is(.node, .actor) {
+    --_node-fill: var(--color-sign);
+    --_node-stroke: var(--color-sign);
+    --_text: var(--color-white);
+  }
   & .node:is([data-shape="cylinder"], [data-shape="diamond"]) {
     --_node-fill: var(--color-mark);
     --_node-stroke: var(--color-mark-foreground);
     --_text: var(--color-mark-foreground);
-  }
-  & .actor {
-    --_node-fill: var(--color-sign);
-    --_node-stroke: var(--color-sign);
-    --_text: var(--color-white);
   }
   & .entity > text:not(.mono) {
     fill: var(--color-white);

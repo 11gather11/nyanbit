@@ -17,7 +17,7 @@ export function About({
     ...(checked ? [{ name: m.guide_checked(), value: checked }] : []),
   ];
   return (
-    <dl className="not-prose my-6 grid gap-1 rounded-panel border border-border bg-card p-4 text-caption">
+    <dl className="not-prose my-6 grid gap-1 border border-border bg-card p-4 text-caption">
       {rows.map(({ name, value }) => (
         <div className="flex flex-wrap gap-x-3" key={name}>
           <dt className="font-semibold">{name}</dt>

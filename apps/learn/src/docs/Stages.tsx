@@ -1,30 +1,35 @@
 import { Link } from "@tanstack/react-router";
 
+import { Road } from "./Road";
 import { stages } from "./route";
-import { StageArt } from "./StageArt";
 
-/** 段階の一覧。1本の道に、番号の付いた場所が並ぶ */
+/** 段階の一覧。段階を進むごとに、道が1本ずつ増える */
 export function Stages() {
   return (
-    <ol className="not-prose my-6 grid">
+    <ol className="not-prose my-6 divide-y divide-sign-line bg-sign text-white">
       {stages.map(({ slug, number, name, description }) => (
-        <li
-          className="relative pb-3 before:absolute before:inset-y-6 before:start-6 before:w-2 before:bg-primary last:pb-0 last:before:hidden not-last:before:-bottom-6"
-          key={slug}
-        >
+        <li key={slug}>
           <Link
-            className="group relative flex items-start gap-4 rounded-panel p-2 hover:bg-secondary-hover"
+            className="group grid min-h-28 grid-cols-[3rem_1fr_22%] hover:bg-sign-hover sm:grid-cols-[4rem_1fr_30%]"
             to="/docs/$"
             params={{ _splat: slug }}
           >
-            <span className="grid size-10 shrink-0 place-items-center rounded-full border-4 border-primary bg-background font-bold text-primary">
+            <span className="border-e border-sign-line py-4 text-center text-title leading-snug font-bold">
               {number}
             </span>
-            <span className="grid grow gap-1">
-              <span className="font-semibold group-hover:underline">{name}</span>
-              <span className="text-caption text-muted-foreground">{description}</span>
+            <span className="grid content-start gap-1 p-4">
+              <span className="text-title leading-snug font-bold group-hover:underline">
+                {name}
+              </span>
+              <span className="text-caption">{description}</span>
             </span>
-            <StageArt number={number} />
+            <span className="relative">
+              <Road
+                className="absolute inset-0 h-full stroke-5 sm:stroke-8"
+                lanes={number}
+                rows={7}
+              />
+            </span>
           </Link>
         </li>
       ))}
