@@ -15,7 +15,6 @@ const Story = v.object({
 type Page = { path: string; title: string };
 export type Origin = v.InferOutput<typeof Story> & {
   id: string;
-  file: string;
   /** その技術が出てくる、段階と解説のページ */
   usedIn: Page[];
 };
@@ -63,7 +62,7 @@ export function readOrigins(): Origin[] {
       { name: head("title"), hook: head("description"), year: head("year") },
       { message: ({ message }) => `${id}: ${message}` },
     );
-    stories.push({ ...story, id, file, usedIn: places.get(id) ?? [] });
+    stories.push({ ...story, id, usedIn: places.get(id) ?? [] });
   }
   return stories.toSorted((a, b) => a.year - b.year || a.id.localeCompare(b.id));
 }
