@@ -1,6 +1,6 @@
 # つくりみち
 
-[教材を開く](https://nyanbit.11gather11.workers.dev/)　[開発に参加する](CONTRIBUTING.md)　[English](README.md)
+[教材を開く](https://tsukurimichi.11gather11.workers.dev/)　[開発に参加する](CONTRIBUTING.md)　[English](README.md)
 
 つくりみちは、別の仕事をしている人が、Webエンジニアとして働けるようになるための日本語の教材です。AIがコードを書くことが増えても役に立つ、仕組みの理解、良し悪しの判断、何を作るかを決める力を身につけることを目指します。
 
@@ -12,7 +12,7 @@
 4. **仕事の進め方を知る**：要件、テスト、プルリクエスト、レビュー、CI
 5. **世に出す**：公開、不具合の調査、バックアップ、作った理由の説明
 
-段階とは別に、[練習](https://nyanbit.11gather11.workers.dev/docs/drills)と、1つの技術を掘る[解説](https://nyanbit.11gather11.workers.dev/docs/guide)があります。
+段階とは別に、[練習](https://tsukurimichi.11gather11.workers.dev/docs/drills)と、1つの技術を掘る[解説](https://tsukurimichi.11gather11.workers.dev/docs/guide)があります。
 
 最後まで一人で進めるかは、初めての人にまだ試してもらっていません。本文のコードが動くことは、自動の試験で確かめています。
 

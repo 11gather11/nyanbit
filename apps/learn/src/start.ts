@@ -12,7 +12,7 @@ const headers = createMiddleware().server(({ request, next }) => {
   setResponseHeader("Referrer-Policy", "no-referrer");
   setResponseHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
   setResponseHeader("Cache-Control", "no-store");
-  if (new URL(request.url).hostname !== "nyanbit.11gather11.workers.dev") {
+  if (new URL(request.url).hostname !== "tsukurimichi.11gather11.workers.dev") {
     setResponseHeader("X-Robots-Tag", "noindex, nofollow");
   }
   return next();
