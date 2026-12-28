@@ -8,7 +8,7 @@ export default defineConfig({
     printWidth: 100,
     sortPackageJson: true,
     sortImports: true,
-    ignorePatterns: ["**/.cloudflare/**", "**/.paraglide/**", "**/test-results/**", "CHANGELOG.md"],
+    ignorePatterns: ["**/.cloudflare/**", "**/.paraglide/**", "**/test-results/**"],
     overrides: [
       {
         // 原稿のコードは、学ぶ人の画面に出す文字と同じにしておく

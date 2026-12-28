@@ -40,18 +40,16 @@ await test("外部の Actions はコミットで固定し、更新用に版を�
 
 await test("本番の鍵は、すべての検査をまとめた Check が通った後にだけ使う", () => {
   const { jobs } = parse(read(".github/workflows/ci.yml"));
-  const { check, deploy, release, ...checks } = jobs;
+  const { check, deploy, ...checks } = jobs;
   assert.equal(check.name, "Check");
   assert.equal(check.if, "always()");
   assert.deepEqual(check.needs.toSorted(), Object.keys(checks).toSorted());
   for (const [key, job] of Object.entries({ ...checks, check })) {
     assert.equal(job.environment, undefined, key);
   }
-  for (const [key, job] of Object.entries({ deploy, release })) {
-    assert.deepEqual([job.needs].flat(), ["check"]);
-    assert.ok(job.environment, key);
-    assert.doesNotMatch(job.if, /always|failure|cancelled/u);
-  }
+  assert.deepEqual([deploy.needs].flat(), ["check"]);
+  assert.ok(deploy.environment);
+  assert.doesNotMatch(deploy.if, /always|failure|cancelled/u);
 });
 
 await test("Check は、成功していない検査や、別のビルドを調べた組があれば落ち、画面の試験はどの組も動く", () => {
