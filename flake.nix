@@ -1,5 +1,5 @@
 {
-  description = "Nyanbit development shell";
+  description = "Tsukurimichi development shell";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
 

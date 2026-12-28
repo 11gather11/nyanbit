@@ -11,7 +11,7 @@ const mouth: Record<Mood, string> = {
   troubled: "M24 28v2m-5 2.5q2.5-3 5 0 2.5-3 5 0",
 };
 
-/** 読む人の横にいる猫。飾りなので、伝えたいことは隣の文に書く */
+/** 道案内の猫。トップ、段階の始まりと終わり、ページがないときにだけ出す。飾りなので、伝えたいことは隣の文に書く */
 export function Cat({ mood = "calm" }: { mood?: Mood }) {
   return (
     <svg

@@ -1,4 +1,4 @@
-# Nyanbitの開発に参加する
+# つくりみちの開発に参加する
 
 [教材の設計](CURRICULUM.md)　[アプリの構成](apps/learn/README.md)　[テスト](docs/testing.md)　[配信](docs/releasing.md)
 

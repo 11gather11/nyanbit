@@ -42,12 +42,12 @@ test("a mistake shows its error and does not stop the next run", async ({ page }
   await rewrite(page, "script.js", "console.log(nimotsu);");
   await press(page, "動かす");
   await expect(page.getByRole("log")).toContainText("エラー：");
-  await expect(page.getByText("知らない名前があるようです")).toBeVisible();
+  await expect(page.getByText("見つからない名前があるようです")).toBeVisible();
   await inspect(page);
   await rewrite(page, "script.js", "console.log('動きました');");
   await press(page, "動かす");
   await expect(page.getByRole("log")).toHaveText("動きました");
-  await expect(page.getByText("動いたにゃ！")).toBeVisible();
+  await expect(page.getByText("動きました。")).toBeVisible();
 });
 
 test("edits stay when another example or file is opened", async ({ page }) => {
@@ -113,7 +113,7 @@ test("code written here cannot reach the records of the site or the network", as
   receiver.close();
 });
 
-test("an unclosed tag does not swallow the code or leave the cat waiting", async ({ page }) => {
+test("an unclosed tag does not swallow the code or keep the result waiting", async ({ page }) => {
   await page.goto("/docs/playground");
   await page.getByRole("radio", { name: "まっさら" }).check();
   await rewrite(
@@ -129,7 +129,7 @@ test("an unclosed tag does not swallow the code or leave the cat waiting", async
   );
   await press(page, "動かす");
   await expect(page.getByRole("log")).toHaveText("</script>の後も動いた");
-  await expect(page.getByText("動いたにゃ！")).toBeVisible();
+  await expect(page.getByText("動きました。")).toBeVisible();
   await expect(result(page).locator("head style")).toHaveCount(1);
 });
 

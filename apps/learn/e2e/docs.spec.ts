@@ -21,6 +21,14 @@ test("every page listed in the contents opens and can be read on a phone", async
       await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
       path,
     ).toBe(true);
+    const scales = await page.locator(".diagram svg:visible").evaluateAll((drawings) =>
+      drawings.map((drawing) => {
+        const natural = Number(drawing.getAttribute("viewBox")?.split(" ")[2]);
+        return drawing.getBoundingClientRect().width / natural;
+      }),
+    );
+    expect(scales, `${path} で見える図の数`).toHaveLength(await page.locator(".diagram").count());
+    expect(Math.min(1, ...scales), `${path} の図の縮み`).toBeGreaterThan(0.7);
     await inspect(page);
   });
 });
@@ -28,6 +36,16 @@ test("every page listed in the contents opens and can be read on a phone", async
 test("an address outside the contents returns 404", async ({ page }) => {
   expect((await page.goto("/docs/missing"))?.status()).toBe(404);
   await expect(page.getByRole("heading", { name: "ページが見つかりません" })).toBeVisible();
+});
+
+test("a stage shows where you are, and its last page leads to the next stage", async ({ page }) => {
+  await page.goto("/docs/screen/css");
+  await expect(page.getByText("14ページ中の3ページ目")).toBeVisible();
+  await expect(page.getByText("ここから段階2")).toBeHidden();
+  await page.goto("/docs/screen/practice");
+  await page.getByRole("link", { name: "段階3「裏側を作る」へ進む" }).click();
+  await expect(page).toHaveURL(/\/docs\/server$/);
+  await expect(page.getByText("ここから段階3「裏側を作る」です。")).toBeVisible();
 });
 
 test("an unfamiliar word explains itself where it appears", async ({ page }) => {
@@ -124,7 +142,7 @@ test("drills: a wrong answer shows what came out, and the right one passes every
   await expect(drill.getByText("全部合いました")).toBeVisible();
   await code.fill("function isOpen(hour) { return ");
   await run.click();
-  await expect(drill.getByText("止まったにゃ")).toBeVisible();
+  await expect(drill.getByText("途中で止まりました")).toBeVisible();
 });
 
 test("drills: a page exercise can be touched, and the check leaves it as it was", async ({

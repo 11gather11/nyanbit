@@ -1,7 +1,6 @@
 import { m } from "$paraglide/messages";
 import { lazy, Suspense, useState } from "react";
 
-import { Cat } from "../Cat";
 import { Choices, Practice, Press, Step } from "../practice";
 import { open, type Files } from "./examples";
 import { explain } from "./explain";
@@ -22,11 +21,8 @@ function Result({ code }: { code: Files }) {
   const { frame, done, messages, mistake } = useRun(code);
   return (
     <>
-      <p className="flex min-h-11 items-center gap-3" role="status">
-        <Cat mood={mistake ? "troubled" : done ? "happy" : "calm"} />
-        <span>
-          {mistake ? explain(mistake) : done ? m.docs_play_done() : m.docs_play_running()}
-        </span>
+      <p role="status">
+        {mistake ? explain(mistake) : done ? m.docs_play_done() : m.docs_play_running()}
       </p>
       <iframe
         className="h-64 w-full rounded-button border border-border bg-white"

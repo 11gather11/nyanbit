@@ -11,9 +11,9 @@ const base = "https://example.test";
 const revision = "abc123";
 const client = await mkdtemp(join(tmpdir(), "nyanbit-"));
 process.on("exit", () => rmSync(client, { force: true, recursive: true }));
-const assets = ["assets/app.js", "assets/lesson.js", "assets/style.css", "app.zip", "cat.svg"];
+const assets = ["assets/app.js", "assets/lesson.js", "assets/style.css", "app.zip", "logo.svg"];
 const pages = new Map([
-  ["/", 'Nyanbit<script src="/assets/app.js"></script>'],
+  ["/", 'つくりみち<script src="/assets/app.js"></script>'],
   ["/docs", "はじめに"],
   ["/docs/start", "困りごと受付を使ってみる"],
   ["/docs/playground", "コードを書く広場"],
@@ -38,7 +38,7 @@ await test("accepts a complete deployment", async () => {
 });
 
 await test("rejects incorrect content", async (t) => {
-  const paths = ["/docs/playground", "/missing", "/assets/lesson.js", "/app.zip", "/cat.svg"];
+  const paths = ["/docs/playground", "/missing", "/assets/lesson.js", "/app.zip", "/logo.svg"];
   await Promise.all(
     paths.map((path) =>
       t.test("on " + path, () =>
@@ -62,7 +62,7 @@ await test("each URL can finish rolling out after the home page, without repeati
     if (n === 1) {
       if (url.pathname === "/docs/playground") return new Response("old version");
       if (url.pathname === "/assets/lesson.js") return new Response("missing", { status: 404 });
-      if (url.pathname === "/cat.svg") throw new Error("connection closed");
+      if (url.pathname === "/logo.svg") throw new Error("connection closed");
     }
     return read(url);
   };
@@ -78,7 +78,7 @@ await test("each URL can finish rolling out after the home page, without repeati
   assert.equal(seen.get("/"), 1);
   assert.equal(seen.get("/docs/playground"), 2);
   assert.equal(seen.get("/assets/lesson.js"), 2);
-  assert.equal(seen.get("/cat.svg"), 2);
+  assert.equal(seen.get("/logo.svg"), 2);
 });
 
 await test("the whole deployment shares one deadline and reports the last failing URL", async (t) => {

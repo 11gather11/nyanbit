@@ -1,4 +1,4 @@
-# Nyanbitを配信する
+# つくりみちを配信する
 
 [本番](https://nyanbit.11gather11.workers.dev/)では、一つのCloudflare WorkerがTanStack Startのページを配信します。実行する手順は[CIの定義](../.github/workflows/ci.yml)で確認できます。
 
