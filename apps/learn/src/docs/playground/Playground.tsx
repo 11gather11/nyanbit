@@ -1,10 +1,11 @@
 import { m } from "$paraglide/messages";
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useRef, useState, type ReactNode } from "react";
 
 import { Choices, Practice, Press, Step } from "../practice";
 import { open, type Files } from "./examples";
 import { explain } from "./explain";
 import { useRun } from "./run";
+import { Guide, Moves, stepsIn } from "./Try";
 
 const Editor = lazy(() => import("./Editor"));
 
@@ -25,7 +26,7 @@ function Result({ code }: { code: Files }) {
         {mistake ? explain(mistake) : done ? m.docs_play_done() : m.docs_play_running()}
       </p>
       <iframe
-        className="h-64 w-full rounded-button border border-border bg-white"
+        className="h-64 w-full @3xl:h-48 rounded-button border border-border bg-white"
         ref={frame}
         sandbox="allow-scripts allow-forms"
         title={m.docs_play_result()}
@@ -48,16 +49,39 @@ function Result({ code }: { code: Files }) {
 export function Playground({
   examples,
   files = everyFile,
+  children,
 }: {
   examples: readonly [string, ...string[]];
   /** 書き換えてもらうファイル。ほかのファイルは見本のまま動かす */
   files?: readonly (keyof Files)[];
+  /** コードの隣に1つずつ出す手順。Try を並べる */
+  children?: ReactNode;
 }) {
+  const steps = stepsIn(children);
+  const [step, setStep] = useState(0);
+  const title = useRef<HTMLParagraphElement>(null);
+  const [file, look] = useState(steps[0]?.props.file ?? files[0] ?? "script.js");
   const [example, choose] = useState(examples[0]);
   /** 書きかけのコード。見本を行き来しても残す */
   const [drafts, setDrafts] = useState<Record<string, Files>>({});
   return (
-    <Practice label={m.docs_play_label()}>
+    <Practice
+      label={m.docs_play_label()}
+      guide={steps.length > 0 && <Guide steps={steps} now={step} title={title} />}
+      moves={
+        steps.length > 0 && (
+          <Moves
+            now={step}
+            last={steps.length - 1}
+            go={(next) => {
+              setStep(next);
+              look(steps[next]?.props.file ?? file);
+              title.current?.focus();
+            }}
+          />
+        )
+      }
+    >
       {examples.length > 1 && (
         <div className="p-4">
           <Choices
@@ -79,6 +103,8 @@ export function Playground({
         }
         reset={() => setDrafts((before) => ({ ...before, [example]: open(example) }))}
         files={files}
+        file={file}
+        look={look}
       />
     </Practice>
   );
@@ -89,13 +115,16 @@ function Workspace({
   write,
   reset,
   files,
+  file,
+  look,
 }: {
   code: Files;
   write: (change: Partial<Files>) => void;
   reset: () => void;
   files: readonly (keyof Files)[];
+  file: keyof Files;
+  look: (file: keyof Files) => void;
 }) {
-  const [file, look] = useState(files[0] ?? "script.js");
   /** 見本に戻すたびに、書く場所を作り直す */
   const [version, setVersion] = useState(0);
   const [ran, setRan] = useState<{ code: Files; round: number }>();

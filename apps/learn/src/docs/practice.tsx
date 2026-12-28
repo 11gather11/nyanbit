@@ -4,14 +4,42 @@ import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 /** 本文の途中に置く練習の枠。画面の準備ができる前の操作は消えてしまうので、それまで止める */
-export function Practice({ label, children }: { label: string; children: ReactNode }) {
+export function Practice({
+  label,
+  guide,
+  moves,
+  children,
+}: {
+  label: string;
+  /** 練習の隣に出す手順。狭い画面では上に出す */
+  guide?: ReactNode;
+  /** 手順を進むボタン。狭い画面では練習の下に出す */
+  moves?: ReactNode;
+  children: ReactNode;
+}) {
   return (
     <section
-      className="not-prose my-6 overflow-hidden rounded-panel border border-border bg-card"
+      className="@container my-6 overflow-hidden rounded-panel border border-border bg-card"
       aria-label={label}
     >
-      <fieldset className="min-w-0 divide-y divide-border" disabled={!useHydrated()}>
-        {children}
+      <fieldset
+        className={cn(
+          "min-w-0",
+          guide && "@3xl:grid @3xl:grid-cols-[2fr_3fr] @3xl:grid-rows-[auto_1fr]",
+        )}
+        disabled={!useHydrated()}
+      >
+        {guide}
+        <div
+          className={cn(
+            "not-prose min-w-0 divide-y divide-border",
+            guide &&
+              "border-y border-border @3xl:col-start-2 @3xl:row-span-2 @3xl:row-start-1 @3xl:border-y-0 @3xl:border-s",
+          )}
+        >
+          {children}
+        </div>
+        {moves}
       </fieldset>
     </section>
   );
