@@ -1,0 +1,20 @@
+{
+  "name": "Hono",
+  "year": 2021,
+  "hook": "作りたいものの前に、ちょうどよい道具がなかった",
+  "before": "Cloudflare Workersは、自分でサーバーを用意せずにプログラムを動かせる場所です。そこへ届いた注文は、自分で1つずつ見分けていました。",
+  "trouble": "「本の一覧がほしい」「この作者を見たい」と行き先が増えるたび、見分けるコードも増えます。Yusuke Wadaは道具を探しましたが、簡単すぎるか、使い心地が好みに合いませんでした。",
+  "answer": "Wadaは2021年12月に、自分で道具を作り始めました。「どの行き先に、何をするか」を、短く並べて書けます。アプリを作るつもりが道具を作っていた、と本人が振り返っています。",
+  "spread": "初めはCloudflare専用でしたが、版2からは、DenoやBunという、JavaScriptを動かす別の道具でも使えるようにしました。使える場所が増えると使う人も増え、不具合の報告や意見も集まったそうです。",
+  "next": "本体は小さく作られています。ログインの確認などは、要るものを選んで足します。",
+  "sources": [
+    {
+      "title": "Honoの物語を、作者が語る（Cloudflare）",
+      "url": "https://blog.cloudflare.com/the-story-of-web-framework-hono-from-the-creator-of-hono/"
+    },
+    {
+      "title": "Honoの説明書（Hono公式）",
+      "url": "https://hono.dev/docs/"
+    }
+  ]
+}

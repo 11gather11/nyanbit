@@ -1,0 +1,24 @@
+{
+  "name": "HTTP",
+  "year": 1991,
+  "hook": "資料を見るたびに、別のコンピューターへ入り直す",
+  "before": "研究所CERN（セルン）では、資料がいろいろなコンピューターに分かれていました。見たい資料があると、それを持つコンピューターに、そのつど入り直していました。",
+  "trouble": "コンピューターごとに、違うソフトの使い方を覚えることもありました。調べるより、コーヒーを飲んでいる人に聞くほうが早いことも多かったそうです。",
+  "answer": "ティム・バーナーズ＝リーが、資料を頼む側と渡す側の、やりとりの決まりを作りました。最初の決まりでは、頼む言葉は「GET 資料の場所」の1行だけでした。",
+  "spread": "広まるように、わざとプログラムを作りやすい形にしたと、当時の設計メモにあります。後から情報を書き足せるようになり、画像なども送れるようになりました。",
+  "next": "HTTPは、1回ごとのやりとりを覚えておかない作りです。そのため、買い物かごのように「さっきの続き」が要る場面で困り、のちにCookieが生まれます。",
+  "sources": [
+    {
+      "title": "Answers for Young People（ティム・バーナーズ＝リー）",
+      "url": "https://www.w3.org/People/Berners-Lee/Kids.html"
+    },
+    {
+      "title": "HyperText Transfer Protocol Design Issues（ティム・バーナーズ＝リー、1991年）",
+      "url": "https://www.w3.org/Protocols/DesignIssues.html"
+    },
+    {
+      "title": "Evolution of HTTP（MDN）",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Evolution_of_HTTP"
+    }
+  ]
+}

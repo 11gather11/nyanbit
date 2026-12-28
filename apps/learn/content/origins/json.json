@@ -1,0 +1,24 @@
+{
+  "name": "JSON",
+  "year": 2001,
+  "hook": "ブラウザへデータを送る、手軽な書き方がない",
+  "before": "プログラムどうしでデータを渡すときは、そのつど書き方を決めるか、XMLという形式を使いました。XMLは、HTMLのように印で囲んで書きます。",
+  "trouble": "2001年、ダグラス・クロックフォードたちは、ページを開いたまま新しいデータを受け取りたいと考えました。けれど、どのブラウザでも使える方法が見つかりません。",
+  "answer": "JavaScriptのデータの書き方を、そのまま送ることにしました。ガレージから送った最初の1通は、項目の名前に使えない単語があり、失敗します。それで今も、名前を\"\"で囲みます。",
+  "spread": "2002年に、書き方を1ページにまとめて公開しました。覚えることが少なく、いろいろなプログラミング言語用の道具を、使う人たちが作っていきました。本人は「見つけただけ」と話しています。",
+  "next": "書けるのは、文字、数、はい・いいえ、空、一覧、項目の組だけです。日付の形はないので、文字で書き、どう読むかを送る側と受け取る側で決めます。",
+  "sources": [
+    {
+      "title": "JSON: The Fat-Free Alternative to XML（ダグラス・クロックフォード）",
+      "url": "https://www.json.org/fatfree.html"
+    },
+    {
+      "title": "The Rise and Rise of JSON（Two-Bit History）",
+      "url": "https://twobithistory.org/2017/09/21/the-rise-and-rise-of-json.html"
+    },
+    {
+      "title": "Lessons of JSON（inkdroid、本人へのインタビューの紹介）",
+      "url": "https://inkdroid.org/2012/04/30/lessons-of-json/"
+    }
+  ]
+}

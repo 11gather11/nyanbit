@@ -1,0 +1,24 @@
+{
+  "name": "Vite",
+  "year": 2020,
+  "hook": "1文字直すたびに、画面が変わるのを待っていた",
+  "before": "ブラウザは、分かれたJavaScriptのファイルをうまく読み込めませんでした。そこで作る人は、全部のファイルを1つにまとめる道具を使っていました。",
+  "trouble": "画面を見る前に、アプリ全体をまとめ終えるのを待ちます。アプリが大きくなるほど、待つ時間も長くなりました。",
+  "answer": "画面を作る道具Vueの作者Evan Youは、必要なファイルだけをその場で渡す形を試します。直した所だけ画面に映す方法が分からず、一度は棚上げしました。2020年4月にひらめき、徹夜で形にして翌朝に発表します。",
+  "spread": "初めはVue向けでしたが、2021年のVite 2で、ほかの道具とも組み合わせられるようになりました。SvelteKitやAstroなどが、土台に選んでいます。",
+  "next": "作っている間と公開する時で、中では別々の道具が動いていました。その違いを埋める手間が増えたため、1つにまとめるRolldownが作られました。",
+  "sources": [
+    {
+      "title": "なぜViteなのか（Vite公式）",
+      "url": "https://vite.dev/guide/why"
+    },
+    {
+      "title": "Evan Youが語るViteの始まり（Changelog）",
+      "url": "https://changelog.com/podcast/661"
+    },
+    {
+      "title": "Viteはどうやって土台になったか（The New Stack）",
+      "url": "https://thenewstack.io/how-vite-became-the-backbone-of-modern-frontend-frameworks/"
+    }
+  ]
+}

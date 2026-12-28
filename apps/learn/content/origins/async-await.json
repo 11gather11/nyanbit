@@ -1,0 +1,23 @@
+{
+  "name": "Promiseとasync/await",
+  "year": 2015,
+  "hook": "「終わったら次」を重ねると、読めなくなった",
+  "before": "通信のように時間がかかる仕事には、「終わったらこれをして」という続きの処理を渡していました。この渡す処理を、コールバックと呼びます。",
+  "trouble": "「調べて、終わったら読み込み、終わったら保存」と続けると、処理の中に処理が入り、書いたコードの行が右へ右へとずれていきます。失敗したときの処理も、段ごとに要りました。この形は「コールバック地獄」と呼ばれました。",
+  "answer": "まず、後で届く結果を表す「Promise」が、2015年にJavaScriptの標準に入りました。2017年には、async/awaitが加わります。「ここで結果を待つ」と、上から下へ読める形で書けます。",
+  "spread": "Promiseは、標準になる前からいくつもの道具で使われていました。それぞれ少しずつ違った使い方が、標準の1つにまとまります。async/awaitはPromiseの上に作られたので、続けて使えました。",
+  "sources": [
+    {
+      "title": "ECMAScript 2017の仕様書（Ecma International）",
+      "url": "https://tc39.es/ecma262/2017/"
+    },
+    {
+      "title": "JavaScriptのPromise入門（web.dev）",
+      "url": "https://web.dev/articles/promises"
+    },
+    {
+      "title": "非同期のJavaScript入門（MDN）",
+      "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Async_JS/Introducing"
+    }
+  ]
+}

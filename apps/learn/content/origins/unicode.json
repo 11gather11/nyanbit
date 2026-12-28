@@ -1,0 +1,20 @@
+{
+  "name": "Unicode",
+  "year": 1991,
+  "hook": "別のコンピューターで開くと、文字が化ける",
+  "before": "コンピューターは、文字に番号を付けて覚えます。その番号の付け方が、国や会社ごとに何百種類もありました。",
+  "trouble": "同じ番号でも、ある所では「Ё」、別の所では「品」の一部を指します。ファイルを別のコンピューターに移すと、意味の分からない文字が並びました。これが文字化けです。",
+  "answer": "1987年の終わり、XeroxとAppleの技術者、ベッカー、コリンズ、デイビスが計画を始めました。世界中の文字に、1つずつ別の番号を付けます。1991年に会社をまたいだ団体ができ、最初の版が出ました。",
+  "spread": "AppleやMicrosoft、IBMなど、競い合う会社が一緒に作りました。今までの番号と行き来できる対応表も用意しました。世界の人が同じページを見るWebでも広まり、Googleの2012年の調べでは、ページの60%以上で使われていました。",
+  "next": "初めは、どの文字も同じ長さの番号で約6万字を収めるつもりでした。それでは足りなくなり、番号の範囲を広げています。",
+  "sources": [
+    {
+      "title": "History of Unicode: Summary Narrative（Unicode公式）",
+      "url": "https://www.unicode.org/history/summary.html"
+    },
+    {
+      "title": "Unicode over 60 percent of the web（Google）",
+      "url": "https://googleblog.blogspot.com/2012/02/unicode-over-60-percent-of-web.html"
+    }
+  ]
+}

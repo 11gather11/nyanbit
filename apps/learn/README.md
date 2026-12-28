@@ -9,6 +9,7 @@
 - [glossary.json](content/glossary.json) に言葉を足すと、本文に出てくるその言葉に、説明が開く点線が[自動で付きます](src/docs/remark-terms.ts)。見出し・リンク・コードには付きません。外したいページでは、先頭の `skipTerms` に言葉を並べます。
 - `mermaid` のコードは、ビルドのときに[図の絵へ変わります](src/docs/remark-diagrams.ts)。読み上げのために `accTitle:` で図の内容を書きます。横に流れる図は、狭い画面用に縦の図も自動で作ります。箱の中を「名前　すること」のように全角の空白で区切ると、2行になります。
 - [コードを書く広場](src/docs/playground/Playground.tsx)の見本は [content/playground](content/playground) に置きます。書いたコードは `/playground-frame` の[別のサイト扱いの枠](src/routes/playground-frame.ts)で動かし、教材の記録、親のページ、通信に触れさせません。
+- 技術の「どうして生まれたか」は、1つにつき1ファイルで [content/origins](content/origins) に置きます。ページに `<Origin id="git" />` と書くと、そこで開いて読めます。[技術の歴史](content/docs/history.mdx)には、年の順で自動で並びます。新しい技術を教材に出したら、話も足してください。どのページにも置いていない話があると、[試験](src/docs/origins.test.ts)が落ちます。
 - 猫（[Cat.tsx](src/docs/Cat.tsx)）は、トップ、段階の始まりと終わり、ページが見つからないときにだけ出します。本文や練習の反応には出しません。
 - 段階の並びと、開いているページの場所は [route.ts](src/docs/route.ts) が `meta.json` から決めます。
 - 直したら、ルートで `pnpm copy:check` を実行して日本語を確かめます。

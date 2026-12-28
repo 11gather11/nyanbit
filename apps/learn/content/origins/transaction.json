@@ -1,0 +1,24 @@
+{
+  "name": "トランザクション",
+  "year": 1976,
+  "hook": "送金の途中で止まると、お金が消えてしまう",
+  "before": "データベースは、大勢が同じデータを同時に読み書きするようになっていました。プログラムは、1件ずつ順にデータを書きかえていきます。",
+  "trouble": "口座から口座へお金を移すときは、片方を減らし、もう片方を増やします。その間には、お金が足りなく見える一瞬があります。そこで止まったり、別の人が読んだりすると、数が合いません。",
+  "answer": "1976年、IBMのグレイたちが論文で、ひとまとまりの書きかえを「トランザクション」と定めました。全部終わるか、何もなかったことにするかの、どちらかにします。グレイは後に、何台ものコンピューターが「全員そろったら確定」とする手順を、結婚式の誓いにたとえました。",
+  "spread": "1983年には、守るべき4つの性質が、英語の頭文字からACIDと名づけられました。データベースがこの4つを守れるかが、質を確かめる物差しとして示されました。",
+  "next": "同時に書かれないように鍵をかける方式では、待ち時間が生まれます。お互いの鍵を待ち合って動けなくなることもあり、片方を取り消す仕組みが要ります。",
+  "sources": [
+    {
+      "title": "The Notions of Consistency and Predicate Locks in a Database System（IBM、1976年の論文）",
+      "url": "https://jimgray.azurewebsites.net/papers/On%20the%20Notions%20of%20Consistency%20and%20Predicate%20Locks%20in%20a%20Database%20System%20CACM.pdf"
+    },
+    {
+      "title": "The Transaction Concept（グレイ、1981年の論文）",
+      "url": "https://jimgray.azurewebsites.net/papers/thetransactionconcept.pdf"
+    },
+    {
+      "title": "Principles of Transaction-Oriented Database Recovery（ヘルダーとロイター、1983年の論文）",
+      "url": "https://cs-people.bu.edu/mathan/reading-groups/papers-classics/recovery.pdf"
+    }
+  ]
+}

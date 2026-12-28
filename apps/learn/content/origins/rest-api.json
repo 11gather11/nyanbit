@@ -1,0 +1,19 @@
+{
+  "name": "Web APIとREST",
+  "year": 2000,
+  "hook": "世界中のWebを、壊さずに育てたい",
+  "before": "1990年代、Webは急に大きくなりました。ページを送る側も見る側も、別々の人が別々の時期に作ります。全部を一度に新しくすることはできません。",
+  "trouble": "通信の決まりHTTPを書いていたフィールディングたちは、新しい機能の案を次々に受け取ります。どれがWebに合い、どれが壊すのかを、同じ基準で説明する必要がありました。",
+  "answer": "フィールディングは1994年から、Webがうまく動く理由を設計の決まりとしてまとめました。2000年の博士論文で、これをRESTと呼んで発表します。情報の1つずつに住所（URL）を付け、どれにも同じ操作で頼みます。",
+  "spread": "プログラムどうしがデータをやり取りする窓口（Web API）にも、この考え方が使われました。Amazonは、手順の細かいSOAPという方式とREST方式の両方を用意していました。2003年には、利用の85%がREST方式だったと伝えられています。",
+  "sources": [
+    {
+      "title": "Architectural Styles and the Design of Network-based Software Architectures 第6章（フィールディングの博士論文）",
+      "url": "https://ics.uci.edu/~fielding/pubs/dissertation/evaluation.htm"
+    },
+    {
+      "title": "REST vs. SOAP at Amazon（ティム・オライリー、2003年の記事の保存版）",
+      "url": "https://web.archive.org/web/20040207124047/http://www.oreillynet.com/pub/wlg/3005"
+    }
+  ]
+}

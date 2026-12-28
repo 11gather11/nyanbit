@@ -1,0 +1,28 @@
+{
+  "name": "React Native",
+  "year": 2015,
+  "hook": "同じアプリを、iPhone用とAndroid用に2度作る",
+  "before": "スマホのアプリは、iPhoneとAndroidで別々の技術を使って作っていました。Facebookでも、作る人が二手に分かれていました。",
+  "trouble": "同じ機能を2度作ることになります。待ち時間も違いました。Webなら、保存して画面を読み直せば結果が見えます。スマホのアプリでは、文字を少し動かすだけでも、全体を作り直して待ちました。",
+  "answer": "2013年の夏、Facebookの社内の開発イベントで試作が生まれました。Reactの書き方で、スマホに元からあるボタンや文字の部品を動かします。2015年に、iPhone用から公開されました。",
+  "spread": "Facebookの広告の管理アプリでは、2種類のスマホ用でコードの約85％を共有できました。同じ人たちが、両方を作れるようになります。",
+  "next": "初めのころは、JavaScriptとスマホ本来の部品が、間に入る仕組みを通して話していました。すぐに返事が要る場面では、これが足かせになります。2018年に大きな作り直しが発表され、今の新しい作りでは、この仕組みはなくなりました。",
+  "sources": [
+    {
+      "title": "React Native：Webの技術をスマホへ（Meta）",
+      "url": "https://engineering.fb.com/2015/03/26/android/react-native-bringing-modern-web-techniques-to-mobile/"
+    },
+    {
+      "title": "React Nativeの1年（Meta）",
+      "url": "https://engineering.fb.com/2016/04/13/android/react-native-a-year-in-review/"
+    },
+    {
+      "title": "2018年のReact Native（React Native公式）",
+      "url": "https://reactnative.dev/blog/2018/06/14/state-of-react-native-2018"
+    },
+    {
+      "title": "新しい作りの公開（React Native）",
+      "url": "https://reactnative.dev/blog/2024/10/23/the-new-architecture-is-here"
+    }
+  ]
+}

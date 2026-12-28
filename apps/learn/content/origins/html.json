@@ -1,0 +1,24 @@
+{
+  "name": "HTML",
+  "year": 1991,
+  "hook": "書いたはずの資料が、どこにあるか分からない",
+  "before": "スイスにあるCERN（セルン）という研究所には、世界中から数千人が集まっていました。資料はばらばらの場所にあり、詳しい人に聞いて回ることもよくありました。",
+  "trouble": "研究者の多くは、2年ほどで入れ替わります。資料は残っているのに、誰も見つけられません。前の計画の細かな中身が、探偵のような調査でやっと分かることもありました。",
+  "answer": "所員のティム・バーナーズ＝リーが、文書の中の言葉から別の文書へ飛べる仕組みを作りました。その文書の書き方がHTMLです。見出しや段落に、<h1>や<p>のような印を付けて書きます。",
+  "spread": "どの種類のコンピューターでも扱える、簡単な書き方でした。1991年に作り方ごと公開され、ほかの人も、HTMLを表示する道具を作れました。",
+  "next": "ブラウザを作る会社が、自分だけの印を勝手に足し始めました。文字を点滅させる印と、横に流す印は、2社が「そちらがやめるなら」と取引して、標準から外しました。",
+  "sources": [
+    {
+      "title": "Information Management: A Proposal（ティム・バーナーズ＝リー、CERN）",
+      "url": "https://www.w3.org/History/1989/proposal.html"
+    },
+    {
+      "title": "The World Wide Web: A very short personal history（ティム・バーナーズ＝リー）",
+      "url": "https://www.w3.org/People/Berners-Lee/ShortHistory.html"
+    },
+    {
+      "title": "A history of HTML（デイブ・ラゲットほかの本の第2章、W3C）",
+      "url": "https://www.w3.org/People/Raggett/book4/ch02.html"
+    }
+  ]
+}

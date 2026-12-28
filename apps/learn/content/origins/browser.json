@@ -1,0 +1,24 @@
+{
+  "name": "ブラウザ",
+  "year": 1990,
+  "hook": "つながった文書を、読むための道具がない",
+  "before": "資料は、コンピューターごとに別のソフトで見ていました。文書どうしをつなぐソフトもありましたが、別のコンピューターの文書へは飛べないものが一般的でした。",
+  "trouble": "1990年、研究所CERN（セルン）のティム・バーナーズ＝リーが、最初のブラウザを作りました。ところが、動くのはNeXTという、持つ人の少ない機種だけでした。",
+  "answer": "同じ研究所の学生ニコラ・ペローが、多くの機種で動くブラウザを作りました。文字だけの画面で、マウスは使えません。リンクを開くのにも、キーボードで番号を打ち込みました。",
+  "spread": "1993年に、アメリカの研究所NCSAがMosaic（モザイク）を出しました。入れるのが簡単で、文章と並べて絵も表示できました。その年の12月には、月に5千回以上ダウンロードされていました。",
+  "next": "そのあと多くの会社がブラウザを作り、それぞれが新しい機能を足していきました。同じページでも、ブラウザによって見え方が違うという困りごとが生まれます。",
+  "sources": [
+    {
+      "title": "The World Wide Web: A very short personal history（ティム・バーナーズ＝リー）",
+      "url": "https://www.w3.org/People/Berners-Lee/ShortHistory.html"
+    },
+    {
+      "title": "Line Mode Browser 2013（CERN）",
+      "url": "https://line-mode.cern.ch/"
+    },
+    {
+      "title": "NCSA Mosaic（NCSA）",
+      "url": "https://www.ncsa.illinois.edu/research/project-highlights/ncsa-mosaic/"
+    }
+  ]
+}
