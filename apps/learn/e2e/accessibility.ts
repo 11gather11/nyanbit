@@ -55,10 +55,18 @@ export async function inspect(page: Page) {
   await page.setViewportSize(original);
 }
 
-/** 試験が終わったときの画面も調べる */
+/** 試験の間に、どのタブでも React のエラーが起きていないかと、終わったときの画面も調べる */
 export const test = base.extend({
   page: async ({ page }, run, info) => {
+    const errors: string[] = [];
+    // 本文のタグの入れ子が正しくないと、React が画面を作り直し、押している途中の部品が消える。
+    // 学ぶ人のコードが起こすエラーは、枠の中で見せるものなので数えない
+    page.context().on("weberror", (event) => {
+      const { message } = event.error();
+      if (message.includes("React error")) errors.push(`${event.page()?.url() ?? ""} ${message}`);
+    });
     await run(page);
     if (info.status === info.expectedStatus) await inspect(page);
+    expect(errors, "画面で起きたエラー").toEqual([]);
   },
 });
