@@ -1,6 +1,6 @@
 import { EventEmitter, once } from "node:events";
 
-import { expect } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 
 import { forEachInOrder } from "../../../scripts/in-order.ts";
 import { inspect, test } from "./accessibility";
@@ -25,37 +25,45 @@ test("unknown addresses return a useful 404 page", async ({ page }) => {
   });
 });
 
-test("the place being read is kept when the page becomes ready, and when coming back", async ({
-  page,
-}) => {
+const place = (page: Page) => page.evaluate(() => Math.round(window.scrollY));
+
+/** スクリプトが届く前に、いちばん下の次のページへのリンクまで読み進める */
+async function readBeforeReady(page: Page) {
   const gate = new EventEmitter();
   const scripts = once(gate, "open");
   await page.route("**/assets/*.js", async (route) => {
     await scripts;
     await route.continue();
   });
-  const place = () => page.evaluate(() => Math.round(window.scrollY));
   await page.goto("/docs/start/copy", { waitUntil: "commit" });
   const field = page.getByRole("textbox", { name: "戻す練習" });
   await expect(field).toBeDisabled();
-  await field.scrollIntoViewIfNeeded();
-  const reading = await place();
+  const next = page.getByRole("link", { name: /^困りごと受付を使ってみる/ }).last();
+  await next.scrollIntoViewIfNeeded();
+  const reading = await place(page);
   expect(reading).toBeGreaterThan(500);
   gate.emit("open");
   await expect(field).toBeEnabled();
+  return { reading, next };
+}
+
+test("the place being read is kept when the page becomes ready", async ({ page }) => {
+  const { reading } = await readBeforeReady(page);
   // 検索が開くのは、ルーターの準備まで終わったあと
   await page.getByRole("button", { name: "検索を開く" }).first().press("Enter");
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.keyboard.press("Escape");
-  expect(await place()).toBe(reading);
+  expect(await place(page)).toBe(reading);
+});
 
-  const next = page.getByRole("link", { name: /^困りごと受付を使ってみる/ }).last();
-  await next.scrollIntoViewIfNeeded();
-  const left = await place();
+test("coming back returns to the place being read, even if nothing moved after the page became ready", async ({
+  page,
+}) => {
+  const { reading, next } = await readBeforeReady(page);
   await next.click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("困りごと受付を使ってみる");
-  await expect.poll(place).toBe(0);
+  await expect.poll(() => place(page)).toBe(0);
   await page.goBack();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("コピーして、貼る");
-  await expect.poll(place).toBe(left);
+  await expect.poll(() => place(page)).toBe(reading);
 });
