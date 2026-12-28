@@ -55,10 +55,14 @@ export async function inspect(page: Page) {
   await page.setViewportSize(original);
 }
 
-/** 試験が終わったときの画面も調べる */
+/** 試験の間に画面でエラーが起きていないかと、終わったときの画面も調べる */
 export const test = base.extend({
   page: async ({ page }, run, info) => {
+    const errors: string[] = [];
+    // 本文のタグの入れ子が正しくないと、React が画面を作り直し、押している途中の部品が消える
+    page.on("pageerror", ({ message }) => errors.push(`${page.url()} ${message}`));
     await run(page);
+    expect(errors, "画面で起きたエラー").toEqual([]);
     if (info.status === info.expectedStatus) await inspect(page);
   },
 });
