@@ -17,7 +17,14 @@ test("技術の歴史のページは、どれも段階か解説のページか�
 });
 
 test("技術の歴史のページは、どれも同じ順番で、困ったことから確かめたものまで話す", () => {
-  const steps = ["それまでは", "困ったこと", "そこで生まれた", "広まった理由", "確かめたもの"];
+  const steps = [
+    "それまでは",
+    "困ったこと",
+    "そこで生まれた",
+    "広まった理由",
+    "次の困りごと",
+    "確かめたもの",
+  ];
   const told = stories.map(({ id }) => {
     const text = readFileSync(`content/docs/history/${id}.mdx`, "utf8");
     const headings = [...text.matchAll(/^## (.+)$/gm)].map(([, heading = ""]) => heading);
