@@ -32,7 +32,9 @@ function drawn(chart: string) {
 }
 
 test("図の矢印は決まった大きさにし、曲がり角を箱から離す", () => {
-  const flow = drawn("flowchart LR\n  accTitle: 枝\n  A --> B\n  A --> C\n  B --> D\n  C --> D");
+  const flow = drawn(
+    "flowchart LR\n  accTitle: 枝\n  A[main　段階3まで] --> B[枝　テスト]\n  B --> C[枝　理由を足す]\n  C --> D[main　取り込んだあと]\n  A --> D",
+  );
   const sequence = drawn("sequenceDiagram\n  accTitle: 頼む\n  A->>B: 頼む\n  B-->>A: 返す");
   for (const svg of [flow, sequence]) {
     expect(svg).toContain('markerUnits="userSpaceOnUse"');
@@ -44,6 +46,6 @@ test("図の矢印は決まった大きさにし、曲がり角を箱から離�
   expect(bent.length).toBeGreaterThan(0);
   for (const line of bent) {
     const [[x = 0, y = 0] = [], [endX = 0, endY = 0] = []] = line.slice(-2);
-    expect(Math.hypot(endX - x, endY - y)).toBeGreaterThanOrEqual(18);
+    expect(Math.hypot(endX - x, endY - y)).toBeGreaterThanOrEqual(20);
   }
 });
