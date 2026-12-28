@@ -52,7 +52,7 @@ test("a page leads to the story of its technology, which leads back and is found
   page,
 }) => {
   await page.goto("/docs/screen/git");
-  await page.getByRole("link", { name: "Gitは、どうして生まれた？" }).click();
+  await page.getByRole("link", { name: "よりみち　Gitは、どうして生まれた？" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Git");
   await expect(
     page.getByRole("article").getByRole("link", { name: "Gitで記録して、戻す" }),

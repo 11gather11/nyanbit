@@ -1,0 +1,75 @@
+---
+title: TanStack Query
+description: 画面のデータが、いつの間にか古くなっていた
+year: 2019
+---
+
+<Milestone />
+
+## それまでは
+
+サーバーから届いたデータを、「メニューが開いているか」のような画面の状態と、同じ場所に保管していました。[React](/docs/history/react)では、Reduxという保管の道具がよく使われます。
+
+読み込み中か、失敗したかも、自分で書いて管理しました。
+
+## 困ったこと
+
+サーバーのデータは、ほかの人の操作で知らないうちに変わります。手元にあるのは、少し前に写した写真のようなものです。同じデータを2か所に出すと、片方だけ古いままになることもありました。
+
+タナー・リンズリー（Tanner Linsley）は、検索順位を調べる会社Nozzleを仲間と営んでいました。画面には、大量の数字が並びます。Reduxに入れていたものを見直すと、ほとんどは[サーバーのデータの写し](https://ajcwebdev.com/podcasts/react-query-tanner-linsley/)でした。
+
+## 短いコードに、5つの間違い
+
+「データを取るだけなら簡単」と思う人は多いものです。後にこの道具の開発に加わったドミニク・ドルフマイスター（Dominik Dorfmeister）は、[10行ほどのよくあるコードに5つの間違いを見つけて](https://tkdodo.eu/blog/why-you-want-react-query)みせました。
+
+たとえば、一覧を「本」から「映画」に切り替えたとします。返事は、頼んだ順に届くとは限りません。後から「本」の返事が着くと、「映画」を選んでいるのに本が並びます。
+
+ほかにも、前の失敗の知らせが残ったり、「まだ届いていない」と「1件もない」の区別が付かなかったりします。1つずつ直すと、短かったコードはすぐに膨らみます。
+
+## そこで生まれた
+
+リンズリーは、GraphQLというデータの取り方のための道具Apolloも試しました。便利な所は気に入りましたが、GraphQLそのものは好みに合いません。そこで、[Apolloの便利さだけを、Apolloなしで](https://egghead.io/lessons/react-using-react-query-to-manage-server-data-and-cache-with-tanner-linsley)手に入れようと考えます。
+
+作ったものをNozzleで数か月使い、2019年にReact Queryとして公開しました。取ってきたデータの保管と取り直しを、任せられます。
+
+```jsx
+const { data, isPending, error } = useQuery({
+  queryKey: ["books"],
+  queryFn: fetchBooks,
+});
+```
+
+`queryKey` は、データに付ける名札です。同じ名札のデータは、2か所で使っても1つにまとまります。まだ結果がないか、失敗したかも、一緒に返ってきます。
+
+社内で最初の版を使ったとき、Reduxに残ったのは、小さな窓の開け閉めと明るい配色と暗い配色の切り替えくらいだったそうです。
+
+## 冗談から付いた名前
+
+2022年に、React QueryはTanStack Queryへ名前を変えました。React以外の道具でも使えるようにするためです。
+
+「TanStack」は、作者の名前Tannerと、道具のひとそろいを表す「スタック」を合わせた言葉です。言い出したのは、友人のショーン・ワン（Shawn Wang）でした。
+
+自分の道具をまとめる名前がないと話すリンズリーに、「TanStackだよ」と言ったのです。リンズリーは初め、[うぬぼれているみたいだ](https://github.com/thechangelog/transcripts/blob/master/jsparty/js-party-179.md)と戸惑いました。それでも、周りが使ううちに定着しました。
+
+## 広まった理由
+
+データの取り方を選ばないので、[REST API](/docs/history/rest-api)でもGraphQLでも、今ある仕組みと組み合わせられました。保管や取り直しのために書いていた長いコードも減らせます。
+
+ちょうどReactに[Hooks](/docs/history/react-hooks)が入った年でもありました。動きを関数1つで渡せるようになり、こうした道具を配りやすくなっていました。
+
+## 次の困りごと
+
+どのくらいでデータを「古い」とみなすかは、自分で決めます。初めの設定ではすぐ古い扱いになり、画面に戻っただけでも取り直します。
+
+公式の説明書も、[この動きに初めての人が驚くことがある](https://tanstack.com/query/latest/docs/framework/react/guides/important-defaults)と断っています。また、画面を作る道具がデータの取得まで受け持つなら、TanStack Queryが要らないこともあります。
+
+## 確かめたもの
+
+- [React Queryについて、作者と話す（egghead）](https://egghead.io/lessons/react-using-react-query-to-manage-server-data-and-cache-with-tanner-linsley)
+- [Tanner LinsleyとReact Query（FSJam）](https://ajcwebdev.com/podcasts/react-query-tanner-linsley/)
+- [TanStackの話（JS Party）](https://github.com/thechangelog/transcripts/blob/master/jsparty/js-party-179.md)
+- [画面の状態とサーバーの状態を分ける（Chats with Kent）](https://kentcdodds.com/chats/03/12/tanner-linsley-separates-ui-state-and-server-state)
+- [TanStackの成り立ち（The New Stack）](https://thenewstack.io/tanstack-introduces-new-meta-framework-based-on-its-router/)
+- [React Queryが要る理由（Dominik Dorfmeister）](https://tkdodo.eu/blog/why-you-want-react-query)
+- [TanStack Query v4の発表（TanStack）](https://tanstack.com/blog/announcing-tanstack-query-v4)
+- [初めの設定で大事なこと（TanStack）](https://tanstack.com/query/latest/docs/framework/react/guides/important-defaults)

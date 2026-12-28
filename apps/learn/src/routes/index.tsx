@@ -37,6 +37,18 @@ function Home() {
           </Link>
         </p>
       </section>
+      <section className="grid gap-4">
+        <h2 className="text-title font-bold">{m.home_detours()}</h2>
+        <p>{m.home_detours_intro()}</p>
+        <ul className="grid gap-4 sm:grid-cols-2">
+          <Detour to="history" name={m.home_detour_history()}>
+            {m.home_detour_history_about()}
+          </Detour>
+          <Detour to="guide" name={m.home_detour_guide()}>
+            {m.home_detour_guide_about()}
+          </Detour>
+        </ul>
+      </section>
       <footer className="flex flex-wrap gap-x-6 border-t border-border pt-6 text-caption">
         <Link className="underline" to="/docs/$" params={{ _splat: "playground" }}>
           {m.home_playground()}
@@ -46,6 +58,22 @@ function Home() {
         </a>
       </footer>
     </main>
+  );
+}
+
+/** 道から脇へそれる入口 */
+function Detour({ to, name, children }: { to: string; name: string; children: ReactNode }) {
+  return (
+    <li className="grid">
+      <Link
+        className="detour grid content-start gap-1 rounded-panel bg-card p-4 hover:bg-secondary-hover"
+        to="/docs/$"
+        params={{ _splat: to }}
+      >
+        <span className="font-semibold">{name}</span>
+        <span className="text-caption text-muted-foreground">{children}</span>
+      </Link>
+    </li>
   );
 }
 

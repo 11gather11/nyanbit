@@ -1,0 +1,19 @@
+{
+  "title": "2010年代",
+  "pages": [
+    "env-vars",
+    "typescript",
+    "docker",
+    "react",
+    "kubernetes",
+    "async-await",
+    "graphql",
+    "react-native",
+    "rust",
+    "vscode",
+    "nextjs",
+    "svelte",
+    "react-hooks",
+    "tanstack-query"
+  ]
+}

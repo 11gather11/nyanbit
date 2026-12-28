@@ -79,6 +79,10 @@
     fill: var(--color-white);
   }
 }
+/* 「よりみち」の印。つくりみちの青い実線に対して、黄色い点線で脇道だと分かるようにする */
+@utility detour {
+  border: 2px dashed var(--color-mark);
+}
 /* 練習の枠。この名前の中には、本文の表やコードの見た目が当たらない */
 @utility not-prose {
   line-height: 1.7;

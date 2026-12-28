@@ -1,0 +1,86 @@
+---
+title: Python
+description: やさしい言葉には、できないことが多かった
+year: 1991
+---
+
+<Milestone />
+
+## それまでは
+
+オランダのアムステルダムに、CWIという研究所があります。1980年代、ここでABCという言語が作られました。プログラミングを教えるための、読みやすい言語です。
+
+グイド・ヴァンロッサム（Guido van Rossum）も、大学を出てすぐ、作る仲間に加わりました。しかしABCは広まらず、数年で打ち切られます。
+
+## 困ったこと
+
+ABCには、後から機能を足せないという弱点がありました。やさしいけれど、言語の外の世界に手が届きません。
+
+ヴァンロッサムは、ABCで税金の計算をしてみたことがあります。簡単なはずが、いつまでも終わりません。調べると、[何千桁もの細かさで計算していました](https://python-history.blogspot.com/2009/02/early-language-design-and-development.html)。画面に出すのは、小銭の桁までなのにです。
+
+その後、別の研究に移ると、今度は機械を管理する小さな道具が要りました。[C言語で書くと時間がかかりすぎ、命令を並べるだけの方法では足りません](https://python-history.blogspot.com/2009/01/personal-history-part-1-cwi.html)。その間を埋める言語がほしくなりました。
+
+## そこで生まれた
+
+1989年のクリスマスのころ、研究所は休みで、ヴァンロッサムは暇でした。家にはコンピューターがあります。そこで、ABCの読みやすさを残し、機能を足せる言語を趣味で作り始めました。
+
+数か月で動く版ができ、同じ部屋の仲間も手伝います。1991年2月、ネットの掲示板で公開しました。中身は21個に分けて載せられ、受け取った人がつなぎ合わせました。
+
+## ヘビではなかった
+
+ABCの仲間は、名前決めに苦労していました。公募までしたのに、良い案が出なかったのです。
+
+ヴァンロッサムは、悩まないことにしました。最初に浮かんだ、好きなコメディ番組「空飛ぶモンティ・パイソン」から取ります。
+
+pythonは、英語でニシキヘビのことでもあります。それでも長いあいだ、ヘビと結び付けられるのは断っていました。けれど、表紙に動物を載せる出版社が、最初のPythonの本にヘビを使いたいと言います。ヴァンロッサムは、ここで[折れました](https://python-history.blogspot.com/2009/01/personal-history-part-1-cwi.html)。
+
+## 「:」を思いついた日
+
+Pythonでは、行の頭を下げて、まとまりを表します。その前の行の終わりには「:」を付けます。
+
+```python
+for name in ["はな", "そら"]:
+    print(name)
+```
+
+これは、名前を一つずつ取り出して画面に出すコードです。
+
+この「:」は、ABCから受け継いだものです。ABCを率いたランバート・メルテンス（Lambert Meertens）が、[きっかけを書き残しています](https://python-history.blogspot.com/2011/07/karin-dewar-indentation-and-colon.html)。
+
+1978年、ポーランドの屋敷で、研究者たちが書き方の案を比べていました。意見がまとまらず、一人の妻、カリン・デュワー（Karin Dewar）を部屋から呼んで見てもらいます。
+
+デュワーは、`FOR` の行がその行だけの話だと思った、と言いました。続く行にかかるとは読めなかったのです。行の終わりに「:」があれば誤解しなかったと、研究者たちは気づきました。
+
+## 広まった理由
+
+書く時間が短く、他の人のコードも読みやすい言語でした。公開すると、使った人が感想や改良したコードを送ってきます。ヴァンロッサムは、成功はその仲間たちのおかげだと書いています。
+
+2024年には、[GitHubで一番使われる言語](https://github.blog/news-insights/octoverse/octoverse-2024/)になり、[JavaScript](/docs/history/javascript)を抜きました。データを調べる人や、[AI](/docs/history/generative-ai)を作る人がよく使っています。
+
+## 次の困りごと
+
+2008年に出たPython 3は、前のコードがそのままでは動かないことがありました。たとえば、文字を出す命令の書き方が変わりました。
+
+```python
+# Python 2 の書き方
+print "Hello"
+
+# Python 3 の書き方
+print("Hello")
+```
+
+古いPython 2の手入れは、2015年に終える予定でした。移れない人が多く、[2020年まで延ばしています](https://www.python.org/doc/sunset-python-2/)。
+
+決め方も変わりました。2018年、ある書き方を足すかで激しくもめた後、ヴァンロッサムは[最後に決める役を降りると伝えます](https://mail.python.org/pipermail/python-committers/2018-July/005664.html)。後継ぎは指名せず、残る人たちに任せました。
+
+## 確かめたもの
+
+- [「Programming Python」に寄せた文章（グイド・ヴァンロッサム）](https://www.python.org/doc/essays/foreword/)
+- [CWIでの日々とPythonの始まり（グイド・ヴァンロッサム）](https://python-history.blogspot.com/2009/01/personal-history-part-1-cwi.html)
+- [初めのころの言語の設計（グイド・ヴァンロッサム）](https://python-history.blogspot.com/2009/02/early-language-design-and-development.html)
+- [カリン・デュワーと「:」（グイド・ヴァンロッサム）](https://python-history.blogspot.com/2011/07/karin-dewar-indentation-and-colon.html)
+- [Pythonのよくある質問（Python）](https://docs.python.org/3/faq/general.html)
+- [2024年のGitHubの調査（GitHub）](https://github.blog/news-insights/octoverse/octoverse-2024/)
+- [Python 3.0で変わったこと（Python）](https://docs.python.org/3/whatsnew/3.0.html)
+- [Python 2の終わり（Python）](https://www.python.org/doc/sunset-python-2/)
+- [決める役を降りる知らせ（グイド・ヴァンロッサム、2018年）](https://mail.python.org/pipermail/python-committers/2018-July/005664.html)

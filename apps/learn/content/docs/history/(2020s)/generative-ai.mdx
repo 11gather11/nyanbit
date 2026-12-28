@@ -1,0 +1,79 @@
+---
+title: 生成AI
+description: 文章は書けるのに、頼みごとが伝わらない
+year: 2022
+---
+
+<Milestone />
+
+## それまでは
+
+コンピューターと文章で話す試みは、昔からありました。1966年、MITのジョセフ・ワイゼンバウム（Joseph Weizenbaum）が、ELIZAというプログラムを[論文で紹介しています](https://web.stanford.edu/class/cs124/p36-weizenabaum.pdf)。
+
+相手が「彼が、私は落ち込んでいると言うんです」と打つと、ELIZAは「落ち込んでいるとは、お気の毒です」と返します。
+
+意味を分かっていたわけではありません。文の中の言葉を見つけ、決まった形に当てはめて返していました。
+
+## 続きを当てる機械
+
+2017年、Googleの研究者たちが、Transformerという仕組みを発表しました。初めは翻訳のためのものです。文の言葉を順に追う代わりに、[離れた言葉どうしの関係もまとめて見ます](https://research.google/blog/transformer-a-novel-neural-network-architecture-for-language-understanding/)。
+
+OpenAIは、これを文章の続きを当てるAIに使いました。2019年のGPT-2の練習は、[次に来る言葉を当てる](https://openai.com/index/better-language-models/)、それだけです。教材は、800万のWebページでした。
+
+「昔々、ある」の次は「ところに」が来そうです。これを大量の文章でくり返すと、筋の通った文章が続くようになりました。
+
+悪用を心配したOpenAIは、初めは小さな版だけを公開しています。翌年のGPT-3は、さらに100倍ほど大きくなりました。
+
+## 困ったこと
+
+続きを書くのが上手でも、頼みに応えるのが上手とは限りません。質問を渡すと、答えの代わりに、似た質問を続けて書くこともありえます。
+
+うそや、ひどい言葉や、役に立たない答えを返すこともありました。AIを大きくするだけでは、これは直りませんでした。
+
+## そこで生まれた
+
+OpenAIは、人の手を借ります。まず、人がお手本の答えを書きました。次に、AIの答えをいくつか出し、良い順に並べてもらいます。その好みに合うように、AIを訓練しました。
+
+効果ははっきり出ました。この方法で育てたAIは、[100分の1の大きさ](https://arxiv.org/abs/2203.02155)でも、もとのGPT-3より好まれたのです。
+
+同じ方法で会話用に作ったのがChatGPTです。2022年11月30日、意見を集めるための試験版として公開しました。
+
+## 作った人たちも驚いた
+
+社内の期待は、大きくありませんでした。中の技術の多くは、すでに公開していたものだったからです。
+
+ところが公開すると、Twitterが会話の画面で埋まっていきます。作った一人のジョン・シュルマン（John Schulman）は、ある程度の人気は予想したものの、ここまでとは思わなかったと話しています。
+
+数か月後の取材でも、仲間のヤン・ライケ（Jan Leike）は、なぜ広まったのか[「私たちにも分からない」](https://www.technologyreview.com/2023/03/03/1069311/inside-story-oral-history-how-chatgpt-built-openai/)と答えました。
+
+## 広まった理由
+
+無料で、普段の言葉で話しかけるだけで使えました。答えが違えば、言い直したり、続けて質問したりできます。
+
+公開から2か月で、月に使う人が1億人に達したと推計されました。
+
+## 裁判に出された、存在しない判決
+
+もっともらしい間違いを書くことがある。公開したその日の発表に、OpenAI自身がそう書いていました。
+
+それが裁判所で問題になります。2023年、ニューヨークの弁護士が、ChatGPTの挙げた過去の判決を書類に載せました。ところが、その判決は存在しなかったのです。
+
+裁判所に疑われた後も、弁護士たちは本物だと言い張りました。裁判官は、[5000ドルの支払いを命じています](https://storage.courtlistener.com/recap/gov.uscourts.nysd.575368/gov.uscourts.nysd.575368.54.0_6.pdf)。
+
+## 次の困りごと
+
+答えを確かめる仕事は、使う人に残ります。自信のありそうな書き方は、正しさの印になりません。
+
+プログラムを書くときも同じです。その話は、[AIにコードを書かせる道具](/docs/history/ai-coding)に続きます。AIを作る側では、[Python](/docs/history/python)がよく使われています。
+
+## 確かめたもの
+
+- [ELIZAの論文（ジョセフ・ワイゼンバウム、1966年）](https://web.stanford.edu/class/cs124/p36-weizenabaum.pdf)
+- [Transformerの紹介（Google、2017年）](https://research.google/blog/transformer-a-novel-neural-network-architecture-for-language-understanding/)
+- [GPT-2の紹介（OpenAI、2019年）](https://openai.com/index/better-language-models/)
+- [GPT-3の論文（OpenAI、2020年）](https://arxiv.org/abs/2005.14165)
+- [人の評価で、指示に従うAIを訓練する（OpenAIの論文）](https://arxiv.org/abs/2203.02155)
+- [ChatGPTの紹介（OpenAI）](https://openai.com/index/chatgpt/)
+- [ChatGPTを作った人たちの話（MIT Technology Review）](https://www.technologyreview.com/2023/03/03/1069311/inside-story-oral-history-how-chatgpt-built-openai/)
+- [ChatGPTの利用者の増え方が最速に（Ars Technica）](https://arstechnica.com/information-technology/2023/02/chatgpt-sets-record-for-fastest-growing-user-base-in-history-report-says/)
+- [存在しない判決を出した弁護士への命令（ニューヨークの連邦地方裁判所）](https://storage.courtlistener.com/recap/gov.uscourts.nysd.575368/gov.uscourts.nysd.575368.54.0_6.pdf)

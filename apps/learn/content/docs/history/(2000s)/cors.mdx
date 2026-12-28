@@ -1,0 +1,85 @@
+---
+title: CORS
+description: 誰が見てもよいデータまで、読めなくなった
+year: 2005
+---
+
+<Milestone />
+
+## それまでは
+
+ほかのサイトの画像を自分のページに出すのは、1993年からできました。相手の許しは要りません。
+
+1995年、Netscapeの[ブラウザ](/docs/history/browser)に、2つの機能が入ります。ページの中に別のページを入れる機能と、ページを操作する[JavaScript](/docs/history/javascript)です。
+
+組み合わせると、悪いページが銀行のページを中に入れ、書いてあることを読めてしまいます。そこで、操作できるのは同じ場所のページどうしだけに限りました。この決まりを「同一オリジンポリシー」といいます。
+
+オリジンは、通信の方法（`https`など）、つなぐ先の名前、ポート番号（つなぐ入口の番号）の組み合わせです。
+
+| 比べる住所                   | `https://neko.example`と同じ場所か |
+| ---------------------------- | ---------------------------------- |
+| `https://neko.example/photo` | 同じ                               |
+| `http://neko.example`        | 違う（`https`ではない）            |
+| `https://api.neko.example`   | 違う（名前が違う）                 |
+
+## 困ったこと
+
+この決まりは、読まれてもよいデータまで止めました。たとえば、国の機関が公開している天気のデータです。別のサイトのページからは、読みに行っても中身を受け取れません。
+
+自分のサーバーに一度取り寄せて、そこから渡せば読めます。ただ、手間も通信も余計にかかりました。
+
+## そこで生まれた
+
+2005年6月、声で使うブラウザを作る会社の人たちが、案を公開しました。画面の代わりに、声でやりとりするブラウザです。
+
+データを出す側が「このサイトには読ませてよい」と、データの中に書いておきます。天気なら誰でも、株価なら契約した相手だけ、というように選べます。
+
+ただし、書き込めるのはXMLという形式のデータだけでした。そこで、データの前に付く[HTTP](/docs/history/http)の説明欄に、許可を書く形に変わります。これがCORSです。
+
+```text
+Access-Control-Allow-Origin: https://neko.example
+```
+
+「`https://neko.example`のページには読ませてよい」という意味です。どのサイトに読まれてもよければ、`*`と書きます。ただし、Cookieを付けて頼まれたときには、`*`は使えません。
+
+## 待たずに広まった抜け道
+
+標準がまとまる前に、別の方法が広まっていました。ほかのサイトのJavaScriptを読み込むことは、昔から許されていたからです。データをJavaScriptの形に包んでもらえば、受け取れます。
+
+2005年12月、ボブ・イッポリート（Bob Ippolito）が、このやり方をそろえようと呼びかけ、[JSONPと名付けました](https://web.archive.org/web/2009/http://bob.pythonmac.org/archives/2005/12/05/remote-json-jsonp/)。
+
+便利ですが、危ない方法です。相手が悪い命令を混ぜると、自分のページの中でそのまま動きます。イッポリートも、相手に悪意があれば防げないと書いていました。[JSON](/docs/history/json)を広めたクロックフォードは、使うべきでないと講演で述べています。
+
+## 名前が変わるまで
+
+最初の文書の題名は、「XMLの中身を読む許可」という意味の長いものでした。中身が広がるたびに題名も変わり、2009年3月の文書から、CORSという今の名前になります。
+
+「オリジンをまたいで、ものを分け合う」という英語の頭文字です。W3Cが正式に勧める標準にしたのは、2014年1月でした。
+
+## 広まった理由
+
+2009年に、FirefoxやSafariが対応しました。ほかのサイトのデータを組み合わせたページを、前より安全に作れるようになりました。
+
+同じころのInternet Explorer 8は、少し違いました。許可の書き方は同じでも、専用の部品を使わないと読めません。普通の書き方で使えるようになったのは、版が10になってからです。
+
+## 次の困りごと
+
+許可を書くのは、データを出す側です。画面を作る人がいくら自分のコードを直しても、相手の許可がなければ読めません。初めて出会うと、戸惑いやすい仕組みです。
+
+エラーが出ても、頼みごとは相手に届いていることがあります。ブラウザは、返事を受け取ってから許可を確かめ、なければ中身を渡しません。
+
+データを書き換える頼みごとの多くでは、先に「送ってもよいですか」と尋ねます。この確認は「プリフライト」と呼ばれ、飛行機の離陸前の点検と同じ言葉です。
+
+この決まりを守るのはブラウザです。ブラウザの外から直接読みに来る人は止められないので、秘密のデータには、別にログインなどの確認が要ります。
+
+## 確かめたもの
+
+- [Authorizing Read Access to XML Content（W3C、2005年）](https://www.w3.org/TR/2005/NOTE-access-control-20050613/)
+- [Cross-Origin Resource Sharing（W3C、2010年の案。以前の題名の一覧）](https://www.w3.org/TR/2010/WD-cors-20100727)
+- [Cross-Origin Resource Sharing（W3C、2014年の標準）](https://www.w3.org/TR/2014/REC-cors-20140116/)
+- [How to win at CORS（ジェイク・アーチボルド）](https://jakearchibald.com/2021/cors/)
+- [cross-site xmlhttprequest with CORS（Mozilla）](https://hacks.mozilla.org/2009/07/cross-site-xmlhttprequest-with-cors/)
+- [XDomainRequestの制限（Microsoft）](https://learn.microsoft.com/en-us/archive/blogs/ieinternals/xdomainrequest-restrictions-limitations-and-workarounds)
+- [Remote JSON - JSONP（ボブ・イッポリート、2005年の保存版）](https://web.archive.org/web/2009/http://bob.pythonmac.org/archives/2005/12/05/remote-json-jsonp/)
+- [JSON: The Fat-Free Alternative to XML（ダグラス・クロックフォード）](https://www.json.org/fatfree.html)
+- [CORSの説明（MDN）](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS)

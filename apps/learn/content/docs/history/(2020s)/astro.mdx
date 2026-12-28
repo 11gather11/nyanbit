@@ -1,0 +1,76 @@
+---
+title: Astro
+description: 読むだけのページにも、大量のコードが届いていた
+year: 2021
+---
+
+<Milestone />
+
+## それまでは
+
+2021年ごろのWebでは、どんなサイトもアプリのように作るのが流行していました。[React](/docs/history/react)などの便利な道具を使うと、画面全体を動かすJavaScriptも一緒に届きがちです。文章を読むだけのページでも、同じでした。
+
+## 困ったこと
+
+動かしたいのは、写真の切り替えや買い物かごだけ。それでもページ全体のコードを読み込むと、使えるようになるまで待たされます。
+
+待ち時間を縮める工夫は、次々に生まれました。その分、仕組みはどんどん複雑になっていきます。作者のフレッド・ショット（Fred Schott）は、Astroは[いらだちから生まれた](https://astro.build/blog/joining-cloudflare/)と振り返っています。
+
+## そこで生まれた
+
+ショットたちは、2021年6月にAstroを公開しました。発表の題は「[届けるJavaScriptを減らす](https://astro.build/blog/introducing-astro/)」です。
+
+ページは、動きのない[HTML](/docs/history/html)として仕上げます。動きが要る部品にだけ、JavaScriptを届けます。画面に見えるまで、読み込みを待たせることもできます。見る人がそこまで進まなければ、そのコードは届きません。
+
+次の例は、今のAstroの書き方です。記事は動かない文章として届き、`client:visible` を付けた写真の部品だけが動きます。
+
+```jsx
+<Article />
+<PhotoSlider client:visible />
+```
+
+ショットたちは、遅いページを作った人のせいにしませんでした。何もしなくても速くなるように、道具のほうを作ろうとしたのです。
+
+## 「島」という名前
+
+必要な所だけ動かす考え方は「アイランド」と呼ばれます。英語で「島」です。動かない海のようなページの中に、動く部品が島のように浮かびます。
+
+この名前を付けたのは、手作り品の通販サイトEtsyのケイティ・サイラー＝ミラー（Katie Sylor-Miller）です。2019年の打ち合わせで出た言葉でした。翌年、その場にいたジェイソン・ミラー（Jason Miller）が[ブログで詳しく説明し](https://jasonformat.com/islands-architecture/)、広く知られるようになります。
+
+## 自分たちの道具を、手放した
+
+ショットたちは、もともとSnowpackという道具を作っていました。作っている途中の画面を、すばやく見せる道具です。Astroも、初めはこれで動いていました。
+
+同じころ、[Vite](/docs/history/vite)というよく似た道具が育ちます。Astroのチームは、Astroの公開から数か月でViteを試し、[その出来のよさに驚いた](https://astro.build/blog/astro-021-preview/)と書きました。そして2021年のうちに、自分たちのSnowpackをViteに置き換えると決めます。
+
+今のSnowpackのページには「新しい計画には勧めません」とあり、代わりにViteが案内されています。チームは、Astroに力を集めました。
+
+## 広まった理由
+
+ReactやSvelteなど、使い慣れた道具の部品をそのまま持ち込めました。1つのサイトに、違う道具の部品を混ぜることもできます。
+
+2022年8月には、最初の正式版が出ました。このときすでに、GuardianやIKEAでも使われていました。
+
+## 会社としては、うまくいかなかった
+
+2022年1月、ショットたちは700万ドルを集めて会社を作ったと発表します。Astroは無料のまま、データの置き場所などの有料サービスで稼ぐ計画でした。
+
+ところが、有料サービスはどれも伸びません。試すたびに、Astroそのものを作る時間が削られました。
+
+2026年1月、会社は[CDN](/docs/history/cdn)などを手がけるCloudflareに加わります。Astroは無料で公開され続け、ほかの会社のサーバーでも動くと約束されました。
+
+## 次の困りごと
+
+得意なのは、ブログやお店の紹介のような読み物中心のサイトです。操作のたびに画面が変わるアプリでは、別の道具が合うこともあります。
+
+## 確かめたもの
+
+- [Astroの紹介：届けるJavaScriptを減らす（Astro公式）](https://astro.build/blog/introducing-astro/)
+- [アイランドという作り方（Astro公式）](https://docs.astro.build/en/concepts/islands/)
+- [アイランドアーキテクチャ（Jason Miller）](https://jasonformat.com/islands-architecture/)
+- [なぜAstroなのか（Astro公式）](https://docs.astro.build/en/concepts/why-astro/)
+- [Astro 0.21の予告：Viteへの置き換え（Astro公式）](https://astro.build/blog/astro-021-preview/)
+- [Snowpackの公式ページ](https://www.snowpack.dev/)
+- [会社の設立（Astro公式）](https://astro.build/blog/the-astro-technology-company/)
+- [Astro 1.0の発表（Astro公式）](https://astro.build/blog/astro-1/)
+- [Cloudflareに加わります（Astro公式）](https://astro.build/blog/joining-cloudflare/)

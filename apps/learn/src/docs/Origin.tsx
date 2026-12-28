@@ -7,11 +7,11 @@ import type { Entry, Origin as Story } from "./origins";
 const read = (stories: string): Entry[] => JSON.parse(stories);
 const readWithPages = (stories: string): Story[] => JSON.parse(stories);
 
-/** 段階と解説のページに置く、技術の歴史のページへの入口 */
+/** 段階と解説のページに置く、技術の歴史への「よりみち」 */
 export function Origin({ stories }: { stories: string }) {
   return read(stories).map(({ id, name, year, hook }) => (
     <Link
-      className="not-prose my-6 flex items-center gap-4 rounded-panel border border-border bg-card p-4 hover:bg-secondary-hover"
+      className="not-prose detour my-6 flex items-center gap-4 rounded-panel bg-card p-4 hover:bg-secondary-hover"
       key={id}
       to="/docs/$"
       params={{ _splat: `history/${id}` }}

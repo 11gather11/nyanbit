@@ -1,18 +1,18 @@
 {
   "pages": [
     "index",
-    "---道---",
+    "---つくりみち---",
     "start",
     "screen",
     "server",
     "team",
     "release",
-    "---もっと---",
+    "---練習と道具---",
     "drills",
-    "guide",
-    "history",
-    "---道具---",
     "playground",
-    "glossary"
+    "glossary",
+    "---よりみち---",
+    "guide",
+    "history"
   ]
 }

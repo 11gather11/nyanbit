@@ -1,0 +1,61 @@
+---
+title: VS Code
+description: 本格的な開発の道具が、Windowsでしか動かない
+year: 2015
+---
+
+<Milestone />
+
+## それまでは
+
+Microsoftには、Visual Studioという本格的な開発の道具がありました。ただし、動くのはWindowsだけです。MacやLinuxの人は、Sublime Textのような軽い編集ソフトをよく使っていました。
+
+## 困ったこと
+
+Windowsを使わない開発者は増えていました。Microsoftの担当者は「Windowsに来てもらうより、こちらから出向きたい」と話しています。
+
+## 月に3000人しか来なかった編集画面
+
+VS Codeの始まりは、2011年にさかのぼります。エリック・ガンマ（Erich Gamma）がMicrosoftに入り、スイスのチューリッヒのチームで開発を始めました。目標は、[ブラウザ](/docs/history/browser)の中で動くコードの編集画面です。計画の名前は「Monaco」でした。
+
+ガンマは、Microsoftに対抗する開発の道具「Eclipse」を、IBMで作っていた人です。自動テストの道具[JUnit](/docs/history/automated-test)を作った一人でもあります。
+
+編集画面はできあがり、Webの上で公開されました。ところが、使う人は[月に約3000人](https://www.theregister.com/2021/01/28/erich_gamma_on_vs_code/)でした。Microsoftの中では、とても足りない数です。10倍以上に増やすか、やめるかを迫られました。
+
+## そこで生まれた
+
+2014年、チームは向きを変えます。Webで動く編集画面を、パソコンに入れるソフトとして出し直すことにしたのです。
+
+使ったのはElectronでした。Webの技術で作った画面を、パソコンのソフトとして動かす道具です。1つ作れば、WindowsでもMacでもLinuxでも動きます。
+
+2015年4月、VS Codeは無料で公開されました。名前の案が出たのは、出す5日前だったそうです。
+
+## 広まった理由
+
+後から機能を足せる「拡張機能」を、誰でも作れました。仕組みを開いてから半年足らずで1000個を超え、さまざまな言語に対応します。公開から1年で、200万人の開発者が入れました。
+
+拡張機能は、本体と分けて動かしています。拡張機能の調子が悪くなっても、書いた内容の保存は守るためです。前の道具での経験から、ガンマはそう決めました。
+
+2016年には、言語ごとの手助けを受け渡す共通の約束も公開しました。間違いに波線を引く、言葉の意味を書いた場所へ飛ぶ、といった機能です。一度作れば、VS Code以外の編集ソフトでも使えます。
+
+## オレンジ色になった数週間
+
+2017年の秋、VS Codeの絵柄が青からオレンジに変わりました。会社の製品の見た目をそろえるためで、青はほかの製品が使っていたのです。
+
+試した人からは、反対があまり出ませんでした。ところが全員に届くと、苦情が止まらなくなります。チームは月のうちに謝り、[青に戻すと発表しました](https://code.visualstudio.com/blogs/2017/10/24/theicon)。
+
+毎日ずっと目に入る道具では、絵柄ひとつも大ごとになります。
+
+## 次の困りごと
+
+拡張機能は、VS Codeと同じ権限で動きます。ファイルを読むことも、通信することもできます。便利そうでも、作った人を信頼できるか確かめてから入れる必要があります。
+
+## 確かめたもの
+
+- [エリック・ガンマが語るVS Code（The Register、2021年）](https://www.theregister.com/2021/01/28/erich_gamma_on_vs_code/)
+- [VS Code 1.0（Microsoft）](https://code.visualstudio.com/blogs/2016/04/14/vscode-1.0)
+- [MicrosoftがVS Codeを公開（TechCrunch）](https://techcrunch.com/2015/04/29/microsoft-shocks-the-world-with-visual-studio-code-a-free-code-editor-for-os-x-linux-and-windows/)
+- [言語の手助けを受け渡す共通の約束（VS Code、2016年）](https://code.visualstudio.com/blogs/2016/06/27/common-language-protocol)
+- [絵柄の旅（VS Code、2017年）](https://code.visualstudio.com/blogs/2017/10/24/theicon)
+- [拡張機能を動かすときの安全（VS Code）](https://code.visualstudio.com/docs/configure/extensions/extension-runtime-security)
+- [Xunit（マーティン・ファウラー）](https://martinfowler.com/bliki/Xunit.html)

@@ -1,0 +1,71 @@
+---
+title: ブラウザを自動で動かすテスト
+description: 画面を毎回、人が押して確かめるのは大変
+year: 2004
+---
+
+<Milestone />
+
+## それまでは
+
+Webの画面が正しく動くかは、人がブラウザを開いて確かめていました。ボタンを押し、文字を入れ、結果を見る作業です。
+
+## 困ったこと
+
+画面を直せば、同じ操作をまた繰り返します。ブラウザの種類が増えると、確かめる回数も増えていきます。
+
+[部品ごとのテスト](/docs/history/automated-test)が全部通っていても、画面のボタンが押せないことはあります。使う人と同じように、画面の側から確かめる方法も必要でした。
+
+## そこで生まれた
+
+2004年、シカゴの会社ThoughtWorksで、ジェイソン・ハギンズ（Jason Huggins）は社内のアプリを作っていました。勤務時間と経費を記録するものです。
+
+それを確かめるため、ハギンズたちは小さな道具を作ります。操作の手順を表に書くと、ブラウザがそのとおりに動きました。これがSeleniumになります。
+
+## 名前は、返信の冗談から
+
+当時、テストの道具で有名だったのは、Mercuryという会社の製品でした。Mercuryは「水銀」という意味でもあります。
+
+あるときハギンズは、テストの専門家から冗談を言われます。「このまま作り続けたら、Mercuryを倒すかもしれない」。
+
+気の利いた返事を探したハギンズは、水銀の毒にはセレン（selenium）が効く、とメールで返します。[その冗談が、そのまま名前になりました](https://saucelabs.com/resources/blog/selenium-and-sauce-labs)。
+
+## 広まった理由
+
+ブラウザがひとりでに動く様子は、見ればすぐ分かります。見せてもらった同僚たちが喜び、誰でも使える形で公開されました。
+
+会社の外の人も加わり、いろいろな言語から使えるようになります。日本の笠谷真也は、操作を記録して後で再生できる、Firefox用の道具を作りました。手順を書かなくても、いつものように触れば、テストの元ができます。
+
+## ライバルに「これが未来だ」と言った
+
+最初のSeleniumは、ページの中に入り込んで操作していました。そのため、ブラウザの安全の決まりに何度もぶつかります。
+
+2007年、サイモン・スチュワート（Simon Stewart）が別の道具WebDriverを発表しました。ページの中からではなく、ブラウザごとの仕組みを使って、外から動かします。
+
+発表を見たハギンズは、競争相手のはずのスチュワートに、[これがSeleniumの未来になるべきだ](https://saucelabs.com/resources/blog/selenium-and-sauce-labs)と伝えました。二つは一つになり、WebDriverの方式が中心になります。
+
+この動かし方は、2018年にW3CというWebの標準を決める団体の、正式な標準になりました。
+
+## 次の困りごと
+
+人は、画面が出るのを待ってから押します。機械は待たずに押してしまうことがあります。同じテストが通ったり落ちたりする困りごとが残りました。
+
+2020年に出たPlaywrightは、押せる状態になるまで自動で待ち、この不安定さを減らそうとしています。作ったのは、Googleで似た道具を作った後、Microsoftに移った人たちでした。
+
+```js
+await page.getByRole('button', { name: '送信', exact: true }).click();
+```
+
+「送信という名前のボタンを押す」という意味です。ボタンが現れ、動きが止まり、押せるようになるまで待ってくれます。
+
+この確認は、[CI](/docs/history/ci)で変更のたびに動かすこともできます。ただ、ブラウザを丸ごと動かすので、部品だけのテストより時間がかかります。大事な操作を選んで確かめる工夫は、今も要ります。
+
+## 確かめたもの
+
+- [Seleniumの歴史（Selenium）](https://www.selenium.dev/history/)
+- [Selenium、10歳おめでとう（Thoughtworks）](https://www.thoughtworks.com/en-es/insights/blog/happy-10th-birthday-selenium)
+- [Sauce Labsの名前の由来（Sauce Labs）](https://saucelabs.com/resources/blog/selenium-and-sauce-labs)
+- [WebDriverがW3Cの勧告に（W3C、2018年）](https://www.w3.org/news/2018/webdriver-is-now-a-w3c-recommendation/)
+- [Seleniumをとりまく道具の調査（Garcíaほか、2020年）](https://pdfs.semanticscholar.org/b7f4/0d10012d0dacc11f4a42542c28fc469a4d23.pdf)
+- [Playwright 0.10の説明書（Microsoft）](https://raw.githubusercontent.com/microsoft/playwright/v0.10.0/README.md)
+- [自動で待つ仕組み（Playwright）](https://playwright.dev/docs/actionability)

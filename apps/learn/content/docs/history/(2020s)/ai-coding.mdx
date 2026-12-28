@@ -1,0 +1,82 @@
+---
+title: AIにコードを書かせる道具
+description: 書き方を調べるたびに、手が止まる
+year: 2021
+---
+
+<Milestone />
+
+## それまでは
+
+コードは、ほとんどを人が手で書いていました。書き方を忘れたら、ネットで例を探し、自分のコードに合わせて直します。
+
+## 困ったこと
+
+やりたいことは決まっているのに、検索の言葉を何度も変えることになります。どこかで見たような決まった形のコードも、毎回書かなければなりません。
+
+[GitHub](/docs/history/github)の研究チームでは、半年に一度ほど、誰かが言い出しました。コードを自動で書く道具を考えないか、と。答えはいつも[「難しすぎる」](https://github.blog/ai-and-ml/github-copilot/inside-github-working-with-the-llms-behind-github-copilot/)でした。
+
+## 初めは会話だった
+
+2020年6月、OpenAIが文章を書くAI、GPT-3を出します。GitHubのチームは、コードを書く問題を集めて解かせてみました。初めは半分ほど、まもなく9割以上が解けるようになります。
+
+最初に作った試作品は、質問するとコードを返す会話の道具でした。次に、コードを書く編集ソフトの中へ入れてみます。
+
+すると、質問しなくても続きが出てきます。使ってみた開発者たちは、会話の案を忘れてしまったそうです。その会話の形が、[ChatGPT](/docs/history/generative-ai)で世界に広まるのは、少し後のことです。
+
+## そこで生まれた
+
+2021年6月、GitHubはGitHub Copilotの試験版を出しました。OpenAIが、公開されているたくさんのコードで訓練したAIを使っています。
+
+書きかけのコードやメモを読み、続きをその場で提案します。たとえば、次の1行目だけを書いたとします。
+
+```js
+// 税込みの値段を計算する
+function priceWithTax(price) {
+  return Math.floor(price * 1.1);
+}
+```
+
+2行目から後を、AIが薄い文字で出してきます。よければ採用し、違えば無視して書き続けます。この例なら、税率が合っているか、端数は切り捨てでよいかを、人が確かめます。
+
+## 広まった理由
+
+[VS Code](/docs/history/vscode)など、使い慣れた編集ソフトの中で動きました。1年間の試験版は、120万人を超える開発者が使います。
+
+Copilotを使って書いたファイルでは、Pythonなどの場合、コードの4割近くをCopilotが書いていたそうです。これはGitHub自身の発表です。
+
+## 続きを書く道具から、任せる道具へ
+
+2025年2月、AIの研究者アンドレイ・カルパシー（Andrej Karpathy）が、新しい作り方を「バイブコーディング」と呼びました。コードがあることさえ忘れ、[出てきたものを読まずに受け入れる](https://simonwillison.net/2025/Mar/19/vibe-coding/)やり方です。本人は、週末に作って捨てるものなら悪くない、と書いていました。
+
+言葉はすぐに広まり、AIを使う開発すべてを指すようにもなります。開発者のサイモン・ウィリソン（Simon Willison）は、それは違うと書きました。中身を読んで確かめるなら、別のものだというのです。
+
+同じ月、AnthropicはClaude Codeの試験版を出しました。頼みごとを渡すと、ファイルを読み、書き換え、動きを確かめるテストまで動かします。1行の続きから、仕事を丸ごと任せる道具へと変わっていきました。
+
+## 速くなったのか
+
+答えは、調べ方で分かれます。
+
+2023年の論文では、決まった課題を解く速さを比べました。Copilotを使った人は、使わない人より[約56%短い時間](https://arxiv.org/abs/2302.06590)で終えています。
+
+2025年の別の実験では、逆になりました。慣れた開発者16人が、自分のよく知るコードを直すと、AIを使ったときのほうが[19%長くかかった](https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/)のです。本人たちは、2割速くなったと感じていました。
+
+調べた団体は2026年、今は前より速くなっていそうだが、どれだけ速いかは確かめにくいと報告しました。AIなしでは働きたくない人が増え、比べること自体が難しくなったそうです。
+
+## 次の困りごと
+
+提案が正しいとは限りません。危ない間違いが起きやすい場面を集めた2021年の研究では、できたプログラムの[約4割に弱点](https://arxiv.org/abs/2108.09293)がありました。
+
+動いたように見えるコードと、正しいコードは違います。読んで確かめる力や、[自動テスト](/docs/history/automated-test)で確かめるやり方が、前より大切になります。
+
+## 確かめたもの
+
+- [GitHub Copilotを支えるAIとの仕事（GitHub）](https://github.blog/ai-and-ml/github-copilot/inside-github-working-with-the-llms-behind-github-copilot/)
+- [GitHub Copilotの紹介（GitHub、2021年）](https://github.blog/news-insights/product-news/introducing-github-copilot-ai-pair-programmer/)
+- [GitHub Copilotを誰でも使えるように（GitHub、2022年）](https://github.blog/news-insights/product-news/github-copilot-is-generally-available-to-all-developers/)
+- [AIを使う開発がすべてバイブコーディングではない（サイモン・ウィリソン）](https://simonwillison.net/2025/Mar/19/vibe-coding/)
+- [Claude 3.7 SonnetとClaude Code（Anthropic、2025年）](https://www.anthropic.com/news/claude-3-7-sonnet)
+- [Copilotで速くなるかの実験（Pengほかの論文、2023年）](https://arxiv.org/abs/2302.06590)
+- [慣れた開発者での実験（METR、2025年）](https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/)
+- [実験のやり直しと難しさ（METR、2026年）](https://metr.org/blog/2026-02-24-uplift-update/)
+- [Copilotが書くコードの安全を調べる（Pearceほかの論文）](https://arxiv.org/abs/2108.09293)

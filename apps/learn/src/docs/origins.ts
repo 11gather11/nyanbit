@@ -53,7 +53,7 @@ function placements() {
 export function readOrigins(): Origin[] {
   const places = placements();
   const stories: Origin[] = [];
-  for (const file of globSync(join(docs, "history", "*.mdx"))) {
+  for (const file of globSync(join(docs, "history", "**", "*.mdx"))) {
     const id = basename(file, ".mdx");
     if (id === "index") continue;
     const { head } = read(file);
