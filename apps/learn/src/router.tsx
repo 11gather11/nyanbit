@@ -24,11 +24,23 @@ const pagePolicy = createIsomorphicFn().server(() => {
   return nonce;
 });
 
+const rememberPlace = createIsomorphicFn().client(() => {
+  document.dispatchEvent(new Event("scroll"));
+});
+
 export function getRouter() {
   const nonce = pagePolicy();
+  let opened = false;
   return createRouter({
     routeTree,
-    scrollRestoration: false,
+    // 開いた直後にも動かすと、準備を待たずに読み進めた人が先頭へ戻される
+    scrollRestoration: () => {
+      const moved = opened;
+      opened = true;
+      // ルーターは準備のあとに動いた位置だけを覚えるので、今の位置も覚えてもらう
+      if (!moved) rememberPlace();
+      return moved;
+    },
     ...(nonce ? { ssr: { nonce } } : {}),
   });
 }
