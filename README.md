@@ -1,6 +1,6 @@
 # つくりみち (Tsukurimichi)
 
-[日本語](README.ja.md) · [Open the course](https://nyanbit.11gather11.workers.dev/) · [Contributing](CONTRIBUTING.md)
+[日本語](README.ja.md) · [Open the course](https://tsukurimichi.11gather11.workers.dev/) · [Contributing](CONTRIBUTING.md)
 
 Tsukurimichi, "the road you build along", is a course in Japanese for people who work in another field and want to become web engineers. It aims at the fundamentals that stay useful as AI writes more of the code: how systems work, how to judge a change, and how to decide what to build.
 

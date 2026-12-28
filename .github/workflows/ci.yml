@@ -109,7 +109,7 @@ jobs:
       contents: read
     environment:
       name: production
-      url: https://nyanbit.11gather11.workers.dev
+      url: https://tsukurimichi.11gather11.workers.dev
     concurrency:
       group: production
       cancel-in-progress: false
@@ -146,7 +146,7 @@ jobs:
         run: pnpm --filter @nyanbit/learn exec cf deploy --prebuilt --no-provision --tag "${GITHUB_SHA::12}" --message "commit $GITHUB_SHA"
       - if: steps.head.outputs.current == 'true'
         env:
-          SITE_URL: https://nyanbit.11gather11.workers.dev
+          SITE_URL: https://tsukurimichi.11gather11.workers.dev
           OUTPUT: ${{ runner.temp }}/deploy-output.ndjson
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}/attempts/${{ github.run_attempt }}
         run: |

@@ -1,6 +1,6 @@
 # つくりみちを配信する
 
-[本番](https://nyanbit.11gather11.workers.dev/)では、一つのCloudflare WorkerがTanStack Startのページを配信します。実行する手順は[CIの定義](../.github/workflows/ci.yml)で確認できます。
+[本番](https://tsukurimichi.11gather11.workers.dev/)では、一つのCloudflare WorkerがTanStack Startのページを配信します。実行する手順は[CIの定義](../.github/workflows/ci.yml)で確認できます。
 
 ## PRを出す前
 
@@ -20,7 +20,7 @@ VITE_BUILD_REVISION="$(git rev-parse HEAD)" pnpm --filter @nyanbit/learn exec cf
 確認が終わったら消します。
 
 ```sh
-pnpm --filter @nyanbit/learn exec cf previews delete "$PREVIEW_NAME" --worker nyanbit
+pnpm --filter @nyanbit/learn exec cf previews delete "$PREVIEW_NAME" --worker tsukurimichi
 ```
 
 本番への切り替えはmainのCIで行います。
