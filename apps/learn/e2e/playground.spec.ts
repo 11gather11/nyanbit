@@ -4,6 +4,7 @@ import { createServer } from "node:http";
 
 import { expect, type Page } from "@playwright/test";
 
+import { forEachInOrder } from "../../../scripts/in-order.ts";
 import { inspect, test } from "./accessibility";
 import { press } from "./actions";
 
@@ -210,4 +211,20 @@ test("start: every step stays beside the code it talks about", async ({ page }) 
   await page.setViewportSize({ width: 390, height: 844 });
   await press(page, "前へ");
   await expect(work.getByText("並べ替えを足す", { exact: true })).toBeInViewport({ ratio: 1 });
+});
+
+test("start: on a laptop, the code stays in view while a long step is read to its end", async ({
+  page,
+}) => {
+  // MacBook の Chrome。縦に並べたタブを出したときと、閉じたとき
+  await forEachInOrder([1235, 1470], async (width) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/docs/start/own-page");
+    await press(page, "次へ", "AIを使えない人は、この見本から始められます");
+    const last = page.getByText("動いたら、1の自分の一覧に作り変えます。");
+    await last.scrollIntoViewIfNeeded();
+    await expect(last).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole("textbox", { name: "index.html" })).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole("button", { name: "動かす" })).toBeInViewport({ ratio: 1 });
+  });
 });
