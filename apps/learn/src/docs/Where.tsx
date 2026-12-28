@@ -26,9 +26,8 @@ export function Masthead({
     <header
       className={cn(
         "mb-4",
-        detour
-          ? "border border-border bg-object"
-          : "bg-sign text-white sm:grid sm:grid-cols-[1fr_32%]",
+        detour ? "border border-border bg-object" : "bg-sign text-white",
+        place && "sm:grid sm:grid-cols-[1fr_32%]",
       )}
     >
       <div>
