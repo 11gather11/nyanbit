@@ -1,5 +1,17 @@
 {
   "title": "1. 触ってみる",
-  "description": "完成したアプリを使い、AIに頼んで変え、中をのぞきます。",
-  "pages": ["index", "inside", "ask-ai", "web", "own-page", "job"]
+  "description": "MacBookの操作から始めます。完成したアプリを使い、中をのぞき、AIに頼んで変えます。",
+  "pages": [
+    "index",
+    "press",
+    "type",
+    "tabs",
+    "copy",
+    "use",
+    "inside",
+    "ask-ai",
+    "web",
+    "own-page",
+    "job"
+  ]
 }

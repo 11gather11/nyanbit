@@ -8,6 +8,10 @@ import type { ReactNode } from "react";
 import { About } from "./About";
 import { Desk } from "./desk/Desk";
 import { Drill } from "./drill/Drill";
+import { Fill } from "./first/Fill";
+import { Mac } from "./first/Mac";
+import { PressTicket, Reached } from "./first/Press";
+import { Screen } from "./first/Screen";
 import { Milestone, Origin, Origins } from "./Origin";
 import { Playground } from "./playground/Playground";
 import { Try } from "./playground/Try";
@@ -46,11 +50,16 @@ export const components = {
   Diagram,
   Download,
   Drill,
+  Fill,
   Glossary,
+  Mac,
   Milestone,
   Origin,
   Origins,
   Playground,
+  PressTicket,
+  Reached,
+  Screen,
   Stages,
   Tab,
   Tabs,

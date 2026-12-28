@@ -12,8 +12,13 @@ const read = (rows: typeof tickets.first): readonly Ticket[] =>
 
 export const firstDay = read(tickets.first);
 export const monday = read(tickets.monday);
-export const nextStatus = (status: Status): Status =>
-  status === "open" ? "working" : status === "working" ? "done" : "open";
+const next: Record<Status, Status> = { open: "working", working: "done", done: "open" };
+/** ボタンを押した依頼だけを、次の状態へ進める */
+export const advance = (rows: readonly Ticket[], id: number): readonly Ticket[] => {
+  const at = rows.findIndex((row) => row.id === id);
+  const row = rows[at];
+  return row ? rows.with(at, { ...row, status: next[row.status] }) : rows;
+};
 
 /** AIに頼んだ文ごとの、一覧の作り方 */
 export const plans = {

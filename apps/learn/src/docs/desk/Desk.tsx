@@ -2,15 +2,7 @@ import { m } from "$paraglide/messages";
 import { useState } from "react";
 
 import { Practice, Press, Step } from "../practice";
-import {
-  firstDay,
-  monday,
-  nextStatus,
-  plans,
-  type Plan,
-  type Status,
-  type Ticket,
-} from "./tickets";
+import { firstDay, monday, advance, plans, type Plan, type Status, type Ticket } from "./tickets";
 
 const statusLabel: Record<Status, () => string> = {
   open: m.desk_status_open,
@@ -51,16 +43,7 @@ export function Desk() {
           </ul>
         )}
         {busy && plan === "none" && <p>{m.desk_monday_task()}</p>}
-        <List
-          tickets={plans[plan](tickets)}
-          change={(id) =>
-            setTickets(
-              tickets.map((ticket) =>
-                ticket.id === id ? { ...ticket, status: nextStatus(ticket.status) } : ticket,
-              ),
-            )
-          }
-        />
+        <List tickets={plans[plan](tickets)} change={(id) => setTickets(advance(tickets, id))} />
         {!busy && (
           <NewTicket
             add={(title, urgent) =>
@@ -96,7 +79,13 @@ function Goal({ done, children }: { done: boolean; children: string }) {
   );
 }
 
-function List({ tickets, change }: { tickets: readonly Ticket[]; change: (id: number) => void }) {
+export function List({
+  tickets,
+  change,
+}: {
+  tickets: readonly Ticket[];
+  change: (id: number) => void;
+}) {
   return (
     <ul className="divide-y divide-border border border-border">
       {tickets.map(({ id, title, urgent, status }) => (
