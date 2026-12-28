@@ -219,12 +219,18 @@ test("start: on a laptop, the code stays in view while a long step is read to it
   // MacBook の Chrome。縦に並べたタブを出したときと、閉じたとき
   await forEachInOrder([1235, 1470], async (width) => {
     await page.setViewportSize({ width, height: 800 });
+    // 手順の中の長い1行に押されて、コードの幅が変わらない
+    await page.goto("/docs/start/ask-ai");
+    const editor = page.getByRole("textbox", { name: "index.html" });
+    const beside = (await editor.boundingBox())?.width;
+    await press(page, "次へ");
+    expect((await editor.boundingBox())?.width).toBe(beside);
     await page.goto("/docs/start/own-page");
     await press(page, "次へ", "AIを使えない人は、この見本から始められます");
     const last = page.getByText("動いたら、1の自分の一覧に作り変えます。");
     await last.scrollIntoViewIfNeeded();
     await expect(last).toBeInViewport({ ratio: 1 });
-    await expect(page.getByRole("textbox", { name: "index.html" })).toBeInViewport({ ratio: 1 });
+    await expect(editor).toBeInViewport({ ratio: 1 });
     await expect(page.getByRole("button", { name: "動かす" })).toBeInViewport({ ratio: 1 });
   });
 });
