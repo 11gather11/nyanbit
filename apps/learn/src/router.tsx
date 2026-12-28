@@ -26,9 +26,15 @@ const pagePolicy = createIsomorphicFn().server(() => {
 
 export function getRouter() {
   const nonce = pagePolicy();
+  let opened = false;
   return createRouter({
     routeTree,
-    scrollRestoration: false,
+    // 開いた直後にも動かすと、準備を待たずに読み進めた人が先頭へ戻される
+    scrollRestoration: () => {
+      const moved = opened;
+      opened = true;
+      return moved;
+    },
     ...(nonce ? { ssr: { nonce } } : {}),
   });
 }
