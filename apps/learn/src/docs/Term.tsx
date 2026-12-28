@@ -27,7 +27,7 @@ export function Term({ id, children }: { id: string; children: ReactNode }) {
       <Popover.Portal>
         <Popover.Positioner sideOffset={6} collisionPadding={12} className="z-50">
           <Popover.Popup
-            className="w-72 max-w-[calc(100vw-24px)] rounded-panel border border-border bg-card p-4 text-hint-size leading-relaxed text-foreground shadow-dialog"
+            className="w-72 max-w-[calc(100vw-24px)] border border-border bg-card p-4 text-hint-size leading-relaxed text-foreground shadow-dialog"
             initialFocus={false}
             finalFocus={false}
           >

@@ -98,7 +98,7 @@ function Goal({ done, children }: { done: boolean; children: string }) {
 
 function List({ tickets, change }: { tickets: readonly Ticket[]; change: (id: number) => void }) {
   return (
-    <ul className="divide-y divide-border rounded-button border border-border">
+    <ul className="divide-y divide-border border border-border">
       {tickets.map(({ id, title, urgent, status }) => (
         <li className="flex items-center justify-between gap-3 px-3 py-1" key={id}>
           <span className={status === "done" ? "text-muted-foreground line-through" : undefined}>
@@ -125,7 +125,7 @@ function NewTicket({ add }: { add: (title: string, urgent: boolean) => void }) {
       <label className="grid grow gap-1">
         {m.desk_new()}
         <input
-          className="min-h-11 rounded-button border border-input-border bg-background px-3"
+          className="min-h-11 border border-input-border bg-background px-3"
           maxLength={40}
           placeholder={m.desk_new_example()}
           value={title}
@@ -175,7 +175,7 @@ function AskAI({ plan, choose }: { plan: Plan; choose: (plan: Plan) => void }) {
             <b className="me-2">{m.desk_ai()}</b>
             {reply[plan]()}
           </p>
-          <p className="rounded-button bg-object p-3">{look[plan]()}</p>
+          <p className="bg-object p-3">{look[plan]()}</p>
         </div>
       )}
     </>

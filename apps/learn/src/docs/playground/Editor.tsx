@@ -14,7 +14,6 @@ const languages = { "index.html": html, "style.css": css, "script.js": javascrip
 const look = EditorView.theme({
   "&": {
     border: "1px solid var(--color-input-border)",
-    borderRadius: "var(--radius-button)",
     backgroundColor: "var(--color-white)",
     color: "var(--art-navy-26)",
     fontSize: "0.9rem",

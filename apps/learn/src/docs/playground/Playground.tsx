@@ -27,14 +27,14 @@ function Result({ code }: { code: Files }) {
         {mistake ? explain(mistake) : done ? m.docs_play_done() : m.docs_play_running()}
       </p>
       <iframe
-        className="h-64 w-full @3xl:in-data-guided:h-48 rounded-button border border-border bg-white"
+        className="h-64 w-full @3xl:in-data-guided:h-48 border border-border bg-white"
         ref={frame}
         sandbox="allow-scripts allow-forms"
         title={m.docs_play_result()}
       />
       {messages.length > 0 && (
         <div aria-label={m.docs_play_console()} role="log">
-          <ul className="grid gap-1 rounded-button bg-object p-3 text-caption">
+          <ul className="grid gap-1 bg-object p-3 text-caption">
             {messages.map(({ kind, text, id }) => (
               <li className="font-mono wrap-anywhere whitespace-pre-wrap" key={id}>
                 {kind === "error" ? m.docs_play_error({ text }) : text}

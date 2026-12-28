@@ -6,13 +6,16 @@
   --color-foreground: #14243a;
   --color-muted-foreground: #4d5f78;
   --color-card: #fff;
-  --color-border: #d3dce8;
+  --color-border: #b9cbe2;
   --color-ring: #a35a00;
   --color-backdrop: #0a1c3363;
   --color-primary: #0b4ea2;
   --color-primary-foreground: #fff;
   /* 案内板。暗い画面でも同じ色にする */
   --color-sign: #0b4ea2;
+  --color-sign-hover: #0a4590;
+  --color-sign-line: #5b8fd0;
+  --color-sign-dark: #14243a;
   --color-mark: #f7c600;
   --color-mark-foreground: #14243a;
   --color-secondary-hover: #eaf2fc;
@@ -23,6 +26,8 @@
     "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic Medium", Meiryo, system-ui, sans-serif;
 
   --text-*: initial;
+  /* トップの名前。5文字で画面の幅いっぱいになる */
+  --text-wordmark: 18.4cqw;
   --text-heading: clamp(1.7rem, 4vw, 2.3rem);
   --text-title: 1.4rem;
   --text-hint-size: 0.92rem;
@@ -30,8 +35,6 @@
   --text-caption--line-height: 1.7;
 
   --radius-*: initial;
-  --radius-button: 10px;
-  --radius-panel: 12px;
   --radius-full: 9999px;
 
   --shadow-*: initial;
