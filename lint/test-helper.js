@@ -10,17 +10,17 @@ import pluginRules from "./plugin.js";
 const compareFiles = (a, b) => a.join().localeCompare(b.join());
 
 export function checkCases(cases) {
-  const fixture = mkdtempSync(join(tmpdir(), "nyanbit-lint-"));
+  const fixture = mkdtempSync(join(tmpdir(), "tsukurimichi-lint-"));
   try {
     const plugin = fileURLToPath(new URL("./plugin.js", import.meta.url));
     const config = join(fixture, ".oxlintrc.json");
     writeFileSync(
       config,
       JSON.stringify({
-        jsPlugins: [{ name: "nyanbit", specifier: plugin }],
+        jsPlugins: [{ name: "tsukurimichi", specifier: plugin }],
         categories: { correctness: "off", suspicious: "off" },
         rules: Object.fromEntries(
-          Object.keys(pluginRules.rules).map((name) => ["nyanbit/" + name, "error"]),
+          Object.keys(pluginRules.rules).map((name) => ["tsukurimichi/" + name, "error"]),
         ),
       }),
     );
@@ -41,7 +41,7 @@ export function checkCases(cases) {
       cases
         .filter(({ rule }) => rule)
         .flatMap(({ file, rule }) =>
-          [rule].flat().map((name) => [basename(file), `nyanbit(${name})`]),
+          [rule].flat().map((name) => [basename(file), `tsukurimichi(${name})`]),
         )
         .toSorted(compareFiles),
     );

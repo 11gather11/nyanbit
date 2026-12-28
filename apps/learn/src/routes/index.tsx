@@ -53,7 +53,7 @@ function Home() {
         <Link className="underline" to="/docs/$" params={{ _splat: "playground" }}>
           {m.home_playground()}
         </Link>
-        <a className="underline" href="https://github.com/11gather11/nyanbit">
+        <a className="underline" href="https://github.com/11gather11/tsukurimichi">
           {m.home_source()}
         </a>
       </footer>

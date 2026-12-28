@@ -17,7 +17,7 @@ Third-party software and assets keep their own licenses. Tsukurimichi claims no 
 
 Include the title, author, source link, license link and an indication of changes when reusing content. An example credit follows.
 
-> Adapted and translated from the lesson “コードを書く広場” in [つくりみち](https://github.com/11gather11/nyanbit) by 11gather11, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+> Adapted and translated from the lesson “コードを書く広場” in [つくりみち](https://github.com/11gather11/tsukurimichi) by 11gather11, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 ## 日本語
 
@@ -36,4 +36,4 @@ Include the title, author, source link, license link and an indication of change
 
 教材を使うときは題名、作者、出典へのリンク、ライセンスへのリンク、変更の有無を記してください。たとえば次のように書けます。
 
-> 11gather11の[つくりみち](https://github.com/11gather11/nyanbit)の「コードを書く広場」を翻訳し、一部を短くしました。[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.ja)に基づき利用しています。
+> 11gather11の[つくりみち](https://github.com/11gather11/tsukurimichi)の「コードを書く広場」を翻訳し、一部を短くしました。[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.ja)に基づき利用しています。

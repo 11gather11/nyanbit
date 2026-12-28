@@ -35,7 +35,7 @@ export async function checkSite(
   }
 
   const html = await verify("/", async (home) => {
-    assert.equal(home.headers.get("X-Nyanbit-Revision"), revision);
+    assert.equal(home.headers.get("X-Tsukurimichi-Revision"), revision);
     assert.equal(home.status, 200);
     const text = await home.text();
     assert.match(text, /つくりみち/);
@@ -51,7 +51,7 @@ export async function checkSite(
   await forEachInOrder(pages, async ([path, title]) => {
     await verify(path, async (page) => {
       assert.equal(page.status, path === "/missing" ? 404 : 200, path);
-      assert.equal(page.headers.get("X-Nyanbit-Revision"), revision, path);
+      assert.equal(page.headers.get("X-Tsukurimichi-Revision"), revision, path);
       assert.match(
         page.headers.get("Content-Security-Policy") ?? "",
         /script-src 'self' 'nonce-[^']+'/,

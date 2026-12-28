@@ -7,7 +7,7 @@ const csrf = createCsrfMiddleware({
 
 const headers = createMiddleware().server(({ request, next }) => {
   const revision = import.meta.env.VITE_BUILD_REVISION;
-  if (revision) setResponseHeader("X-Nyanbit-Revision", revision);
+  if (revision) setResponseHeader("X-Tsukurimichi-Revision", revision);
   setResponseHeader("X-Content-Type-Options", "nosniff");
   setResponseHeader("Referrer-Policy", "no-referrer");
   setResponseHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");

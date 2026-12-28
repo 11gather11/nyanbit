@@ -1,5 +1,5 @@
 ---
-name: nyanbit-copy
+name: tsukurimichi-copy
 description: つくりみちの本文と画面文言（apps/learn/content と apps/learn/messages/ja）を書き、suikoと未経験者目線で校正するための手順。文言を追加・修正するときに使う。
 ---
 

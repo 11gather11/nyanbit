@@ -4,7 +4,7 @@
 
 ## Reporting a vulnerability
 
-Use GitHub's [private advisory form](https://github.com/11gather11/nyanbit/security/advisories/new) to contact the maintainer. Please keep security reports out of public issues and pull requests.
+Use GitHub's [private advisory form](https://github.com/11gather11/tsukurimichi/security/advisories/new) to contact the maintainer. Please keep security reports out of public issues and pull requests.
 
 Tell us which page was affected, what you expected, what you observed and who might be affected. For example, report code written in the playground that reaches the network or the records of the site. Use invented examples and remove real names, private text and credentials from attachments.
 
@@ -12,7 +12,7 @@ The maintainer responds through the advisory on a best-effort basis. Support cov
 
 ## 日本語
 
-セキュリティの問題は、GitHubの[非公開の報告フォーム](https://github.com/11gather11/nyanbit/security/advisories/new)からお知らせください。公開のIssueやプルリクエストには書かないでください。
+セキュリティの問題は、GitHubの[非公開の報告フォーム](https://github.com/11gather11/tsukurimichi/security/advisories/new)からお知らせください。公開のIssueやプルリクエストには書かないでください。
 
 どのページで何をし、予想と違う何が起き、誰に影響するかを書いてください。たとえば、広場に書いたコードが、外と通信したり、サイトの記録に触れたりする問題です。再現には架空の例を使い、添付資料から実名、下書き、認証情報を除いてください。
 

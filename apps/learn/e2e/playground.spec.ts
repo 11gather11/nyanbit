@@ -85,7 +85,7 @@ test("code written here cannot reach the records of the site or the network", as
   expect(arrived).toBe(1);
 
   await page.goto("/docs/playground");
-  await page.evaluate(() => localStorage.setItem("nyanbit:test", "本人の記録"));
+  await page.evaluate(() => localStorage.setItem("tsukurimichi:test", "本人の記録"));
   await page.getByRole("radio", { name: "まっさら" }).check();
   await page.getByRole("radio", { name: "script.js" }).check();
   await rewrite(
@@ -96,7 +96,7 @@ test("code written here cannot reach the records of the site or the network", as
       "  try { await run(); console.log(name + ' できた'); }",
       "  catch { console.log(name + ' 止められた'); }",
       "};",
-      "await attempt('記録', () => localStorage.getItem('nyanbit:test'));",
+      "await attempt('記録', () => localStorage.getItem('tsukurimichi:test'));",
       "await attempt('親', () => parent.document.title);",
       `await attempt('通信', () => fetch('${url}'));`,
       `await attempt('画像', async () => { const i = new Image(); i.src = '${url}'; await i.decode(); });`,

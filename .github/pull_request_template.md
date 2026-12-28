@@ -6,4 +6,4 @@
 
 ## まだ確認できていないこと
 
-教材の文章とオリジナルの挿絵には [CC BY 4.0](https://github.com/11gather11/nyanbit/blob/main/LICENSE-CONTENT.md)、コードには [MIT](https://github.com/11gather11/nyanbit/blob/main/LICENSE) を適用します。
+教材の文章とオリジナルの挿絵には [CC BY 4.0](https://github.com/11gather11/tsukurimichi/blob/main/LICENSE-CONTENT.md)、コードには [MIT](https://github.com/11gather11/tsukurimichi/blob/main/LICENSE) を適用します。

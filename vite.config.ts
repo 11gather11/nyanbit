@@ -35,21 +35,21 @@ export default defineConfig({
     },
     jsPlugins: [
       { name: "vite-plus", specifier: "vite-plus/oxlint-plugin" },
-      { name: "nyanbit", specifier: "./lint/plugin.js" },
+      { name: "tsukurimichi", specifier: "./lint/plugin.js" },
       "@shadcn/lint",
     ],
     rules: {
       "vite-plus/prefer-vite-plus-imports": "error",
-      "nyanbit/no-real-time-wait-in-tests": "error",
-      "nyanbit/no-polling-loop-in-tests": "error",
-      "nyanbit/no-wall-clock-in-tests": "error",
-      "nyanbit/no-frame-waits-in-browser-tests": "error",
-      "nyanbit/no-test-in-loop": "error",
-      "nyanbit/no-test-timeout-or-unreasoned-skip": "error",
-      "nyanbit/require-suppression-reason": "error",
+      "tsukurimichi/no-real-time-wait-in-tests": "error",
+      "tsukurimichi/no-polling-loop-in-tests": "error",
+      "tsukurimichi/no-wall-clock-in-tests": "error",
+      "tsukurimichi/no-frame-waits-in-browser-tests": "error",
+      "tsukurimichi/no-test-in-loop": "error",
+      "tsukurimichi/no-test-timeout-or-unreasoned-skip": "error",
+      "tsukurimichi/require-suppression-reason": "error",
       // 次へ進むかが前の結果で決まるループは並列にできないのに止めるので、一覧を 1 件ずつ待つ形だけを見る規則に替える
       "no-await-in-loop": "off",
-      "nyanbit/no-await-per-item": "error",
+      "tsukurimichi/no-await-per-item": "error",
       "react/react-in-jsx-scope": "off",
       "react/rules-of-hooks": "error",
       // React Compiler が変換を諦めた部品は、何も言わずにメモ化されないまま配られる
@@ -84,9 +84,9 @@ export default defineConfig({
       {
         files: ["apps/learn/src/**/*.{ts,tsx}"],
         rules: {
-          "nyanbit/no-hookless-use-function": "error",
-          "nyanbit/no-unreasoned-state-sync": "error",
-          "nyanbit/no-manual-memo": "error",
+          "tsukurimichi/no-hookless-use-function": "error",
+          "tsukurimichi/no-unreasoned-state-sync": "error",
+          "tsukurimichi/no-manual-memo": "error",
         },
       },
     ],

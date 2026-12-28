@@ -9,7 +9,7 @@ import { checkSite } from "./smoke.ts";
 
 const base = "https://example.test";
 const revision = "abc123";
-const client = await mkdtemp(join(tmpdir(), "nyanbit-"));
+const client = await mkdtemp(join(tmpdir(), "tsukurimichi-"));
 process.on("exit", () => rmSync(client, { force: true, recursive: true }));
 const assets = ["assets/app.js", "assets/lesson.js", "assets/style.css", "app.zip", "logo.svg"];
 const pages = new Map([
@@ -27,7 +27,7 @@ const read = async ({ pathname }: URL) => {
   return new Response(pages.get(pathname), {
     status: pathname === "/missing" ? 404 : 200,
     headers: {
-      "X-Nyanbit-Revision": revision,
+      "X-Tsukurimichi-Revision": revision,
       "Content-Security-Policy": "script-src 'self' 'nonce-test'",
     },
   });

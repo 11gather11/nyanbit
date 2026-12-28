@@ -1,16 +1,16 @@
 {
-  "name": "nyanbit",
+  "name": "tsukurimichi",
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "pnpm --filter @nyanbit/learn dev",
-    "build": "pnpm --filter @nyanbit/learn build",
-    "build:deploy": "pnpm --filter @nyanbit/learn build --mode deploy",
-    "preview": "pnpm --filter @nyanbit/learn preview",
-    "check": "pnpm build && pnpm --filter @nyanbit/learn typecheck && pnpm --filter @nyanbit/learn exec tsc -p ../../scripts/tsconfig.json && vp check --deny-warnings && knip",
+    "dev": "pnpm --filter @tsukurimichi/learn dev",
+    "build": "pnpm --filter @tsukurimichi/learn build",
+    "build:deploy": "pnpm --filter @tsukurimichi/learn build --mode deploy",
+    "preview": "pnpm --filter @tsukurimichi/learn preview",
+    "check": "pnpm build && pnpm --filter @tsukurimichi/learn typecheck && pnpm --filter @tsukurimichi/learn exec tsc -p ../../scripts/tsconfig.json && vp check --deny-warnings && knip",
     "copy:check": "node scripts/check-copy.ts",
-    "test": "pnpm --filter @nyanbit/learn test && node --test scripts/*.test.ts lint/*.test.js",
-    "e2e": "pnpm --filter @nyanbit/learn e2e"
+    "test": "pnpm --filter @tsukurimichi/learn test && node --test scripts/*.test.ts lint/*.test.js",
+    "e2e": "pnpm --filter @tsukurimichi/learn e2e"
   },
   "devDependencies": {
     "@shadcn/lint": "0.2.5",

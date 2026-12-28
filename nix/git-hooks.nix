@@ -22,7 +22,7 @@ let
                   grep -q '^  staged:' vite.config.ts || exit 0
                   # 型を使う検査は、git に入れない生成物を読む
                   if [ ! -f apps/learn/src/.tanstack/routeTree.gen.ts ] || [ ! -f apps/learn/.cloudflare/types/index.d.ts ]; then
-                    pnpm build && pnpm --filter @nyanbit/learn types || exit 1
+                    pnpm build && pnpm --filter @tsukurimichi/learn types || exit 1
                   fi
                   exec vp staged
                 ''
