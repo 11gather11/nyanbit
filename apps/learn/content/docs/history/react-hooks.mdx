@@ -8,26 +8,68 @@ year: 2018
 
 ## それまでは
 
-数を覚えておくような部品は、「クラス」という少し長い書き方で作っていました。データを取りに行く処理は、「表示された時」「更新された時」のように、時期ごとに分けて書きます。
+[React](/docs/history/react)で数を覚えておくような部品は、「クラス」という少し長い書き方で作っていました。データを取りに行く処理は、「表示された時」「更新された時」のように、時期ごとに分けて書きます。
 
 ## 困ったこと
 
-通信を始める処理と片付ける処理が、離れた場所に分かれてしまいます。片方を直し忘れると、不具合になります。動きを使い回そうとすると、部品を別の部品で何重にも包むことになりました。
+通信を始める処理と片付ける処理が、離れた場所に分かれてしまいます。逆に、関係のない処理が、同じ時期だからと1か所に集まりました。片方を直し忘れると、不具合になります。
+
+同じ動きを別の部品で使い回すのも大変でした。クラスの書き方そのものにも、初めて学ぶ人がつまずいていました。
+
+## うまくいかなかった試み
+
+Reactには初めのころ、「ミックスイン」という使い回しの仕組みがありました。動きのまとまりを、部品に混ぜ込む方法です。
+
+ところが、混ぜたものどうしで名前がぶつかります。どこから来た動きなのかも、分かりにくくなりました。Facebookの中には、[触るのを怖がられる部品](https://legacy.reactjs.org/blog/2016/07/13/mixins-considered-harmful.html)まで出てきます。2016年、React公式は「ミックスインは害になる」という題の記事を出しました。
+
+代わりに広まったのは、部品を別の部品で包んで、動きを足す方法です。これも、包みが何重にも重なりました。React公式の説明書は、この様子を「ラッパー地獄」と呼んでいます。ラッパーは、包むものという意味です。
 
 ## そこで生まれた
 
-2018年の発表会で、Sophie AlpertとDan AbramovがHooksを紹介しました。useStateは値を覚え、useEffectは通信など画面の外とのやり取りを受け持ちます。関係のある処理を、1か所にまとめられます。
+もとの設計を考えたのは、ReactのチームのSebastian Markbågeです。2018年10月の発表会で、Sophie AlpertとDan AbramovがHooksを紹介しました。
+
+useStateは値を覚え、useEffectは通信など画面の外とのやり取りを受け持ちます。次の例は、押した回数を数えるボタンです。
+
+```jsx
+function Counter() {
+  const [count, setCount] = useState(0);
+  return <button onClick={() => setCount(count + 1)}>{count}回</button>;
+}
+```
+
+`count` が今の数で、`setCount` が数を変える命令です。最初の数は、`useState(0)` の0です。クラスを使わず、短い関数だけで書けます。
+
+関係のある処理を1か所にまとめ、名前を付けて、別の部品でも使えるようになりました。
+
+## 決める前に、みんなに見せた
+
+発表と同じころ、チームは[Hooksの提案書](https://github.com/reactjs/rfcs/pull/68)をGitHubに出しました。まだ正式な機能ではなく、意見を集めるためです。
+
+賛成の印は1,700を超えました。一方で、初めて見る人には意味が分かりにくい、といった心配も寄せられます。議論に加わった人は、300人を超えました。チームは寄せられた意見をすべて読み、最後の形を少し直したと書いています。
 
 ## 広まった理由
 
-2019年2月に正式に使えるようになりました。今ある部品を書き直さなくても、新しい部品から少しずつ試せました。
+2019年2月に、正式に使えるようになりました。
+
+チームは、[大がかりな書き直しは勧めない](https://legacy.reactjs.org/blog/2019/02/06/react-v16.8.0.html)と、はっきり伝えています。Facebookにも、クラスで書いた部品が何万個もありました。それは書き直さず、新しい部品からHooksを使い始めたのです。
+
+Reactの外でも、ほかの道具が書き方を見直すきっかけになりました。[Svelte](/docs/history/svelte)のチームは、自分たちもHooksを取り入れるかを考えます。そして「新しい命令を増やさない」という別の道を選びました。
 
 ## 次の困りごと
 
-useEffectは、要らない場面でも使われがちです。公式の説明書には「そのEffectは要らないかも」というページがあります。
+useEffectは、要らない場面でも使われがちです。公式の説明書には「[そのEffectは要らないかも](https://react.dev/learn/you-might-not-need-an-effect)」というページがあります。手元の値から計算できるものに、Effectは要りません。
+
+サーバーのデータを取ってくる場面では、[TanStack Query](/docs/history/tanstack-query)のような専用の道具も使われます。
+
+速くするために、計算の結果を覚えさせるHooksを手で書く手間もありました。2025年10月には、この工夫を自動で行うReact Compilerが正式に公開されています。
 
 ## 確かめたもの
 
 - [Hooksの紹介（React公式）](https://legacy.reactjs.org/docs/hooks-intro.html)
+- [Hooksのよくある質問（React公式）](https://legacy.reactjs.org/docs/hooks-faq.html)
+- [ミックスインは害になる（React公式）](https://legacy.reactjs.org/blog/2016/07/13/mixins-considered-harmful.html)
+- [Hooksの提案と議論（React、GitHub）](https://github.com/reactjs/rfcs/pull/68)
 - [Hooksが入ったReact 16.8（React公式）](https://legacy.reactjs.org/blog/2019/02/06/react-v16.8.0.html)
+- [Svelte 3の発表（Svelte公式）](https://svelte.dev/blog/svelte-3-rethinking-reactivity)
 - [そのEffectは要らないかも（React公式）](https://react.dev/learn/you-might-not-need-an-effect)
+- [React Compiler 1.0の発表（React公式）](https://react.dev/blog/2025/10/07/react-compiler-1)

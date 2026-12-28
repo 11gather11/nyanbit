@@ -8,26 +8,66 @@ year: 2009
 
 ## それまでは
 
-Node.jsが出たばかりの頃は、使う人もまだわずかでした。ほかの人のコードを使いたければ、自分の手で取り込んでいました。
+2009年の半ば、[Node.js](/docs/history/nodejs)は出たばかりで、使う人もわずかでした。
+
+ほかの人が書いた便利なコードを使いたければ、自分の手で取ってきて、自分のプログラムに組み込んでいました。
 
 ## 困ったこと
 
-Isaac Schlueterは、前にいたYahooで、部品を取り込む専用の道具に慣れていました。Node.jsでは、同じことを手でやらなければなりません。
+早くからNode.jsを触っていた一人が、Isaac Schlueterです。前に働いていたYahooでは、部品を取り込む専用の道具を使うのが当たり前でした。
+
+Node.jsには、それがありません。慣れた便利さがなくなり、同じ作業を毎回手で繰り返すことになりました。
 
 ## そこで生まれた
 
-Schlueterは、自分が手でしていた作業を、そのままプログラムにしました。2009年9月にGitHubで生まれ、翌年の初めに実際に使える形になります。
+Schlueterは、自分が手でしていた作業を、そのままプログラムにしました。2009年9月に[GitHub](/docs/history/github)で生まれ、翌年の初めに実際に使える形になります。
+
+使う人は、欲しい部品の名前を書くだけです。次の1行で、部品と、その部品が頼っている別の部品があれば、それも一緒にそろいます。
+
+```bash
+npm install left-pad
+```
+
+## npmは、何の略か
+
+「Node Package Manager」の略だと思う人が多くいます。Nodeの部品（package）を管理するもの、という意味です。
+
+ところが公式の説明は、これを否定しています。「npm is not an acronym（npmは頭文字の略ではない）」を縮めたもの、だそうです。説明の中にまたnpmが出てくる、開発者らしい冗談です。
+
+本当の元は、Schlueterが前に作っていた `pm` という小さな道具でした。その名前も、`pkgmakeinst` を短くしたものです。
 
 ## 広まった理由
 
-2011年には、Node.jsを入れるとnpmも一緒に入るようになりました。ReactやAngularの部品も置かれ、画面を作る人にも広がります。
+2011年11月の版から、Node.jsを入れるとnpmも一緒に入るようになりました。
+
+使う人が増えると、費用もふくらみます。2013年の終わりには借り物の設備では支えきれず、大きな停止も起きました。Schlueterは2014年に会社を作り、有料のサービスで無料の置き場を支えることにします。
+
+やがて[React](/docs/history/react)やAngularといった、画面を作る部品もnpmに置かれます。2017年には、使う人の大半が、Node.jsよりも画面側のコードのために使っていました。
+
+## 11行が消えた日
+
+2016年3月22日、アメリカ西部の午後2時半すぎ、多くの開発者の手元で、急にエラーが出始めました。原因は、left-padという部品が消えたことです。文字の左に空白などを足すだけの、[11行のコード](https://www.theregister.com/2016/03/23/npm_left_pad_chaos/)でした。
+
+発端は名前の取り合いです。Azer Koçuluは `kik` という部品を公開していました。同じ名前のメッセージアプリの会社が、名前を譲るよう求めます。Koçuluは断りましたが、npmは会社の側に渡すと決めました。
+
+怒ったKoçuluは、自分の部品273個をすべて取り下げます。その1つがleft-padでした。直接使っていない人も、使っている部品の、そのまた部品が頼っていたのです。
+
+10分もしないうちに、別の開発者が同じ働きの部品を出しました。それでも古い版を名指しする部品があり、エラーは止まりません。npmは控えから元の版を戻し、混乱は2時間半で収まりました。
 
 ## 次の困りごと
 
-2016年、文字の左に空白などを足すだけの小さな部品left-padが、作者の手で消されました。頼っていた何千ものプロジェクトが巻き込まれ、混乱は2時間半続きます。今は、一度公開した部品を消せる条件が決まっています。
+今は、公開した部品を自由には消せません。公開から72時間を過ぎると、ほかの部品から頼られていないことなど、いくつもの条件が付きます。
+
+それでも、知らない誰かの部品に頼る仕組みは変わりません。1つ入れると、その先に何がつながっているのか。使う側も気にする必要があります。
+
+npmの会社は2020年に、[GitHub](/docs/history/github)に買われることが決まりました。その発表でも、部品の安全を高めることが目標に挙がっています。
 
 ## 確かめたもの
 
 - [npmを作ったIsaac Z. Schlueterへのインタビュー（Increment）](https://increment.com/development/interview-with-isaac-z-schlueter-ceo-of-npm/)
-- [kik、left-pad、npmに何が起きたか（npm）](https://blog.npmjs.org/post/141577284765/kik-left-pad-and-npm)
+- [npmの説明と、名前の由来（npm）](https://github.com/npm/cli/blob/latest/README.md)
 - [Node v0.6.3の変更点（Node.js公式）](https://nodejs.org/en/blog/release/v0.6.3)
+- [kik、left-pad、npmに何が起きたか（npm）](https://blog.npmjs.org/post/141577284765/kik-left-pad-and-npm)
+- [11行のJavaScriptが、何千ものプロジェクトを止めた（The Register）](https://www.theregister.com/2016/03/23/npm_left_pad_chaos/)
+- [部品を取り下げるときの決まり（npm公式）](https://docs.npmjs.com/policies/unpublish)
+- [npmがGitHubに加わる（GitHub）](https://github.blog/news-insights/company-news/npm-is-joining-github/)

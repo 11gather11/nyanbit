@@ -8,26 +8,72 @@ year: 2016
 
 ## それまでは
 
-ReactなどでWebの画面を作ると、自分のコードに加えて、道具そのものも見る人のブラウザに送ります。
+[React](/docs/history/react)などでWebの画面を作ると、自分のコードに加えて、道具そのものも見る人のブラウザに送ります。小さな部品を1つ出すだけでも、道具は丸ごと必要でした。
 
 ## 困ったこと
 
-届いたJavaScriptは、ブラウザが読み解いてから動かします。その間は、押しても反応しません。スマホでは、この待ち時間がすぐに積み重なりました。
+届いた[JavaScript](/docs/history/javascript)は、ブラウザが読み解いてから動かします。その間は、押しても反応しません。スマホでは、この待ち時間がすぐに積み重なりました。
+
+特に困っていたのが、新聞社で「動く記事」を作る人たちです。
+
+## 新聞社の、厳しい締め切りの中で
+
+Rich Harrisは、記者の勉強をしてから、イギリスの新聞Guardianで動く図やグラフを作っていました。2012年にはRactiveという画面づくりの道具も作り、記事に使っています。
+
+動く図は、他人の作ったページに入り込みます。そこには広告も、読者を数える仕組みも、コメント欄もあります。[自分のコードが読み込まれるのは最後](https://changelog.com/podcast/332)です。そのうえ、締め切りは待ってくれません。
+
+当時ある道具では、やりたいことを思うようにできない。それが出発点でした。
+
+アメリカのGuardianに移っていたHarrisは、ニューヨークの集まりでJed Schmidtという技術者と話します。話題は、書いたコードを読んでアプリを組み立ててくれる「コンパイラ」でした。コンパイラとは、人が書いたコードを、動く形に直す道具です。
+
+しばらく考えたHarrisは、これならできると気づきます。1週間、猛烈に書いて最初の版を作り、Guardianの仕事で使い始めました。
 
 ## そこで生まれた
 
-Rich Harrisは、道具の仕事を公開前に済ませてしまうSvelteを作りました。ブラウザには、小さなJavaScriptだけが届きます。2016年の発表では、やることリストの見本が全部で3.6KBでした。当時のReactは、道具だけで約45KBです（どちらも縮めて送る大きさ）。
+2016年11月、HarrisはSvelteを発表します。題は「[枠組みのない枠組み](https://svelte.dev/blog/frameworks-without-the-framework)」でした。
+
+道具の仕事は、公開する前に済ませます。ブラウザには、できあがった小さなJavaScriptだけが届きます。発表では、やることリストの見本が全部で3.6KBでした。当時のReactは、道具だけで約45KBです。どちらも、縮めて送る大きさです。
+
+## 「命令を増やさない」という答え
+
+2018年、Reactが[Hooks](/docs/history/react-hooks)を発表しました。ほかの道具も、同じ仕組みを試し始めます。
+
+Svelteのチームも考えましたが、別の道を選びました。いちばんよい命令は、命令がないことだ。[そう考えて](https://svelte.dev/blog/svelte-3-rethinking-reactivity)作ったのが、2019年のSvelte 3です。
+
+```html
+<script>
+  let count = 0;
+</script>
+
+<button on:click={() => (count += 1)}>
+  {count}回
+</button>
+```
+
+`count += 1` は「数を1つ増やす」という、ふつうのJavaScriptです。これだけで、画面の数字も変わります。
 
 ## 広まった理由
 
-2019年のSvelte 3では、書く量も減りました。数を1つ増やすと書けば、画面も変わります。2021年には、1年で利用が2倍になったと発表されました。
+新聞社には、プログラミングが専門ではない記者やデザイナーもいます。そこで使いやすい道具は、外の人にも使いやすいものでした。書く量が少なく、届くコードも小さくて済みます。
+
+2021年、Harrisは[Next.js](/docs/history/nextjs)を作るVercelに移り、Svelteの開発に専念します。このとき、1年で利用が2倍になったと発表されました。
 
 ## 次の困りごと
 
-ページの切り替えやデータの取り方は、自分で決める必要がありました。それに答えるSvelteKitが、2022年に正式に公開されます。
+ページの切り替えやデータの取り方は、自分で決める必要がありました。初めはSapperという道具が、これを受け持ちます。
+
+「Sapperの正式版はいつ出るのか」と聞かれ続けたHarrisの答えは、[「出ません」](https://svelte.dev/blog/whats-the-deal-with-sveltekit)でした。代わりに作り直したのがSvelteKitです。2022年12月に、正式に公開されました。
+
+「書いたら自動で動く」書き方にも、限界が見えてきます。使えるのは、部品のファイルの中だけでした。2024年10月のSvelte 5では、`$state` のような目印で「変わる値」をはっきり示す形になりました。
 
 ## 確かめたもの
 
 - [枠組みのない枠組み：Svelteの発表（Svelte公式）](https://svelte.dev/blog/frameworks-without-the-framework)
-- [SvelteKit 1.0の発表（Svelte公式）](https://svelte.dev/blog/announcing-sveltekit-1.0)
+- [Rich Harrisが語るSvelte（The Changelog）](https://changelog.com/podcast/332)
+- [Rich Harrisが語る新聞社とSvelte（JS Party）](https://changelog.com/jsparty/205)
+- [Svelte 3の発表（Svelte公式）](https://svelte.dev/blog/svelte-3-rethinking-reactivity)
 - [Rich HarrisがVercelへ（Vercel）](https://vercel.com/blog/vercel-welcomes-rich-harris-creator-of-svelte)
+- [SvelteKitとは何か（Svelte公式）](https://svelte.dev/blog/whats-the-deal-with-sveltekit)
+- [SvelteKit 1.0の発表（Svelte公式）](https://svelte.dev/blog/announcing-sveltekit-1.0)
+- [Svelte 5のルーンの紹介（Svelte公式）](https://svelte.dev/blog/runes)
+- [Svelte 5の公開（Svelte公式）](https://svelte.dev/blog/svelte-5-is-alive)

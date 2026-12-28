@@ -8,22 +8,77 @@ year: 2015
 
 ## それまでは
 
-通信のように時間がかかる仕事には、「終わったらこれをして」という続きの処理を渡していました。この渡す処理を、コールバックと呼びます。
+ブラウザの中の[JavaScript](/docs/history/javascript)は、一度に1つのことしかできません。通信の返事をじっと待つと、その間は画面も止まってしまいます。
+
+Promiseの入門記事を書いたJake Archibaldは、これを[くしゃみにたとえました](https://web.dev/articles/promises)。くしゃみをしている間は、ほかのことが全部止まるからです。
+
+そこで、時間がかかる仕事には、「終わったらこれをして」という続きの処理を渡していました。この渡す処理を、コールバックと呼びます。
 
 ## 困ったこと
 
-「調べて、終わったら読み込み、終わったら保存」と続けると、処理の中に処理が入り、書いたコードの行が右へ右へとずれていきます。失敗したときの処理も、段ごとに要りました。この形は「コールバック地獄」と呼ばれました。
+「調べて、終わったら読み込み、終わったら保存」と続けると、処理の中に処理が入ります。
+
+```js
+search(word, function (result) {
+  load(result, function (page) {
+    save(page, function () {
+      console.log("できました");
+    });
+  });
+});
+```
+
+仕事が増えるたびに、行の始まりが右へずれていきます。失敗したときの処理も、段ごとに要りました。この形は「コールバック地獄」や「破滅のピラミッド」と呼ばれました。
+
+## もとの考えは、1988年にあった
+
+「後で届く結果」を、先に受け取っておく考え方は、JavaScriptより前からありました。1988年にはBarbara LiskovとLiuba Shriraが、Argusという言葉の中で「promise」という名前で使っています。英語で「約束」です。
+
+[その後の道のり](https://www.cs.utexas.edu/~rossbach/cs380p/papers/Futures.html)は、道具から道具への受け渡しでした。2002年に、Pythonの道具Twistedが似た仕組みを入れます。2007年にはJavaScriptの道具Dojoがそれを参考にします。2009年には、書き方をそろえる提案も出ました。
+
+同じ2009年に生まれた[Node.js](/docs/history/nodejs)も、初めはPromiseを使っていました。ところが、早いうちにやめてコールバックに替えます。このため、Promiseは外の道具で補うことになりました。
 
 ## そこで生まれた
 
-まず、後で届く結果を表す「Promise」が、2015年にJavaScriptの標準に入りました。2017年には、async/awaitが加わります。「ここで結果を待つ」と、上から下へ読める形で書けます。
+2015年、PromiseがJavaScriptの標準に入りました。標準になる途中では「Future」と呼ばれていましたが、[2013年にPromiseへ改名](https://github.com/whatwg/dom/commit/7a741b953990a89c6d27532928fe7817c3b25528)されています。中へ中へと入れずに、続きの処理を順につなげて書けるようになりました。
+
+2017年には、Promiseをもっと読みやすく書けるasync/awaitが加わります。`search` などがPromiseを返すように作ってあれば、さっきの例は、`async` を付けた関数の中でこう書けます。`await` は「ここで結果を待つ」という印です。
+
+```js
+async function run() {
+  const result = await search(word);
+  const page = await load(result);
+  await save(page);
+  console.log("できました");
+}
+```
+
+上から下へ、仕事の順に読めます。待っている間も、画面は止まりません。
+
+## awaitは、別の言葉から広がった
+
+似た書き方は、2007年にMicrosoftのF#という言葉に入っていました。それが、2012年のC#のasync/awaitへつながります。
+
+F#を作ったDon Symeは、[その歴史をまとめた論文](https://fsharp.org/history/hopl-final/hopl-fsharp.pdf)で、C#の形は単なる写しではないとも書いています。C#の形は、その後TypeScriptやPython、JavaScriptなどに影響を与えました。
 
 ## 広まった理由
 
-Promiseは、標準になる前からいくつもの道具で使われていました。それぞれ少しずつ違った使い方が、標準の1つにまとまります。async/awaitはPromiseの上に作られたので、続けて使えました。
+Promiseは、標準になる前からいくつもの道具で使われていました。それぞれ少しずつ違った使い方が、標準の1つにまとまります。
+
+async/awaitはPromiseの上に作られたので、Promiseを使った今までの部品とも、そのまま組み合わせられました。ブラウザでもサーバーでも、同じ書き方ができます。
+
+## 次の困りごと
+
+始めた仕事を途中でやめる方法は、Promiseにはありません。取り消せるPromiseも提案されましたが、[進めていた人が取り下げました](https://github.com/tc39/proposal-cancelable-promises)。今は、AbortControllerという別の仕組みを使って、通信のほうを止めます。
 
 ## 確かめたもの
 
-- [ECMAScript 2017の仕様書（Ecma International）](https://tc39.es/ecma262/2017/)
 - [JavaScriptのPromise入門（web.dev）](https://web.dev/articles/promises)
 - [非同期のJavaScript入門（MDN）](https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Async_JS/Introducing)
+- [コールバック地獄（callbackhell.com）](http://callbackhell.com/)
+- [FutureとPromiseの歴史（テキサス大学の授業資料）](https://www.cs.utexas.edu/~rossbach/cs380p/papers/Futures.html)
+- [FutureをPromiseに改名した変更（WHATWG）](https://github.com/whatwg/dom/commit/7a741b953990a89c6d27532928fe7817c3b25528)
+- [F#の初期の歴史（Don Syme）](https://fsharp.org/history/hopl-final/hopl-fsharp.pdf)
+- [ECMAScript 2017の仕様書（Ecma International）](https://tc39.es/ecma262/2017/)
+- [取り消せるPromiseの提案（TC39）](https://github.com/tc39/proposal-cancelable-promises)
+- [Promiseの説明（MDN）](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise)

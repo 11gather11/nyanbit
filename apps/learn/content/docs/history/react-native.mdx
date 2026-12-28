@@ -8,27 +8,71 @@ year: 2015
 
 ## それまでは
 
-スマホのアプリは、iPhoneとAndroidで別々の技術を使って作っていました。Facebookでも、作る人が二手に分かれていました。
+スマホのアプリは、iPhoneとAndroidで別々の技術を使って作るのがふつうでした。
+
+Facebookは初め、それを避けるやり方を試しています。アプリの中にWebのページを映し、同じものをどのスマホでも使う方法です。直したらすぐに届けられ、作るのも1回で済みました。
+
+## 大きな賭けの失敗
+
+ところが、iPhoneのアプリは、速さも安定も期待に届きませんでした。2012年8月、Facebookは[iPhone用のアプリを一から作り直し](https://engineering.fb.com/2012/08/23/ios/under-the-hood-rebuilding-facebook-for-ios/)ます。Webの技術から、iPhone専用の技術へ替えたのです。
+
+翌月、Mark Zuckerbergは催しの壇上に立ちます。Webの技術に頼りすぎたことを、[会社としていちばん大きな間違いだった](https://techcrunch.com/2012/09/11/mark-zuckerberg-our-biggest-mistake-with-mobile-was-betting-too-much-on-html5/)と認めました。新しいアプリでは、投稿が前の2倍読まれるようになったといいます。
 
 ## 困ったこと
 
-同じ機能を2度作ることになります。待ち時間も違いました。Webなら、保存して画面を読み直せば結果が見えます。スマホのアプリでは、文字を少し動かすだけでも、全体を作り直して待ちました。
+アプリは速くなりました。今度は、作る人が困ります。
+
+同じ機能を、2度作ることになります。待ち時間も違いました。Webなら、保存して画面を読み直せば結果が見えます。スマホのアプリでは、文字を少し動かすだけでも、全体を作り直して待ちました。
+
+使い心地はスマホ専用のまま、作るときはWebのように速くしたい。それが願いでした。
 
 ## そこで生まれた
 
-2013年の夏、Facebookの社内の開発イベントで試作が生まれました。Reactの書き方で、スマホに元からあるボタンや文字の部品を動かします。2015年に、iPhone用から公開されました。
+2013年の夏、Facebookの社内の開発イベントで試作が生まれました。[React](/docs/history/react)の書き方で、スマホに元からあるボタンや文字の部品を動かします。
+
+```jsx
+<View>
+  <Text>こんにちは</Text>
+</View>
+```
+
+`View` は入れ物、`Text` は文字です。iPhoneではiPhoneの部品に、AndroidではAndroidの部品になります。Webのページを映しているのではありません。
+
+本当に動くのか、社内でもはっきりしない試みでした。2015年3月に、まずiPhone用が公開されます。Android用は、同じ年の9月でした。
+
+## 目指したのは「1度書けば終わり」ではない
+
+発表の文章は、[「1度書けば、どこでも動く」は追わない](https://engineering.fb.com/2015/03/26/android/react-native-bringing-modern-web-techniques-to-mobile/)と断っています。iPhoneとAndroidでは、見た目も使い方の習慣も違うからです。
+
+代わりに掲げた言葉は「1度学べば、どこでも書ける」でした。同じ人が、どちらのアプリも作れるようにするという意味です。
 
 ## 広まった理由
 
-Facebookの広告の管理アプリでは、2種類のスマホ用でコードの約85％を共有できました。同じ人たちが、両方を作れるようになります。
+Facebookの広告の管理アプリは、まずiPhone用が作られました。コードの共有は、おまけくらいに考えていたそうです。ところがAndroid用ができてみると、[約85％が同じコード](https://engineering.fb.com/2016/04/13/android/react-native-a-year-in-review/)でした。
+
+直した結果がすぐ見えることも、喜ばれました。
+
+## やめた会社、移った会社
+
+2018年6月、宿を貸し借りするサービスのAirbnbが、[React Nativeをやめる](https://mjtsai.com/blog/2018/06/21/airbnb-switching-away-from-react-native/)と発表します。
+
+iPhone用、Android用に加えて、React Nativeにも詳しい人が要りました。大きなアプリでは、最初に動き出すまで数秒かかるという悩みもありました。
+
+一方、お店づくりのサービスShopifyは、2020年に全面的に使うと決めます。5年後には、[すべてのアプリを移し終えた](https://shopify.engineering/five-years-of-react-native-at-shopify)と報告しました。それでも、100％をReact Nativeにするのは目標にしないほうがよいと書いています。
 
 ## 次の困りごと
 
-初めのころは、JavaScriptとスマホ本来の部品が、間に入る仕組みを通して話していました。すぐに返事が要る場面では、これが足かせになります。2018年に大きな作り直しが発表され、今の新しい作りでは、この仕組みはなくなりました。
+初めのころは、[JavaScript](/docs/history/javascript)とスマホ本来の部品が、「ブリッジ」という橋渡しの仕組みを通して話していました。すぐに返事が要る場面では、これが足かせになります。
+
+2018年に大きな作り直しが始まりました。2024年に正式に使えるようになった新しい作りでは、[この橋はなくなりました](https://reactnative.dev/blog/2024/10/23/the-new-architecture-is-here)。
 
 ## 確かめたもの
 
+- [iPhone用のFacebookを作り直す（Facebook）](https://engineering.fb.com/2012/08/23/ios/under-the-hood-rebuilding-facebook-for-ios/)
+- [Zuckerbergが語った、HTML5への賭け（TechCrunch）](https://techcrunch.com/2012/09/11/mark-zuckerberg-our-biggest-mistake-with-mobile-was-betting-too-much-on-html5/)
 - [React Native：Webの技術をスマホへ（Meta）](https://engineering.fb.com/2015/03/26/android/react-native-bringing-modern-web-techniques-to-mobile/)
 - [React Nativeの1年（Meta）](https://engineering.fb.com/2016/04/13/android/react-native-a-year-in-review/)
+- [AirbnbがReact Nativeをやめる：発表の抜粋（Michael Tsai）](https://mjtsai.com/blog/2018/06/21/airbnb-switching-away-from-react-native/)
+- [ShopifyのReact Nativeの5年（Shopify）](https://shopify.engineering/five-years-of-react-native-at-shopify)
 - [2018年のReact Native（React Native公式）](https://reactnative.dev/blog/2018/06/14/state-of-react-native-2018)
-- [新しい作りの公開（React Native）](https://reactnative.dev/blog/2024/10/23/the-new-architecture-is-here)
+- [新しい作りの公開（React Native公式）](https://reactnative.dev/blog/2024/10/23/the-new-architecture-is-here)

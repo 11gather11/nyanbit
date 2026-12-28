@@ -12,22 +12,71 @@ year: 2011
 
 ## 困ったこと
 
-練習用と本番用では、つなぐ先が違います。切り替えるたびにコードを書き換えると、間違いのもとです。コードを人に見せれば、パスワードまで見えてしまいます。
+練習用と本番用では、つなぐ先が違います。切り替えるたびにコードを書き換えると、戻し忘れて、本番のデータを練習で消しかねません。
+
+コードを人に見せれば、パスワードまで見えてしまいます。
+
+## 1979年からあった置き場所
+
+解決に使われた「環境変数」は、新しいものではありません。1979年の第7版Unixという基本ソフトの説明書に、[もう載っています](https://www.tuhs.org/cgi-bin/utree.pl?file=V7/usr/man/man5/environ.5)。
+
+プログラムが動き始めるとき、基本ソフトが渡す名前付きのメモです。形は `名前=値` で書く習わしでした。
+
+当時のメモの中身は、使う人の作業場所や、画面の種類などです。渡された側は、それを見て動きを変えます。
 
 ## そこで生まれた
 
-2011年、Herokuというサービスを作ったアダム・ウィギンズが、よいアプリの作り方を12個にまとめました。文書の名は「The Twelve-Factor App」です。その一つが、設定をコードの外の「環境変数」に置くことでした。
+Herokuは、預かったアプリを動かすサービスです。会社を作った一人のアダム・ウィギンズは、たくさんのアプリがうまくいく様子も、つまずく様子も見てきました。
+
+2011年、その経験を12個の決まりにまとめます。文書の名は「The Twelve-Factor App」です。3つ目の決まりが、設定をコードから出し、環境変数に置くことでした。
+
+分けられたか確かめる問いも、文書に書いてあります。[今すぐコードを公開しても、秘密が漏れないか](https://12factor.net/config)、というものです。
+
+## コードはこう変わる
+
+まず、直接書いた場合です。住所もパスワードも、コードを見た人に読まれます。
+
+```js
+const password = "neko-1234";
+```
+
+次は、環境変数から受け取る場合です。コードに残るのは、メモの名前だけです。
+
+```js
+const password = process.env.DB_PASSWORD;
+```
+
+練習用のパソコンと本番のサーバーで、同じ名前に違う値を入れておきます。コードは1文字も変えずに済みます。
 
 ## 広まった理由
 
-環境変数は、基本ソフト（OS）が用意する名前付きのメモのようなものです。どの言語からも読めて、コードを変えずに中身を替えられます。文書がこの方法を勧めたのも、そのためです。「今すぐコードを公開しても、秘密が漏れないか」という問いで、分けられたか確かめられます。
+環境変数は、たいていの言語や基本ソフトで使えました。コードを変えずに中身だけ替えられます。
+
+ただ、自分のパソコンで毎回設定するのは面倒です。そこで `.env` という名前のファイルに書いておき、始めるときに読み込む道具も作られました。[Ruby用のdotenv](https://github.com/bkeepers/dotenv)は、説明書でTwelve-Factorの考え方を紹介しています。
+
+## 同じ会社で2度起きた
+
+秘密をコードに書くと、何が起きるのでしょうか。配車サービスのUberの例が、アメリカの当局の文書に残っています。
+
+2014年、技術者がデータ置き場の鍵を、誰でも見られる[GitHub](/docs/history/github)に載せていました。侵入した人は、10万人を超える運転手の名前と免許証の番号を見ることができました。
+
+2016年にも、また鍵が見つかります。今度は社内だけの場所でしたが、[コードにそのまま書いてありました](https://www.ftc.gov/system/files/documents/cases/152_3054_c-4662_uber_technologies_revised_complaint.pdf)。侵入した人は、よそで漏れたパスワードを試して入り、鍵を見つけたと話しています。
 
 ## 次の困りごと
 
-分けて置いた秘密を、誰がどう管理するかは残ります。うっかりコードと一緒に公開する事故もなくなりません。2023年には、GitHubで新たに1280万件の秘密が見つかったという調査があります。
+分けて置いた秘密を、誰がどう管理するかという問題は残ります。`.env` ごと公開してしまえば、分けた意味がありません。
+
+2023年には、GitHubで新たに1280万件の秘密が見つかったという調査があります。その9割以上は、[漏れて5日たっても使える状態でした](https://blog.gitguardian.com/the-state-of-secrets-sprawl-2024/)。
+
+[Git](/docs/history/git)は昔の内容も覚えています。漏らしたと気づいたら、消すだけでは足りません。その鍵を使えなくして、作り直します。
 
 ## 確かめたもの
 
 - [設定（The Twelve-Factor App）](https://12factor.net/config)
 - [Twelve-Factorの文書をみんなで育てる形に（Heroku）](https://www.heroku.com/blog/heroku-open-sources-twelve-factor-app-definition/)
+- [公開された年の話題（Hacker News、2011年）](https://news.ycombinator.com/item?id=3267187)
+- [第7版Unixの環境の説明（The Unix Heritage Society）](https://www.tuhs.org/cgi-bin/utree.pl?file=V7/usr/man/man5/environ.5)
+- [第7版Unixが出た年（Wikipedia）](https://en.wikipedia.org/wiki/Version_7_Unix)
+- [dotenvの説明書（GitHub）](https://github.com/bkeepers/dotenv)
+- [Uberへの訴え（アメリカ連邦取引委員会）](https://www.ftc.gov/system/files/documents/cases/152_3054_c-4662_uber_technologies_revised_complaint.pdf)
 - [漏れた秘密の調査 2024年版（GitGuardian）](https://blog.gitguardian.com/the-state-of-secrets-sprawl-2024/)
