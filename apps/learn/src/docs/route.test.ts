@@ -21,8 +21,7 @@ test("段階の最初のページと途中のページの場所が分かる", ()
 test("段階の最後のページは次の段階を知っていて、最後の段階には次がない", () => {
   expect(whereIs("/docs/screen/practice")?.next?.slug).toBe("server");
   const last = whereIs("/docs/release/next");
-  expect(last?.page).toBe(last?.pages);
-  expect(last?.next).toBeUndefined();
+  expect(last).toMatchObject({ stage: { number: 5 }, page: last?.pages, next: undefined });
 });
 
 test("段階の外のページには場所がない", () => {

@@ -27,6 +27,7 @@ test("every page listed in the contents opens and can be read on a phone", async
         return drawing.getBoundingClientRect().width / natural;
       }),
     );
+    expect(scales, `${path} で見える図の数`).toHaveLength(await page.locator(".diagram").count());
     expect(Math.min(1, ...scales), `${path} の図の縮み`).toBeGreaterThan(0.7);
     await inspect(page);
   });
