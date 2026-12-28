@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/icon.svg" alt="Tsukurimichi" width="128" height="128" />
+</p>
+
 # つくりみち (Tsukurimichi)
 
 [日本語](README.ja.md) · [Open the course](https://tsukurimichi.11gather11.workers.dev/) · [Contributing](CONTRIBUTING.md)
