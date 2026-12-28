@@ -11,13 +11,72 @@
     background: color-mix(in srgb, var(--color-primary) 10%, transparent);
   }
 }
+/* Mermaid の図。線と箱は案内板の色にし、データを残す所と分かれ道だけを黄色にする */
 @utility diagram {
+  --_text: var(--color-foreground);
+  --_text-sec: var(--color-foreground);
+  --_text-muted: var(--color-foreground);
+  --_line: var(--color-primary);
+  --_arrow: var(--color-primary);
+  --_node-fill: var(--color-background);
+  --_node-stroke: var(--color-primary);
+  --_group-hdr: var(--color-sign);
+  --_inner-stroke: transparent;
+  --bg: var(--color-background);
   margin: 1.75rem 0;
+  overflow-x: auto;
   & svg {
     display: block;
     margin-inline: auto;
     max-width: 100%;
     height: auto;
+  }
+  & .tall {
+    display: none;
+  }
+  @media (width < 40rem) {
+    & .wide {
+      display: none;
+    }
+    & .tall {
+      display: block;
+    }
+    /* 表の図は縦に並べ替えられないので、縮めずに横へ動かして読む */
+    & svg[data-kind="erDiagram"] {
+      max-width: none;
+    }
+  }
+  & :is(.node, .entity, .actor) > :is(rect, polygon, line, ellipse) {
+    stroke-width: 1.75;
+  }
+  & :is(.node, .actor) > rect:not([stroke="none"]) {
+    rx: 8px;
+    ry: 8px;
+  }
+  & :is(.edge, .message > *, .er-relationship) {
+    stroke-width: 1.75;
+  }
+  & .message > text {
+    stroke: var(--bg);
+    stroke-width: 5;
+    paint-order: stroke;
+  }
+  & .node tspan + tspan {
+    font-size: 12px;
+    font-weight: 400;
+  }
+  & .node:is([data-shape="cylinder"], [data-shape="diamond"]) {
+    --_node-fill: var(--color-mark);
+    --_node-stroke: var(--color-mark-foreground);
+    --_text: var(--color-mark-foreground);
+  }
+  & .actor {
+    --_node-fill: var(--color-sign);
+    --_node-stroke: var(--color-sign);
+    --_text: var(--color-white);
+  }
+  & .entity > text:not(.mono) {
+    fill: var(--color-white);
   }
 }
 /* 練習の枠。この名前の中には、本文の表やコードの見た目が当たらない */

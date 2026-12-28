@@ -16,6 +16,8 @@ function Diagram({ svg, label }: { svg: string; label: string }) {
   return (
     <div
       className="diagram"
+      // 狭い画面で横にはみ出す図を、キーボードでも動かせるようにする
+      tabIndex={svg.includes('data-kind="erDiagram"') ? 0 : undefined}
       role="img"
       aria-label={label}
       dangerouslySetInnerHTML={{ __html: svg }}

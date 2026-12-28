@@ -24,6 +24,28 @@ erDiagram
   customers ||--o{ orders : "出す"
   orders ||--|{ order_lines : "中身"
   products ||--o{ order_lines : "入る"
+  customers {
+    integer id
+    text name
+    text city
+  }
+  orders {
+    integer id
+    integer customer_id
+    date ordered_on
+    text status
+  }
+  products {
+    integer id
+    text name
+    integer price
+    integer stock
+  }
+  order_lines {
+    integer order_id
+    integer product_id
+    integer count
+  }
 ```
 
 1つの注文に、いくつもの商品が入ります。だから、注文と商品の間に「どの注文に、どの商品が、何個」という表があります。
