@@ -5,8 +5,8 @@ const metas = import.meta.glob<Meta>("../../content/docs/*/meta.json", {
   eager: true,
   import: "default",
 });
-/** 「道」の見出しから、次の見出しまでが段階 */
-const path = contents.pages.slice(contents.pages.indexOf("---道---") + 1);
+/** 「つくりみち」の見出しから、次の見出しまでが段階 */
+const path = contents.pages.slice(contents.pages.indexOf("---つくりみち---") + 1);
 
 /** 段階の並び。順番は content/docs/meta.json、題名と説明は各フォルダの meta.json で決まる */
 export const stages = path

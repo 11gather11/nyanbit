@@ -10,7 +10,7 @@ year: 2015
 
 ブラウザの中の[JavaScript](/docs/history/javascript)は、一度に1つのことしかできません。通信の返事をじっと待つと、その間は画面も止まってしまいます。
 
-Promiseの入門記事を書いたJake Archibaldは、これを[くしゃみにたとえました](https://web.dev/articles/promises)。くしゃみをしている間は、ほかのことが全部止まるからです。
+Promiseの入門記事を書いたジェイク・アーチボルド（Jake Archibald）は、これを[くしゃみにたとえました](https://web.dev/articles/promises)。くしゃみをしている間は、ほかのことが全部止まるからです。
 
 そこで、時間がかかる仕事には、「終わったらこれをして」という続きの処理を渡していました。この渡す処理を、コールバックと呼びます。
 
@@ -32,7 +32,7 @@ search(word, function (result) {
 
 ## もとの考えは、1988年にあった
 
-「後で届く結果」を、先に受け取っておく考え方は、JavaScriptより前からありました。1988年にはBarbara LiskovとLiuba Shriraが、Argusという言葉の中で「promise」という名前で使っています。英語で「約束」です。
+「後で届く結果」を、先に受け取っておく考え方は、JavaScriptより前からありました。1988年にはバーバラ・リスコフ（Barbara Liskov）とリューバ・シュリラ（Liuba Shrira）が、Argusという言葉の中で「promise」という名前で使っています。英語で「約束」です。
 
 [その後の道のり](https://www.cs.utexas.edu/~rossbach/cs380p/papers/Futures.html)は、道具から道具への受け渡しでした。2002年に、Pythonの道具Twistedが似た仕組みを入れます。2007年にはJavaScriptの道具Dojoがそれを参考にします。2009年には、書き方をそろえる提案も出ました。
 
@@ -59,7 +59,7 @@ async function run() {
 
 似た書き方は、2007年にMicrosoftのF#という言葉に入っていました。それが、2012年のC#のasync/awaitへつながります。
 
-F#を作ったDon Symeは、[その歴史をまとめた論文](https://fsharp.org/history/hopl-final/hopl-fsharp.pdf)で、C#の形は単なる写しではないとも書いています。C#の形は、その後TypeScriptやPython、JavaScriptなどに影響を与えました。
+F#を作ったドン・サイム（Don Syme）は、[その歴史をまとめた論文](https://fsharp.org/history/hopl-final/hopl-fsharp.pdf)で、C#の形は単なる写しではないとも書いています。C#の形は、その後TypeScriptやPython、JavaScriptなどに影響を与えました。
 
 ## 広まった理由
 

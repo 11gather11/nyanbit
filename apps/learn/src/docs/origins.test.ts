@@ -2,13 +2,16 @@ import { readFileSync } from "node:fs";
 
 import { expect, test } from "vite-plus/test";
 
-import contents from "../../content/docs/history/meta.json" with { type: "json" };
 import { readOrigins } from "./origins";
 
 const stories = readOrigins();
 
-test("技術の歴史の目次は、すべてのページを古い順に並べる", () => {
-  const listed = contents.pages.filter((page) => !page.startsWith("---") && page !== "index");
+test("技術の歴史の目次は、すべてのページを時代ごとに古い順で並べる", () => {
+  const eras = import.meta.glob<{ pages: string[] }>("../../content/docs/history/*/meta.json", {
+    eager: true,
+    import: "default",
+  });
+  const listed = Object.values(eras).flatMap(({ pages }) => pages);
   expect(listed).toEqual(stories.map(({ id }) => id));
 });
 
@@ -25,8 +28,8 @@ test("技術の歴史のページは、どれも同じ順番で、困ったこ�
     "次の困りごと",
     "確かめたもの",
   ];
-  const told = stories.map(({ id }) => {
-    const text = readFileSync(`content/docs/history/${id}.mdx`, "utf8");
+  const told = stories.map(({ id, file }) => {
+    const text = readFileSync(file, "utf8");
     const headings = [...text.matchAll(/^## (.+)$/gm)].map(([, heading = ""]) => heading);
     return { id, steps: headings.filter((heading) => steps.includes(heading)) };
   });
