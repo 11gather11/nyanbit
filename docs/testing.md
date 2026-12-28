@@ -5,7 +5,7 @@
 ```sh
 pnpm check
 pnpm test
-pnpm --filter @nyanbit/learn exec playwright install chromium
+pnpm --filter @tsukurimichi/learn exec playwright install chromium
 pnpm e2e
 ```
 
@@ -19,7 +19,7 @@ CIでは検査を `Lint`・`Test`・`Test Web` に分けて同時に動かし、
 FirefoxとWebKitも使う場合は、ブラウザを追加して次のコマンドを実行します。
 
 ```sh
-pnpm --filter @nyanbit/learn exec playwright install firefox webkit
+pnpm --filter @tsukurimichi/learn exec playwright install firefox webkit
 LEARN_BROWSER=firefox pnpm e2e
 LEARN_BROWSER=webkit pnpm e2e
 ```

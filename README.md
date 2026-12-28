@@ -20,7 +20,7 @@ pnpm dev
 Open the URL printed by the terminal. To run the checks and the Chromium tests locally:
 
 ```sh
-pnpm --filter @nyanbit/learn exec playwright install chromium
+pnpm --filter @tsukurimichi/learn exec playwright install chromium
 pnpm check
 pnpm test
 pnpm e2e

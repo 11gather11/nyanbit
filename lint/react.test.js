@@ -63,7 +63,7 @@ await test("React の Hook と同期処理を検査する", () => {
     },
     {
       file: "measure.tsx",
-      code: "// oxlint-disable-next-line nyanbit/no-unreasoned-state-sync -- 初回描画に要素幅が必要。\nuseLayoutEffect(() => setWidth(el.clientWidth), [])",
+      code: "// oxlint-disable-next-line tsukurimichi/no-unreasoned-state-sync -- 初回描画に要素幅が必要。\nuseLayoutEffect(() => setWidth(el.clientWidth), [])",
     },
   ]);
 });
