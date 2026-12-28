@@ -1,110 +1,83 @@
 import { m } from "$paraglide/messages";
 import { Link } from "@tanstack/react-router";
 
-import type { Origin as Story } from "./origins";
+import type { Entry, Origin as Story } from "./origins";
 
-/** 話は remark-origins.ts が確かめて文字にしたもの */
-const read = (stories: string): Story[] => JSON.parse(stories);
+/** remark-origins.ts が確かめて文字にしたもの */
+const read = (stories: string): Entry[] => JSON.parse(stories);
+const readWithPages = (stories: string): Story[] => JSON.parse(stories);
 
-/** 本文の途中に置く、1つの技術の生まれた話。読まなくても先へ進めるように、閉じておく */
+/** 段階と解説のページに置く、技術の歴史のページへの入口 */
 export function Origin({ stories }: { stories: string }) {
-  return read(stories).map((story) => (
-    <details
-      className="not-prose my-6 rounded-panel border border-border bg-card open:pb-4"
-      key={story.id}
+  return read(stories).map(({ id, name, year, hook }) => (
+    <Link
+      className="not-prose my-6 flex items-center gap-4 rounded-panel border border-border bg-card p-4 hover:bg-secondary-hover"
+      key={id}
+      to="/docs/$"
+      params={{ _splat: `history/${id}` }}
     >
-      <summary className="cursor-pointer rounded-panel p-4 hover:bg-secondary-hover">
-        <span className="text-caption text-muted-foreground">
-          {m.origin_label({ year: story.year })}
-        </span>
-        <span className="block font-semibold">
-          {m.origin_title({ name: story.name, hook: story.hook })}
-        </span>
-      </summary>
-      <div className="px-4 pt-2">
-        <Telling story={story} />
-        <p className="mt-4 text-caption">
-          <Link
-            className="text-primary underline"
-            to="/docs/$"
-            params={{ _splat: "history" }}
-            hash={story.id}
-          >
-            {m.origin_all()}
-          </Link>
-        </p>
-      </div>
-    </details>
+      <Year year={year} />
+      <span className="grid gap-1">
+        <span className="text-caption text-muted-foreground">{m.origin_label({ name })}</span>
+        <span className="font-semibold">{hook}</span>
+      </span>
+    </Link>
   ));
 }
 
-/** 技術の生まれた話を、古い順に1本の道に並べる */
+/** 技術を古い順に、1本の道に並べる */
 export function Origins({ stories }: { stories: string }) {
   return (
     <ol className="not-prose my-6 grid">
-      {read(stories).map((story) => (
+      {read(stories).map(({ id, name, year, hook }) => (
         <li
-          className="relative grid scroll-mt-32 grid-cols-[3.5rem_minmax(0,1fr)] gap-4 pb-4 before:absolute before:start-6 before:top-6 before:-bottom-6 before:w-2 before:bg-primary last:before:hidden"
-          id={story.id}
-          key={story.id}
+          className="relative scroll-mt-32 pb-3 before:absolute before:start-6 before:top-6 before:-bottom-6 before:w-2 before:bg-primary last:before:hidden"
+          id={id}
+          key={id}
         >
-          <span className="relative mt-3 h-fit rounded-button bg-sign py-1 text-center text-caption font-bold text-white">
-            {story.year}
-          </span>
-          <details className="rounded-panel border border-border bg-card open:pb-4">
-            <summary className="cursor-pointer rounded-panel p-3 hover:bg-secondary-hover">
-              <b>{story.name}</b>
-              <span className="block text-caption text-muted-foreground">{story.hook}</span>
-            </summary>
-            <div className="px-4 pt-2">
-              <Telling story={story} />
-              {story.page && (
-                <p className="mt-4 text-caption">
-                  <Link
-                    className="text-primary underline"
-                    to="/docs/$"
-                    params={{ _splat: story.page.path }}
-                  >
-                    {m.origin_page({ title: story.page.title })}
-                  </Link>
-                </p>
-              )}
-            </div>
-          </details>
+          <Link
+            className="group relative flex items-start gap-4 rounded-panel hover:bg-secondary-hover"
+            to="/docs/$"
+            params={{ _splat: `history/${id}` }}
+          >
+            <Year year={year} />
+            <span className="grid py-1">
+              <span className="font-semibold group-hover:underline">{name}</span>
+              <span className="text-caption text-muted-foreground">{hook}</span>
+            </span>
+          </Link>
         </li>
       ))}
     </ol>
   );
 }
 
-function Telling({ story }: { story: Story }) {
-  const steps = [
-    { name: m.origin_before(), text: story.before },
-    { name: m.origin_trouble(), text: story.trouble },
-    { name: m.origin_answer(), text: story.answer },
-    { name: m.origin_spread(), text: story.spread },
-    ...(story.next ? [{ name: m.origin_next(), text: story.next }] : []),
-  ];
+/** 技術のページの先頭に置く、生まれた年と、教材で出てくるページ */
+export function Milestone({ stories }: { stories: string }) {
+  return readWithPages(stories).map(({ id, year, usedIn }) => (
+    <div className="not-prose my-6 flex items-start gap-4 text-caption" key={id}>
+      <Year year={year} />
+      <p className="py-1">
+        {m.origin_used()}{" "}
+        {usedIn.map(({ path, title }) => (
+          <Link
+            className="me-4 inline-block text-primary underline"
+            key={path}
+            to="/docs/$"
+            params={{ _splat: path }}
+          >
+            {title}
+          </Link>
+        ))}
+      </p>
+    </div>
+  ));
+}
+
+function Year({ year }: { year: number }) {
   return (
-    <>
-      <dl className="grid gap-3">
-        {steps.map(({ name, text }) => (
-          <div key={name}>
-            <dt className="text-caption font-bold text-primary">{name}</dt>
-            <dd>{text}</dd>
-          </div>
-        ))}
-      </dl>
-      <p className="mt-4 text-caption text-muted-foreground">{m.origin_sources()}</p>
-      <ul className="text-caption">
-        {story.sources.map(({ title, url }) => (
-          <li key={url}>
-            <a className="text-primary underline" href={url}>
-              {title}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </>
+    <span className="w-14 shrink-0 rounded-button bg-sign py-1 text-center text-caption font-bold text-white">
+      {year}
+    </span>
   );
 }

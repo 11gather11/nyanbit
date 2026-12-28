@@ -1,0 +1,28 @@
+---
+title: PGlite
+description: 小さく試すだけなのに、サーバーが要る
+year: 2024
+---
+
+<Milestone />
+
+## それまでは
+
+PostgreSQLは、いつも動かしておくサーバーとして使うのが普通でした。人がつなぐたびに、受け持ちのプログラムを1つずつ増やして動きます。
+
+## 困ったこと
+
+試すだけでも、まずサーバーを用意することになります。Electricという会社は、データを手元の別のデータベースに写していました。すると、細かい動きの違いがどうしても出ます。
+
+## そこで生まれた
+
+NeonのケルビッチはPostgreSQLを、1人だけで使う特別な動かし方にしました。それをWebAssembly（ブラウザでも速く動く形式）に直し、動くことを確かめます。Electricがこれを受け取り、2024年にPGliteとして公開しました。
+
+## 広まった理由
+
+ブラウザの中でも、テストの中でも、本物のPostgreSQLがすぐに動きます。PrismaやFirebaseといった開発者向けの道具も、手元で試すためのデータベースとして取り入れました。2026年には、週に1000万回ダウンロードされています。
+
+## 確かめたもの
+
+- [PGlite reaches 10 million weekly downloads（Electric）](https://electric.ax/blog/2026/06/25/pglite-reaches-10-million-weekly-downloads)
+- [electric-sql/pglite（GitHub）](https://github.com/electric-sql/pglite)

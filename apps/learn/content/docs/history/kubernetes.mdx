@@ -1,0 +1,33 @@
+---
+title: Kubernetes
+description: たくさんの箱を、人の手では見きれない
+year: 2014
+---
+
+<Milestone />
+
+## それまでは
+
+Dockerのおかげで、アプリを「コンテナ」という箱にまとめられるようになりました。ただ、どのサーバーで何個動かすかは、別に考える必要があります。
+
+## 困ったこと
+
+箱が数個なら、人が見ていられます。何百個にもなると、止まった箱を動かし直し、混んだら増やす作業に追われます。
+
+## そこで生まれた
+
+Googleは、Borgという社内の仕組みで、膨大な数の仕事をサーバーに割り振っていました。その経験をもとに、誰でも使える形で作ったのがKubernetesです。2014年6月に公開しました。
+
+## 広まった理由
+
+Googleは作り方を公開し、外の技術者も一緒に育てました。翌年には、多くの会社が集まる団体に預けます。2016年には、手伝った人が830人を超えていました。
+
+## 次の困りごと
+
+本番でしっかり動かすには、多くの計画と準備が要ります。管理をクラウドの会社に任せる方法もあります。小さなアプリなら、なくても足りることがあります。
+
+## 確かめたもの
+
+- [Kubernetesが生まれるまで（Google）](https://cloud.google.com/blog/products/containers-kubernetes/from-google-to-the-world-the-kubernetes-origin-story)
+- [Kubernetesの10年（Kubernetes）](https://kubernetes.io/blog/2024/06/06/10-years-of-kubernetes/)
+- [本番の環境（Kubernetes）](https://kubernetes.io/docs/setup/production-environment/)

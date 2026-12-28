@@ -48,22 +48,18 @@ test("a stage shows where you are, and its last page leads to the next stage", a
   await expect(page.getByText("ここから段階3「裏側を作る」です。")).toBeVisible();
 });
 
-test("the story of a technology opens in place, and leads to its neighbours in history", async ({
+test("a page leads to the story of its technology, which leads back and is found by search", async ({
   page,
 }) => {
   await page.goto("/docs/screen/git");
-  await expect(page.getByText("BitKeeper").first()).toBeHidden();
-  await page.getByText("どうして生まれた？").click();
-  await expect(page.getByText("BitKeeper").first()).toBeVisible();
-  await inspect(page);
-  await page.getByRole("link", { name: "技術の歴史で、前後の時代を見る" }).click();
-  await expect(page).toHaveURL(/\/docs\/history#git$/);
-  const story = page.getByRole("listitem").filter({ hasText: "BitKeeper" });
-  await expect(story).toBeInViewport();
-  await story.locator("summary").click();
+  await page.getByRole("link", { name: "Gitは、どうして生まれた？" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Git");
   await expect(
-    story.getByRole("link", { name: "教材のページ「Gitで記録して、戻す」" }),
+    page.getByRole("article").getByRole("link", { name: "Gitで記録して、戻す" }),
   ).toHaveAttribute("href", "/docs/screen/git");
+  await page.getByRole("button", { name: "検索を開く" }).first().press("Enter");
+  await page.getByRole("dialog").getByRole("combobox").fill("BitKeeper");
+  await expect(page.getByRole("option", { name: /BitKeeper/ }).first()).toBeVisible();
 });
 
 test("an unfamiliar word explains itself where it appears", async ({ page }) => {

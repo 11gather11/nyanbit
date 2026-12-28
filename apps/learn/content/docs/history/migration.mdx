@@ -1,0 +1,33 @@
+---
+title: データベースのマイグレーション
+description: 表の形を変えると、仲間の手元で動かなくなる
+year: 2005
+---
+
+<Milestone />
+
+## それまでは
+
+データベースの表の形は、最初にきちんと決めておくものだと考えられていました。後から変えると、アプリのあちこちが壊れやすかったからです。
+
+## 困ったこと
+
+少しずつ作っては直す進め方が広まると、表の形も何度も変わります。自分の手元で列を1つ足しても、仲間のデータベースにはその列がありません。
+
+## そこで生まれた
+
+2000年ごろ、Thoughtworksのサダラージたちが、約600の表がある仕事でやり方を磨きました。変更を1つずつ番号つきのファイルに残し、順に当てます。2005年7月には、Webアプリを作る道具Railsが、この仕組みを組み込みました。
+
+## 広まった理由
+
+Railsの開発者の1人は2005年に、離れた場所の仲間ともデータベースをそろえられると紹介しました。新しいコードを受け取ったら、コマンドを1つ打つだけで済みます。
+
+## 次の困りごと
+
+今あるデータを残したまま形を変えるので、移し方も考えることになります。
+
+## 確かめたもの
+
+- [Evolutionary Database Design（サダラージとファウラー）](https://martinfowler.com/articles/evodb.html)
+- [Active Recordの変更履歴（Ruby on Rails公式）](https://api.rubyonrails.org/v2.3.10/files/activerecord/CHANGELOG.html)
+- [Getting Started With ActiveRecord Migrations（Railsの開発者ジェイミス・バック）](https://weblog.jamisbuck.org/2005/9/26/getting-started-with-activerecord-migrations.html)

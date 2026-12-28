@@ -1,0 +1,34 @@
+---
+title: TanStack Query
+description: 画面のデータが、いつの間にか古くなっていた
+year: 2019
+---
+
+<Milestone />
+
+## それまでは
+
+サーバーから届いたデータを、「メニューが開いているか」のような画面の状態と、同じ場所に保管していました。読み込み中か、失敗したかも、自分で書いて管理します。
+
+## 困ったこと
+
+サーバーのデータは、ほかの人の操作で知らないうちに変わります。同じデータを2か所に出すと、片方だけ古いままになることもありました。
+
+## そこで生まれた
+
+Tanner Linsleyは、検索順位を調べる自分の会社Nozzleで、この手間に悩んでいました。社内で1、2か月使って作り直し、2019年にReact Queryとして公開します。取ってきたデータの保管と取り直しを、任せられます。
+
+## 広まった理由
+
+データの取り方を選ばないので、今ある仕組みと組み合わせられました。保管や取り直しのために書いていた長いコードも減らせます。2022年に、今の名前に変わりました。
+
+## 次の困りごと
+
+どのくらいでデータを「古い」とみなすかは、自分で決めます。初めの設定ではすぐ古い扱いになり、何度も取り直す動きに驚く人もいます。
+
+## 確かめたもの
+
+- [React Queryについて、作者と話す（egghead）](https://egghead.io/lessons/react-using-react-query-to-manage-server-data-and-cache-with-tanner-linsley)
+- [Tanner LinsleyとReact Query（FSJam）](https://ajcwebdev.com/podcasts/react-query-tanner-linsley/)
+- [画面の状態とサーバーの状態を分ける（Chats with Kent）](https://kentcdodds.com/chats/03/12/tanner-linsley-separates-ui-state-and-server-state)
+- [TanStack Query v4の発表（TanStack）](https://tanstack.com/blog/announcing-tanstack-query-v4)
