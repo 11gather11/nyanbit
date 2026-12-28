@@ -164,3 +164,7 @@ await test("どこにも書いていない色や大きさの変数を使わな�
     .filter((variable) => !declared.has(variable) && !variable.startsWith("--fd-"));
   assert.deepEqual([...new Set(missing)], []);
 });
+
+await test("README と開発ツールが使うアイコンは、サイトのロゴと同じ", () => {
+  assert.equal(read("assets/icon.svg"), read("apps/learn/public/logo.svg"));
+});

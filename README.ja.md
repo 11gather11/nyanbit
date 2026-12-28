@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/icon.svg" alt="つくりみち" width="128" height="128" />
+</p>
+
 # つくりみち
 
 [教材を開く](https://tsukurimichi.11gather11.workers.dev/)　[開発に参加する](CONTRIBUTING.md)　[English](README.md)
