@@ -19,6 +19,10 @@ export type Origin = v.InferOutput<typeof Story> & {
   usedIn: Page[];
 };
 
+/** 入口と年表に出す分 */
+export const entryKeys = ["id", "name", "year", "hook"] as const;
+export type Entry = Pick<Origin, (typeof entryKeys)[number]>;
+
 /** 段階のページを、解説より先に案内する */
 const order = ["start", "screen", "server", "team", "release", "guide"];
 

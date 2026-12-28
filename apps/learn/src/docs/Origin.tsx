@@ -1,10 +1,11 @@
 import { m } from "$paraglide/messages";
 import { Link } from "@tanstack/react-router";
 
-import type { Origin as Story } from "./origins";
+import type { Entry, Origin as Story } from "./origins";
 
 /** remark-origins.ts が確かめて文字にしたもの */
-const read = (stories: string): Story[] => JSON.parse(stories);
+const read = (stories: string): Entry[] => JSON.parse(stories);
+const readWithPages = (stories: string): Story[] => JSON.parse(stories);
 
 /** 段階と解説のページに置く、技術の歴史のページへの入口 */
 export function Origin({ stories }: { stories: string }) {
@@ -30,7 +31,8 @@ export function Origins({ stories }: { stories: string }) {
     <ol className="not-prose my-6 grid">
       {read(stories).map(({ id, name, year, hook }) => (
         <li
-          className="relative pb-3 before:absolute before:start-6 before:top-6 before:-bottom-6 before:w-2 before:bg-primary last:before:hidden"
+          className="relative scroll-mt-32 pb-3 before:absolute before:start-6 before:top-6 before:-bottom-6 before:w-2 before:bg-primary last:before:hidden"
+          id={id}
           key={id}
         >
           <Link
@@ -52,7 +54,7 @@ export function Origins({ stories }: { stories: string }) {
 
 /** 技術のページの先頭に置く、生まれた年と、教材で出てくるページ */
 export function Milestone({ stories }: { stories: string }) {
-  return read(stories).map(({ id, year, usedIn }) => (
+  return readWithPages(stories).map(({ id, year, usedIn }) => (
     <div className="not-prose my-6 flex items-start gap-4 text-caption" key={id}>
       <Year year={year} />
       <p className="py-1">

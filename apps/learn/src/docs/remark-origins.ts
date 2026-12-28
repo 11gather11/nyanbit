@@ -3,7 +3,7 @@ import { basename } from "node:path";
 import type { Nodes, Root } from "mdast";
 import type { VFile } from "vfile";
 
-import { readOrigins, type Origin } from "./origins";
+import { entryKeys, readOrigins, type Origin } from "./origins";
 
 /**
  * 技術の歴史のページから、名前や年を渡す。ページごとに、使う分だけを届ける。
@@ -29,7 +29,11 @@ export function remarkOrigins() {
         if (stories.length === 0)
           throw new Error(`技術の歴史のページがありません: ${id ?? `${from}〜${to}`}`);
         node.attributes = [
-          { type: "mdxJsxAttribute", name: "stories", value: JSON.stringify(stories) },
+          {
+            type: "mdxJsxAttribute",
+            name: "stories",
+            value: JSON.stringify(stories, node.name === "Milestone" ? null : [...entryKeys]),
+          },
         ];
       }
       if ("children" in node) node.children.forEach(walk);
