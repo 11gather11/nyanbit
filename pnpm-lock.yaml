@@ -3005,8 +3005,8 @@ packages:
     resolution: {integrity: sha512-+Pgi+vMuUNkJyExiMBt5IlFoMyKnr5zhJ4Uspz58WOhBF5QoIZkFyNHIbBAtHwzVAgk5RtndVNsDRN61/mmDqg==}
     engines: {node: '>=12'}
 
-  isbot@5.2.8:
-    resolution: {integrity: sha512-OxkunC2Zmya5ekzp7kfIw+R33Nr7FZYkOrflPJpstgqUoW4ASZzN8fZnaWlEoW08w0rVq31NApzVugmEsZjVpA==}
+  isbot@5.2.10:
+    resolution: {integrity: sha512-G18wm+mqNVou0gJWI3C0pZpQgthPB76+kD/JufOnM6HuZQztf89su8ntHxEFEAaWspw0YEhZy4kdv6VPWgYvnQ==}
     engines: {node: '>=18'}
 
   jiti@2.7.0:
@@ -5248,7 +5248,7 @@ snapshots:
     dependencies:
       '@tanstack/history': 1.162.6
       cookie-es: 3.1.1
-      isbot: 5.2.8
+      isbot: 5.2.10
       seroval: 1.9.10
       seroval-plugins: 1.9.3(seroval@1.9.10)
 
@@ -6113,7 +6113,7 @@ snapshots:
 
   is-plain-obj@4.1.0: {}
 
-  isbot@5.2.8: {}
+  isbot@5.2.10: {}
 
   jiti@2.7.0: {}
 
