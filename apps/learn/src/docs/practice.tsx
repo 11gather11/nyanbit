@@ -19,13 +19,14 @@ export function Practice({
 }) {
   return (
     <section
-      className="@container my-6 overflow-hidden border border-border bg-card"
+      className="@container my-6 overflow-clip border border-border bg-card"
       aria-label={label}
     >
       <fieldset
         className={cn(
           "min-w-0",
-          guide && "@3xl:grid @3xl:grid-cols-[2fr_3fr] @3xl:grid-rows-[auto_1fr]",
+          guide &&
+            "@3xl:grid @3xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] @3xl:grid-rows-[auto_1fr]",
         )}
         data-guided={guide ? "" : undefined}
         disabled={!useHydrated()}
@@ -33,12 +34,15 @@ export function Practice({
         {guide}
         <div
           className={cn(
-            "not-prose min-w-0 divide-y divide-border",
+            "not-prose min-w-0",
             guide &&
               "border-y border-border @3xl:col-start-2 @3xl:row-span-2 @3xl:row-start-1 @3xl:border-y-0 @3xl:border-s",
           )}
         >
-          {children}
+          {/* 手順が長くても、隣のコードが画面から消えないように付いてくる */}
+          <div className={cn("divide-y divide-border", guide && "@3xl:sticky @3xl:top-12")}>
+            {children}
+          </div>
         </div>
         {moves}
       </fieldset>

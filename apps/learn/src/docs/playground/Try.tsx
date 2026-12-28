@@ -45,7 +45,7 @@ export function Guide({
       </p>
       {steps.map((step, index) => (
         <div
-          className="[&>:first-child]:mt-0 [&>:last-child]:mb-0"
+          className="[&_pre]:w-full [&_pre]:min-w-0 [&_pre]:wrap-anywhere [&_pre]:whitespace-pre-wrap [&>:first-child]:mt-0 [&>:last-child]:mb-0"
           hidden={index !== now}
           key={step.key}
         >
