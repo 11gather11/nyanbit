@@ -1,6 +1,6 @@
 {
   "title": "1. 触ってみる",
-  "description": "MacBookの操作から始めます。完成したアプリを使い、中をのぞき、AIに頼んで変えます。",
+  "description": "MacBookの操作から始めます。完成したアプリを使い、中をのぞき、ChatGPTに頼んで変えます。",
   "pages": [
     "index",
     "press",
@@ -9,6 +9,7 @@
     "copy",
     "use",
     "inside",
+    "chatgpt",
     "ask-ai",
     "web",
     "own-page",

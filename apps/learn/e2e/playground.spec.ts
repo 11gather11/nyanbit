@@ -164,53 +164,79 @@ test("start: a page of one's own can be made without an AI", async ({ page }) =>
   await expect(sign).toHaveCSS("text-decoration-line", "none");
 });
 
-test("start: the order of two lines decides whether a finished request gets in the way", async ({
-  page,
-}) => {
+test("start: the heading can be rewritten by hand, broken, and put back", async ({ page }) => {
   await page.goto("/docs/start/inside");
-  const code = await readFile(
-    new URL("../content/playground/desk/script.js", import.meta.url),
-    "utf8",
-  );
-  const sort = await codeIn("start/inside", "tickets.sort(");
-  const [first, done = "", urgent = "", ...rest] = sort.split("\n");
-  const rows = result(page).getByRole("listitem");
-  await page.getByRole("radio", { name: "script.js" }).check();
-  await rewrite(page, "script.js", code.replace("for (", `${sort}\nfor (`));
+  const heading = result(page).getByRole("heading");
+  await press(page, "動かす", "次へ");
+  const editor = page.getByRole("textbox", { name: "index.html" });
+  await editor.press("ControlOrMeta+Home");
+  await forEachInOrder(Array.from("<h1>困りごと受付"), () => page.keyboard.press("ArrowRight"));
+  await forEachInOrder(Array.from("困りごと受付"), () => page.keyboard.press("Backspace"));
+  await page.keyboard.insertText("店の困りごと");
   await press(page, "動かす");
-  await expect(rows).toHaveText([/^レジ/, /^名刺/, /^予約/]);
-  const swapped = [first, urgent, done, ...rest].join("\n");
-  await rewrite(page, "script.js", code.replace("for (", `${swapped}\nfor (`));
+  await expect(heading).toHaveText("店の困りごと");
+  await press(page, "次へ");
+  await editor.press("ControlOrMeta+Home");
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Backspace");
   await press(page, "動かす");
-  await expect(rows).toHaveText([/^レジ/, /^予約/, /^名刺/]);
+  await expect(result(page).locator("body")).toContainText("h1>店の困りごと");
+  await expect(heading).toHaveCount(0);
+  await press(page, "見本に戻す", "動かす");
+  await expect(heading).toHaveText("困りごと受付");
 });
 
-test("start: every step stays beside the code it talks about", async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto("/docs/start/inside");
+test("start: one press copies the request with the code as it is now, and the answer replaces it", async ({
+  page,
+  context,
+}) => {
+  // 画面を出さない Chrome は、押した直後のコピーも許可がないと止める
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.setViewportSize({ width: 1235, height: 800 });
+  await page.goto("/docs/start/ask-ai");
   const work = page.getByRole("region", { name: "コードを書いて動かす" });
-  const next = work.getByRole("button", { name: "次へ" });
-  await expect(work.getByRole("button", { name: "前へ" })).toBeDisabled();
-  await press(page, "動かす", "次へ");
-  await expect(page.locator(":focus")).toHaveText("手順 2 / 6見出しを変える");
-  await rewrite(page, "index.html", '<h1>店の困りごと</h1><ul id="list"></ul>');
+  const editor = page.getByRole("textbox", { name: "script.js" });
+  const rows = result(page).getByRole("listitem");
+  await press(page, "動かす");
+  await expect(rows).toHaveText([/^予約/, /^名刺/, /^レジ/]);
+  await editor.press("ControlOrMeta+End");
+  await page.keyboard.insertText("// 自分で足した行");
   await press(page, "次へ");
-  await expect(page.getByRole("textbox", { name: "style.css" })).toBeVisible();
+  await expect(page.locator(":focus")).toHaveText("手順 2 / 4ChatGPTに頼む");
+  await press(page, "頼む文とコードをまとめてコピー");
+  await expect(work.getByText("✓ コピーしました")).toBeVisible();
+  await editor.press("ControlOrMeta+a");
+  await page.keyboard.press("ControlOrMeta+v");
+  await expect(editor).toContainText("急ぎの依頼は、題名の前に");
+  await expect(editor).toContainText("自分で足した行");
+
+  await press(page, "次へ", "うまくいかないとき、ChatGPTを使えないとき");
+  await work.locator("figure").getByRole("button").click();
+  await editor.press("ControlOrMeta+a");
+  await page.keyboard.press("ControlOrMeta+v");
+  await press(page, "動かす");
+  await expect(rows).toHaveText([/^急ぎ 予約/, /^名刺/, /^急ぎ レジ/]);
   await press(page, "次へ");
-  await expect(page.getByRole("textbox", { name: "script.js" })).toBeVisible();
-  await press(page, "次へ", "動かす");
-  await expect(result(page).getByRole("heading")).toHaveText("店の困りごと");
-  await work.evaluate((element) => element.scrollIntoView({ block: "center" }));
-  await expect(work.getByText("tickets.sort(")).toBeInViewport({ ratio: 1 });
-  await expect(work.getByRole("textbox")).toBeInViewport({ ratio: 0.9 });
-  await expect(result(page).getByRole("heading")).toBeInViewport({ ratio: 1 });
-  await inspect(page);
-  await press(page, "次へ");
-  await expect(next).toBeDisabled();
+  await expect(work.getByRole("button", { name: "次へ" })).toBeDisabled();
   // スマホでは結果の下に「次へ」があるので、押したら手順の頭まで戻す
   await page.setViewportSize({ width: 390, height: 844 });
   await press(page, "前へ");
-  await expect(work.getByText("並べ替えを足す", { exact: true })).toBeInViewport({ ratio: 1 });
+  await expect(work.getByText("コードを入れ替えて動かす", { exact: true })).toBeInViewport({
+    ratio: 1,
+  });
+});
+
+test("start: a request that could not be copied can still be read and copied by hand", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    navigator.clipboard.writeText = () => Promise.reject(new Error("止められた"));
+  });
+  await page.goto("/docs/start/ask-ai");
+  await press(page, "次へ", "頼む文とコードをまとめてコピー");
+  await expect(page.getByText("コピーできませんでした")).toBeVisible();
+  await page.getByText("コピーする文を全部見る", { exact: true }).click();
+  await expect(page.getByText("【index.html】")).toBeVisible();
 });
 
 test("start: on a laptop, the code stays in view while a long step is read to its end", async ({
@@ -221,11 +247,12 @@ test("start: on a laptop, the code stays in view while a long step is read to it
     await page.setViewportSize({ width, height: 800 });
     // 手順の中の長い1行に押されて、コードの幅が変わらない
     await page.goto("/docs/start/ask-ai");
-    const editor = page.getByRole("textbox", { name: "index.html" });
-    const beside = (await editor.boundingBox())?.width;
-    await press(page, "次へ");
-    expect((await editor.boundingBox())?.width).toBe(beside);
+    const asked = page.getByRole("textbox", { name: "script.js" });
+    const beside = (await asked.boundingBox())?.width;
+    await press(page, "次へ", "次へ", "うまくいかないとき、ChatGPTを使えないとき");
+    expect((await asked.boundingBox())?.width).toBe(beside);
     await page.goto("/docs/start/own-page");
+    const editor = page.getByRole("textbox", { name: "index.html" });
     await press(page, "次へ", "AIを使えない人は、この見本から始められます");
     const last = page.getByText("動いたら、1の自分の一覧に作り変えます。");
     await last.scrollIntoViewIfNeeded();

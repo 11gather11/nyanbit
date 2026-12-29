@@ -3,6 +3,7 @@ import { lazy, Suspense, useRef, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 
 import { Choices, Practice, Press, Step } from "../practice";
+import { CurrentCode } from "./Ask";
 import { open, type Files } from "./examples";
 import { explain } from "./explain";
 import { useRun } from "./run";
@@ -65,10 +66,17 @@ export function Playground({
   const [example, choose] = useState(examples[0]);
   /** 書きかけのコード。見本を行き来しても残す */
   const [drafts, setDrafts] = useState<Record<string, Files>>({});
+  const code = drafts[example] ?? open(example);
   return (
     <Practice
       label={m.docs_play_label()}
-      guide={steps.length > 0 && <Guide steps={steps} now={step} title={title} />}
+      guide={
+        steps.length > 0 && (
+          <CurrentCode value={code}>
+            <Guide steps={steps} now={step} title={title} />
+          </CurrentCode>
+        )
+      }
       moves={
         steps.length > 0 && (
           <Moves
@@ -101,7 +109,7 @@ export function Playground({
       )}
       <Workspace
         key={example}
-        code={drafts[example] ?? open(example)}
+        code={code}
         write={(change) =>
           setDrafts((before) => ({
             ...before,
