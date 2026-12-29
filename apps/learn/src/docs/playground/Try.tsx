@@ -1,7 +1,8 @@
 import { m } from "$paraglide/messages";
 import { Children, isValidElement, type ReactElement, type ReactNode, type Ref } from "react";
 
-import { Press } from "../practice";
+import { Button } from "@/components/ui/button";
+
 import type { Files } from "./examples";
 
 type TryProps = {
@@ -68,12 +69,12 @@ export function Moves({
 }) {
   return (
     <div className="not-prose flex items-start gap-2 p-4 @3xl:col-start-1 @3xl:row-start-2 @3xl:pt-0">
-      <Press disabled={now === 0} onClick={() => go(now - 1)}>
+      <Button variant="outline" disabled={now === 0} onClick={() => go(now - 1)}>
         {m.docs_play_back()}
-      </Press>
-      <Press disabled={now === last} onClick={() => go(now + 1)}>
+      </Button>
+      <Button variant="outline" disabled={now === last} onClick={() => go(now + 1)}>
         {m.docs_play_next()}
-      </Press>
+      </Button>
     </div>
   );
 }

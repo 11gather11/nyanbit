@@ -1,0 +1,106 @@
+---
+title: 順番の決まりを、コードにする
+description: 2つを比べて、どちらを先にするかを書きます。
+full: true
+---
+
+トランプを並べ替えるとき、2枚を見比べて「こっちが先」と決めていきます。JavaScriptも同じです。私たちが書くのは、**2つを比べたとき、どちらを先にするか**だけです。全部を並べるのは、JavaScriptがしてくれます。
+
+## 比べて、決める
+
+<Playground examples={["sort"]} files={["script.js"]} words>
+<Try title="小さい順に並べる">
+
+「動かす」を押すと、`3, 1, 2` が `[1,2,3]` に並びます。
+
+`a` と `b` に、比べる2つが入ります。そして、数を返して順番を伝えます。
+
+- `return -1;`：`a` を先にする
+- `return 1;`：`b` を先にする
+- `return 0;`：今の順番のまま
+
+`<` は「より小さい」、`>` は「より大きい」です。`a` が小さければ、`a` が先になります。
+
+</Try>
+<Try title="大きい順に変える">
+
+`if (a < b)` の行の `-1` を `1` に、`if (a > b)` の行の `1` を `-1` に変えて動かします。
+
+`[3,2,1]` になったら、成功です。
+
+</Try>
+<Try title="急ぎを先にする">
+
+今度は、依頼を並べます。中身を全部、次のコードに入れ替えて動かします。
+
+```js
+const tickets = [
+  { title: "名刺を追加で頼みたい", urgent: false },
+  { title: "レジの画面が動かない", urgent: true },
+];
+
+const sorted = tickets.toSorted((a, b) => {
+  if (a.urgent !== b.urgent) {
+    if (a.urgent) return -1;
+    return 1;
+  }
+  return 0;
+});
+
+for (const ticket of sorted) {
+  console.log(ticket.title);
+}
+```
+
+レジが先に出ます。上から読むと、こうなります。
+
+1. 急ぎかどうかが、2つで違うなら
+2. `a` が急ぎなら、`a` を先に。そうでなければ、`b` を先に
+3. 急ぎかどうかが同じなら、今の順番のまま
+
+</Try>
+<Try title="終わったものを下にする">
+
+段階1で見つけた決まりを、思い出してください。終わった依頼は、急ぎでも下に置きます。中身を全部入れ替えて、動かします。
+
+```js
+const tickets = [
+  { title: "予約の電話がつながらない", urgent: true, done: true },
+  { title: "名刺を追加で頼みたい", urgent: false, done: false },
+  { title: "レジの画面が動かない", urgent: true, done: false },
+];
+
+const sorted = tickets.toSorted((a, b) => {
+  if (a.done !== b.done) return a.done ? 1 : -1;
+  if (a.urgent !== b.urgent) return a.urgent ? -1 : 1;
+  return 0;
+});
+
+for (const ticket of sorted) {
+  console.log(ticket.title);
+}
+```
+
+レジ、名刺、予約の順に出たら、成功です。
+
+`a.urgent ? -1 : 1` は、「急ぎなら `-1`、そうでなければ `1`」という短い書き方です。`?` の前を確かめて、「はい」なら左、「いいえ」なら右を使います。
+
+</Try>
+<Try title="2行を入れ替えてみる">
+
+`if (a.done` で始まる行と、`if (a.urgent` で始まる行の順番を入れ替えます。何が起きるか、予想してから動かしてください。
+
+<Accordions>
+<Accordion title="結果と理由">
+
+レジ、予約、名刺の順になります。先に「急ぎか」を見るので、終わった予約の電話が、まだ残っている名刺より上に来ます。段階1で、終わった依頼がじゃまをしたのと同じです。
+
+</Accordion>
+</Accordions>
+
+</Try>
+</Playground>
+
+ChatGPTに「急ぎを上に」と頼んだときと、「完了したものは下に」と足したときの違いは、コードではこの2行でした。**どの決まりを先に見るか**で、結果が変わります。
+
+次のページで、この並べ替えを困りごと受付に入れます。

@@ -1,0 +1,102 @@
+---
+title: ログインの部品を作る
+description: 名前とパスワードを入れる部品と、断られた番号が分かるエラーを用意します。
+---
+
+サーバーは、合い札のない人を断るようになりました。画面にも、ログインする所を作ります。このページで部品を2つ用意し、次のページで組み合わせます。
+
+## ログインの部品
+
+```tsx title="src/LoginForm.tsx　全体"
+import { useState, type FormEvent } from "react";
+
+export function LoginForm({
+  login,
+}: {
+  login: (name: string, password: string) => Promise<boolean>;
+}) {
+  const [name, setName] = useState("");
+  const [password, setPassword] = useState("");
+
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    login(name, password);
+  }
+
+  return (
+    <form onSubmit={submit}>
+      <label>
+        名前{" "}
+        <input
+          required
+          autoComplete="username"
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+        />
+      </label>
+      <label>
+        パスワード{" "}
+        <input
+          required
+          type="password"
+          autoComplete="current-password"
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+        />
+      </label>
+      <button>ログイン</button>
+    </form>
+  );
+}
+```
+
+作り方は、依頼を足す `TicketForm` と同じです。`type="password"` を付けると、入れた文字が「●」で隠れます。`autoComplete` は、ブラウザが覚えているパスワードを正しい欄に入れるための目印です。
+
+## ログインが切れたことを知る
+
+合い札は、7日で切れます。使っている途中で切れたら、サーバーは401を返します。そのとき、ログインの画面に戻れるように、番号もエラーに入れておきます。
+
+```ts title="src/api.ts　今のコード"
+export async function call<T>(path: string, method = "GET", body?: unknown): Promise<T> {
+```
+
+```ts title="src/api.ts　直したあと"
+export class ApiError extends Error {
+  status: number;
+  constructor(message: string, status: number) {
+    super(message);
+    this.status = status;
+  }
+}
+
+export async function call<T>(path: string, method = "GET", body?: unknown): Promise<T> {
+```
+
+```ts title="src/api.ts　今のコード"
+  if (!response.ok) throw new Error(data.message);
+```
+
+```ts title="src/api.ts　直したあと"
+  if (!response.ok) throw new ApiError(data.message, response.status);
+```
+
+`class` は、同じ形のものを何度も作るための**ひな形**です。ここでは、`new ApiError("ログインしてください", 401)` と書くと、文と番号の両方を持ったエラーができます。
+
+| 書き方                             | していること                                   |
+| ---------------------------------- | ---------------------------------------------- |
+| `class ApiError extends Error`     | ふつうのエラーに、少し足した形を作る           |
+| `constructor(message, status) { }` | 作るときに、文と番号を受け取る                 |
+| `super(message)`                   | 文のほうは、ふつうのエラーと同じように持たせる |
+| `this.status = status`             | 番号を、このエラーに持たせる                   |
+
+今までは文だけでした。番号もあれば、「断られたのは、ログインが切れたからだ」と見分けられます。
+
+## 確かめる
+
+まだ画面は変わりません。命令用のターミナルで、間違いがないかだけ見ておきます。
+
+```sh
+npm run check
+```
+
+`error` と出なければ、次へ進みます。

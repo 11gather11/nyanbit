@@ -1,0 +1,9 @@
+const waiting = [3, 1, 2];
+
+const sorted = waiting.toSorted((a, b) => {
+  if (a < b) return -1;
+  if (a > b) return 1;
+  return 0;
+});
+
+console.log(sorted);

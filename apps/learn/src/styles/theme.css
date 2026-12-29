@@ -6,6 +6,8 @@
   --color-foreground: #14243a;
   --color-muted-foreground: #4d5f78;
   --color-card: #fff;
+  --color-popover: var(--color-card);
+  --color-popover-foreground: var(--color-foreground);
   --color-border: #b9cbe2;
   --color-ring: #a35a00;
   --color-backdrop: #0a1c3363;
@@ -18,9 +20,11 @@
   --color-sign-dark: #14243a;
   --color-mark: #f7c600;
   --color-mark-foreground: #14243a;
-  --color-secondary-hover: #eaf2fc;
-  --color-object: #f2f5f9;
-  --color-input-border: #8496ae;
+  --color-accent: #eaf2fc;
+  --color-muted: #f2f5f9;
+  --color-destructive: #b3261e;
+  --color-warning: #a8620a;
+  --color-input: #8496ae;
 
   --font-sans:
     "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic Medium", Meiryo, system-ui, sans-serif;

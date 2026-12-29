@@ -1,6 +1,8 @@
 import { useHydrated } from "@tanstack/react-router";
-import type { ComponentProps, ReactNode } from "react";
+import type { ReactNode } from "react";
 
+import { Label } from "@/components/ui/label";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { cn } from "@/lib/utils";
 
 /** 本文の途中に置く練習の枠。画面の準備ができる前の操作は消えてしまうので、それまで止める */
@@ -40,7 +42,7 @@ export function Practice({
           )}
         >
           {/* 手順が長くても、隣のコードが画面から消えないように付いてくる */}
-          <div className={cn("divide-y divide-border", guide && "@3xl:sticky @3xl:top-12")}>
+          <div className={cn("divide-y divide-border", guide && "@3xl:sticky @3xl:top-4")}>
             {children}
           </div>
         </div>
@@ -71,41 +73,14 @@ export function Choices<T extends string>({
   choose: (value: T) => void;
 }) {
   return (
-    <fieldset>
-      <legend className="float-left mb-1 w-full font-semibold">{title}</legend>
-      <div className="clear-both flex flex-wrap gap-x-6">
-        {options.map((option) => (
-          <label className="flex min-h-11 cursor-pointer items-center gap-2" key={option.value}>
-            <input
-              className="size-4 accent-primary"
-              type="radio"
-              name={title}
-              checked={option.value === value}
-              onChange={() => choose(option.value)}
-            />
-            {option.label}
-          </label>
-        ))}
-      </div>
-    </fieldset>
-  );
-}
-
-/** main は、その練習で次に押してほしいボタン */
-export function Press({
-  main = false,
-  ...props
-}: Omit<ComponentProps<"button">, "className" | "type"> & { main?: boolean }) {
-  return (
-    <button
-      className={cn(
-        "min-h-11 cursor-pointer border px-3 disabled:cursor-default disabled:opacity-50",
-        main
-          ? "border-primary bg-primary font-semibold text-primary-foreground hover:opacity-90"
-          : "border-input-border bg-background hover:bg-secondary-hover",
-      )}
-      type="button"
-      {...props}
-    />
+    <RadioGroup aria-label={title} value={value} onValueChange={choose}>
+      <p className="w-full font-semibold">{title}</p>
+      {options.map((option) => (
+        <Label key={option.value}>
+          <RadioGroupItem value={option.value} />
+          {option.label}
+        </Label>
+      ))}
+    </RadioGroup>
   );
 }

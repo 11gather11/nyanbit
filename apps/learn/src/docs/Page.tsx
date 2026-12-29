@@ -1,10 +1,10 @@
 import { m } from "$paraglide/messages";
 import { notFound } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
-import { DocsBody, DocsPage } from "fumadocs-ui/layouts/docs/page";
 import { Suspense, use } from "react";
 import * as v from "valibot";
 
+import { Sheet } from "./frame/Sheet";
 import { components } from "./mdx";
 import { isDetour, whereIs } from "./route";
 import { docsClient, source } from "./source";
@@ -50,14 +50,21 @@ function Content({ path, url, title, description, full }: PageData) {
   const Body = page.body;
   const place = whereIs(url);
   return (
-    <DocsPage toc={toc} full={full} breadcrumb={{ enabled: !place }}>
-      <Masthead title={title} description={description} place={place} detour={isDetour(url)} />
+    <Sheet
+      url={url}
+      toc={toc}
+      wide={full}
+      trail={!place}
+      top={
+        <Masthead title={title} description={description} place={place} detour={isDetour(url)} />
+      }
+    >
       {place && <Departure place={place} />}
-      <DocsBody>
+      <div className="prose mt-6">
         <Body components={components} />
-      </DocsBody>
+      </div>
       {place && <Arrival place={place} />}
-    </DocsPage>
+    </Sheet>
   );
 }
 

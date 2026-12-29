@@ -2,7 +2,10 @@ import { m } from "$paraglide/messages";
 import { lazy, Suspense, useRef, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 
-import { Choices, Practice, Press, Step } from "../practice";
+import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+
+import { Choices, Practice, Step } from "../practice";
 import { CurrentCode } from "./Ask";
 import { open, type Files } from "./examples";
 import { explain } from "./explain";
@@ -47,7 +50,7 @@ function Result({ code, words }: { code: Files; words: boolean }) {
       />
       {messages.length > 0 && (
         <div aria-label={m.docs_play_console()} role="log">
-          <ul className="grid gap-1 bg-object p-3 text-caption">
+          <ul className="grid gap-1 bg-muted p-3 text-caption">
             {messages.map(({ kind, text, id }) => (
               <li className="font-mono wrap-anywhere whitespace-pre-wrap" key={id}>
                 {kind === "error" ? m.docs_play_error({ text }) : text}
@@ -167,33 +170,40 @@ function Workspace({
   /** 見本に戻すたびに、書く場所を作り直す */
   const [version, setVersion] = useState(0);
   const [ran, setRan] = useState<{ code: Files; round: number }>();
+  // タブまで Suspense に入れると、欄を読み込む間に押したタブが効かない
+  const editor = (
+    <Suspense fallback={<p role="status">{m.docs_play_loading()}</p>}>
+      <Editor
+        key={`${file}${version}`}
+        file={file}
+        text={code[file]}
+        change={(text) => write({ [file]: text })}
+      />
+    </Suspense>
+  );
   return (
     <>
       <div className="grid gap-3 p-4">
-        {files.length > 1 && (
-          <Choices
-            title={m.docs_play_file()}
-            options={files.map((value) => ({ value, label: value }))}
-            value={file}
-            choose={look}
-          />
+        {files.length > 1 ? (
+          <Tabs value={file} onValueChange={look}>
+            <TabsList aria-label={m.docs_play_file()}>
+              {files.map((value) => (
+                <TabsTrigger key={value} value={value}>
+                  {value}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+            <TabsContent value={file}>{editor}</TabsContent>
+          </Tabs>
+        ) : (
+          editor
         )}
-        <Suspense fallback={<p role="status">{m.docs_play_loading()}</p>}>
-          <Editor
-            key={`${file}${version}`}
-            file={file}
-            text={code[file]}
-            change={(text) => write({ [file]: text })}
-          />
-        </Suspense>
         <div className="flex flex-wrap gap-2">
-          <Press
-            main
-            onClick={() => setRan((before) => ({ code, round: (before?.round ?? 0) + 1 }))}
-          >
+          <Button onClick={() => setRan((before) => ({ code, round: (before?.round ?? 0) + 1 }))}>
             {m.docs_play_run()}
-          </Press>
-          <Press
+          </Button>
+          <Button
+            variant="outline"
             onClick={() => {
               reset();
               setRan(undefined);
@@ -201,9 +211,11 @@ function Workspace({
             }}
           >
             {m.docs_play_reset()}
-          </Press>
+          </Button>
           {save && (
-            <Press onClick={() => keep(save, code["index.html"])}>{m.docs_play_save()}</Press>
+            <Button variant="outline" onClick={() => keep(save, code["index.html"])}>
+              {m.docs_play_save()}
+            </Button>
           )}
         </div>
       </div>

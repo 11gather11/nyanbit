@@ -107,7 +107,7 @@ export function Mac({ mark: wanted }: { mark: readonly Part[] }) {
       viewBox={`-20 -20 ${14.5 * unit + 40} ${8.5 * unit + 30}`}
     >
       <rect
-        className="fill-object stroke-input-border"
+        className="fill-muted stroke-input"
         height={8.5 * unit + 26}
         width={14.5 * unit + 36}
         x="-18"

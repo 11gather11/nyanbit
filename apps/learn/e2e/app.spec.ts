@@ -22,6 +22,55 @@ test("the page made without tools adds, orders and finishes requests", async ({ 
   await expect(rows(page)).toHaveText([/^マウス/, /^プリンター/, /^予約/, /^レジ.*完了$/]);
 });
 
+test("the API answers with the numbers the pages promise before any screen uses it", async ({
+  build,
+}) => {
+  /** ページどおりに頼み、返ってきた番号を並べる */
+  const answers = async (name: string, setup: string, asks: [string, string, object?][]) => {
+    const script = `
+      import { createApp } from "./server/app.ts";
+      ${setup}
+      let cookie = "";
+      for (const [path, method, body] of ${JSON.stringify(asks)}) {
+        const response = await app.request(path, {
+          method, headers: { cookie }, body: body && JSON.stringify(body),
+        });
+        cookie = response.headers.get("set-cookie")?.split(";")[0] ?? cookie;
+        console.log(String(response.status));
+      }
+      process.exit();`;
+    const folder = await build(name);
+    write(new Map([["ask.ts", script]]), folder);
+    const { status, output } = run(folder, process.execPath, ["ask.ts"]);
+    expect(status, output).toBe(0);
+    return output.trim().split("\n").map(Number);
+  };
+  expect(
+    await answers("server/api-change", "const app = createApp();", [
+      ["/api/tickets", "POST", { title: "名刺を頼みたい" }],
+      ["/api/tickets", "POST", { title: "" }],
+      ["/api/tickets/1", "PATCH", { status: "working" }],
+      ["/api/tickets/1", "PATCH", { status: "owari" }],
+      ["/api/tickets/99", "PATCH", { status: "done" }],
+    ]),
+  ).toEqual([201, 400, 200, 400, 404]);
+  const setup = `
+    import { hashPassword } from "./server/auth.ts";
+    import { openEmptyDb } from "./server/db.ts";
+    const db = await openEmptyDb();
+    await db.query("insert into users (name, password_hash, role) values ($1, $2, $3)",
+      ["sato", hashPassword("renshu"), "member"]);
+    const app = createApp(db);`;
+  expect(
+    await answers("server/login-gate", setup, [
+      ["/api/tickets", "GET"],
+      ["/api/login", "POST", { name: "sato", password: "chigau" }],
+      ["/api/login", "POST", { name: "sato", password: "renshu" }],
+      ["/api/tickets", "GET"],
+    ]),
+  ).toEqual([401, 401, 200, 200]);
+});
+
 test("the code of every page passes the type check", async ({ build }) => {
   let before: Files | undefined;
   const changed = [...steps.keys()].slice([...steps.keys()].indexOf("screen/react"));

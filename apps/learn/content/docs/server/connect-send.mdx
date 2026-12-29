@@ -1,0 +1,133 @@
+---
+title: 画面から、サーバーに送る
+description: 依頼を出し、状態を変え、失敗したときの動きも作ります。
+---
+
+`App` にある `add` と `change` は、画面の中だけでデータを変えています。これを、サーバーに頼む形に取り替えます。
+
+## 頼んでから、一覧を取り直す
+
+```tsx title="src/App.tsx　今のコード"
+  useEffect(() => {
+    load();
+  }, []);
+
+  function add(title: string, urgent: boolean) {
+    setTickets([...tickets, { id: tickets.length + 1, title, urgent, status: "open" }]);
+  }
+
+  function change(changed: Ticket) {
+    setTickets(
+      tickets.map((ticket) =>
+        ticket.id === changed.id ? { ...ticket, status: next[ticket.status] } : ticket,
+      ),
+    );
+  }
+```
+
+```tsx title="src/App.tsx　直したあと"
+  /** 頼んでから、一覧を取り直す。頼んだことがうまくいったかを返す */
+  async function run(work: () => Promise<unknown>) {
+    try {
+      await work();
+    } catch (error) {
+      setMessage(messageOf(error));
+      return false;
+    }
+    await load();
+    return true;
+  }
+
+  useEffect(() => {
+    load();
+  }, []);
+```
+
+`run` は、「頼みごとをして、うまくいったら一覧を取り直す」という手順です。出すときも、状態を変えるときも、この順番は同じなので、1つにまとめました。何を頼むかは、`work` として渡します。
+
+依頼を足したあとは、画面で1件増やすのではなく、**サーバーから一覧を取り直します**。正しいデータはサーバーにあるからです。ほかの人が足した依頼も、このとき一緒に出ます。
+
+次に、2つの部品から `run` を使います。
+
+```tsx title="src/App.tsx　今のコード"
+      <TicketForm add={add} />
+```
+
+```tsx title="src/App.tsx　直したあと"
+      <TicketForm
+        add={(title, urgent) => run(() => call("/api/tickets", "POST", { title, urgent }))}
+      />
+```
+
+```tsx title="src/App.tsx　今のコード"
+        change={change}
+```
+
+```tsx title="src/App.tsx　直したあと"
+        change={(ticket) =>
+          run(() => call(`/api/tickets/${ticket.id}`, "PATCH", { status: next[ticket.status] }))
+        }
+```
+
+`() => call(…)` は、「あとで動かす手順」として渡す書き方です。`() =>` を付けないと、渡す前に頼んでしまいます。
+
+## 失敗したら、書いた文字を消さない
+
+今の入力欄は、「出す」を押すとすぐ空になります。サーバーが断ったら、書いた文字が消えてしまいます。うまくいったときだけ空にします。
+
+```tsx title="src/TicketForm.tsx　今のコード"
+export function TicketForm({ add }: { add: (title: string, urgent: boolean) => void }) {
+```
+
+```tsx title="src/TicketForm.tsx　直したあと"
+export function TicketForm({
+  add,
+}: {
+  add: (title: string, urgent: boolean) => Promise<boolean>;
+}) {
+```
+
+```tsx title="src/TicketForm.tsx　今のコード"
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    add(title, urgent);
+    setTitle("");
+```
+
+```tsx title="src/TicketForm.tsx　直したあと"
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    if (!(await add(title, urgent))) return;
+    setTitle("");
+```
+
+`add` は、うまくいったかを `true` か `false` で返すようになりました。`Promise<boolean>` は、「待つと、`true` か `false` が届く」という意味です。だめだったら、`return` でそこから先をせずに終わります。
+
+## 動かす
+
+`npm run server` と `npm run dev` の両方が動いているのを確かめて、`http://localhost:5173/` を開きます。
+
+1. 依頼を1件出して、再読み込みする。今度は残っている
+2. 状態のボタンを押して、再読み込みする。変わったまま残っている
+
+## うまくいかない場面を試す
+
+動いたら、わざと失敗させます。
+
+1. ⌘と「option」を押したままIを押して、開発者ツールの「Network」を開いておく
+2. サーバー用のターミナルで「control」とCを押して止める
+3. 依頼を出す。「サーバーから返事がありません」と出て、書いた文字が残る
+4. `npm run server` で動かして、もう一度出す。今度は一覧に増える
+5. 「Network」に、新しい `tickets` の行が2つ出ている。依頼を送った行が `201`、一覧を取り直した行が `200` なら、成功
+
+使う人にとって、いちばん困るのは「失敗したのに、何も言われない」ことです。**うまくいかないときの画面も、作るもののうち**です。
+
+<Accordions>
+<Accordion title="もう少し考える：頼めたのに、取り直せなかったら">
+
+依頼は届いたのに、一覧を取り直すところだけ失敗することがあります。それを「失敗しました」とまとめて伝えると、使う人はもう一度出してしまい、同じ依頼が2件になります。
+
+だから `run` は、「頼む」の失敗だけを `false` で返します。取り直しの失敗は `load` の中で受け止めて、別に文を出します。
+
+</Accordion>
+</Accordions>

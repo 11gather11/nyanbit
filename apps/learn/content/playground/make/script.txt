@@ -1,0 +1,8 @@
+const tickets = [
+  { id: 1, title: "プリンターから紙が出ない", status: "open" },
+  { id: 2, title: "予約の電話がつながらない", status: "done" },
+];
+
+const titles = tickets.map((ticket) => ticket.title);
+
+console.log(titles);

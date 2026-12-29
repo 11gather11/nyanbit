@@ -38,7 +38,7 @@ async function readBeforeReady(page: Page) {
   await page.goto("/docs/start/copy", { waitUntil: "commit" });
   const field = page.getByRole("textbox", { name: "戻す練習" });
   await expect(field).toBeDisabled();
-  const next = page.getByRole("link", { name: /^困りごと受付を使ってみる/ }).last();
+  const next = page.getByRole("link", { name: /^次のページ.*困りごと受付を使ってみる/ });
   await next.scrollIntoViewIfNeeded();
   const reading = await place(page);
   expect(reading).toBeGreaterThan(500);
@@ -50,7 +50,7 @@ async function readBeforeReady(page: Page) {
 test("the place being read is kept when the page becomes ready", async ({ page }) => {
   const { reading } = await readBeforeReady(page);
   // 検索が開くのは、ルーターの準備まで終わったあと
-  await page.getByRole("button", { name: "検索を開く" }).first().press("Enter");
+  await page.getByRole("button", { name: "検索する" }).first().press("Enter");
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.keyboard.press("Escape");
   expect(await place(page)).toBe(reading);

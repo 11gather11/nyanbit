@@ -25,7 +25,7 @@ export function Screen({ mark }: { mark: Part }) {
       <rect className="fill-sign stroke-foreground" height="338" width="598" x="1" y="1" />
       {mark !== "dock" && (
         <>
-          <rect className="fill-object stroke-border" height="240" width="520" x="40" y="24" />
+          <rect className="fill-muted stroke-border" height="240" width="520" x="40" y="24" />
           {[0, 1].map((tab) => (
             <g key={tab}>
               <rect className={fill("tabs")} height="38" width="170" x={50 + tab * 176} y="30" />

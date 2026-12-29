@@ -1,7 +1,11 @@
 import { m } from "$paraglide/messages";
 import { createContext, useContext, useState } from "react";
 
-import { Press } from "../practice";
+import { Button } from "@/components/ui/button";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+
 import type { Files } from "./examples";
 
 /** 隣の編集欄に、今入っているコード */
@@ -22,22 +26,23 @@ function CopyAll({ all, label, disabled }: { all: string; label: string; disable
   const [last, setLast] = useState<{ text: string; done: boolean }>();
   return (
     <>
-      <Press
+      <Button
         disabled={disabled}
-        main
         onClick={() => void copy(all).then((done) => setLast({ text: all, done }))}
       >
         {label}
-      </Press>
+      </Button>
       <p role="status">
         {last?.text === all && (last.done ? m.docs_ask_copied() : m.docs_ask_failed())}
       </p>
-      <details className="w-full text-caption">
-        <summary className="cursor-pointer">{m.docs_ask_all()}</summary>
-        <p className="mt-2 border border-border bg-object p-3 font-mono wrap-anywhere whitespace-pre-wrap">
-          {all}
-        </p>
-      </details>
+      <Collapsible className="w-full">
+        <CollapsibleTrigger>{m.docs_ask_all()}</CollapsibleTrigger>
+        <CollapsibleContent>
+          <p className="border border-border bg-muted p-3 font-mono text-caption wrap-anywhere whitespace-pre-wrap">
+            {all}
+          </p>
+        </CollapsibleContent>
+      </Collapsible>
     </>
   );
 }
@@ -49,7 +54,7 @@ export function Ask({ text }: { text: string }) {
   const files = Object.entries(code).map(([file, body]) => `【${file}】\n${body.trim()}`);
   return (
     <div className="not-prose my-4 grid justify-items-start gap-3">
-      <div className="w-full border border-border bg-object p-3 text-caption">
+      <div className="w-full border border-border bg-muted p-3 text-caption">
         <p className="whitespace-pre-line">{text}</p>
         <p className="mt-2 text-muted-foreground">{m.docs_ask_with()}</p>
       </div>
@@ -71,16 +76,15 @@ export function Plan() {
   return (
     <div className="not-prose my-4 grid justify-items-start gap-3">
       {questions.map(({ name, label, example }) => (
-        <label className="grid w-full gap-1" key={name}>
+        <Label className="w-full" layout="above" key={name}>
           <span className="font-semibold">{label()}</span>
-          <input
+          <Input
             autoComplete="off"
-            className="min-h-11 w-full border border-input-border bg-background px-3"
             placeholder={example()}
             value={plan[name]}
             onChange={({ currentTarget: { value } }) => setPlan({ ...plan, [name]: value })}
           />
-        </label>
+        </Label>
       ))}
       {!written && <p>{m.docs_plan_rest()}</p>}
       <CopyAll all={m.docs_plan_request(plan)} disabled={!written} label={m.docs_plan_copy()} />

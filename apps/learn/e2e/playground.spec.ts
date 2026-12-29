@@ -16,7 +16,7 @@ async function rewrite(page: Page, file: string, text: string) {
 
 test("a rewritten example runs, and can be undone or put back", async ({ page }) => {
   await page.goto("/docs/playground");
-  await page.getByRole("radio", { name: "script.js" }).check();
+  await page.getByRole("tab", { name: "script.js" }).click();
   const editor = page.getByRole("textbox", { name: "script.js" });
   const count = result(page).locator("#count");
   const plus = result(page).getByRole("button", { name: "1杯飲んだ" });
@@ -39,7 +39,7 @@ test("a rewritten example runs, and can be undone or put back", async ({ page })
 test("a mistake shows its error and does not stop the next run", async ({ page }) => {
   await page.goto("/docs/playground");
   await page.getByRole("radio", { name: "まっさら" }).check();
-  await page.getByRole("radio", { name: "script.js" }).check();
+  await page.getByRole("tab", { name: "script.js" }).click();
   await rewrite(page, "script.js", "console.log(nimotsu);");
   await press(page, "動かす");
   await expect(page.getByRole("log")).toContainText("エラー：");
@@ -58,11 +58,11 @@ test("edits stay when another example or file is opened", async ({ page }) => {
     "index.html",
     "<h1>歩いた数</h1><b id=count></b><button id=plus>1歩</button>",
   );
-  await page.getByRole("radio", { name: "script.js" }).check();
+  await page.getByRole("tab", { name: "script.js" }).click();
   await page.getByRole("radio", { name: "まっさら" }).check();
   await expect(page.getByRole("textbox", { name: "index.html" })).not.toContainText("歩いた数");
   await page.getByRole("radio", { name: "数を数える" }).check();
-  await page.getByRole("radio", { name: "style.css" }).check();
+  await page.getByRole("tab", { name: "style.css" }).click();
   await expect(page.getByRole("textbox", { name: "style.css" })).toContainText("#193e39");
   await press(page, "動かす");
   await expect(result(page).getByRole("heading")).toHaveText("歩いた数");
@@ -89,7 +89,7 @@ test("code written here cannot reach the records of the site or the network", as
   await page.goto("/docs/playground");
   await page.evaluate(() => localStorage.setItem("tsukurimichi:test", "本人の記録"));
   await page.getByRole("radio", { name: "まっさら" }).check();
-  await page.getByRole("radio", { name: "script.js" }).check();
+  await page.getByRole("tab", { name: "script.js" }).click();
   await rewrite(
     page,
     "script.js",
@@ -123,7 +123,7 @@ test("an unclosed tag does not swallow the code or keep the result waiting", asy
     "index.html",
     "<script>const show = 1, send = 2;</script><h1>メモ</h1><textarea>閉じ忘れ<!--",
   );
-  await page.getByRole("radio", { name: "script.js" }).check();
+  await page.getByRole("tab", { name: "script.js" }).click();
   await rewrite(
     page,
     "script.js",
@@ -352,4 +352,85 @@ test("screen: a step with a name does nothing until it is called", async ({ page
   await press(page, "動かす");
   await expect(page.getByText("動きました。")).toBeVisible();
   await expect(rows).toHaveCount(0);
+});
+
+test("screen: a press adds what was written, and empties the field", async ({ page }) => {
+  await page.goto("/docs/screen/js-event");
+  const send = result(page).getByRole("button", { name: "出す" });
+  const rows = result(page).getByRole("listitem");
+  await press(page, "動かす");
+  await send.click();
+  await send.click();
+  await expect(rows).toHaveText(["押されました", "押されました"]);
+  const code = await readFile(
+    new URL("../content/playground/event/script.js", import.meta.url),
+    "utf8",
+  );
+  const received = await codeIn("screen/js-event", "title.value;");
+  const emptied = await codeIn("screen/js-event", 'title.value = "";');
+  await rewrite(
+    page,
+    "script.js",
+    code
+      .replace('  line.textContent = "押されました";', received)
+      .replace("  list.append(line);", `  list.append(line);\n${emptied}`),
+  );
+  await press(page, "動かす");
+  const field = result(page).getByRole("textbox", { name: "困っていること" });
+  await field.fill("マウスが動かない");
+  await send.click();
+  await expect(rows).toHaveText(["マウスが動かない"]);
+  await expect(field).toHaveValue("");
+});
+
+test("screen: which rule comes first decides the order", async ({ page }) => {
+  await page.goto("/docs/screen/js-order");
+  await press(page, "動かす");
+  await expect(page.getByRole("log")).toHaveText("[1,2,3]");
+  await writes(page, await codeIn("screen/js-order", "if (a.urgent) return -1;"), [
+    "レジの画面が動かない",
+    "名刺を追加で頼みたい",
+  ]);
+  const both = await codeIn("screen/js-order", "a.done ? 1 : -1");
+  await writes(page, both, [
+    "レジの画面が動かない",
+    "名刺を追加で頼みたい",
+    "予約の電話がつながらない",
+  ]);
+  const swapped = both.replace(/( {2}if \(a\.done.*\n)( {2}if \(a\.urgent.*\n)/, "$2$1");
+  expect(swapped).not.toBe(both);
+  await writes(page, swapped, [
+    "レジの画面が動かない",
+    "予約の電話がつながらない",
+    "名刺を追加で頼みたい",
+  ]);
+});
+
+test("screen: a changed copy leaves the first one as it was", async ({ page }) => {
+  await page.goto("/docs/screen/js-make");
+  await press(page, "動かす");
+  await expect(page.getByRole("log")).toHaveText(
+    '["プリンターから紙が出ない","予約の電話がつながらない"]',
+  );
+  await writes(page, await codeIn("screen/js-make", "const changed"), [
+    '{"id":1,"title":"レジの画面が動かない","status":"done"}',
+    '{"id":1,"title":"レジの画面が動かない","status":"open"}',
+  ]);
+  await rewrite(page, "script.js", await codeIn("screen/js-make", "const after"));
+  await press(page, "動かす");
+  await expect(page.getByRole("log")).toContainText('"レジの画面が動かない","status":"done"');
+  await expect(page.getByRole("log")).toContainText('"プリンターから紙が出ない","status":"open"');
+});
+
+test("server: waiting, answering, and failing are tried before a server is asked", async ({
+  page,
+}) => {
+  await page.goto("/docs/server/js-wait");
+  await press(page, "動かす");
+  const log = page.getByRole("log").getByRole("listitem");
+  await expect(log).toHaveText(["注文した", "届いた"]);
+  await writes(page, await codeIn("server/js-wait", "const answer"), ["名刺が届いた"]);
+  const failing = await codeIn("server/js-wait", "throw new Error(");
+  await writes(page, failing, ["困った：品物の名前がありません"]);
+  await writes(page, failing.replace('order("")', 'order("名刺")'), ["名刺が届いた", "受け取った"]);
 });

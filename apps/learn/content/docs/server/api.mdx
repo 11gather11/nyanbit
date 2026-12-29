@@ -3,7 +3,7 @@ title: 依頼を受け付けるAPI
 description: 届いたデータを確かめてから、受け付けます。
 ---
 
-見るだけでなく、依頼を出したり、状態を変えたりできるようにします。
+見るだけでなく、依頼を出せるようにします。
 
 ## 届いたものは、まず疑う
 
@@ -18,7 +18,7 @@ description: 届いたデータを確かめてから、受け付けます。
 ```ts title="server/app.ts　全体"
 import { Hono } from "hono";
 
-import type { Status, Ticket } from "../src/tickets.ts";
+import type { Ticket } from "../src/tickets.ts";
 
 const tickets: Ticket[] = [
   { id: 1, title: "プリンターから紙が出ない", urgent: false, status: "open" },
@@ -28,10 +28,6 @@ const tickets: Ticket[] = [
 async function readBody(request: Request): Promise<Record<string, unknown>> {
   const body: unknown = await request.json().catch(() => null);
   return typeof body === "object" && body !== null ? { ...body } : {};
-}
-
-function isStatus(value: unknown): value is Status {
-  return value === "open" || value === "working" || value === "done";
 }
 
 export function createApp() {
@@ -53,18 +49,11 @@ export function createApp() {
     return c.json({ message: "受け付けました" }, 201);
   });
 
-  app.patch("/api/tickets/:id", async (c) => {
-    const { status } = await readBody(c.req.raw);
-    if (!isStatus(status)) return c.json({ message: "知らない状態です" }, 400);
-    const ticket = tickets.find(({ id }) => id === Number(c.req.param("id")));
-    if (!ticket) return c.json({ message: "依頼が見つかりません" }, 404);
-    ticket.status = status;
-    return c.json({ message: "変えました" });
-  });
-
   return app;
 }
 ```
+
+新しいのは、`app.post(` から始まるまとまりと、その上の `readBody` です。
 
 ## 確かめる順番
 
@@ -75,38 +64,61 @@ export function createApp() {
 3. 問題なければ、データを変える
 4. どうなったかを返す（201）
 
-`unknown` は「何が入っているか分からない」という型です。`typeof title !== "string"` で確かめるまで、文字列として使わせてくれません。確かめ忘れを、TypeScriptが見つけてくれます。
+コードのどこが、どの番号でしょうか。上から探してみてください。
+
+| 書き方                               | していること                                   |
+| ------------------------------------ | ---------------------------------------------- |
+| `const { title, urgent } = await …;` | 届いたものから、`title` と `urgent` を取り出す |
+| `typeof title !== "string"`          | 文字ではないか                                 |
+| `title.trim() === ""`                | 前後の空白を取ったら、何も残らないか           |
+| `A \|\| B`                           | AかBの、どちらかに当てはまるか                 |
+| `return c.json({ … }, 400)`          | 番号400と理由を返して、ここで終わる            |
+
+`readBody` は、届いた文字をオブジェクトに直す関数です。壊れた文字が届いても止まらないように、空のオブジェクトとして扱います。中の細かい書き方は、今は分からなくて大丈夫です。
+
+`unknown` は「何が入っているか分からない」という型です。文字かどうかを確かめるまで、文字として使わせてくれません。確かめ忘れを、TypeScriptが見つけてくれます。
 
 `urgent === true` と書いたのは、`"yes"` や `1` のような、はい・いいえではないものを「急ぎ」として受け取らないためです。
 
-`:id` の部分には、`/api/tickets/1` の `1` が入ります。
-
-`async` と `await` は「届くまで待つ」ための書き方です。次に使う `fetch` は、JavaScriptからサーバーに頼む命令です。どちらも、次のページでくわしく見ます。
-
 ## 画面なしで試す
 
-ブラウザで `http://localhost:3000/api/tickets` を開き、開発者ツールのコンソールで、1つずつ打ってください。
+画面は、まだつながっていません。ブラウザから、直接頼んでみます。
+
+1. `npm run server` を動かしたまま、Chromeで `http://localhost:3000/api/tickets` を開く
+2. 開発者ツールのコンソールを開く。⌘と「option」を押したまま、Jを押す。Windowsは Ctrl と Shift とJ
+3. 次の命令を貼って、「return」を押す
 
 ```js
-await (await fetch("/api/tickets", { method: "POST", body: JSON.stringify({ title: "名刺を頼みたい" }) })).json();
+const ask = async (path, method, body) => {
+  const response = await fetch(path, { method, body: JSON.stringify(body) });
+  console.log(response.status, await response.text());
+};
 ```
+
+`fetch` は、サーバーに頼む命令です。上の `ask` は、頼んで、番号と返事を見せるだけの、練習用の関数です。`undefined` と出ても、失敗ではありません。
+
+続けて、1つずつ打ちます。
 
 ```js
-await (await fetch("/api/tickets", { method: "POST", body: JSON.stringify({ title: "" }) })).json();
+await ask("/api/tickets", "POST", { title: "名刺を頼みたい" });
 ```
+
+`201` と「受け付けました」が出ます。
 
 ```js
-await (await fetch("/api/tickets/1", { method: "PATCH", body: JSON.stringify({ status: "working" }) })).json();
+await ask("/api/tickets", "POST", { title: "" });
 ```
 
-1つ目は「受け付けました」、2つ目は断られ、3つ目は「変えました」と返ります。再読み込みすると、一覧が変わっています。
+`400` と、断った理由が出ます。ページを再読み込みして、名刺の1件だけが増えていたら、成功です。
 
 <Callout title="貼り付けられないとき">
-  Chromeは、コンソールに初めて貼るときに注意を出します。悪い人にだまされてコードを貼る被害があるからです。自分で読んで、意味が分かるものだけを貼ってください。
+  Chromeは、コンソールに初めて貼るときに注意を出します。悪い人にだまされてコードを貼る被害があるからです。貼るコードを自分で読んで、意味が分かったら、出てきた案内のとおりに `allow pasting` と打つと貼れます。
 </Callout>
 
-## まだ残らない
+## 思ったようにならないとき
 
-サーバーを Ctrl + C で止めて、もう一度動かすと、足した依頼は消えます。サーバーのメモリーに置いてあるだけだからです。先に画面とつないでから、残るようにします。
+- **`ask is not defined` と出た**：ページを再読み込みすると、`ask` は消えます。もう一度、最初の命令を貼ります。
+- **`Failed to fetch` と出た**：サーバーが止まっています。ターミナルで、赤い文字が出ていないか見ます。
+- **`404` が出た**：`/api/tickets` のつづりと、`app.post` を保存したかを見ます。
 
 <Origin id="rest-api" />

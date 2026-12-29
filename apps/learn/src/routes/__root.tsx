@@ -7,12 +7,12 @@ import {
   Scripts,
   useRouter,
 } from "@tanstack/react-router";
-import { RootProvider } from "fumadocs-ui/provider/tanstack";
+import { TanstackProvider } from "fumadocs-core/framework/tanstack";
+import { ThemeProvider } from "next-themes";
 import type { ReactNode } from "react";
 
 import { Cat } from "../docs/Cat";
 import { Road } from "../docs/Road";
-import { translations } from "../docs/translations";
 
 import stylesheet from "../styles/app.css?url";
 
@@ -78,11 +78,10 @@ function Document({ children }: { children: ReactNode }) {
 function Site() {
   const nonce = useRouter().options.ssr?.nonce;
   return (
-    <RootProvider
-      i18n={{ locale: "ja", translations }}
-      theme={{ hotKey: false, ...(nonce && { nonce }) }}
-    >
-      <Outlet />
-    </RootProvider>
+    <TanstackProvider>
+      <ThemeProvider attribute="class" disableTransitionOnChange {...(nonce && { nonce })}>
+        <Outlet />
+      </ThemeProvider>
+    </TanstackProvider>
   );
 }

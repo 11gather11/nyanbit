@@ -1,0 +1,118 @@
+---
+title: 入口で、合い札を確かめる
+description: ログインした人だけが、一覧を見られるようにします。
+---
+
+前のページの `login` と `userOf` を、サーバーの入口で使います。
+
+## サーバーの入口に置く
+
+```ts title="server/app.ts　今のコード"
+import { Hono } from "hono";
+
+import type { Status } from "../src/tickets.ts";
+import type { Db } from "./db.ts";
+```
+
+```ts title="server/app.ts　直したあと"
+import { Hono } from "hono";
+import { deleteCookie, getCookie, setCookie } from "hono/cookie";
+
+import type { Status } from "../src/tickets.ts";
+import { login, userOf, type User } from "./auth.ts";
+import type { Db } from "./db.ts";
+```
+
+```ts title="server/app.ts　今のコード"
+  const app = new Hono();
+```
+
+```ts title="server/app.ts　直したあと"
+  const app = new Hono<{ Variables: { user: User } }>();
+
+  app.post("/api/login", async (c) => {
+    const { name, password } = await readBody(c.req.raw);
+    if (typeof name !== "string" || typeof password !== "string") {
+      return c.json({ message: "名前とパスワードを入れてください" }, 400);
+    }
+    const token = await login(db, name, password);
+    if (!token) return c.json({ message: "名前かパスワードが違います" }, 401);
+    setCookie(c, "session", token, {
+      httpOnly: true,
+      sameSite: "Lax",
+      secure: process.env.NODE_ENV === "production",
+      path: "/",
+      maxAge: 60 * 60 * 24 * 7,
+    });
+    return c.json({ message: "ログインしました" });
+  });
+
+  // ここから下は、ログインした人だけが通れる
+  app.use("/api/*", async (c, next) => {
+    const user = await userOf(db, getCookie(c, "session") ?? "");
+    if (!user) return c.json({ message: "ログインしてください" }, 401);
+    c.set("user", user);
+    await next();
+  });
+
+  app.post("/api/logout", async (c) => {
+    await db.query("delete from sessions where token = $1", [getCookie(c, "session")]);
+    deleteCookie(c, "session", { path: "/" });
+    return c.json({ message: "ログアウトしました" });
+  });
+
+  app.get("/api/me", (c) => c.json(c.get("user")));
+```
+
+`app.use` は、手順の前に必ず通る**関所**です。1つずつの手順に確認を書くと、いつか書き忘れます。入口で止めれば、あとから手順を足しても守られます。
+
+断るときの文は「名前かパスワードが違います」です。「その名前の人はいません」と教えると、誰が登録しているかを調べられてしまいます。
+
+## Cookie
+
+合い札は、**Cookie**という仕組みで渡します。ブラウザが預かり、同じサイトへの頼みごとに、自動で付けてくれます。
+
+| 付けた印          | 守れること                                                         |
+| ----------------- | ------------------------------------------------------------------ |
+| `httpOnly`        | 画面のJavaScriptから読めない。悪いコードが混ざっても、盗まれにくい |
+| `sameSite: "Lax"` | ほかのサイトのページから送られた `POST` には付かない               |
+| `secure`          | `https://` のときだけ送る。公開したときに有効にする                |
+| `maxAge`          | 7日たったら、ブラウザが捨てる                                      |
+
+## 画面なしで試す
+
+サーバー用のターミナルで `npm run server` を動かします。
+
+1. `http://localhost:5173/` を開く。「ログインしてください」と出て、一覧が出ない
+2. `http://localhost:3000/api/tickets` を開く。こちらも「ログインしてください」とだけ出る
+
+どちらも、入口で止められています。続けて、`localhost:3000` のページで試します。
+
+コンソールに、いつもの `ask` を貼ります。
+
+```js
+const ask = async (path, method, body) => {
+  const response = await fetch(path, { method, body: JSON.stringify(body) });
+  console.log(response.status, await response.text());
+};
+```
+
+まず、わざと違うパスワードで頼みます。
+
+```js
+await ask("/api/login", "POST", { name: "sato", password: "chigau" });
+```
+
+`401` で断られます。次は、`renshu` の所を、`sato` を登録したときのパスワードに変えて打ちます。
+
+```js
+await ask("/api/login", "POST", { name: "sato", password: "renshu" });
+```
+
+`200` と出たら、ページを再読み込みしてください。今度は、依頼の一覧が出ます。ブラウザが、合い札を付けて頼んだからです。
+
+`http://localhost:5173/` も再読み込みしてみてください。こちらでも一覧が出ます。合い札は `localhost` という場所に付くので、番号が違っても一緒に送られます。
+
+毎回コンソールで入るのは大変なので、次は、ログインの画面を作ります。
+
+<Origin id="cookie" />

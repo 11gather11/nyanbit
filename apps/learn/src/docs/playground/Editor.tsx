@@ -13,7 +13,7 @@ const languages = { "index.html": html, "style.css": css, "script.js": javascrip
 /** CodeMirror は自分の CSS を後から足すので、見た目もここで渡す */
 const look = EditorView.theme({
   "&": {
-    border: "1px solid var(--color-input-border)",
+    border: "1px solid var(--color-input)",
     backgroundColor: "var(--color-white)",
     color: "var(--art-navy-26)",
     fontSize: "0.9rem",

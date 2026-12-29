@@ -7,7 +7,17 @@ description: ブラウザとサーバーのやりとりを、自分の目で見�
 
 ## 見てみる
 
-段階2のアプリを `npm run dev` で動かし、開発者ツールの「Network（ネットワーク）」を開いて再読み込みしてください。並んだ行から `localhost` を押すと、中身が見えます。
+<Callout title="段階2の完成版から始める人へ">
+  ダウンロードした `uketsuke-screen` フォルダを「書類」に移して、VS Codeで開きます。ターミナルで `npm install` を打ってから、1へ進んでください。このあとの `uketsuke-start` は、`uketsuke-screen` に読み替えます。
+</Callout>
+
+1. 段階2で作った `uketsuke-start` フォルダをVS Codeで開き、ターミナルで `npm run dev` を打つ。もう動いていれば、そのままで大丈夫
+2. Chromeで `http://localhost:5173/` を開く
+3. ⌘と「option」を押したまま、Iを押す。Windowsは Ctrl と Shift とI。開発者ツールが開く
+4. 上に並んだ中から「Network（ネットワーク）」を選んで、ページを再読み込みする
+5. 並んだ行から `localhost` を押すと、中身が見える
+
+1行が、ブラウザからサーバーへの1回の頼みごとです。1つのページを開くだけで、何度も頼んでいます。
 
 ```txt title="リクエスト"
 GET / HTTP/1.1
@@ -66,7 +76,7 @@ JavaScriptのオブジェクトに似ていますが、JSONは**ただの文字*
 
 URLが `https://` で始まるときは、やりとりが暗号になっています。途中で誰かがのぞいても、読めません。`http://` のままだと、パスワードも読まれてしまいます。
 
-`localhost` は自分のPCの中だけなので、`http://` で大丈夫です。公開するときは、必ず `https://` にします。
+`localhost` は自分のパソコンの中だけなので、`http://` で大丈夫です。公開するときは、必ず `https://` にします。
 
 <Origin id="http" />
 
