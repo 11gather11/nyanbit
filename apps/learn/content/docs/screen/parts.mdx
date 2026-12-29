@@ -48,6 +48,18 @@ export function TicketForm({ add }: { add: (title: string, urgent: boolean) => v
 }
 ```
 
+長いので、3つに分けて読みます。
+
+| 場所                       | していること                                                       |
+| -------------------------- | ------------------------------------------------------------------ |
+| `useState` の2行           | 欄の文字と、急ぎの印を預かる                                       |
+| `function submit(…) { … }` | 出されたら、`add` に題名と急ぎを渡して、欄を空にする               |
+| `return ( … )`             | 画面に出すもの。欄が変わるたびに `onChange` で、新しい文字を預ける |
+
+3行目の `{ add }: { add: (title: string, urgent: boolean) => void }` は、「`add` という関数を受け取る。題名と急ぎを渡すもので、返事は要らない」という意味です。`void` は「返すものがない」を表します。
+
+`event.target` は、「今、操作された欄」です。文字の欄なら `.value`、四角の印なら `.checked` で、今の中身を取り出せます。
+
 入力中の文字も state です。1文字打つたびに `onChange` が呼ばれ、`title` が新しくなり、入力欄に出ます。
 
 ## 一覧の部品
@@ -84,7 +96,7 @@ export function TicketList({
 
 ## 組み合わせる
 
-`src/App.tsx` は、データを持って、2つの部品に渡す役目になります。
+`src/App.tsx` は、データを持って、2つの部品に渡す役目になります。`[...tickets, 新しい1件]` は、今の一覧を全部写して、終わりに1件足した、新しい一覧です。`{ …, title, urgent, … }` は、`title: title, urgent: urgent` を短くした書き方です。
 
 ```tsx title="src/App.tsx　全体"
 import { useState } from "react";

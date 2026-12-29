@@ -1,0 +1,91 @@
+---
+title: もとを変えずに、新しい一覧を作る
+description: 1件ずつ形を変えたり、選んだり、写したりします。
+full: true
+---
+
+次のページから、Reactで一覧を作ります。そこでは、`for` の代わりに `map` という書き方を使います。先に、いつもの練習の欄で試しておきましょう。
+
+どれも、もとの一覧には手を付けず、**新しい一覧を作って返します**。
+
+## 作り替える、選ぶ、写す
+
+<Playground examples={["make"]} files={["script.js"]} words>
+<Try title="1件ずつ、別のものに変える">
+
+「動かす」を押すと、題名だけが並んだ一覧が出ます。
+
+```js
+tickets.map((ticket) => ticket.title)
+```
+
+「`tickets` から1件ずつ取り出して `ticket` と名付け、`=>` の右のものに変える」と読みます。2件入れると、2件返ってきます。
+
+`ticket.title` を `ticket.status` に変えて動かしてください。`open` と `done` が出たら、成功です。
+
+</Try>
+<Try title="合うものだけを選ぶ">
+
+`const titles` で始まる行と、その下の `console.log` の行を、次の2行に入れ替えて動かします。
+
+```js
+const rest = tickets.filter((ticket) => ticket.status !== "done");
+console.log(rest.length);
+```
+
+`1` と出ます。`filter` は、`=>` の右が「はい」になるものだけを残します。
+
+今度は、`!==` を `===` に変え、下の行を `console.log(rest);` に変えて動かします。予約の電話だけが出たら、成功です。
+
+</Try>
+<Try title="写して、1つだけ変える">
+
+中身を全部、次のコードに入れ替えて動かします。
+
+```js
+const ticket = { id: 1, title: "レジの画面が動かない", status: "open" };
+const changed = { ...ticket, status: "done" };
+
+console.log(changed);
+console.log(ticket);
+```
+
+`...ticket` は、「`ticket` の中身を全部ここに写す」という意味です。そのあとに書いた `status` だけが、新しい値に替わります。
+
+結果の1行目は `done`、2行目は `open` のままです。もとの依頼は、変わっていません。
+
+</Try>
+<Try title="1件だけ変えた一覧を作る">
+
+1つ目の `map` と、さっきの `{ ...ticket }` を組み合わせます。中身を全部、次のコードに入れ替えて動かします。
+
+```js
+const tickets = [
+  { id: 1, title: "プリンターから紙が出ない", status: "open" },
+  { id: 2, title: "レジの画面が動かない", status: "open" },
+];
+
+const after = tickets.map((ticket) =>
+  ticket.id === 2 ? { ...ticket, status: "done" } : ticket,
+);
+
+console.log(after);
+```
+
+1件ずつ見て、2番なら写して `status` を変え、違えばそのまま返します。
+
+`ticket.id === 2` の `2` を `1` に変えて動かし、プリンターのほうが `done` になったら、成功です。
+
+</Try>
+</Playground>
+
+## 覚えておくこと
+
+| 書き方                               | していること                      |
+| ------------------------------------ | --------------------------------- |
+| `一覧.map((1件) => 新しい形)`        | 1件ずつ、別の形に変える           |
+| `一覧.filter((1件) => 確かめること)` | 「はい」のものだけを残す          |
+| `{ ...もと, 名前: 値 }`              | 全部写してから、1つだけ取り替える |
+| `確かめること ? A : B`               | 「はい」ならA、「いいえ」ならB    |
+
+4つ目の組み合わせは、次のページのコードにそのまま出てきます。分からなくなったら、ここに戻って、1つずつ動かしてください。

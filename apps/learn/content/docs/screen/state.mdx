@@ -1,9 +1,9 @@
 ---
 title: 変わる値を、Reactに預ける
-description: 状態を使って、依頼の一覧とボタンを作ります。
+description: useStateを使って、依頼の一覧とボタンを作ります。
 ---
 
-`src/App.tsx` を、全部書き換えます。
+`src/App.tsx` を、全部書き換えます。`map` と `{ ...ticket, status: … }` は、前のページで試したものです。
 
 ```tsx title="src/App.tsx　全体"
 import { useState } from "react";
@@ -45,7 +45,7 @@ export function App() {
 }
 ```
 
-ボタンを押すと、状態が変わって並び順も変わります。どこにも `show()` がないことに注目してください。
+`npm run dev` が動いていれば、保存しただけで画面が変わります。レジの「受付」を押すと、「対応中」になります。もう一度押すと「完了」になり、いちばん下へ移ったら成功です。どこにも `show()` がないことに注目してください。
 
 ## 前のコードと比べる
 
@@ -55,6 +55,8 @@ export function App() {
 | 押されたときの手順 | `addEventListener("click", …)` | `onClick={…}`                       |
 | データを変える     | `ticket.status = …`            | `setTickets(…)`                     |
 | 画面を作り直す     | 自分で `show()` を呼ぶ         | `setTickets` を呼ぶと、自動で起きる |
+
+1行目と2行目の `import` は、ほかのファイルで `export` したものを、ここで使えるようにする書き方です。`tickets.ts` からは、前に作った並べ替えや言葉を受け取っています。
 
 ## useState
 
@@ -86,9 +88,7 @@ Reactは、**前と違うものが渡されたか**を見ています。中身�
 tickets.map((ticket) => (ticket.id === id ? { ...ticket, status: next[ticket.status] } : ticket));
 ```
 
-- `map`：1件ずつ見て、新しい一覧を作る
-- `条件 ? A : B`：条件に合えばA、合わなければB
-- `{ ...ticket, status: … }`：中身を全部写してから、`status` だけを取り替える
+[前のページ](/docs/screen/js-make)の最後に試した形と、同じです。番号が合う1件だけを写して `status` を変え、ほかはそのまま並べます。
 
 ## key
 

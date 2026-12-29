@@ -353,3 +353,71 @@ test("screen: a step with a name does nothing until it is called", async ({ page
   await expect(page.getByText("動きました。")).toBeVisible();
   await expect(rows).toHaveCount(0);
 });
+
+test("screen: a press adds what was written, and empties the field", async ({ page }) => {
+  await page.goto("/docs/screen/js-event");
+  const send = result(page).getByRole("button", { name: "出す" });
+  const rows = result(page).getByRole("listitem");
+  await press(page, "動かす");
+  await send.click();
+  await send.click();
+  await expect(rows).toHaveText(["押されました", "押されました"]);
+  const code = await readFile(
+    new URL("../content/playground/event/script.js", import.meta.url),
+    "utf8",
+  );
+  const received = await codeIn("screen/js-event", "title.value;");
+  const emptied = await codeIn("screen/js-event", 'title.value = "";');
+  await rewrite(
+    page,
+    "script.js",
+    code
+      .replace('  line.textContent = "押されました";', received)
+      .replace("  list.append(line);", `  list.append(line);\n${emptied}`),
+  );
+  await press(page, "動かす");
+  const field = result(page).getByRole("textbox", { name: "困っていること" });
+  await field.fill("マウスが動かない");
+  await send.click();
+  await expect(rows).toHaveText(["マウスが動かない"]);
+  await expect(field).toHaveValue("");
+});
+
+test("screen: which rule comes first decides the order", async ({ page }) => {
+  await page.goto("/docs/screen/js-order");
+  await press(page, "動かす");
+  await expect(page.getByRole("log")).toHaveText("[1,2,3]");
+  await writes(page, await codeIn("screen/js-order", "if (a.urgent) return -1;"), [
+    "レジの画面が動かない",
+    "名刺を追加で頼みたい",
+  ]);
+  const both = await codeIn("screen/js-order", "a.done ? 1 : -1");
+  await writes(page, both, [
+    "レジの画面が動かない",
+    "名刺を追加で頼みたい",
+    "予約の電話がつながらない",
+  ]);
+  const swapped = both.replace(/( {2}if \(a\.done.*\n)( {2}if \(a\.urgent.*\n)/, "$2$1");
+  expect(swapped).not.toBe(both);
+  await writes(page, swapped, [
+    "レジの画面が動かない",
+    "予約の電話がつながらない",
+    "名刺を追加で頼みたい",
+  ]);
+});
+
+test("screen: a changed copy leaves the first one as it was", async ({ page }) => {
+  await page.goto("/docs/screen/js-make");
+  await press(page, "動かす");
+  await expect(page.getByRole("log")).toHaveText(
+    '["プリンターから紙が出ない","予約の電話がつながらない"]',
+  );
+  await writes(page, await codeIn("screen/js-make", "const changed"), [
+    '{"id":1,"title":"レジの画面が動かない","status":"done"}',
+    '{"id":1,"title":"レジの画面が動かない","status":"open"}',
+  ]);
+  await rewrite(page, "script.js", await codeIn("screen/js-make", "const after"));
+  await press(page, "動かす");
+  await expect(page.getByRole("log")).toContainText('"レジの画面が動かない","status":"done"');
+  await expect(page.getByRole("log")).toContainText('"プリンターから紙が出ない","status":"open"');
+});
