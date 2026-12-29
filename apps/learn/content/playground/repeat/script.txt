@@ -1,0 +1,9 @@
+const tickets = [
+  { title: "プリンターから紙が出ない", urgent: false },
+  { title: "予約の電話がつながらない", urgent: true },
+  { title: "レジの画面が動かない", urgent: true },
+];
+
+for (const ticket of tickets) {
+  console.log(ticket.title);
+}

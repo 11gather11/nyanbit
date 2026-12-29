@@ -9,13 +9,14 @@ import { About } from "./About";
 import { Desk } from "./desk/Desk";
 import { Drill } from "./drill/Drill";
 import { Fill } from "./first/Fill";
+import { Finder } from "./first/Finder";
 import { Fingers } from "./first/Fingers";
 import { KeyboardChoice, Keys } from "./first/keyboard";
 import { Mac } from "./first/Mac";
 import { PressTicket, Reached } from "./first/Press";
 import { Screen } from "./first/Screen";
 import { Milestone, Origin, Origins } from "./Origin";
-import { Ask } from "./playground/Ask";
+import { Ask, Plan } from "./playground/Ask";
 import { Playground } from "./playground/Playground";
 import { Try } from "./playground/Try";
 import { Stages } from "./Stages";
@@ -55,6 +56,7 @@ export const components = {
   Download,
   Drill,
   Fill,
+  Finder,
   Fingers,
   Glossary,
   KeyboardChoice,
@@ -63,6 +65,7 @@ export const components = {
   Milestone,
   Origin,
   Origins,
+  Plan,
   Playground,
   PressTicket,
   Reached,

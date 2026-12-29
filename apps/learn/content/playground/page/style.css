@@ -1,0 +1,14 @@
+body {
+  margin: 24px;
+  color: #222222;
+  font-family: sans-serif;
+}
+
+h1 {
+  color: #006b57;
+  font-size: 24px;
+}
+
+li {
+  margin: 8px 0;
+}

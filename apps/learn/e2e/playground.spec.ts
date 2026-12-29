@@ -141,27 +141,56 @@ test("the frame keeps its limits when it is opened on its own", async ({ request
   expect(policy).toContain("default-src 'none'");
 });
 
-/** 本文に載せたコードを、題名か、中の文字で取り出す */
-async function codeIn(name: string, mark: string) {
-  const text = await readFile(new URL(`../content/docs/${name}.mdx`, import.meta.url), "utf8");
-  const blocks = [...text.matchAll(/^```\w+[^\n]*\n.*?^```$/gms)].map(([block]) => block);
-  const found = blocks.find((block) => block.includes(mark)) ?? "";
-  return found.split("\n").slice(1, -1).join("\n");
+/** 見本のコードをコピーする。書き終わる前に貼ると、前にコピーした文が入る */
+async function copySample(page: Page, part: string) {
+  await page.locator("figure").getByRole("button").click();
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toContain(part);
 }
 
-test("start: a page of one's own can be made without an AI", async ({ page }) => {
+test("start: three answers become a request, and the page made from it is saved as a file", async ({
+  page,
+  context,
+}, info) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/docs/start/own-page");
-  await rewrite(page, "index.html", await codeIn("start/own-page", 'title="index.html"'));
-  await page.getByRole("radio", { name: "style.css" }).check();
-  await rewrite(page, "style.css", await codeIn("start/own-page", 'title="style.css"'));
-  await page.getByRole("radio", { name: "script.js" }).check();
-  await rewrite(page, "script.js", await codeIn("start/own-page", 'title="script.js"'));
+  const editor = page.getByRole("textbox", { name: "index.html" });
+  const paste = async () => {
+    await editor.press("ControlOrMeta+a");
+    await page.keyboard.press("ControlOrMeta+v");
+  };
+  await expect(page.getByRole("button", { name: "頼む文をコピー" })).toBeDisabled();
+  await page.getByLabel("誰が使いますか").fill("旅行に行く人");
+  await page.getByLabel("何に困っていますか").fill("何を入れたか忘れる");
+  await page.getByLabel("何ができたら合格ですか").fill("押すと線が引かれる");
+  await press(page, "頼む文をコピー");
+  await expect(page.getByText("✓ コピーしました")).toBeVisible();
+  await paste();
+  await expect(editor).toContainText("困っていること：何を入れたか忘れる");
+  await expect(editor).toContainText("1つのHTMLファイルにまとめて");
+
+  await press(page, "次へ", "うまくいかないとき、ChatGPTを使えないとき");
+  await copySample(page, "充電器");
+  await paste();
   await press(page, "動かす");
-  const sign = result(page).getByRole("listitem").filter({ hasText: "看板を出す" });
-  await sign.click();
-  await expect(sign).toHaveCSS("text-decoration-line", "line-through");
-  await sign.click();
-  await expect(sign).toHaveCSS("text-decoration-line", "none");
+  await result(page).getByText("充電器").click();
+  await expect(result(page).getByText("充電器")).toHaveCSS("text-decoration-line", "line-through");
+
+  const save = async (name: string) => {
+    const saved = page.waitForEvent("download");
+    await press(page, "MacBookに保存する");
+    const file = await saved;
+    expect(file.suggestedFilename()).toBe("my-page.html");
+    const path = info.outputPath(name);
+    await file.saveAs(path);
+    return path;
+  };
+  const opened = await context.newPage();
+  await opened.goto(`file://${await save("full.html")}`);
+  await expect(opened.getByRole("heading")).toHaveText("旅行に持っていくもの");
+  // 文字の種類を書いていないコードでも、開いたときに日本語が読める
+  await rewrite(page, "index.html", "<h1>買い物メモ</h1>");
+  await opened.goto(`file://${await save("bare.html")}`);
+  await expect(opened.getByRole("heading")).toHaveText("買い物メモ");
 });
 
 test("start: the heading can be rewritten by hand, broken, and put back", async ({ page }) => {
@@ -213,7 +242,7 @@ test("start: one press copies the request with the code as it is now, and the an
   await expect(work.getByText("✓ コピーしました")).toHaveCount(0);
 
   await press(page, "次へ", "うまくいかないとき、ChatGPTを使えないとき");
-  await work.locator("figure").getByRole("button").click();
+  await copySample(page, "急ぎ ");
   await editor.press("ControlOrMeta+a");
   await page.keyboard.press("ControlOrMeta+v");
   await press(page, "動かす");
@@ -255,11 +284,72 @@ test("start: on a laptop, the code stays in view while a long step is read to it
     expect((await asked.boundingBox())?.width).toBe(beside);
     await page.goto("/docs/start/own-page");
     const editor = page.getByRole("textbox", { name: "index.html" });
-    await press(page, "次へ", "AIを使えない人は、この見本から始められます");
-    const last = page.getByText("動いたら、1の自分の一覧に作り変えます。");
+    await press(page, "次へ", "うまくいかないとき、ChatGPTを使えないとき");
+    const last = page.getByText("結果に自分の持ち物が出たら、成功です。");
     await last.scrollIntoViewIfNeeded();
     await expect(last).toBeInViewport({ ratio: 1 });
     await expect(editor).toBeInViewport({ ratio: 1 });
     await expect(page.getByRole("button", { name: "動かす" })).toBeInViewport({ ratio: 1 });
   });
+});
+
+/** 本文に載せたコードを、中の文字で取り出す */
+async function codeIn(name: string, mark: string) {
+  const text = await readFile(new URL(`../content/docs/${name}.mdx`, import.meta.url), "utf8");
+  const blocks = [...text.matchAll(/^```\w+[^\n]*\n.*?^```$/gms)].map(([block]) => block);
+  const found = blocks.find((block) => block.includes(mark)) ?? "";
+  return found.split("\n").slice(1, -1).join("\n");
+}
+
+/** コードを書いて動かし、届いた文字を確かめる */
+async function writes(page: Page, code: string, lines: string[]) {
+  await rewrite(page, "script.js", code);
+  await press(page, "動かす");
+  await expect(page.getByRole("log").getByRole("listitem")).toHaveText(lines);
+}
+
+test("screen: the first JavaScript shows what it wrote, and names what it does not know", async ({
+  page,
+}) => {
+  await page.goto("/docs/screen/js-words");
+  await press(page, "動かす");
+  await expect(page.getByRole("log")).toHaveText("こんにちは");
+  await expect(page.locator("iframe")).toBeHidden();
+  await writes(page, 'console.log(3 + 2);\nconsole.log("3 + 2");', ["5", "3 + 2"]);
+  await writes(page, 'const count = 3;\nconsole.log("残っている依頼は", count);', [
+    "残っている依頼は 3",
+  ]);
+  await rewrite(page, "script.js", "const count = 3;\nconsole.log(cout);");
+  await press(page, "動かす");
+  await expect(page.getByText("見つからない名前があるようです")).toBeVisible();
+  await expect(page.getByRole("log")).toContainText("cout is not defined");
+});
+
+test("screen: one ticket, then many, then only the ones not finished", async ({ page }) => {
+  await page.goto("/docs/screen/js-data");
+  await press(page, "動かす");
+  await expect(page.getByRole("log")).toHaveText("レジの画面が動かない");
+  await writes(page, await codeIn("screen/js-data", "tickets.length"), ["2"]);
+
+  await page.goto("/docs/screen/js-repeat");
+  await press(page, "動かす");
+  await expect(page.getByRole("log").getByRole("listitem")).toHaveCount(3);
+  const finished = await codeIn("screen/js-repeat", 'status: "done"');
+  await writes(page, finished, ["予約の電話がつながらない"]);
+  await writes(page, finished.replace("===", "!=="), ["レジの画面が動かない"]);
+});
+
+test("screen: a step with a name does nothing until it is called", async ({ page }) => {
+  await page.goto("/docs/screen/js-page");
+  const rows = result(page).getByRole("listitem");
+  await press(page, "動かす");
+  await expect(rows).toHaveText(["レジの画面が動かない"]);
+  const named = await codeIn("screen/js-page", "function add(title) {\n");
+  await rewrite(page, "script.js", named);
+  await press(page, "動かす");
+  await expect(rows).toHaveText(["レジの画面が動かない", "名刺を追加で頼みたい"]);
+  await rewrite(page, "script.js", named.replaceAll(/^add\(.*$/gm, ""));
+  await press(page, "動かす");
+  await expect(page.getByText("動きました。")).toBeVisible();
+  await expect(rows).toHaveCount(0);
 });
