@@ -90,11 +90,14 @@ HTMLに見えますが、これはJavaScriptの中に書いたものです。こ
 
 ```sh
 git init
+```
+
+前に `git config` を `--global` なしで打った人は、ここで同じ2行を打ちます。ほかの人は、そのまま次へ進みます。
+
+```sh
 git add .
 git commit -m "Reactのフォルダを用意した"
 ```
-
-`git config` を `--global` なしで打った人は、`git init` のすぐあとで、このフォルダでも同じ2行を打ちます。
 
 `git add .` は「このフォルダの全部」です。`.gitignore` に書いたものは入りません。
 
