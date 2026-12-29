@@ -93,7 +93,7 @@ import type { Db } from "./db.ts";
 ```js
 const ask = async (path, method, body) => {
   const response = await fetch(path, { method, body: JSON.stringify(body) });
-  console.log(response.status, await response.json());
+  console.log(response.status, await response.text());
 };
 ```
 

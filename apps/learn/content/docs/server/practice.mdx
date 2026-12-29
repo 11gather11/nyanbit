@@ -32,7 +32,7 @@ description: 画面を通さずに頼んで、守りが効いているかを調�
 ```js
 const ask = async (path, method, body) => {
   const response = await fetch(path, { method, body: JSON.stringify(body) });
-  console.log(response.status, await response.json());
+  console.log(response.status, await response.text());
 };
 ```
 
@@ -87,7 +87,7 @@ await ask("/api/tickets", "POST", { title: "<b>太字</b><script>alert(1)</scrip
 
 画面を見ている限り、何も変わっていません。ボタンは出ないままです。**画面からは気づけない穴**が、これです。
 
-確かめたら、必ず元に戻します。消した3行を⌘とZで戻して保存し、`ask` で同じ命令を送ります。403に戻ったら、直っています。
+確かめたら、必ず元に戻します。消した3行を⌘とZで戻して保存します。コンソールに `ask` をもう一度貼ってから、同じ命令を送ります。403に戻ったら、直っています。
 
 ## 4. まだ足りないこと
 

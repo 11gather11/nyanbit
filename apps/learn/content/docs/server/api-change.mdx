@@ -70,7 +70,7 @@ Chromeで `http://localhost:3000/api/tickets` を開き直し、コンソール�
 ```js
 const ask = async (path, method, body) => {
   const response = await fetch(path, { method, body: JSON.stringify(body) });
-  console.log(response.status, await response.json());
+  console.log(response.status, await response.text());
 };
 ```
 
