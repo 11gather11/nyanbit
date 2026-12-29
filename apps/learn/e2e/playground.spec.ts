@@ -209,6 +209,8 @@ test("start: one press copies the request with the code as it is now, and the an
   await page.keyboard.press("ControlOrMeta+v");
   await expect(editor).toContainText("急ぎの依頼は、題名の前に");
   await expect(editor).toContainText("自分で足した行");
+  // コードが変わったら、前にコピーした文はもう今の物ではない
+  await expect(work.getByText("✓ コピーしました")).toHaveCount(0);
 
   await press(page, "次へ", "うまくいかないとき、ChatGPTを使えないとき");
   await work.locator("figure").getByRole("button").click();

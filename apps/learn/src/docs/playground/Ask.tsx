@@ -7,10 +7,20 @@ import type { Files } from "./examples";
 /** 隣の編集欄に、今入っているコード */
 export const CurrentCode = createContext<Files | undefined>(undefined);
 
+async function copy(text: string) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** AIに頼む文。AIからは画面が見えないので、今のコードを付けて1回でコピーできるようにする */
 export function Ask({ text }: { text: string }) {
   const code = useContext(CurrentCode);
-  const [copied, setCopied] = useState<boolean>();
+  /** 最後にコピーしようとした文と、できたかどうか */
+  const [last, setLast] = useState<{ text: string; done: boolean }>();
   if (!code) throw new Error("Ask は Playground の Try の中に置いてください");
   const all = [
     text,
@@ -22,20 +32,11 @@ export function Ask({ text }: { text: string }) {
         <p className="whitespace-pre-line">{text}</p>
         <p className="mt-2 text-muted-foreground">{m.docs_ask_with()}</p>
       </div>
-      <Press
-        main
-        onClick={() =>
-          void navigator.clipboard.writeText(all).then(
-            () => setCopied(true),
-            () => setCopied(false),
-          )
-        }
-      >
+      <Press main onClick={() => void copy(all).then((done) => setLast({ text: all, done }))}>
         {m.docs_ask_copy()}
       </Press>
       <p role="status">
-        {copied === true && m.docs_ask_copied()}
-        {copied === false && m.docs_ask_failed()}
+        {last?.text === all && (last.done ? m.docs_ask_copied() : m.docs_ask_failed())}
       </p>
       <details className="w-full text-caption">
         <summary className="cursor-pointer">{m.docs_ask_all()}</summary>
