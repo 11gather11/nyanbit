@@ -19,6 +19,18 @@ const exampleLabel: Record<string, () => string> = {
 
 const everyFile = ["index.html", "style.css", "script.js"] as const;
 
+/** 1つのファイルとして、ダウンロードの場所に置く */
+function keep(name: string, html: string) {
+  // 文字の種類が書かれていないと、ファイルから開いたときに日本語が読めなくなる
+  const text = /charset/i.test(html) ? html : `<!doctype html>\n<meta charset="utf-8" />\n${html}`;
+  const url = URL.createObjectURL(new Blob([text], { type: "text/html" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = name;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
 /** 書いたコードを動かして、結果を見る場所 */
 function Result({ code }: { code: Files }) {
   const { frame, done, messages, mistake } = useRun(code);
@@ -51,11 +63,14 @@ function Result({ code }: { code: Files }) {
 export function Playground({
   examples,
   files = everyFile,
+  save,
   children,
 }: {
   examples: readonly [string, ...string[]];
   /** 書き換えてもらうファイル。ほかのファイルは見本のまま動かす */
   files?: readonly (keyof Files)[];
+  /** index.html を、この名前で手元に保存できるようにする */
+  save?: string;
   /** コードの隣に1つずつ出す手順。Try を並べる */
   children?: ReactNode;
 }) {
@@ -118,6 +133,7 @@ export function Playground({
         }
         reset={() => setDrafts((before) => ({ ...before, [example]: open(example) }))}
         files={files}
+        save={save}
         file={file}
         look={look}
       />
@@ -130,6 +146,7 @@ function Workspace({
   write,
   reset,
   files,
+  save,
   file,
   look,
 }: {
@@ -137,6 +154,7 @@ function Workspace({
   write: (change: Partial<Files>) => void;
   reset: () => void;
   files: readonly (keyof Files)[];
+  save: string | undefined;
   file: keyof Files;
   look: (file: keyof Files) => void;
 }) {
@@ -178,6 +196,9 @@ function Workspace({
           >
             {m.docs_play_reset()}
           </Press>
+          {save && (
+            <Press onClick={() => keep(save, code["index.html"])}>{m.docs_play_save()}</Press>
+          )}
         </div>
       </div>
       <Step title={m.docs_play_result()}>
