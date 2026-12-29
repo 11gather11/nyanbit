@@ -25,6 +25,14 @@ export function Search({ open, setOpen }: { open: boolean; setOpen: (open: boole
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent title={m.search_title()}>
         <Finder close={() => setOpen(false)} />
+        {/* Command の中に置くと、閉じるつもりの Enter で、選ばれている結果へ移ってしまう */}
+        <div className="absolute end-1 top-1">
+          <DialogClose
+            render={<Button aria-label={m.search_close()} size="icon" variant="ghost" />}
+          >
+            <XIcon className="size-5" />
+          </DialogClose>
+        </div>
       </DialogContent>
     </Dialog>
   );
@@ -36,11 +44,7 @@ function Finder({ close }: { close: () => void }) {
   const results = found(data?.items ?? []);
   return (
     <Command label={m.search_input()} shouldFilter={false}>
-      <CommandInput placeholder={m.search_input()} value={search} onValueChange={onSearchChange}>
-        <DialogClose render={<Button aria-label={m.search_close()} size="icon" variant="ghost" />}>
-          <XIcon className="size-5" />
-        </DialogClose>
-      </CommandInput>
+      <CommandInput placeholder={m.search_input()} value={search} onValueChange={onSearchChange} />
       <CommandList label={m.search_title()}>
         {results.map(({ id, url, page, text }) => (
           <CommandItem

@@ -90,6 +90,10 @@ test("a page leads to the story of its technology, which leads back and is found
   await page.getByRole("dialog").getByRole("combobox").fill("BitKeeper");
   await expect(page.getByRole("option", { name: /BitKeeper/ }).first()).toBeVisible();
   await expect(page.getByRole("option", { selected: true })).toHaveCount(1);
+  const address = page.url();
+  await page.getByRole("button", { name: "検索を閉じる" }).press("Enter");
+  await expect(page.getByRole("dialog")).toBeHidden();
+  expect(page.url()).toBe(address);
 });
 
 test("an unfamiliar word explains itself where it appears", async ({ page }) => {
@@ -108,6 +112,19 @@ test("an unfamiliar word explains itself where it appears", async ({ page }) => 
   await word.hover();
   await explanation.getByRole("link", { name: "詳しく見る" }).click();
   await expect(page).toHaveURL(/\/docs\/glossary#ai$/);
+});
+
+test("the contents close on the page they lead to, and stay closed on the way back", async ({
+  page,
+}) => {
+  await page.goto("/docs/start/press");
+  await page.getByRole("button", { name: "目次を開く" }).press("Enter");
+  await page.getByRole("dialog").getByRole("link", { name: "タブを行き来する" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("タブを行き来する");
+  await expect(page.getByRole("dialog")).toBeHidden();
+  await page.goBack();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("押す、動かす");
+  await expect(page.getByRole("dialog")).toBeHidden();
 });
 
 test("search finds a page by a word in its text", async ({ page }) => {

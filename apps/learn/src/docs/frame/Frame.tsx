@@ -68,11 +68,9 @@ function Scroll({ tree }: { tree: Root }) {
 }
 
 function Menu({ tree }: { tree: Root }) {
-  const here = usePathname();
-  /** 開いたときのページ。別のページへ移ると、板は閉じる */
-  const [openedAt, setOpenedAt] = useState<string>();
+  // 別のページへ移ったら閉じ、戻ってきたときにも開かない
   return (
-    <Dialog open={openedAt === here} onOpenChange={(open) => setOpenedAt(open ? here : undefined)}>
+    <Dialog key={usePathname()}>
       <DialogTrigger
         render={<Button aria-label={m.frame_contents_open()} size="icon" variant="ghost" />}
       >
@@ -96,11 +94,13 @@ function Brightness() {
   const { resolvedTheme, setTheme } = useTheme();
   return (
     <Button
-      aria-label={m.frame_brightness()}
       size="icon"
       variant="ghost"
       onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
     >
+      <span className="sr-only">{m.frame_brightness()}</span>
+      <span className="sr-only dark:hidden">{m.frame_bright()}</span>
+      <span className="sr-only not-dark:hidden">{m.frame_dark()}</span>
       <SunIcon className="size-5 dark:hidden" />
       <MoonIcon className="hidden size-5 dark:block" />
     </Button>

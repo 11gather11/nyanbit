@@ -1,7 +1,7 @@
 import { Command as CommandPrimitive } from "cmdk";
 import { cn } from "cn";
 import { SearchIcon } from "lucide-react";
-import type { ComponentProps, ReactNode } from "react";
+import type { ComponentProps } from "react";
 
 export function Command({ className, ...props }: ComponentProps<typeof CommandPrimitive>) {
   return (
@@ -13,16 +13,14 @@ export function Command({ className, ...props }: ComponentProps<typeof CommandPr
   );
 }
 
-/** children は、欄の右の端に置くボタン */
 export function CommandInput({
   className,
-  children,
   ...props
-}: ComponentProps<typeof CommandPrimitive.Input> & { children?: ReactNode }) {
+}: ComponentProps<typeof CommandPrimitive.Input>) {
   return (
     <div
       data-slot="command-input-wrapper"
-      className="flex items-center gap-3 border-b border-border ps-4 pe-1"
+      className="flex items-center gap-3 border-b border-border ps-4 pe-13"
     >
       <SearchIcon className="size-5 shrink-0 text-muted-foreground" />
       <CommandPrimitive.Input
@@ -33,7 +31,6 @@ export function CommandInput({
         )}
         {...props}
       />
-      {children}
     </div>
   );
 }
