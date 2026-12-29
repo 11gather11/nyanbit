@@ -421,3 +421,16 @@ test("screen: a changed copy leaves the first one as it was", async ({ page }) =
   await expect(page.getByRole("log")).toContainText('"レジの画面が動かない","status":"done"');
   await expect(page.getByRole("log")).toContainText('"プリンターから紙が出ない","status":"open"');
 });
+
+test("server: waiting, answering, and failing are tried before a server is asked", async ({
+  page,
+}) => {
+  await page.goto("/docs/server/js-wait");
+  await press(page, "動かす");
+  const log = page.getByRole("log").getByRole("listitem");
+  await expect(log).toHaveText(["注文した", "届いた"]);
+  await writes(page, await codeIn("server/js-wait", "const answer"), ["名刺が届いた"]);
+  const failing = await codeIn("server/js-wait", "throw new Error(");
+  await writes(page, failing, ["困った：品物の名前がありません"]);
+  await writes(page, failing.replace('order("")', 'order("名刺")'), ["名刺が届いた", "受け取った"]);
+});

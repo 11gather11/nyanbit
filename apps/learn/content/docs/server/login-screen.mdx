@@ -1,0 +1,136 @@
+---
+title: ログインの画面を出す
+description: 誰が使っているかで画面を切り替え、ログアウトもできるようにします。
+---
+
+前のページの `LoginForm` と `ApiError` を、`App` で使います。
+
+## 誰が使っているかを持つ
+
+`App` では、誰がログインしているかも state にします。
+
+```tsx title="src/App.tsx　今のコード"
+import { call, messageOf } from "./api.ts";
+```
+
+```tsx title="src/App.tsx　直したあと"
+import { ApiError, call, messageOf } from "./api.ts";
+import { LoginForm } from "./LoginForm.tsx";
+```
+
+```tsx title="src/App.tsx　今のコード"
+export function App() {
+  const [tickets, setTickets] = useState<Ticket[]>([]);
+```
+
+```tsx title="src/App.tsx　直したあと"
+type User = { id: number; name: string; role: "member" | "staff" };
+
+export function App() {
+  const [user, setUser] = useState<User | null>(null);
+  const [tickets, setTickets] = useState<Ticket[]>([]);
+```
+
+`user` が `null` なら、まだログインしていない、という意味です。
+
+失敗したときの手順を1つにまとめ、401なら、前の人の依頼を画面から消します。
+
+```tsx title="src/App.tsx　今のコード"
+  /** 一覧を取り直す */
+  async function load() {
+    try {
+      setTickets(await call<Ticket[]>("/api/tickets"));
+      setMessage("");
+    } catch (error) {
+      setMessage(messageOf(error));
+    }
+  }
+```
+
+```tsx title="src/App.tsx　直したあと"
+  /** 失敗を伝える。ログインが切れていたら、ログインの画面に戻す */
+  function fail(error: unknown) {
+    setMessage(messageOf(error));
+    if (error instanceof ApiError && error.status === 401) {
+      setUser(null);
+      setTickets([]);
+    }
+  }
+
+  /** 誰が使っているかと、一覧を取り直す */
+  async function load() {
+    try {
+      setUser(await call<User>("/api/me"));
+      setTickets(await call<Ticket[]>("/api/tickets"));
+      setMessage("");
+    } catch (error) {
+      fail(error);
+    }
+  }
+```
+
+```tsx title="src/App.tsx　今のコード"
+      await work();
+    } catch (error) {
+      setMessage(messageOf(error));
+```
+
+```tsx title="src/App.tsx　直したあと"
+      await work();
+    } catch (error) {
+      fail(error);
+```
+
+`error instanceof ApiError` は、「このエラーは `ApiError` の形か」を確かめます。その番号が401なら、合い札がないか、切れています。`setUser(null)` で、ログインの画面に戻します。
+
+## どちらの画面を出すか
+
+`user` がいなければログインの画面、いれば今までの画面を出します。
+
+```tsx title="src/App.tsx　今のコード"
+  return (
+    <main>
+      <h1>困りごと受付</h1>
+      {message && <p role="alert">{message}</p>}
+```
+
+```tsx title="src/App.tsx　直したあと"
+  if (!user) {
+    return (
+      <main>
+        <h1>困りごと受付</h1>
+        {message && <p role="alert">{message}</p>}
+        <LoginForm
+          login={(name, password) => run(() => call("/api/login", "POST", { name, password }))}
+        />
+      </main>
+    );
+  }
+
+  return (
+    <main>
+      <h1>困りごと受付</h1>
+      <p>
+        {user.name} さん{" "}
+        <button onClick={() => run(() => call("/api/logout", "POST"))}>ログアウト</button>
+      </p>
+      {message && <p role="alert">{message}</p>}
+```
+
+ログアウトのあとも、いつもどおり一覧を取り直します。もう合い札がないので401が返り、ログインの画面に戻ります。ログアウトのためだけの手順は、書かなくて済みます。
+
+## 確かめる
+
+`npm run server` と `npm run dev` を動かして、`http://localhost:5173/` を開きます。
+
+1. ログインの画面が出る。もう一覧が出ていたら、前のページで入ったままなので「ログアウト」を押す
+2. 違うパスワードでは入れない
+3. `sato` で入ると、一覧が出る。再読み込みしても、入ったまま
+4. ログアウトして `http://localhost:3000/api/tickets` を開く。「ログインしてください」と返る
+
+4が大事です。画面を隠しただけでは守れません。**直接頼まれても断る**ことを確かめます。
+
+## 思ったようにならないとき
+
+- **正しいはずなのに入れない**：登録したときの打ち間違いかもしれません。サーバーを止めて `data` フォルダを消すと、登録からやり直せます。練習の依頼も消えます。
+- **ずっと「ログインしてください」と出る**：`localhost:5173` を開いているか見ます。`127.0.0.1` で開くと、別の場所とみなされて、合い札が届きません。

@@ -28,6 +28,8 @@ console.table(rows);
 await db.close();
 ```
 
+画面用とサーバー用のターミナルは、動かしたままです。もう1つ新しいターミナルを開いて、**命令用**にします。そこで打ちます。
+
 ```sh
 node server/try.ts
 ```
@@ -45,15 +47,15 @@ node server/try.ts
 | `update tickets set status = 'done' where id = 1`   | 変える   |
 | `delete from tickets where id = 1`                  | 消す     |
 
-`where` は「どの行か」です。**`update` と `delete` で `where` を忘れると、全部の行が変わります。** 仕事でも起きる、怖い間違いです。先に同じ `where` で `select` をして、選ばれる行を見てから変える人が多いです。
+`where` は「どの行か」です。**`update` と `delete` で `where` を忘れると、全部の行が変わったり、消えたりします。** 仕事でも起きる、怖い間違いです。先に同じ `where` で `select` をして、選ばれる行を見てから変える人が多いです。
 
 ## 試す
 
-いちばん下の `select` を、1つずつ書き換えて動かしてください。結果を予想してから動かします。
+いちばん下の `const { rows }` の行にある `select` を、1つずつ書き換えて動かしてください。結果を予想してから動かします。
 
 1. 終わっていない依頼だけを出す
 2. 急ぎを先に出す
-3. 状態ごとの件数を数える
+3. 状態ごとの件数を数える。`count(*)` は「行の数」、`group by status` は「同じ状態をまとめて」という意味。`open` が2件、`done` が1件になれば正しい
 
 <Accordions>
 <Accordion title="答えを見る">

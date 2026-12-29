@@ -1,0 +1,5 @@
+const pause = (ms) => new Promise((done) => setTimeout(done, ms));
+
+console.log("注文した");
+await pause(2000);
+console.log("届いた");

@@ -1,0 +1,101 @@
+---
+title: 状態を変えるAPI
+description: どの依頼を変えるかを、番号で受け取ります。
+---
+
+依頼を「対応中」や「完了」に変えられるようにします。前のページと同じ、読む、確かめる、変える、返す、の順です。
+
+## 知っている状態だけを受け取る
+
+状態は、`open`、`working`、`done` の3つだけです。それ以外を断るために、確かめる関数を足します。
+
+```ts title="server/app.ts　今のコード"
+import type { Ticket } from "../src/tickets.ts";
+```
+
+```ts title="server/app.ts　直したあと"
+import type { Status, Ticket } from "../src/tickets.ts";
+```
+
+```ts title="server/app.ts　今のコード"
+export function createApp() {
+```
+
+```ts title="server/app.ts　直したあと"
+function isStatus(value: unknown): value is Status {
+  return value === "open" || value === "working" || value === "done";
+}
+
+export function createApp() {
+```
+
+`value is Status` は、「答えが `true` なら、`value` を `Status` として扱ってよい」とTypeScriptに教える書き方です。
+
+## 番号で探して、変える
+
+```ts title="server/app.ts　今のコード"
+    return c.json({ message: "受け付けました" }, 201);
+  });
+
+```
+
+```ts title="server/app.ts　直したあと"
+    return c.json({ message: "受け付けました" }, 201);
+  });
+
+  app.patch("/api/tickets/:id", async (c) => {
+    const { status } = await readBody(c.req.raw);
+    if (!isStatus(status)) return c.json({ message: "知らない状態です" }, 400);
+    const ticket = tickets.find(({ id }) => id === Number(c.req.param("id")));
+    if (!ticket) return c.json({ message: "依頼が見つかりません" }, 404);
+    ticket.status = status;
+    return c.json({ message: "変えました" });
+  });
+
+```
+
+| 書き方                      | していること                                                  |
+| --------------------------- | ------------------------------------------------------------- |
+| `"/api/tickets/:id"`        | `:id` に、変えたい依頼の番号が入る。`/api/tickets/1` なら `1` |
+| `!isStatus(status)`         | `!` は「ではない」。知っている状態でなければ                  |
+| `tickets.find((…) => …)`    | 条件に合う、最初の1件を探す。なければ `undefined`             |
+| `Number(c.req.param("id"))` | 届いた番号は文字なので、数に直す                              |
+
+断り方が2つあります。知らない状態なら400、その番号の依頼がなければ404です。
+
+## 試す
+
+Chromeで `http://localhost:3000/api/tickets` を開き直し、コンソールで、前のページの `ask` をもう一度貼ります。
+
+```js
+const ask = async (path, method, body) => {
+  const response = await fetch(path, { method, body: JSON.stringify(body) });
+  console.log(response.status, await response.json());
+};
+```
+
+何番が返るか、予想してから打ってください。
+
+```js
+await ask("/api/tickets/1", "PATCH", { status: "working" });
+```
+
+```js
+await ask("/api/tickets/1", "PATCH", { status: "owari" });
+```
+
+```js
+await ask("/api/tickets/99", "PATCH", { status: "done" });
+```
+
+<Accordions>
+<Accordion title="答え">
+
+順に、200、400、404です。1つ目のあとで再読み込みすると、1番の `status` が `working` に変わっています。
+
+</Accordion>
+</Accordions>
+
+## まだ残らない
+
+サーバーを「control」とCで止めて、もう一度動かすと、変えたことは消えます。サーバーが動いている間だけ使える場所（メモリー）に置いてあるからです。先に画面とつないでから、残るようにします。
