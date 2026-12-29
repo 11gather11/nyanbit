@@ -50,7 +50,7 @@ async function readBeforeReady(page: Page) {
 test("the place being read is kept when the page becomes ready", async ({ page }) => {
   const { reading } = await readBeforeReady(page);
   // 検索が開くのは、ルーターの準備まで終わったあと
-  await page.getByRole("button", { name: "検索を開く" }).first().press("Enter");
+  await page.getByRole("button", { name: "検索する" }).first().press("Enter");
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.keyboard.press("Escape");
   expect(await place(page)).toBe(reading);

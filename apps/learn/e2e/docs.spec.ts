@@ -86,12 +86,12 @@ test("a page leads to the story of its technology, which leads back and is found
   await expect(
     page.getByRole("article").getByRole("link", { name: "Gitで記録して、戻す" }),
   ).toHaveAttribute("href", "/docs/screen/git");
-  await page.getByRole("button", { name: "検索を開く" }).first().press("Enter");
+  await page.getByRole("button", { name: "検索する" }).first().press("Enter");
   await page.getByRole("dialog").getByRole("combobox").fill("BitKeeper");
   await expect(page.getByRole("option", { name: /BitKeeper/ }).first()).toBeVisible();
   await expect(page.getByRole("option", { selected: true })).toHaveCount(1);
   const address = page.url();
-  await page.getByRole("button", { name: "検索を閉じる" }).press("Enter");
+  await page.getByRole("button", { name: "検索画面を閉じる" }).press("Enter");
   await expect(page.getByRole("dialog")).toBeHidden();
   expect(page.url()).toBe(address);
 });
@@ -129,7 +129,7 @@ test("the contents close on the page they lead to, and stay closed on the way ba
 
 test("search finds a page by a word in its text", async ({ page }) => {
   await page.goto("/docs");
-  await page.getByRole("button", { name: "検索を開く" }).first().press("Enter");
+  await page.getByRole("button", { name: "検索する" }).first().press("Enter");
   await page.getByRole("dialog").getByRole("combobox").fill("まっさら");
   await page
     .getByRole("option", { name: /コードを書く広場/ })

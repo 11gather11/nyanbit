@@ -182,12 +182,12 @@
   "frame_copy": "コードをコピーする",
   "frame_copied": "コピーしました",
   "frame_table": "表",
-  "search_open": "検索を開く",
+  "search_open": "検索する",
   "search_title": "教材の中を検索する",
   "search_input": "検索する言葉",
-  "search_close": "検索を閉じる",
+  "search_close": "検索画面を閉じる",
   "search_none": "見つかりませんでした。短い言葉に替えてみてください。",
-  "search_failed": "検索できませんでした。少し待って、もう一度入れてください。",
+  "search_failed": "検索できませんでした。少し待って、言葉を入れ直してください。",
   "frame_bright": "（今は明るい表示）",
   "frame_dark": "（今は暗い表示）"
 }
