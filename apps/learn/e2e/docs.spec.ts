@@ -1,37 +1,63 @@
+import { existsSync, globSync } from "node:fs";
+import { resolve } from "node:path";
+
 import { expect } from "@playwright/test";
 import { strFromU8, unzipSync } from "fflate";
 
 import { breakApp } from "../../../scripts/broken-app.ts";
 import { forEachInOrder } from "../../../scripts/in-order.ts";
 import { assemble, kit, starter } from "../../../scripts/lesson-app.ts";
+import contents from "../content/docs/meta.json" with { type: "json" };
 import { inspect, test } from "./accessibility";
 import { press } from "./actions";
 
-test("every page listed in the contents opens and can be read on a phone", async ({ page }) => {
-  await page.goto("/docs");
-  await page.getByRole("button", { name: "目次を開く" }).press("Enter");
-  const paths = await page
-    .locator("a[href^='/docs']")
-    .evaluateAll((links) => [...new Set(links.map((link) => link.getAttribute("href") ?? ""))]);
-  expect(paths.length).toBeGreaterThan(2);
-  await forEachInOrder(paths, async (path) => {
-    const response = await page.goto(path);
-    expect(response?.status(), path).toBe(200);
-    expect(
-      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
-      path,
-    ).toBe(true);
-    const scales = await page.locator(".diagram svg:visible").evaluateAll((drawings) =>
-      drawings.map((drawing) => {
-        const natural = Number(drawing.getAttribute("viewBox")?.split(" ")[2]);
-        return drawing.getBoundingClientRect().width / natural;
-      }),
-    );
-    expect(scales, `${path} で見える図の数`).toHaveLength(await page.locator(".diagram").count());
-    expect(Math.min(1, ...scales), `${path} の図の縮み`).toBeGreaterThan(0.7);
-    await inspect(page);
-  });
+const folder = (name: string) => resolve(import.meta.dirname, "../content/docs", name);
+
+/** 目次に並ぶ章。"" は、章に入っていないページ */
+const chapters = ["", ...contents.pages.filter((name) => existsSync(folder(name)))];
+/** 1つの試験が時間の制限に届かないように、ページの多い章は分ける */
+const size = 25;
+const walks = chapters.flatMap((chapter) => {
+  const pages = chapter ? globSync("**/*.mdx", { cwd: folder(chapter) }).length : 1;
+  return Array.from({ length: Math.ceil(pages / size) }, (_, part) => ({ chapter, part }));
 });
+
+for (const { chapter, part } of walks) {
+  test(`every page listed under /docs/${chapter} opens and can be read on a phone (${part + 1})`, async ({
+    page,
+  }) => {
+    await page.goto("/docs");
+    await page.getByRole("button", { name: "目次を開く" }).press("Enter");
+    const listed = await page
+      .getByRole("navigation", { name: "目次" })
+      .locator("a")
+      .evaluateAll((links) => links.map((link) => link.getAttribute("href") ?? ""));
+    const paths = listed.filter((path) => {
+      const top = path.split("/")[2] ?? "";
+      return chapter ? top === chapter : !chapters.includes(top) || top === "";
+    });
+    expect(paths.length).toBeGreaterThan(2);
+    const walked = paths.slice(part * size, (part + 1) * size);
+    expect(walked).not.toEqual([]);
+    await forEachInOrder(walked, async (path) => {
+      const response = await page.goto(path);
+      expect(response?.status(), path).toBe(200);
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+        path,
+      ).toBe(true);
+      const scales = await page.locator(".diagram svg:visible").evaluateAll((drawings) =>
+        drawings.map((drawing) => {
+          const natural = Number(drawing.getAttribute("viewBox")?.split(" ")[2]);
+          return drawing.getBoundingClientRect().width / natural;
+        }),
+      );
+      expect(scales, `${path} で見える図の数`).toHaveLength(await page.locator(".diagram").count());
+      expect(Math.min(1, ...scales), `${path} の図の縮み`).toBeGreaterThan(0.7);
+      await inspect(page);
+    });
+  });
+}
 
 test("an address outside the contents returns 404", async ({ page }) => {
   expect((await page.goto("/docs/missing"))?.status()).toBe(404);
@@ -42,6 +68,9 @@ test("a stage shows where you are, and its last page leads to the next stage", a
   await page.goto("/docs/screen/css");
   await expect(page.getByText("21ページ中の3ページ目")).toBeVisible();
   await expect(page.getByText("ここから段階2")).toBeHidden();
+  await page.getByRole("button", { name: "目次を開く" }).press("Enter");
+  const list = page.getByRole("navigation", { name: "目次" });
+  await expect(list.locator("[aria-current=page]")).toHaveText(["CSSで見た目を整える"]);
   await page.goto("/docs/screen/practice");
   await page.getByRole("link", { name: "段階3「裏側を作る」へ進む" }).click();
   await expect(page).toHaveURL(/\/docs\/server$/);
@@ -60,6 +89,7 @@ test("a page leads to the story of its technology, which leads back and is found
   await page.getByRole("button", { name: "検索を開く" }).first().press("Enter");
   await page.getByRole("dialog").getByRole("combobox").fill("BitKeeper");
   await expect(page.getByRole("option", { name: /BitKeeper/ }).first()).toBeVisible();
+  await expect(page.getByRole("option", { selected: true })).toHaveCount(1);
 });
 
 test("an unfamiliar word explains itself where it appears", async ({ page }) => {

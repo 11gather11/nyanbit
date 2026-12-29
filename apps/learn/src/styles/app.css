@@ -2,62 +2,22 @@
 @import "./theme.css";
 @import "./art.css";
 @import "./docs-parts.css";
-@import "fumadocs-ui/css/preset.css";
+@import "./prose.css";
 
-/* theme.css が消した既定のうち、Fumadocs の部品が使う物を戻す。色は theme.css の物を渡す */
-@theme {
-  --text-xs: 0.75rem;
-  --text-xs--line-height: 1.5;
-  --text-sm: 0.875rem;
-  --text-sm--line-height: 1.6;
-  --text-lg: 1.125rem;
-  --text-xl: 1.25rem;
-  --text-2xl: 1.5rem;
-  --text-3xl: 1.875rem;
-  /* 案内板に合わせて、部品の角はすべて四角にする */
-  --radius-sm: 0;
-  --radius-md: 0;
-  --radius-lg: 0;
-  --radius-xl: 0;
-  --radius-2xl: 0;
-  --shadow-sm: 0 1px 3px #0000001a;
-  --shadow-md: 0 4px 6px -1px #0000001a;
-  --shadow-lg: 0 10px 15px -3px #0000001a;
-  --shadow-xl: 0 20px 25px -5px #0000001a;
-  --shadow-2xl: 0 25px 50px -12px #00000040;
-
-  --color-black: #000;
-  --color-fd-background: var(--color-background);
-  --color-fd-foreground: var(--color-foreground);
-  --color-fd-muted: var(--color-muted);
-  --color-fd-muted-foreground: var(--color-muted-foreground);
-  --color-fd-popover: var(--color-card);
-  --color-fd-popover-foreground: var(--color-foreground);
-  --color-fd-card: var(--color-card);
-  --color-fd-card-foreground: var(--color-foreground);
-  --color-fd-border: var(--color-border);
-  --color-fd-primary: var(--color-primary);
-  --color-fd-primary-foreground: var(--color-primary-foreground);
-  --color-fd-secondary: var(--color-muted);
-  --color-fd-secondary-foreground: var(--color-foreground);
-  --color-fd-accent: var(--color-accent);
-  --color-fd-accent-foreground: var(--color-foreground);
-  --color-fd-ring: var(--color-ring);
-  --color-fd-overlay: var(--color-backdrop);
-}
-@theme static {
-  --color-fd-info: var(--color-primary);
-  --color-fd-warning: var(--color-warning);
-  --color-fd-error: var(--color-destructive);
-  --color-fd-success: #1a7a45;
-  --color-fd-idea: #a8620a;
-  --color-fd-diff-remove: #b3261e1a;
-  --color-fd-diff-remove-symbol: var(--color-fd-error);
-  --color-fd-diff-add: #1a7a451a;
-  --color-fd-diff-add-symbol: var(--color-fd-success);
-}
+@plugin "@tailwindcss/typography";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
+  *,
+  ::before,
+  ::after,
+  ::backdrop {
+    border-color: var(--color-border);
+  }
+  body {
+    background: var(--color-background);
+    color: var(--color-foreground);
+  }
   :root {
     font-family: var(--font-sans);
     line-break: strict;
@@ -81,32 +41,7 @@
     --color-accent: #20304a;
     --color-muted: #1c2838;
     --color-input: #64768f;
-    --color-fd-success: #6fcf97;
     --color-warning: #f0b45c;
     --color-destructive: #ff9c94;
-    --color-fd-idea: #f0b45c;
-  }
-}
-
-/* 本文の書式（prose）と同じ層に置かないと、斜体と引用符が残る */
-@layer utilities {
-  .prose blockquote {
-    font-style: normal;
-    font-weight: inherit;
-    quotes: none;
-    white-space: pre-line;
-  }
-  .prose code {
-    border-radius: 0;
-  }
-  .prose h2 {
-    border-top: 2px solid var(--color-sign);
-    padding-top: 0.75rem;
-    font-weight: 700;
-  }
-  #nd-sidebar a[data-active="true"],
-  #nd-sidebar-mobile a[data-active="true"] {
-    background: var(--color-sign);
-    color: var(--color-white);
   }
 }

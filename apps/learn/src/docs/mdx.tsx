@@ -1,8 +1,10 @@
-import defaultComponents from "fumadocs-ui/mdx";
+import { m } from "$paraglide/messages";
+import { Link } from "fumadocs-core/link";
 import type { MDXComponents } from "mdx/types";
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 
 import { About } from "./About";
+import { Code } from "./Code";
 import { Desk } from "./desk/Desk";
 import { Drill } from "./drill/Drill";
 import { Fill } from "./first/Fill";
@@ -42,8 +44,25 @@ function Download({ href, children }: { href: string; children: ReactNode }) {
   );
 }
 
+/** 狭い画面では、表だけを横に動かして読む */
+function Table(props: ComponentProps<"table">) {
+  return (
+    <div className="my-6 overflow-x-auto" role="group" aria-label={m.frame_table()} tabIndex={0}>
+      <table {...props} />
+    </div>
+  );
+}
+
+/** 確かめることの一覧に付く四角。押せない物なので、入力欄にせず印だけを見せる */
+function Box() {
+  return <span aria-hidden="true">{m.desk_goal_no()}</span>;
+}
+
 export const components = {
-  ...defaultComponents,
+  a: Link,
+  input: Box,
+  pre: Code,
+  table: Table,
   About,
   Accordion,
   Accordions,

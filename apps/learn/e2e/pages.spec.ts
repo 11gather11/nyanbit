@@ -38,7 +38,7 @@ async function readBeforeReady(page: Page) {
   await page.goto("/docs/start/copy", { waitUntil: "commit" });
   const field = page.getByRole("textbox", { name: "戻す練習" });
   await expect(field).toBeDisabled();
-  const next = page.getByRole("link", { name: /^困りごと受付を使ってみる/ }).last();
+  const next = page.getByRole("link", { name: /^次のページ.*困りごと受付を使ってみる/ });
   await next.scrollIntoViewIfNeeded();
   const reading = await place(page);
   expect(reading).toBeGreaterThan(500);

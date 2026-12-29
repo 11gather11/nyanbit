@@ -1,0 +1,89 @@
+/* 本文の書式。骨組みは @tailwindcss/typography、色と見出しと表はつくりみちの物 */
+@layer utilities {
+  .prose {
+    --tw-prose-body: var(--color-foreground);
+    --tw-prose-headings: var(--color-foreground);
+    --tw-prose-links: var(--color-primary);
+    --tw-prose-bold: var(--color-foreground);
+    --tw-prose-counters: var(--color-foreground);
+    --tw-prose-bullets: var(--color-muted-foreground);
+    --tw-prose-hr: var(--color-border);
+    --tw-prose-quotes: var(--color-foreground);
+    --tw-prose-quote-borders: var(--color-primary);
+    --tw-prose-code: var(--color-foreground);
+    --tw-prose-th-borders: var(--color-border);
+    --tw-prose-td-borders: var(--color-border);
+    max-width: none;
+  }
+  .prose :where(h2, h3):not(:where(.not-prose, .not-prose *)) {
+    scroll-margin-top: 5rem;
+    font-weight: 700;
+  }
+  .prose :where(h2):not(:where(.not-prose, .not-prose *)) {
+    margin-top: 3rem;
+    border-top: 2px solid var(--color-sign);
+    padding-top: 0.75rem;
+  }
+  .prose :where(a):not(:where(.not-prose, .not-prose *)) {
+    font-weight: 600;
+    text-underline-offset: 0.25em;
+    &:hover {
+      background: var(--color-accent);
+    }
+  }
+  .prose .task-list-item {
+    list-style: none;
+  }
+  .prose :where(blockquote):not(:where(.not-prose, .not-prose *)) {
+    font-style: normal;
+    font-weight: inherit;
+    quotes: none;
+    white-space: pre-line;
+  }
+  .prose :where(code):not(:where(.not-prose, .not-prose *)) {
+    border: 1px solid var(--color-border);
+    background: var(--color-muted);
+    padding: 0.1em 0.3em;
+    font-weight: 400;
+    overflow-wrap: anywhere;
+    &::before,
+    &::after {
+      content: none;
+    }
+  }
+  .prose :where(table):not(:where(.not-prose, .not-prose *)) {
+    margin: 0;
+    border: 1px solid var(--color-border);
+    background: var(--color-card);
+  }
+  .prose :where(th, td):not(:where(.not-prose, .not-prose *)) {
+    border-inline-end: 1px solid var(--color-border);
+    padding: 0.6rem 0.8rem;
+    vertical-align: top;
+    &:last-child {
+      border-inline-end: 0;
+    }
+  }
+  .prose :where(th):not(:where(.not-prose, .not-prose *)) {
+    background: var(--color-muted);
+  }
+}
+
+/* 色を付けたコード。色は fumadocs-core が1文字ずつ変数で渡す */
+@layer components {
+  .shiki span {
+    color: var(--shiki-light);
+    font-style: var(--shiki-light-font-style);
+  }
+  .dark .shiki span {
+    color: var(--shiki-dark);
+    font-style: var(--shiki-dark-font-style);
+  }
+}
+@layer base {
+  /* 検索の結果で、入れた言葉と同じ所 */
+  ::highlight(fd-search) {
+    background-color: var(--color-mark);
+    color: var(--color-mark-foreground);
+  }
+}

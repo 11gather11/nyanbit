@@ -16,13 +16,14 @@ export function AccordionItem(props: AccordionPrimitive.Item.Props) {
   return <AccordionPrimitive.Item data-slot="accordion-item" {...props} />;
 }
 
+/** 本文の途中の答え合わせに使うので、ページの見出しや目印には数えない */
 export function AccordionTrigger({
   className,
   children,
   ...props
 }: AccordionPrimitive.Trigger.Props) {
   return (
-    <AccordionPrimitive.Header className="not-prose flex">
+    <AccordionPrimitive.Header className="not-prose flex" render={<div />}>
       <AccordionPrimitive.Trigger
         data-slot="accordion-trigger"
         className={cn(
@@ -45,7 +46,12 @@ export function AccordionContent({
   ...props
 }: AccordionPrimitive.Panel.Props) {
   return (
-    <AccordionPrimitive.Panel data-slot="accordion-content" hiddenUntilFound {...props}>
+    <AccordionPrimitive.Panel
+      data-slot="accordion-content"
+      role="group"
+      hiddenUntilFound
+      {...props}
+    >
       <div className={cn("px-4 pb-4 [&>:first-child]:mt-1 [&>:last-child]:mb-0", className)}>
         {children}
       </div>

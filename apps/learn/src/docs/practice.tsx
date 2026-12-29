@@ -42,7 +42,7 @@ export function Practice({
           )}
         >
           {/* 手順が長くても、隣のコードが画面から消えないように付いてくる */}
-          <div className={cn("divide-y divide-border", guide && "@3xl:sticky @3xl:top-12")}>
+          <div className={cn("divide-y divide-border", guide && "@3xl:sticky @3xl:top-4")}>
             {children}
           </div>
         </div>
