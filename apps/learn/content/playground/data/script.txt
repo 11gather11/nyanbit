@@ -1,0 +1,3 @@
+const ticket = { title: "レジの画面が動かない", urgent: true };
+
+console.log(ticket.title);

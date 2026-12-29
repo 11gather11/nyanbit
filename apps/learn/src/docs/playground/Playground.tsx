@@ -21,9 +21,8 @@ const everyFile = ["index.html", "style.css", "script.js"] as const;
 
 /** 1つのファイルとして、ダウンロードの場所に置く */
 function keep(name: string, html: string) {
-  // 文字の種類が書かれていないと、ファイルから開いたときに日本語が読めなくなる
-  const text = /charset/i.test(html) ? html : `<!doctype html>\n<meta charset="utf-8" />\n${html}`;
-  const url = URL.createObjectURL(new Blob([text], { type: "text/html" }));
+  // 先頭の印がないと、文字の種類を書いていないファイルを開いたときに、日本語が読めなくなる
+  const url = URL.createObjectURL(new Blob(["\uFEFF", html], { type: "text/html" }));
   const link = document.createElement("a");
   link.href = url;
   link.download = name;
@@ -32,7 +31,7 @@ function keep(name: string, html: string) {
 }
 
 /** 書いたコードを動かして、結果を見る場所 */
-function Result({ code }: { code: Files }) {
+function Result({ code, words }: { code: Files; words: boolean }) {
   const { frame, done, messages, mistake } = useRun(code);
   return (
     <>
@@ -41,6 +40,7 @@ function Result({ code }: { code: Files }) {
       </p>
       <iframe
         className="h-64 w-full @3xl:in-data-guided:h-48 border border-border bg-white"
+        hidden={words}
         ref={frame}
         sandbox="allow-scripts allow-forms"
         title={m.docs_play_result()}
@@ -64,6 +64,7 @@ export function Playground({
   examples,
   files = everyFile,
   save,
+  words = false,
   children,
 }: {
   examples: readonly [string, ...string[]];
@@ -71,6 +72,8 @@ export function Playground({
   files?: readonly (keyof Files)[];
   /** index.html を、この名前で手元に保存できるようにする */
   save?: string;
+  /** 画面を使わない見本。コードから届いた文字だけを見せる */
+  words?: boolean;
   /** コードの隣に1つずつ出す手順。Try を並べる */
   children?: ReactNode;
 }) {
@@ -134,6 +137,7 @@ export function Playground({
         reset={() => setDrafts((before) => ({ ...before, [example]: open(example) }))}
         files={files}
         save={save}
+        words={words}
         file={file}
         look={look}
       />
@@ -147,6 +151,7 @@ function Workspace({
   reset,
   files,
   save,
+  words,
   file,
   look,
 }: {
@@ -155,6 +160,7 @@ function Workspace({
   reset: () => void;
   files: readonly (keyof Files)[];
   save: string | undefined;
+  words: boolean;
   file: keyof Files;
   look: (file: keyof Files) => void;
 }) {
@@ -202,7 +208,11 @@ function Workspace({
         </div>
       </div>
       <Step title={m.docs_play_result()}>
-        {ran ? <Result key={ran.round} code={ran.code} /> : <p>{m.docs_play_before()}</p>}
+        {ran ? (
+          <Result key={ran.round} code={ran.code} words={words} />
+        ) : (
+          <p>{m.docs_play_before()}</p>
+        )}
       </Step>
     </>
   );

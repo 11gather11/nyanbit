@@ -40,7 +40,7 @@ test("an address outside the contents returns 404", async ({ page }) => {
 
 test("a stage shows where you are, and its last page leads to the next stage", async ({ page }) => {
   await page.goto("/docs/screen/css");
-  await expect(page.getByText("14ページ中の3ページ目")).toBeVisible();
+  await expect(page.getByText("18ページ中の3ページ目")).toBeVisible();
   await expect(page.getByText("ここから段階2")).toBeHidden();
   await page.goto("/docs/screen/practice");
   await page.getByRole("link", { name: "段階3「裏側を作る」へ進む" }).click();

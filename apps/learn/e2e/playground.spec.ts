@@ -1,4 +1,5 @@
 import { once } from "node:events";
+import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 
 import { expect, type Page } from "@playwright/test";
@@ -162,6 +163,7 @@ test("start: three answers become a request, and the page made from it is saved 
   await page.getByLabel("何に困っていますか").fill("何を入れたか忘れる");
   await page.getByLabel("何ができたら合格ですか").fill("押すと線が引かれる");
   await press(page, "頼む文をコピー");
+  await expect(page.getByText("✓ コピーしました")).toBeVisible();
   await paste();
   await expect(editor).toContainText("困っていること：何を入れたか忘れる");
   await expect(editor).toContainText("1つのHTMLファイルにまとめて");
@@ -289,4 +291,65 @@ test("start: on a laptop, the code stays in view while a long step is read to it
     await expect(editor).toBeInViewport({ ratio: 1 });
     await expect(page.getByRole("button", { name: "動かす" })).toBeInViewport({ ratio: 1 });
   });
+});
+
+/** 本文に載せたコードを、中の文字で取り出す */
+async function codeIn(name: string, mark: string) {
+  const text = await readFile(new URL(`../content/docs/${name}.mdx`, import.meta.url), "utf8");
+  const blocks = [...text.matchAll(/^```\w+[^\n]*\n.*?^```$/gms)].map(([block]) => block);
+  const found = blocks.find((block) => block.includes(mark)) ?? "";
+  return found.split("\n").slice(1, -1).join("\n");
+}
+
+/** コードを書いて動かし、届いた文字を確かめる */
+async function writes(page: Page, code: string, lines: string[]) {
+  await rewrite(page, "script.js", code);
+  await press(page, "動かす");
+  await expect(page.getByRole("log").getByRole("listitem")).toHaveText(lines);
+}
+
+test("screen: the first JavaScript shows what it wrote, and names what it does not know", async ({
+  page,
+}) => {
+  await page.goto("/docs/screen/js-words");
+  await press(page, "動かす");
+  await expect(page.getByRole("log")).toHaveText("こんにちは");
+  await expect(page.locator("iframe")).toBeHidden();
+  await writes(page, 'console.log(3 + 2);\nconsole.log("3 + 2");', ["5", "3 + 2"]);
+  await writes(page, 'const count = 3;\nconsole.log("残っている依頼は", count);', [
+    "残っている依頼は 3",
+  ]);
+  await rewrite(page, "script.js", "const count = 3;\nconsole.log(cout);");
+  await press(page, "動かす");
+  await expect(page.getByText("見つからない名前があるようです")).toBeVisible();
+  await expect(page.getByRole("log")).toContainText("cout is not defined");
+});
+
+test("screen: one ticket, then many, then only the ones not finished", async ({ page }) => {
+  await page.goto("/docs/screen/js-data");
+  await press(page, "動かす");
+  await expect(page.getByRole("log")).toHaveText("レジの画面が動かない");
+  await writes(page, await codeIn("screen/js-data", "tickets.length"), ["2"]);
+
+  await page.goto("/docs/screen/js-repeat");
+  await press(page, "動かす");
+  await expect(page.getByRole("log").getByRole("listitem")).toHaveCount(3);
+  const finished = await codeIn("screen/js-repeat", 'status: "done"');
+  await writes(page, finished, ["予約の電話がつながらない"]);
+  await writes(page, finished.replace("===", "!=="), ["レジの画面が動かない"]);
+});
+
+test("screen: a step with a name does nothing until it is called", async ({ page }) => {
+  await page.goto("/docs/screen/js-page");
+  const rows = result(page).getByRole("listitem");
+  await press(page, "動かす");
+  await expect(rows).toHaveText(["レジの画面が動かない"]);
+  const named = await codeIn("screen/js-page", "function add(title) {\n");
+  await rewrite(page, "script.js", named);
+  await press(page, "動かす");
+  await expect(rows).toHaveText(["レジの画面が動かない", "名刺を追加で頼みたい"]);
+  await rewrite(page, "script.js", named.replaceAll(/^add\(.*$/gm, ""));
+  await press(page, "動かす");
+  await expect(page.getByText("動きました。")).toBeVisible();
+  await expect(rows).toHaveCount(0);
 });
