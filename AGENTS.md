@@ -9,6 +9,7 @@
 - ルートで `pnpm install --frozen-lockfile`、`pnpm check`、`pnpm test`、`pnpm e2e` を実行できる。[テストの詳細](docs/testing.md)を参照する。リポジトリへの変更と本番反映の境界は[配信手順](docs/releasing.md)にある。
 - lint などの違反はコードを直してなくし、抑制コメントや例外を足さない。長くなったファイルは役割の切れ目で分ける。順番に待つ繰り返しには [forEachInOrder](scripts/in-order.ts) を使う。
 - 端末や通信から届く値は Valibot で確かめる。
+- ボタンや入力欄などの部品は、shadcn/ui のコードを [components/ui](apps/learn/src/components/ui) に入れ、つくりみちの見た目に書き換えて使う。足すときは `apps/learn` で `pnpm dlx shadcn@latest add 部品名`。見た目を変えたいときは、使う側ではなく部品の側に種類（variant）を足す。
 - 画面は Tailwind CSS 4 で書く。色・文字・角丸は [theme.css](apps/learn/src/styles/theme.css) の変数にし、使わなくなったら消す。教材の部品のクラスは [docs-parts.css](apps/learn/src/styles/docs-parts.css) に `@utility` で足す。クラスの結合は `@/lib/utils` の `cn`。
 
 ## ルールと検査の対応表

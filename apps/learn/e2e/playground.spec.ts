@@ -16,7 +16,7 @@ async function rewrite(page: Page, file: string, text: string) {
 
 test("a rewritten example runs, and can be undone or put back", async ({ page }) => {
   await page.goto("/docs/playground");
-  await page.getByRole("radio", { name: "script.js" }).check();
+  await page.getByRole("tab", { name: "script.js" }).click();
   const editor = page.getByRole("textbox", { name: "script.js" });
   const count = result(page).locator("#count");
   const plus = result(page).getByRole("button", { name: "1杯飲んだ" });
@@ -39,7 +39,7 @@ test("a rewritten example runs, and can be undone or put back", async ({ page })
 test("a mistake shows its error and does not stop the next run", async ({ page }) => {
   await page.goto("/docs/playground");
   await page.getByRole("radio", { name: "まっさら" }).check();
-  await page.getByRole("radio", { name: "script.js" }).check();
+  await page.getByRole("tab", { name: "script.js" }).click();
   await rewrite(page, "script.js", "console.log(nimotsu);");
   await press(page, "動かす");
   await expect(page.getByRole("log")).toContainText("エラー：");
@@ -58,11 +58,11 @@ test("edits stay when another example or file is opened", async ({ page }) => {
     "index.html",
     "<h1>歩いた数</h1><b id=count></b><button id=plus>1歩</button>",
   );
-  await page.getByRole("radio", { name: "script.js" }).check();
+  await page.getByRole("tab", { name: "script.js" }).click();
   await page.getByRole("radio", { name: "まっさら" }).check();
   await expect(page.getByRole("textbox", { name: "index.html" })).not.toContainText("歩いた数");
   await page.getByRole("radio", { name: "数を数える" }).check();
-  await page.getByRole("radio", { name: "style.css" }).check();
+  await page.getByRole("tab", { name: "style.css" }).click();
   await expect(page.getByRole("textbox", { name: "style.css" })).toContainText("#193e39");
   await press(page, "動かす");
   await expect(result(page).getByRole("heading")).toHaveText("歩いた数");
@@ -89,7 +89,7 @@ test("code written here cannot reach the records of the site or the network", as
   await page.goto("/docs/playground");
   await page.evaluate(() => localStorage.setItem("tsukurimichi:test", "本人の記録"));
   await page.getByRole("radio", { name: "まっさら" }).check();
-  await page.getByRole("radio", { name: "script.js" }).check();
+  await page.getByRole("tab", { name: "script.js" }).click();
   await rewrite(
     page,
     "script.js",
@@ -123,7 +123,7 @@ test("an unclosed tag does not swallow the code or keep the result waiting", asy
     "index.html",
     "<script>const show = 1, send = 2;</script><h1>メモ</h1><textarea>閉じ忘れ<!--",
   );
-  await page.getByRole("radio", { name: "script.js" }).check();
+  await page.getByRole("tab", { name: "script.js" }).click();
   await rewrite(
     page,
     "script.js",

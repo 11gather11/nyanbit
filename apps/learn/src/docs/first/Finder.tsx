@@ -22,7 +22,7 @@ export function Finder({ mark }: { mark: Part }) {
       role="img"
       viewBox="0 0 600 300"
     >
-      <rect className="fill-object stroke-input-border" height="298" width="598" x="1" y="1" />
+      <rect className="fill-muted stroke-input" height="298" width="598" x="1" y="1" />
       <rect className="fill-background stroke-border" height="298" width="398" x="201" y="1" />
       <rect className={box("downloads")} height="42" width="180" x="10" y="60" />
       <text className={label("downloads")} dominantBaseline="central" fontSize="19" x="24" y="81">

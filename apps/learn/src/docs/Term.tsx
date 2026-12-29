@@ -1,7 +1,14 @@
 import { m } from "$paraglide/messages";
-import { Popover } from "@base-ui/react/popover";
 import { Link } from "@tanstack/react-router";
 import { useState, type ReactNode } from "react";
+
+import {
+  Popover,
+  PopoverContent,
+  PopoverDescription,
+  PopoverTitle,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 
 import { terms } from "./terms";
 
@@ -10,9 +17,8 @@ export function Term({ id, children }: { id: string; children: ReactNode }) {
   const entry = terms.find((term) => term.id === id);
   if (!entry) return children;
   return (
-    <Popover.Root open={open} onOpenChange={setOpen}>
-      <Popover.Trigger
-        className="term"
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger
         nativeButton={false}
         render={<span />}
         openOnHover
@@ -23,28 +29,20 @@ export function Term({ id, children }: { id: string; children: ReactNode }) {
         }}
       >
         {children}
-      </Popover.Trigger>
-      <Popover.Portal>
-        <Popover.Positioner sideOffset={6} collisionPadding={12} className="z-50">
-          <Popover.Popup
-            className="w-72 max-w-[calc(100vw-24px)] border border-border bg-card p-4 text-hint-size leading-relaxed text-foreground shadow-dialog"
-            initialFocus={false}
-            finalFocus={false}
-          >
-            <Popover.Title className="mb-1 font-semibold">{entry.term}</Popover.Title>
-            <Popover.Description>{entry.description}</Popover.Description>
-            <Link
-              className="mt-2 inline-block text-primary underline underline-offset-4"
-              to="/docs/$"
-              params={{ _splat: "glossary" }}
-              hash={entry.id}
-            >
-              {m.docs_term_more()}
-            </Link>
-          </Popover.Popup>
-        </Popover.Positioner>
-      </Popover.Portal>
-    </Popover.Root>
+      </PopoverTrigger>
+      <PopoverContent initialFocus={false} finalFocus={false}>
+        <PopoverTitle>{entry.term}</PopoverTitle>
+        <PopoverDescription>{entry.description}</PopoverDescription>
+        <Link
+          className="mt-2 inline-block text-primary underline underline-offset-4"
+          to="/docs/$"
+          params={{ _splat: "glossary" }}
+          hash={entry.id}
+        >
+          {m.docs_term_more()}
+        </Link>
+      </PopoverContent>
+    </Popover>
   );
 }
 

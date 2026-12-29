@@ -11,7 +11,7 @@ export function Fingers({ count }: { count: 2 | 3 }) {
       viewBox="0 0 420 230"
     >
       <rect
-        className="fill-object stroke-input-border"
+        className="fill-muted stroke-input"
         height="226"
         strokeWidth="2"
         width="416"

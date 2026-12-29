@@ -1,9 +1,11 @@
 import { m } from "$paraglide/messages";
 import { useState } from "react";
 
+import { Button } from "@/components/ui/button";
+
 import { List } from "../desk/Desk";
 import { firstDay, advance } from "../desk/tickets";
-import { Practice, Press, Step } from "../practice";
+import { Practice, Step } from "../practice";
 import { Feedback } from "./Fill";
 
 /** 押すだけで進む、最初の練習 */
@@ -30,9 +32,7 @@ export function Reached() {
     <Practice label={m.first_reached_label()}>
       <Step title={m.first_reached_label()}>
         <div>
-          <Press main onClick={() => setDone(true)}>
-            {m.first_reached()}
-          </Press>
+          <Button onClick={() => setDone(true)}>{m.first_reached()}</Button>
         </div>
         <Feedback done={done}>{done && m.first_done()}</Feedback>
       </Step>

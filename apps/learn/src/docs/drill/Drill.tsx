@@ -1,10 +1,13 @@
 import { m } from "$paraglide/messages";
 import { lazy, Suspense, useState } from "react";
 
+import { Button } from "@/components/ui/button";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+
 import type { Files } from "../playground/examples";
 import { explain } from "../playground/explain";
 import { useRun } from "../playground/run";
-import { Practice, Press } from "../practice";
+import { Practice } from "../practice";
 import { drills } from "./drills";
 import { filesOf, isVisible, readVerdict, withChecks } from "./parse";
 
@@ -24,7 +27,7 @@ export function Drill({ id }: { id: string }) {
       {drill.page && (
         <div className="grid gap-2 p-4">
           <p className="font-semibold">{m.drill_page()}</p>
-          <pre className="whitespace-pre-wrap wrap-anywhere bg-object p-3 text-caption">
+          <pre className="whitespace-pre-wrap wrap-anywhere bg-muted p-3 text-caption">
             {drill.page}
           </pre>
         </div>
@@ -40,8 +43,7 @@ export function Drill({ id }: { id: string }) {
           />
         </Suspense>
         <div className="flex flex-wrap gap-2">
-          <Press
-            main
+          <Button
             onClick={() =>
               setRan((before) => ({
                 files: filesOf(drill, code),
@@ -50,8 +52,9 @@ export function Drill({ id }: { id: string }) {
             }
           >
             {m.docs_play_run()}
-          </Press>
-          <Press
+          </Button>
+          <Button
+            variant="outline"
             onClick={() => {
               write(drill.start);
               setRan(undefined);
@@ -59,7 +62,7 @@ export function Drill({ id }: { id: string }) {
             }}
           >
             {m.drill_reset()}
-          </Press>
+          </Button>
         </div>
         {ran && isVisible(drill) && (
           <Look key={`look-${ran.round}`} files={ran.files} title={drill.title} />
@@ -73,12 +76,16 @@ export function Drill({ id }: { id: string }) {
           />
         )}
       </div>
-      <details className="p-4">
-        <summary className="cursor-pointer">{m.drill_answer()}</summary>
-        <pre className="mt-3 whitespace-pre-wrap wrap-anywhere bg-object p-3 text-caption">
-          {drill.answer}
-        </pre>
-      </details>
+      <div className="px-4 py-2">
+        <Collapsible>
+          <CollapsibleTrigger>{m.drill_answer()}</CollapsibleTrigger>
+          <CollapsibleContent>
+            <pre className="my-2 whitespace-pre-wrap wrap-anywhere bg-muted p-3 text-caption">
+              {drill.answer}
+            </pre>
+          </CollapsibleContent>
+        </Collapsible>
+      </div>
     </Practice>
   );
 }

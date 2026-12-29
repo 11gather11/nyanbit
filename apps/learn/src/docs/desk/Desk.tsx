@@ -1,7 +1,12 @@
 import { m } from "$paraglide/messages";
 import { useState } from "react";
 
-import { Practice, Press, Step } from "../practice";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+
+import { Practice, Step } from "../practice";
 import { firstDay, monday, advance, plans, type Plan, type Status, type Ticket } from "./tickets";
 
 const statusLabel: Record<Status, () => string> = {
@@ -53,15 +58,14 @@ export function Desk() {
         )}
         {!busy && added && finished && (
           <div>
-            <Press
-              main
+            <Button
               onClick={() => {
                 setBusy(true);
                 setTickets(monday);
               }}
             >
               {m.desk_to_monday()}
-            </Press>
+            </Button>
           </div>
         )}
       </Step>
@@ -91,15 +95,16 @@ export function List({
       {tickets.map(({ id, title, urgent, status }) => (
         <li className="flex items-center justify-between gap-3 px-3 py-1" key={id}>
           <span className={status === "done" ? "text-muted-foreground line-through" : undefined}>
-            {urgent && <b className="me-2 text-fd-error">{m.desk_urgent()}</b>}
+            {urgent && <b className="me-2 text-destructive">{m.desk_urgent()}</b>}
             {title}
           </span>
-          <Press
+          <Button
+            variant="outline"
             aria-label={m.desk_change({ title, status: statusLabel[status]() })}
             onClick={() => change(id)}
           >
             {statusLabel[status]()}
-          </Press>
+          </Button>
         </li>
       ))}
     </ul>
@@ -111,26 +116,21 @@ function NewTicket({ add }: { add: (title: string, urgent: boolean) => void }) {
   const [urgent, setUrgent] = useState(false);
   return (
     <div className="flex flex-wrap items-end gap-3">
-      <label className="grid grow gap-1">
+      <Label className="grow" layout="above">
         {m.desk_new()}
-        <input
-          className="min-h-11 border border-input-border bg-background px-3"
+        <Input
           maxLength={40}
           placeholder={m.desk_new_example()}
           value={title}
           onChange={(event) => setTitle(event.target.value)}
         />
-      </label>
-      <label className="flex min-h-11 items-center gap-2">
-        <input
-          className="size-4 accent-primary"
-          type="checkbox"
-          checked={urgent}
-          onChange={(event) => setUrgent(event.target.checked)}
-        />
+      </Label>
+      <Label>
+        <Checkbox checked={urgent} onCheckedChange={setUrgent} />
         {m.desk_urgent()}
-      </label>
-      <Press
+      </Label>
+      <Button
+        variant="outline"
         disabled={title.trim() === ""}
         onClick={() => {
           add(title.trim(), urgent);
@@ -139,7 +139,7 @@ function NewTicket({ add }: { add: (title: string, urgent: boolean) => void }) {
         }}
       >
         {m.desk_send()}
-      </Press>
+      </Button>
     </div>
   );
 }
@@ -151,11 +151,19 @@ function AskAI({ plan, choose }: { plan: Plan; choose: (plan: Plan) => void }) {
       <Step title={plan === "none" ? m.desk_ask() : m.desk_ask_again()}>
         <div className="flex flex-wrap gap-2">
           {choices.map((choice) => (
-            <Press main={plan === "none"} key={choice} onClick={() => choose(choice)}>
+            <Button
+              variant={plan === "none" ? "default" : "outline"}
+              key={choice}
+              onClick={() => choose(choice)}
+            >
               {ask[choice]()}
-            </Press>
+            </Button>
           ))}
-          {plan !== "none" && <Press onClick={() => choose("none")}>{m.desk_ask_reset()}</Press>}
+          {plan !== "none" && (
+            <Button variant="outline" onClick={() => choose("none")}>
+              {m.desk_ask_reset()}
+            </Button>
+          )}
         </div>
       </Step>
       {plan !== "none" && (
@@ -164,7 +172,7 @@ function AskAI({ plan, choose }: { plan: Plan; choose: (plan: Plan) => void }) {
             <b className="me-2">{m.desk_ai()}</b>
             {reply[plan]()}
           </p>
-          <p className="bg-object p-3">{look[plan]()}</p>
+          <p className="bg-muted p-3">{look[plan]()}</p>
         </div>
       )}
     </>

@@ -63,7 +63,7 @@ function Home() {
           </Link>
         </p>
       </section>
-      <section className="bg-object pt-10 text-foreground">
+      <section className="bg-muted pt-10 text-foreground">
         <h2 className="px-5 text-heading font-bold">{m.home_detours()}</h2>
         <p className="px-5 pt-2 pb-6">{m.home_detours_intro()}</p>
         <Branch className="h-20 stroke-10" />
@@ -105,7 +105,7 @@ function Detour({ to, name, children }: { to: string; name: string; children: Re
   return (
     <li className="grid">
       <Link
-        className="group grid content-start gap-1 p-5 hover:bg-secondary-hover"
+        className="group grid content-start gap-1 p-5 hover:bg-accent"
         to="/docs/$"
         params={{ _splat: to }}
       >

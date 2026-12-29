@@ -26,7 +26,7 @@ export function Masthead({
     <header
       className={cn(
         "mb-4",
-        detour ? "border border-border bg-object" : "bg-sign text-white",
+        detour ? "border border-border bg-muted" : "bg-sign text-white",
         place && "sm:grid sm:grid-cols-[1fr_32%]",
       )}
     >
@@ -84,7 +84,7 @@ export function Arrival({ place: { stage, page, pages, next } }: { place: Place 
 
 function Guide({ mood, children }: { mood: "calm" | "happy"; children: ReactNode }) {
   return (
-    <div className="flex items-center gap-4 bg-object p-4">
+    <div className="flex items-center gap-4 bg-muted p-4">
       <span className="size-12 shrink-0">
         <Cat mood={mood} />
       </span>

@@ -29,7 +29,7 @@
   --color-black: #000;
   --color-fd-background: var(--color-background);
   --color-fd-foreground: var(--color-foreground);
-  --color-fd-muted: var(--color-object);
+  --color-fd-muted: var(--color-muted);
   --color-fd-muted-foreground: var(--color-muted-foreground);
   --color-fd-popover: var(--color-card);
   --color-fd-popover-foreground: var(--color-foreground);
@@ -38,17 +38,17 @@
   --color-fd-border: var(--color-border);
   --color-fd-primary: var(--color-primary);
   --color-fd-primary-foreground: var(--color-primary-foreground);
-  --color-fd-secondary: var(--color-object);
+  --color-fd-secondary: var(--color-muted);
   --color-fd-secondary-foreground: var(--color-foreground);
-  --color-fd-accent: var(--color-secondary-hover);
+  --color-fd-accent: var(--color-accent);
   --color-fd-accent-foreground: var(--color-foreground);
   --color-fd-ring: var(--color-ring);
   --color-fd-overlay: var(--color-backdrop);
 }
 @theme static {
   --color-fd-info: var(--color-primary);
-  --color-fd-warning: #a8620a;
-  --color-fd-error: #b3261e;
+  --color-fd-warning: var(--color-warning);
+  --color-fd-error: var(--color-destructive);
   --color-fd-success: #1a7a45;
   --color-fd-idea: #a8620a;
   --color-fd-diff-remove: #b3261e1a;
@@ -78,12 +78,12 @@
     --color-ring: #f7c600;
     --color-primary: #8dbcf7;
     --color-primary-foreground: #0c2038;
-    --color-secondary-hover: #20304a;
-    --color-object: #1c2838;
-    --color-input-border: #64768f;
+    --color-accent: #20304a;
+    --color-muted: #1c2838;
+    --color-input: #64768f;
     --color-fd-success: #6fcf97;
-    --color-fd-warning: #f0b45c;
-    --color-fd-error: #ff9c94;
+    --color-warning: #f0b45c;
+    --color-destructive: #ff9c94;
     --color-fd-idea: #f0b45c;
   }
 }

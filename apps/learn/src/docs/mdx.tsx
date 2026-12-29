@@ -1,6 +1,3 @@
-import { Accordion, Accordions } from "fumadocs-ui/components/accordion";
-import { Callout } from "fumadocs-ui/components/callout";
-import { Tab, Tabs } from "fumadocs-ui/components/tabs";
 import defaultComponents from "fumadocs-ui/mdx";
 import type { MDXComponents } from "mdx/types";
 import type { ReactNode } from "react";
@@ -15,6 +12,7 @@ import { KeyboardChoice, Keys } from "./first/keyboard";
 import { Mac } from "./first/Mac";
 import { PressTicket, Reached } from "./first/Press";
 import { Screen } from "./first/Screen";
+import { Accordion, Accordions, Callout } from "./notes";
 import { Milestone, Origin, Origins } from "./Origin";
 import { Ask, Plan } from "./playground/Ask";
 import { Playground } from "./playground/Playground";
@@ -71,8 +69,6 @@ export const components = {
   Reached,
   Screen,
   Stages,
-  Tab,
-  Tabs,
   Term,
   Try,
 } satisfies MDXComponents;

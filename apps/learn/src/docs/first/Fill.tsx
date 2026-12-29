@@ -1,6 +1,8 @@
 import { m } from "$paraglide/messages";
 import { useState } from "react";
 
+import { Input } from "@/components/ui/input";
+
 import { Practice, Step } from "../practice";
 import { judge, type Verdict, type Way } from "./judge";
 import { useKeyboard } from "./keyboard";
@@ -60,14 +62,13 @@ export function Fill({
             <p className="text-caption text-muted-foreground">
               {way === "undo" ? m.first_fill_before() : m.first_fill_want()}
             </p>
-            <p className="bg-object px-3 py-2 text-title font-bold">{want}</p>
+            <p className="bg-muted px-3 py-2 text-title font-bold">{want}</p>
           </div>
         )}
-        <input
+        <Input
           aria-label={title}
           autoCapitalize="none"
           autoComplete="off"
-          className="min-h-11 w-full border-2 border-input-border bg-background px-3"
           defaultValue={start}
           spellCheck={false}
           onChange={({ currentTarget: { value }, nativeEvent }) => {
