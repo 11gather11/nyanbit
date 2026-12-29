@@ -3,6 +3,7 @@ import { useState } from "react";
 
 import { Practice, Step } from "../practice";
 import { judge, type Verdict, type Way } from "./judge";
+import { useKeyboard } from "./keyboard";
 
 const advice: Record<Exclude<Verdict, "done" | "empty">, () => string> = {
   kana: m.first_fill_kana,
@@ -34,6 +35,7 @@ export function Fill({
   /** 見本を出さない。別のページで見てきてもらうとき */
   secret?: boolean;
 }) {
+  const keyboard = useKeyboard();
   const [verdict, setVerdict] = useState<Verdict>("empty");
   const [composing, setComposing] = useState(false);
   // 終わった欄に、次の練習の文字を入れてしまったか
@@ -46,6 +48,8 @@ export function Fill({
     if (verdict === "done") return over ? m.first_fill_over() : m.first_done();
     if (composing) return m.first_fill_composing();
     if (verdict === "empty") return false;
+    if (keyboard === "us" && verdict === "kana") return m.first_fill_kana_us();
+    if (keyboard === "us" && verdict === "latin") return m.first_fill_latin_us();
     return secret ? m.first_fill_look() : advice[verdict]();
   };
   return (

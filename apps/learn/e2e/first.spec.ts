@@ -110,3 +110,26 @@ test("copying and pasting counts only when it is really pasted, and undo brings 
   await expect(undo.getByRole("textbox")).toHaveValue("会議は3時から");
   await expect(undo.getByRole("status")).toHaveText(done);
 });
+
+test("a keyboard without the Japanese keys gets its own drawing, words, and advice", async ({
+  page,
+}) => {
+  await page.goto("/docs/start/type");
+  const english = page.getByRole("region", { name: "英字を入れる練習" });
+  await expect(page.getByRole("img", { name: /英数、かな/ })).toBeVisible();
+  await page.getByRole("radio", { name: "ない" }).check();
+  await expect(page.getByRole("img", { name: /control、スペース/ })).toBeVisible();
+  await expect(page.getByText("押したまま「スペース」を1回押して、日本語に")).toBeVisible();
+  await english.getByRole("textbox").fill("へっぉ");
+  await expect(english.getByRole("status")).toContainText("「control」を押したまま");
+  await inspect(page);
+
+  // 選んだほうは、ほかのページでも、読み直しても残る
+  await page.goto("/docs/start/inside");
+  await press(page, "次へ");
+  await expect(page.getByText("日本語に切り替えて")).toBeVisible();
+  await page.goto("/docs/start");
+  await expect(page.getByRole("radio", { name: "ない" })).toBeChecked();
+  await page.getByRole("radio", { name: "ある" }).check();
+  await expect(page.getByRole("img", { name: /英数/ })).toBeVisible();
+});
