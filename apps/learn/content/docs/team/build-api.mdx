@@ -1,0 +1,105 @@
+---
+title: 急ぐ理由を作る　2 サーバー
+description: 届いた理由を確かめて残し、一覧で返します。
+---
+
+理由を残す列ができました。今度は、サーバーで理由を受け取って残し、一覧で返します。直すのは `server/app.ts` だけです。
+
+## 同じ確認を、関数にまとめる
+
+理由も、題名と同じように「1文字から100文字」を確かめます。同じ確認を2回書かずに済むように、先に関数を作ります。
+
+```ts title="server/app.ts　今のコード"
+function isStatus(value: unknown): value is Status {
+```
+
+```ts title="server/app.ts　直したあと"
+function isShortText(value: unknown): value is string {
+  return typeof value === "string" && value.trim() !== "" && value.length <= 100;
+}
+
+function isStatus(value: unknown): value is Status {
+```
+
+`value.trim()` は、前と後ろの空白を取った文字です。空白だけの理由も、空と同じように断れます。
+
+## 確かめて、残す
+
+`app.post("/api/tickets", …)` の中を直します。長く見えますが、前からあるコードに、理由の分を足しただけです。
+
+```ts title="server/app.ts　今のコード"
+    const { title, urgent } = await readBody(c.req.raw);
+    if (typeof title !== "string" || title.trim() === "" || title.length > 100) {
+      return c.json({ message: "困りごとは、1文字から100文字で書いてください" }, 400);
+    }
+```
+
+```ts title="server/app.ts　直したあと"
+    const { title, urgent, reason } = await readBody(c.req.raw);
+    if (!isShortText(title)) {
+      return c.json({ message: "困りごとは、1文字から100文字で書いてください" }, 400);
+    }
+    if (urgent === true && !isShortText(reason)) {
+      return c.json({ message: "急ぐ理由は、1文字から100文字で書いてください" }, 400);
+    }
+```
+
+「急ぎで、しかも理由が正しくなければ、断る」という確認が増えました。すぐ下の、表に入れる所も直します。
+
+```ts title="server/app.ts　今のコード"
+    await db.query("insert into tickets (title, urgent, created_by) values ($1, $2, $3)", [
+      title.trim(),
+      urgent === true,
+      c.get("user").id,
+    ]);
+```
+
+```ts title="server/app.ts　直したあと"
+    await db.query(
+      "insert into tickets (title, urgent, reason, created_by) values ($1, $2, $3, $4)",
+      [
+        title.trim(),
+        urgent === true,
+        urgent === true && isShortText(reason) ? reason.trim() : "",
+        c.get("user").id,
+      ],
+    );
+```
+
+`条件 ? A : B` は、「条件に合えばA、合わなければB」です。急ぎなら理由を、急ぎでなければ空の文字を残します。
+
+保存して、命令用のターミナルで `npm test` を動かします。まだ `fail 2` です。残せるようになりましたが、一覧で返していないからです。
+
+## 一覧で返す
+
+```ts title="server/app.ts　今のコード"
+      `select tickets.id, tickets.title, tickets.urgent, tickets.status, users.name as author
+```
+
+```ts title="server/app.ts　直したあと"
+      `select tickets.id, tickets.title, tickets.urgent, tickets.reason, tickets.status,
+         users.name as author
+```
+
+保存して、もう一度動かします。
+
+```sh
+npm test
+```
+
+`pass 6` と `fail 0` が出たら、成功です。前からの4つも通っているので、見せる範囲や権限は壊れていません。
+
+## 記録する
+
+```sh
+git add .
+git commit -m "急ぎの依頼に、急ぐ理由を必須にした"
+```
+
+画面はまだ直していないので、今、画面から急ぎの依頼を出すと「急ぐ理由は、1文字から100文字で書いてください」と断られます。次のページで、理由を書く欄を作ります。
+
+## 思ったようにならないとき
+
+- **`400 !== 201` と出た**：正しい頼みごとまで断っています。`urgent === true && !isShortText(reason)` の `!` の場所を見ます。
+- **`500` という番号が出た**：SQLの間違いが多いです。`values` の `$1` から `$4` までと、下に並べた4つの順番を見比べます。
+- **どこを間違えたか分からない**：`git restore server/app.ts` と打つと、このページを始める前に戻せます。上から順にやり直します。

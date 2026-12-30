@@ -1,0 +1,108 @@
+---
+title: 壊れたら困る決まりを守る
+description: 3人を使い分けて、見せる範囲と権限をテストします。
+---
+
+人としてログインできるようになりました。このページでは、壊れたらいちばん困る決まりを、テストで守ります。
+
+## 何をテストするか
+
+全部は書けません。**壊れたら困るのに、壊れても気づきにくいもの**から書きます。
+
+| 壊れたとき               | 気づきやすさ                           | テスト   |
+| ------------------------ | -------------------------------------- | -------- |
+| 見出しの文字が違う       | 見れば分かる                           | 書かない |
+| ほかの人の依頼が見える   | 本人は気づかない。被害が大きい         | 必ず書く |
+| 頼む人が状態を変えられる | 画面にはボタンが出ないので、気づけない | 必ず書く |
+
+## ほかの人には見えない
+
+`server/app.test.ts` の、「頼む人には、自分の依頼だけを見せる」のテストを直します。鈴木さんと田中さんにも、ログインしてもらいます。
+
+```ts title="server/app.test.ts　今のコード"
+  const sato = await enter("sato");
+  assert.equal((await sato("/api/tickets", "POST", { title: "名刺を頼みたい" })).status, 201);
+  assert.equal((await sato("/api/tickets")).data.length, 1);
+```
+
+```ts title="server/app.test.ts　直したあと"
+  const sato = await enter("sato");
+  const suzuki = await enter("suzuki");
+  const tanaka = await enter("tanaka");
+  assert.equal((await sato("/api/tickets", "POST", { title: "名刺を頼みたい" })).status, 201);
+  assert.equal((await sato("/api/tickets")).data.length, 1);
+  assert.equal((await suzuki("/api/tickets")).data.length, 0);
+  assert.equal((await tanaka("/api/tickets")).data[0].author, "sato");
+```
+
+佐藤さんの依頼は、同じ頼む人の鈴木さんには0件に見えます。対応する人の田中さんには、`sato` の名前と一緒に見えます。
+
+命令用のターミナルで `npm test` を動かし、`pass 2` と `fail 0` を確かめます。
+
+## 状態を変えられる人
+
+ファイルのいちばん下に、2つ目の決まりを足します。
+
+```ts title="server/app.test.ts　いちばん下に足す"
+test("状態を変えられるのは、対応する人だけ", async () => {
+  const { enter } = await start();
+  const sato = await enter("sato");
+  const tanaka = await enter("tanaka");
+  await sato("/api/tickets", "POST", { title: "名刺を頼みたい" });
+  assert.equal((await sato("/api/tickets/1", "PATCH", { status: "done" })).status, 403);
+  assert.equal((await tanaka("/api/tickets/1", "PATCH", { status: "done" })).status, 200);
+  assert.equal((await sato("/api/tickets")).data[0].status, "done");
+});
+```
+
+データベースは、テストごとに新しく作られます。だから、出した依頼の番号はいつも1です。
+
+## 空の題名を断る
+
+```ts title="server/app.test.ts　いちばん下に足す"
+test("題名が空の依頼は受け付けない", async () => {
+  const { enter } = await start();
+  const sato = await enter("sato");
+  assert.equal((await sato("/api/tickets", "POST", { title: "  " })).status, 400);
+  assert.equal((await sato("/api/tickets")).data.length, 0);
+});
+```
+
+400で断られることだけでなく、**残っていないこと**も見ています。
+
+`npm test` を動かします。`pass 4` と `fail 0` が出たら、成功です。
+
+テストの名前は、使う人から見た決まりの言葉で書きました。「`where` が正しい」ではなく「自分の依頼だけを見せる」です。中の書き方を変えても、決まりが同じなら、テストは変えなくて済みます。
+
+## テストを、テストする
+
+いつも通るテストは、役に立ちません。守りをわざと壊して、失敗するかを見ます。
+
+1. `server/app.ts` を開く。⌘を押したままFを押すと、文字を探せる。Windowsは Ctrl とF
+2. `where $1 = 'staff'` を探し、`'staff'` を `$1` に変えて保存する。`where $1 = $1 or tickets.created_by = $2` になる
+3. `npm test` を動かす
+
+`$1 = $1` は、いつでも正しい条件です。だから、全員に全部の依頼が見えてしまいます。
+
+`fail 1` と出て、「頼む人には、自分の依頼だけを見せる」が失敗したら、成功です。守りを壊したら、ちゃんと気づけると分かりました。
+
+`server/app.ts` を⌘とZで元に戻して保存します。Windowsは Ctrl とZです。もう一度 `npm test` を動かし、`fail 0` になったことを**必ず**確かめてください。
+
+## 記録する
+
+```sh
+git status
+```
+
+`server/app.test.ts` だけが変わっていれば、`server/app.ts` は元に戻っています。
+
+```sh
+git add .
+git commit -m "見せる範囲と、状態を変える権限のテストを足した"
+```
+
+## 思ったようにならないとき
+
+- **`server/app.ts` が元に戻らない**：命令用のターミナルで `git restore server/app.ts` と打つと、最後の記録に戻ります。
+- **壊したのに、失敗しない**：`server/app.ts` を保存したか見ます。
+- **`pass 3` までしか増えない**：テストを2つとも足したか、テストの名前を見比べます。

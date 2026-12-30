@@ -9,6 +9,8 @@ description: 相談から取り込みまで、一人で全部進めます。
 
 段階4でしたことを、最初から自分で進めてください。下の見出しごとに、自分の答えを書いてから開きます。
 
+一度に終わらせなくて大丈夫です。忘れた所は、前のページに戻って見てください。答えを見て写しても、動かして確かめれば、次につながります。
+
 ## 1. 話を聞いて、決める
 
 <Accordions>
@@ -28,7 +30,15 @@ description: 相談から取り込みまで、一人で全部進めます。
 
 ## 2. テストを書く
 
-先にIssueを書き、`main` から新しい枝を作ります。枝の名前は `git switch -c ticket-assignee` のように、することが分かるものにします。
+先に、決めたことをGitHubのIssueに書きます。それから、命令用のターミナルで、`main` から新しい枝を作ります。`ticket-assignee` は、「依頼の担当」という意味の名前です。
+
+```sh
+git switch main
+git pull
+git switch -c ticket-assignee
+```
+
+「対応中にすると担当の名前が見える」「受付に戻すと消える」の2つを、`server/app.test.ts` のいちばん下に書いてみてください。前のテストを写して、変えるところから始めます。
 
 <Accordions>
 <Accordion title="例を見る">
@@ -52,9 +62,11 @@ test("対応中にした人の名前が、出した人に見える", async () =>
 </Accordion>
 </Accordions>
 
+`npm test` を動かすと、`pass 6` と `fail 1` が出ます。まだ作っていないので、正しい失敗です。
+
 ## 3. 作る
 
-変えるのは、表、`PATCH`、`GET`、型、一覧の5か所です。
+変えるのは、表、`GET`、`PATCH`、型、一覧の5か所です。1か所ずつ直して、保存します。表、`GET`、`PATCH` の3つができたら、テストが通ります。
 
 <Accordions>
 <Accordion title="ヒント">
@@ -66,6 +78,8 @@ test("対応中にした人の名前が、出した人に見える", async () =>
 </Accordion>
 <Accordion title="答えの例">
 
+表に、担当の人の番号を残す列を足します。
+
 ```ts title="server/db.ts　今のコード"
   `alter table tickets add column if not exists reason text not null default ''`,
 ```
@@ -74,6 +88,8 @@ test("対応中にした人の名前が、出した人に見える", async () =>
   `alter table tickets add column if not exists reason text not null default ''`,
   `alter table tickets add column if not exists assigned_to integer references users (id)`,
 ```
+
+一覧で、担当の名前も返します。
 
 ```ts title="server/app.ts　今のコード"
          users.name as author
@@ -85,6 +101,8 @@ test("対応中にした人の名前が、出した人に見える", async () =>
        from tickets join users on users.id = tickets.created_by
        left join users as staff on staff.id = tickets.assigned_to
 ```
+
+「対応中」にした人の番号を、担当として残します。
 
 ```ts title="server/app.ts　今のコード"
     const { rows } = await db.query("update tickets set status = $1 where id = $2 returning id", [
@@ -101,6 +119,10 @@ test("対応中にした人の名前が、出した人に見える", async () =>
       [status, c.get("user").id, Number(c.req.param("id"))],
     );
 ```
+
+`case … when … then … end` は、SQLの中の条件分けです。「受付」なら空、「対応中」なら押した人、「完了」なら今の担当のままにします。
+
+ここで `npm test` を動かすと、`pass 7` と `fail 0` になります。次は画面です。
 
 ```ts title="src/tickets.ts　今のコード"
   author: string;
@@ -120,7 +142,7 @@ test("対応中にした人の名前が、出した人に見える", async () =>
             {ticket.assignee && <small> 担当：{ticket.assignee}</small>}
 ```
 
-`case … when … then … end` は、SQLの中の条件分けです。「完了」にしたときは、担当を変えずに残します。
+`npm run check` で `error` が出ないことを見ます。それから画面で、`tanaka` で依頼を「対応中」にし、`sato` で入って「担当：tanaka」と出れば、できあがりです。
 
 `left join` を `join` にすると、担当のいない依頼が一覧から消えます。試してみると、違いがよく分かります。
 
@@ -129,7 +151,15 @@ test("対応中にした人の名前が、出した人に見える", async () =>
 
 ## 4. PRを書いて、読み直す
 
-コミットしてGitHubへ送り、PRを出して、CIが緑になることを確かめます。取り込む前に、次の問いに答えてください。
+記録して、GitHubへ送ります。
+
+```sh
+git add .
+git commit -m "対応している人の名前を、依頼に出す"
+git push -u origin ticket-assignee
+```
+
+PRを出して、`Check` が緑になることを確かめます。取り込む前に、次の問いに答えてください。
 
 - 前からある「対応中」の依頼は、どう見えるか
 - 担当の人が会社を辞めて、`users` から消そうとしたら、何が起きるか
@@ -143,6 +173,13 @@ test("対応中にした人の名前が、出した人に見える", async () =>
 
 </Accordion>
 </Accordions>
+
+答えられたら、「Merge pull request」と「Confirm merge」を押します。最後に、自分のパソコンの `main` も新しくします。
+
+```sh
+git switch main
+git pull
+```
 
 段階4は終わりです。コードを書いた時間より、考えたり書いたりした時間のほうが長かったかもしれません。それが、実際の仕事に近い割合です。
 

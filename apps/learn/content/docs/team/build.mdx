@@ -1,9 +1,17 @@
 ---
-title: 急ぐ理由を作る
-description: 失敗するテストから始めて、画面まで通します。
+title: 急ぐ理由を作る　1 失敗するテストから
+description: できたと言えることを先にテストにして、表に列を足します。
 ---
 
-## 1. できたと言えることを、先にテストにする
+いよいよ「急ぐ理由」を作ります。3ページに分けて、テストと表、サーバー、画面の順に進めます。
+
+始める前に、命令用のターミナルで `git status` を打ちます。1行目が `On branch urgent-reason` なら、作業用の枝にいます。違っていたら、`git switch urgent-reason` で移ります。
+
+## できたと言えることを、先に書く
+
+Issueの「できたと言えること」を、テストにします。`server/app.test.ts` のいちばん下に、1つずつ足します。
+
+1つ目は、「急ぎなら、理由が要る」です。
 
 ```ts title="server/app.test.ts　いちばん下に足す"
 test("急ぎの依頼には、理由が要る", async () => {
@@ -18,7 +26,13 @@ test("急ぎの依頼には、理由が要る", async () => {
   );
   assert.equal((await tanaka("/api/tickets")).data[0].reason, "会計できない");
 });
+```
 
+理由がなければ400で断り、あれば201で受け付けます。最後に、田中さんに理由が見えることを確かめます。
+
+2つ目は、「急ぎでなければ、理由は要らない」です。
+
+```ts title="server/app.test.ts　いちばん下に足す"
 test("急ぎでなければ、理由は要らず、届いても残さない", async () => {
   const { enter } = await start();
   const sato = await enter("sato");
@@ -27,11 +41,31 @@ test("急ぎでなければ、理由は要らず、届いても残さない", as
 });
 ```
 
-`npm test` を動かすと、この2つだけが失敗します。まだ作っていないので、正しい失敗です。
+命令用のターミナルで動かします。
 
-## 2. データを消さずに、列を足す
+```sh
+npm test
+```
 
-段階3では、`data` フォルダを消して作り直しました。もう使っている人がいるので、消せません。**今ある表を残したまま**、列を足します。
+`pass 4` と `fail 2` が出ます。失敗したのが、今足した2つなら、**ここでは正しい結果**です。まだ作っていないので、通るほうがおかしいのです。
+
+この2つが通ったら、サーバー側はできあがりです。終わりが、先に決まりました。
+
+## 今あるデータを見ておく
+
+次に、理由を残す場所を作ります。段階3では、`data` フォルダを消して作り直しました。もう使っている人がいるので、今度は消せません。**今ある表を残したまま**、列を足します。
+
+足す前に、今のデータを見ます。サーバー用のターミナルで「control」とCを押して、サーバーを止めます。それから、命令用のターミナルで打ちます。
+
+```sh
+node server/look.ts
+```
+
+依頼の表が出ます。件数を覚えておいてください。0件なら、サーバー用のターミナルで `npm run server` を動かし、画面から1件出します。サーバーを止めてから、もう一度 `node server/look.ts` で見ます。
+
+## 列を足す
+
+`server/db.ts` を直します。1行だけ増えます。
 
 ```ts title="server/db.ts　今のコード"
     created_by integer not null references users (id),
@@ -46,174 +80,35 @@ test("急ぎでなければ、理由は要らず、届いても残さない", as
   `alter table tickets add column if not exists reason text not null default ''`,
 ```
 
-`alter table` は、表の形を変える命令です。`default ''` があるので、前からある行には空の文字が入ります。`if not exists` があるので、何度動かしても大丈夫です。
+| 書き方          | していること                                           |
+| --------------- | ------------------------------------------------------ |
+| `alter table`   | 表の形を変える                                         |
+| `add column`    | 列を足す                                               |
+| `if not exists` | まだなければ足す。サーバーを何度動かしても大丈夫になる |
+| `default ''`    | 前からある行には、空の文字を入れる                     |
 
 表の形を変えていくことを**マイグレーション**と呼びます。仕事では、変えた順番を1つずつファイルに残す道具を使うことが多いです。
 
-<Callout title="列を消す、名前を変えるときは慎重に" type="warn">
-  足すのは比較的安全ですが、消すと中身は戻りません。先にバックアップを取り、コードがその列を使わなくなってから消します。
-</Callout>
-
-## 3. APIで確かめて、残す
-
-```ts title="server/app.ts　今のコード"
-    const { title, urgent } = await readBody(c.req.raw);
-    if (typeof title !== "string" || title.trim() === "" || title.length > 100) {
-      return c.json({ message: "困りごとは、1文字から100文字で書いてください" }, 400);
-    }
-    await db.query("insert into tickets (title, urgent, created_by) values ($1, $2, $3)", [
-      title.trim(),
-      urgent === true,
-      c.get("user").id,
-    ]);
-```
-
-```ts title="server/app.ts　直したあと"
-    const { title, urgent, reason } = await readBody(c.req.raw);
-    if (!isShortText(title)) {
-      return c.json({ message: "困りごとは、1文字から100文字で書いてください" }, 400);
-    }
-    if (urgent === true && !isShortText(reason)) {
-      return c.json({ message: "急ぐ理由は、1文字から100文字で書いてください" }, 400);
-    }
-    await db.query(
-      "insert into tickets (title, urgent, reason, created_by) values ($1, $2, $3, $4)",
-      [
-        title.trim(),
-        urgent === true,
-        urgent === true && isShortText(reason) ? reason.trim() : "",
-        c.get("user").id,
-      ],
-    );
-```
-
-題名と理由で同じ確認をするので、関数にまとめました。
-
-```ts title="server/app.ts　今のコード"
-function isStatus(value: unknown): value is Status {
-```
-
-```ts title="server/app.ts　直したあと"
-function isShortText(value: unknown): value is string {
-  return typeof value === "string" && value.trim() !== "" && value.length <= 100;
-}
-
-function isStatus(value: unknown): value is Status {
-```
-
-一覧にも、理由を入れます。
-
-```ts title="server/app.ts　今のコード"
-      `select tickets.id, tickets.title, tickets.urgent, tickets.status, users.name as author
-```
-
-```ts title="server/app.ts　直したあと"
-      `select tickets.id, tickets.title, tickets.urgent, tickets.reason, tickets.status,
-         users.name as author
-```
-
-`npm test` が、6つとも通るはずです。
-
-## 4. 画面を作る
-
-```ts title="src/tickets.ts　今のコード"
-  urgent: boolean;
-```
-
-```ts title="src/tickets.ts　直したあと"
-  urgent: boolean;
-  reason: string;
-```
-
-```tsx title="src/TicketForm.tsx　今のコード"
-  add: (title: string, urgent: boolean) => Promise<boolean>;
-}) {
-  const [title, setTitle] = useState("");
-  const [urgent, setUrgent] = useState(false);
-```
-
-```tsx title="src/TicketForm.tsx　直したあと"
-  add: (title: string, urgent: boolean, reason: string) => Promise<boolean>;
-}) {
-  const [title, setTitle] = useState("");
-  const [urgent, setUrgent] = useState(false);
-  const [reason, setReason] = useState("");
-```
-
-```tsx title="src/TicketForm.tsx　今のコード"
-    if (!(await add(title, urgent))) return;
-    setTitle("");
-    setUrgent(false);
-```
-
-```tsx title="src/TicketForm.tsx　直したあと"
-    if (!(await add(title, urgent, reason))) return;
-    setTitle("");
-    setUrgent(false);
-    setReason("");
-```
-
-```tsx title="src/TicketForm.tsx　今のコード"
-        急ぎ
-      </label>
-```
-
-```tsx title="src/TicketForm.tsx　直したあと"
-        急ぎ
-      </label>
-      {urgent && (
-        <label>
-          急ぐ理由{" "}
-          <input
-            required
-            maxLength={100}
-            placeholder="例：お客さんが会計できない"
-            value={reason}
-            onChange={(event) => setReason(event.target.value)}
-          />
-        </label>
-      )}
-```
-
-`{urgent && (…)}` は「急ぎのときだけ出す」です。
-
-```tsx title="src/App.tsx　今のコード"
-        add={(title, urgent) => run(() => call("/api/tickets", "POST", { title, urgent }))}
-```
-
-```tsx title="src/App.tsx　直したあと"
-        add={(title, urgent, reason) =>
-          run(() => call("/api/tickets", "POST", { title, urgent, reason }))
-        }
-```
-
-```tsx title="src/TicketList.tsx　今のコード"
-            {staff && `（${ticket.author}）`}
-          </span>
-```
-
-```tsx title="src/TicketList.tsx　直したあと"
-            {staff && `（${ticket.author}）`}
-            {ticket.reason && <small> 理由：{ticket.reason}</small>}
-          </span>
-```
-
-`npm run check` を動かしてください。`reason` を渡し忘れた所があれば、型が教えてくれます。
-
-## 5. 使って確かめる
-
-テストは、APIの決まりしか見ていません。画面は自分の目で確かめます。
-
-1. 急ぎに印を付けると、理由の欄が出る。外すと消える
-2. 理由を空にして出そうとすると、止められる
-3. `tanaka` で入ると、理由が読める
-4. **この変更の前に出した依頼**も、そのまま見える
-
-4を忘れないでください。新しいデータだけで試すと、前からあるデータで壊れていても気づけません。
+保存したら、サーバー用のターミナルで `npm run server` を動かします。「サーバーが動いています」と出たら、列が足されています。「control」とCでもう一度止めて、命令用のターミナルで見ます。
 
 ```sh
-git add .
-git commit -m "急ぎの依頼に、急ぐ理由を書いてもらう"
+node server/look.ts
 ```
+
+右のほうに `reason` の列が増え、件数がさっきと同じなら、成功です。データは消えていません。
+
+見終わったら、サーバー用のターミナルで `npm run server` を動かしておきます。
+
+<Callout title="列を消す、名前を変えるときは慎重に" type="warn">
+  足すのは比較的安全ですが、消すと中身は戻りません。先にデータの控えを取り、コードがその列を使わなくなってから消します。
+</Callout>
+
+テストは、まだ2つ失敗したままです。次のページで、サーバーを直して通します。記録も、通ってから残します。
+
+## 思ったようにならないとき
+
+- **`fail 6` のように、全部失敗した**：足したテストの `});` が抜けていないか見ます。
+- **`node server/look.ts` でエラーが出た**：サーバーが動いたままかもしれません。サーバー用のターミナルを止めてから打ちます。
+- **`reason` の列が増えない**：`server/db.ts` を保存してから、`npm run server` を1回動かしたか見ます。列は、サーバーを動かしたときに足されます。
 
 <Origin id="migration" />
