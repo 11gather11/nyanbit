@@ -51,6 +51,8 @@ export default defineConfig({
         cloudflare({ viteEnvironment: { name: "ssr" }, remoteBindings: false }),
         tanstackStart({
           router: { generatedRouteTree: "./.tanstack/routeTree.gen.ts", routeTreeFileHeader: [] },
+          pages: [{ path: "/search-index.json" }],
+          prerender: { enabled: true, autoStaticPathsDiscovery: false, crawlLinks: false },
         }),
         react({ compiler: true }),
         tailwindcss(),

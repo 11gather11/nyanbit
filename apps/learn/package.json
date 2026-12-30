@@ -32,7 +32,8 @@
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "tailwindcss": "^4.3.5",
-    "valibot": "1.6.0"
+    "valibot": "1.6.0",
+    "zbsearch": "^4.0.6"
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "2.2.3",

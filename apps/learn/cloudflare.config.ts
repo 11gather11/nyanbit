@@ -1,4 +1,4 @@
-import { defineConfig } from "cf/config";
+import { bindings, defineConfig } from "cf/config";
 
 import * as entrypoint from "./src/server.ts" with { type: "cf-worker" };
 
@@ -8,6 +8,7 @@ export default defineConfig(() => ({
     compatibilityDate: "2026-09-01",
     compatibilityFlags: ["nodejs_compat"],
     entrypoint,
+    env: { ASSETS: bindings.assets() },
     workersDev: true,
     logpush: false,
     observability: {

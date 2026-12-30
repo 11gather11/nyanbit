@@ -138,6 +138,46 @@ test("search finds a page by a word in its text", async ({ page }) => {
   await expect(page).toHaveURL(/\/docs\/playground/);
 });
 
+test("search says it is looking until the answer comes, and keeps the last results meanwhile", async ({
+  page,
+}) => {
+  const answers = new Map<string, () => void>();
+  await page.route("**/api/search?*", async (route) => {
+    const word = new URL(route.request().url()).searchParams.get("query") ?? "";
+    await new Promise<void>((release) => answers.set(word, release));
+    await route.continue();
+  });
+  const answer = async (word: string) => {
+    await expect.poll(() => answers.has(word)).toBe(true);
+    answers.get(word)?.();
+  };
+  await page.goto("/docs");
+  await page.getByRole("button", { name: "検索する" }).first().press("Enter");
+  const dialog = page.getByRole("dialog");
+  const status = dialog.getByRole("status");
+  const box = dialog.getByRole("combobox");
+
+  await box.fill("qqzzxx");
+  await expect(status).toHaveText("探しています。");
+  await inspect(page);
+  await answer("qqzzxx");
+  await expect(status).toContainText("見つかりませんでした");
+
+  await box.fill("BitKeeper");
+  await expect(status).toHaveText("探しています。");
+  await answer("BitKeeper");
+  const results = page.getByRole("option", { name: /BitKeeper/ });
+  await expect(results.first()).toBeVisible();
+  await expect(status).toBeEmpty();
+
+  await box.fill("まっさら");
+  await expect.poll(() => answers.has("まっさら")).toBe(true);
+  await expect(results.first()).toBeVisible();
+  await expect(status).toBeEmpty();
+  await answer("まっさら");
+  await expect(page.getByRole("option", { name: /コードを書く広場/ }).first()).toBeVisible();
+});
+
 test("start: the first request to the AI leaves a finished one on top, and asking again fixes it", async ({
   page,
 }) => {

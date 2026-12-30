@@ -275,6 +275,9 @@ importers:
       valibot:
         specifier: 1.6.0
         version: 1.6.0(typescript@7.1.2)
+      zbsearch:
+        specifier: ^4.0.6
+        version: 4.0.6
     devDependencies:
       '@cloudflare/vite-plugin':
         specifier: 2.2.3
