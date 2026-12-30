@@ -74,7 +74,7 @@
   {
     "id": "terminal",
     "term": "ターミナル",
-    "description": "文字で命令して、PCを動かす画面。"
+    "description": "文字で命令して、パソコンを動かす画面。"
   },
   {
     "id": "nodejs",
