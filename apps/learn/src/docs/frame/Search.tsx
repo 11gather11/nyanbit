@@ -40,8 +40,14 @@ export function Search({ open, setOpen }: { open: boolean; setOpen: (open: boole
 
 function Finder({ close }: { close: () => void }) {
   const { push } = useRouter();
-  const { search, onSearchChange, data, error } = useFetchSearch();
+  const { search, onSearchChange, data, error, isLoading } = useFetchSearch();
   const results = found(data?.items ?? []);
+  const notice = () => {
+    // 前の結果が出ている間は、1文字ごとに文が出たり消えたりしないようにする
+    if (isLoading) return results.length === 0 && m.search_waiting();
+    if (error) return m.search_failed();
+    return data && results.length === 0 && m.search_none();
+  };
   return (
     <Command label={m.search_input()} shouldFilter={false}>
       <CommandInput placeholder={m.search_input()} value={search} onValueChange={onSearchChange} />
@@ -62,7 +68,7 @@ function Finder({ close }: { close: () => void }) {
         ))}
       </CommandList>
       <p className="px-4 not-empty:py-4" role="status">
-        {error ? m.search_failed() : data && results.length === 0 && m.search_none()}
+        {notice()}
       </p>
     </Command>
   );
