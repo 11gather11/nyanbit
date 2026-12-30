@@ -1,0 +1,161 @@
+---
+title: 控えから戻してみる
+description: 空のデータベースに戻して、前と同じになるか確かめます。
+---
+
+前のページで、控えを読む所までできました。このページで書き込む手順を足して、手元で本当に戻します。
+
+## 今のデータを、外によけておく
+
+空のデータベースで試すために、今の `data` フォルダを別の場所へ移します。消すのではありません。
+
+1. サーバー用のターミナルで、`npm run server` が止まっていることを確かめる
+2. VS Codeの左側の `data` を、指2本で押す。出てきた一覧から「Reveal in Finder（Finderで表示する）」を選ぶ。Windowsは、右ボタンで押して「Reveal in File Explorer（エクスプローラーで表示する）」
+3. Finderに出た `data` フォルダを、デスクトップへ移す
+4. VS Codeの左側から、`data` がなくなったことを見る
+
+`uketsuke-start` の中に置いたまま名前を変えると、`.gitignore` から外れて、うっかりコミットすることがあります。必ず外に出します。
+
+## 人を戻す
+
+控えには、パスワードが入っていません。全員に仮のパスワードを付けることにして、命令の中で聞きます。
+
+`server/restore.ts` に、使う部品を足します。
+
+```ts title="server/restore.ts　今のコード"
+import { readFile } from "node:fs/promises";
+
+import { openDb } from "./db.ts";
+```
+
+```ts title="server/restore.ts　直したあと"
+import { readFile } from "node:fs/promises";
+import { createInterface } from "node:readline/promises";
+
+import { hashPassword } from "./auth.ts";
+import { openDb } from "./db.ts";
+```
+
+次に、件数を出していた行を、人を入れる手順に替えます。
+
+```ts title="server/restore.ts　今のコード"
+console.log(`${users.length} 人と、${tickets.length} 件の依頼が入っています`);
+```
+
+```ts title="server/restore.ts　直したあと"
+const input = createInterface({ input: process.stdin, output: process.stdout });
+const password = await input.question("全員の仮のパスワード: ");
+input.close();
+if (password === "") stop("仮のパスワードを入れてください");
+
+/** 前の番号から、新しい番号を引く */
+const newId = new Map<number, number>();
+await db.query("begin");
+for (const user of users) {
+  const added = await db.query<{ id: number }>(
+    "insert into users (name, password_hash, role) values ($1, $2, $3) returning id",
+    [user.name, hashPassword(password), user.role],
+  );
+  newId.set(user.id, added.rows[0].id);
+}
+console.log(`${newId.size} 人を入れてみました`);
+```
+
+パスワードを聞く所は、`add-user.ts` と同じです。
+
+`newId` は、前の番号と新しい番号の**対応表**です。前は2番だった人が、今度は1番になるかもしれません。`newId.set(前, 新しい)` で書き留め、あとで `newId.get(前)` で引きます。
+
+`begin` は、「ここからを1つのまとまりにする」という命令です。あとで `commit` と伝えるまで、入れたものは決まりません。くわしくは[トランザクション](/docs/guide/transaction)で説明しています。
+
+命令用のターミナルで、控えのファイルの名前を付けて打ちます。
+
+```sh
+npm run restore -- backup-2027-01-08-09-12-30.json
+```
+
+「全員の仮のパスワード:」に、練習用のパスワードを入れます。「3 人を入れてみました」のように出ます。
+
+ここで、**まったく同じ命令を、もう一度打ってください。** 「すでに人が登録されています」とは出ず、また最初から動きます。`commit` をまだ書いていないので、前に入れた3人は、なかったことになったのです。
+
+これで、途中で失敗しても、半分だけ戻ることはなくなりました。
+
+## 依頼を戻して、決める
+
+依頼を入れる手順を足し、最後に `commit` します。
+
+```ts title="server/restore.ts　今のコード"
+console.log(`${newId.size} 人を入れてみました`);
+```
+
+```ts title="server/restore.ts　直したあと"
+for (const ticket of tickets) {
+  await db.query(
+    `insert into tickets (title, urgent, reason, status, created_by, assigned_to, created_at)
+     values ($1, $2, $3, $4, $5, $6, $7)`,
+    [
+      ticket.title,
+      ticket.urgent,
+      ticket.reason,
+      ticket.status,
+      newId.get(ticket.created_by),
+      ticket.assigned_to === null ? null : newId.get(ticket.assigned_to),
+      ticket.created_at,
+    ],
+  );
+}
+await db.query("commit");
+console.log(`${users.length} 人と、${tickets.length} 件の依頼を戻しました`);
+```
+
+出した人と担当の番号は、対応表で新しい番号に替えています。担当がいない依頼は、`null` のままです。
+
+`npm run check` で `error` が出ないことを見てから、もう一度 `npm run restore -- backup-….json` を打ちます。「3 人と、3 件の依頼を戻しました」のように、控えと同じ数が出たら、書き込めています。
+
+## 画面で確かめる
+
+1. サーバー用のターミナルで `npm run server`、画面用で `npm run dev` を動かす
+2. `http://localhost:5173/` を開き、`tanaka` と**仮のパスワード**でログインする
+3. 依頼の件数、題名、出した人、担当が、前と同じか見る
+
+同じなら、戻せました。この控えは、本当に使える控えです。
+
+## 元のデータに戻す
+
+練習なので、よけておいたデータに戻します。
+
+1. サーバー用のターミナルで「control」とCを押して、**サーバーを止める**
+2. VS Codeの左側で、新しくできた `data` を消す
+3. デスクトップの `data` を、Finder（Windowsはエクスプローラー）で `uketsuke-start` フォルダの中へ戻す
+4. サーバーを動かし、前のパスワードでログインできることを見る
+
+## 本番用の命令は、わざと作らない
+
+`restore:production` という命令は、作っていません。本番に書き込むのは、本当に困ったときだけです。そのとき、打つ前に一度立ち止まれるように、簡単には動かないままにしておきます。
+
+仮のパスワードは、全員に同じものを配ることになります。戻したら、すぐ1人ずつ新しいものに変える必要があります。このアプリには、まだその機能がありません。**戻す練習をしてみて初めて、足りない機能に気づく**のも、練習の値打ちです。
+
+## 記録して、送る
+
+命令用のターミナルで打ちます。
+
+```sh
+git add .
+git commit -m "控えから戻す命令を足した"
+git push -u origin backup
+```
+
+GitHubでPRを出し、`Check` が緑になったら取り込みます。
+
+```sh
+git switch main
+git pull
+```
+
+困りごと受付は、これで完成です。
+
+## 思ったようにならないとき
+
+- **「すでに人が登録されています」と出た**：`data` がまだ残っています。サーバーを止めて、もう一度よけます。戻し終わったあとなら、正しい動きです。
+- **`undefined` や `null value` という言葉の入ったエラーが出た**：人を入れる手順と、依頼を入れる手順の順番を見ます。途中で止まっても何も残っていないので、直してからやり直せます。
+- **仮のパスワードで入れない**：命令を打ったときの打ち間違いかもしれません。サーバーを止めて新しい `data` を消し、もう一度戻します。よけておいたほうは消しません。
+- **どちらの `data` か分からなくなった**：デスクトップにあるのが、元のデータです。戻し終わるまで、デスクトップのほうには触りません。

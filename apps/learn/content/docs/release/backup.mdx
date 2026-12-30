@@ -1,18 +1,16 @@
 ---
-title: 消えても戻せるようにする
-description: 控えを取り、本当に戻せるかを試します。
+title: 控えを取る
+description: データをファイルに書き出して、別の場所に残します。
 ---
 
 コードはGitで戻せます。サーバーは作り直せます。**戻せないのは、データだけ**です。
 
-## 何が起きるか
-
 - `where` を忘れて、全部の依頼を「完了」にしてしまう
 - 預けているサービスで、事故が起きる
 - 誰かに入られて、消される
-- 料金の払い忘れで、止められる
+- 料金の払い忘れで、サービスを止められる
 
-どれも、気をつけていても起きます。起きないようにするのと同じくらい、**起きたあとに戻せる**ことが大切です。
+どれも、気をつけていても起きます。起きたあとに戻せるように、データを別のファイルに写しておきます。これを**控え**（バックアップ）と呼びます。
 
 ## どこまで戻せればよいか
 
@@ -25,9 +23,19 @@ description: 控えを取り、本当に戻せるかを試します。
 
 銀行の振り込みなら、どちらも「ほぼゼロ」でしょう。全部を完璧にするのではなく、**困り方に合わせて**決めます。1日分でよいなら、毎日1回の控えで足ります。
 
-## 控えを取る
-
 Neonの無料の範囲では、6時間前までしか戻せません。それより前に戻したければ、自分で控えを取ります。
+
+## 書き出す命令を作る
+
+命令用のターミナルで、新しい枝を作ります。
+
+```sh
+git switch main
+git pull
+git switch -c backup
+```
+
+`server/backup.ts` を作ります。
 
 ```ts title="server/backup.ts　全体"
 import { writeFile } from "node:fs/promises";
@@ -48,141 +56,83 @@ console.log(`${name} に、${tickets.rows.length} 件の依頼を書き出しま
 process.exit();
 ```
 
+人の表と依頼の表を読み、JSONの文字にして、ファイルに書いています。
+
+ファイルの名前には、時刻まで入れました。日付だけだと、同じ日の2回目が、1回目を消してしまいます。間違いに気づいて慌てて取った控えが、よい控えを上書きする、という事故は本当に起きます。
+
+パスワードのハッシュは、わざと書き出していません。控えが漏れたときの被害を小さくするためです。そのかわり、戻したときは、全員のパスワードを登録し直すことになります。
+
+## 先に、Gitに入らないようにする
+
+控えには、みんなの名前と依頼が入っています。動かす前に、`.gitignore` のいちばん下に足します。
+
+```txt title=".gitignore　いちばん下に足す"
+backup-*.json
+```
+
+`*` は「何が入ってもよい」という印です。`backup-` で始まり `.json` で終わるファイルが、全部Gitから外れます。
+
+## 手元で動かす
+
+`package.json` に命令を足します。
+
 ```json title="package.json　今のコード"
     "add-user:production": "node --env-file=.env server/add-user.ts",
 ```
 
 ```json title="package.json　直したあと"
     "add-user:production": "node --env-file=.env server/add-user.ts",
-    "backup:production": "node --env-file=.env server/backup.ts",
+    "backup": "node server/backup.ts",
 ```
 
-`.gitignore` にも足します。控えには、みんなの名前と依頼が入っているからです。
+サーバー用のターミナルで「control」とCを押して、**サーバーを止めます**。手元のPGliteは、1つのプログラムからしか開けないからです。それから、命令用のターミナルで打ちます。
 
-```txt title=".gitignore　いちばん下に足す"
-backup-*.json
+```sh
+npm run backup
+```
+
+「`backup-….json` に、3 件の依頼を書き出しました」のように出ます。左側にできたファイルを開いて、依頼の題名が見えたら、成功です。
+
+`git status` も打って、`backup-` で始まるファイルが**出ていない**ことを確かめます。
+
+## 本番の控えを取る
+
+本番用の命令も足します。
+
+```json title="package.json　今のコード"
+    "backup": "node server/backup.ts",
+```
+
+```json title="package.json　直したあと"
+    "backup": "node server/backup.ts",
+    "backup:production": "node --env-file=.env server/backup.ts",
 ```
 
 ```sh
 npm run backup:production
 ```
 
-ファイルの名前には、時刻まで入れました。日付だけだと、同じ日の2回目が、1回目を消してしまいます。間違いに気づいて慌てて取った控えが、よい控えを上書きする、という事故は本当に起きます。
-
-パスワードのハッシュは、わざと書き出していません。控えが漏れたときの被害を小さくするためです。そのかわり、戻したときは、全員のパスワードを登録し直すことになります。
-
-これは、中身が見えるように作った簡単なものです。仕事では、表の形ごと丸ごと写す `pg_dump` という道具や、サービスの自動の控えを使うのが基本です。
+今度は、Neonの中の依頼が書き出されます。読んで写すだけなので、本番のデータは変わりません。
 
 ## 控えの置き場所
 
 本番と同じ場所に置いた控えは、本番と一緒に消えることがあります。**別の場所**に置きます。会社の情報なら、置いてよい場所かも確かめます。
 
-## 戻せて、初めて控え
+今回の控えは作り話なので、自分のパソコンに置いたままでかまいません。
 
-取っただけの控えは、まだ控えとは言えません。「毎日取っていたのに、いざ開いたら空だった」という話は、本当にあります。
+これは、中身が見えるように作った簡単なものです。仕事では、表の形ごと写す `pg_dump` という道具や、サービスの自動の控えを使うのが基本です。
 
-手元で、戻せるかを試します。先に、何に気をつければよいか考えてみてください。
+## 記録する
 
-<Accordions>
-<Accordion title="気をつけること">
-
-- 人の表を先に入れる。依頼の `created_by` が指す人が、まだいないと断られる
-- **番号は、前と同じにならない。** 自動で付く番号は、飛ぶことがある。前の番号と新しい番号の対応を覚えておき、`created_by` と `assigned_to` を書き換える
-- `password_hash` は空にできない。適当な文字を入れると、ログインの計算で失敗する。仮のパスワードから、`hashPassword` で作る
-- すでにデータがある所へ戻すと、二重になる
-- **途中で失敗すると、半分だけ戻る。** 全部を1つのまとまりにして、失敗したら何もなかったことにする
-- 練習のつもりで、本番に書き込んではいけない
-
-</Accordion>
-</Accordions>
-
-```ts title="server/restore.ts　全体"
-import { readFile } from "node:fs/promises";
-import { createInterface } from "node:readline/promises";
-
-import { hashPassword } from "./auth.ts";
-import { openDb } from "./db.ts";
-
-type Backup = {
-  users: { id: number; name: string; role: string }[];
-  tickets: {
-    title: string;
-    urgent: boolean;
-    reason: string;
-    status: string;
-    created_by: number;
-    assigned_to: number | null;
-    created_at: string;
-  }[];
-};
-
-function stop(reason: string): never {
-  console.log(reason);
-  process.exit(1);
-}
-
-const file = process.argv[2] ?? stop("使い方: npm run restore -- 控えのファイル");
-if (process.env.DATABASE_URL) stop("これは練習用です。手元のデータベースにだけ戻せます");
-const { users, tickets }: Backup = JSON.parse(await readFile(file, "utf8"));
-
-const db = await openDb();
-const { rows } = await db.query("select id from users limit 1");
-if (rows.length > 0) stop("すでに人が登録されています。空のデータベースにだけ戻せます");
-const input = createInterface({ input: process.stdin, output: process.stdout });
-const password = await input.question("全員の仮のパスワード: ");
-input.close();
-if (password === "") stop("仮のパスワードを入れてください");
-
-/** 前の番号から、新しい番号を引く */
-const newId = new Map<number, number>();
-await db.query("begin");
-for (const user of users) {
-  const added = await db.query<{ id: number }>(
-    "insert into users (name, password_hash, role) values ($1, $2, $3) returning id",
-    [user.name, hashPassword(password), user.role],
-  );
-  newId.set(user.id, added.rows[0].id);
-}
-for (const ticket of tickets) {
-  await db.query(
-    `insert into tickets (title, urgent, reason, status, created_by, assigned_to, created_at)
-     values ($1, $2, $3, $4, $5, $6, $7)`,
-    [
-      ticket.title,
-      ticket.urgent,
-      ticket.reason,
-      ticket.status,
-      newId.get(ticket.created_by),
-      ticket.assigned_to === null ? null : newId.get(ticket.assigned_to),
-      ticket.created_at,
-    ],
-  );
-}
-await db.query("commit");
-console.log(`${users.length} 人と、${tickets.length} 件の依頼を戻しました`);
-process.exit();
+```sh
+git add .
+git commit -m "データを書き出す命令を足した"
 ```
 
-```json title="package.json　今のコード"
-    "backup:production": "node --env-file=.env server/backup.ts",
-```
+次のページで、この控えから本当に戻せるかを試します。サーバーは、止めたままにしておきます。
 
-```json title="package.json　直したあと"
-    "backup": "node server/backup.ts",
-    "backup:production": "node --env-file=.env server/backup.ts",
-    "restore": "node server/restore.ts",
-```
+## 思ったようにならないとき
 
-`begin` から `commit` までが、1つのまとまりです。途中でエラーになって止まれば、`commit` まで進まないので、何も残りません。くわしくは[トランザクション](/docs/guide/transaction)で説明しています。
-
-手元のデータで、一度やってみます。
-
-1. サーバーを止めて、`npm run backup` を打つ。出てきたファイル名と件数を控える
-2. `data` フォルダを、`uketsuke-start` の**外**（デスクトップなど）へ移す。中に置いたまま名前を変えると、`.gitignore` から外れて、うっかりコミットすることがある
-3. `npm run restore -- backup-….json` を打ち、仮のパスワードを決める
-4. サーバーを動かし、仮のパスワードでログインして、件数と中身が合っているか見る
-5. **サーバーを止めてから**、新しくできた `data` を消し、移しておいた `data` を元の場所に戻す
-
-`restore:production` という命令は、わざと作っていません。本番に書き込むのは、本当に困ったときだけです。そのとき、打つ前に一度立ち止まれるように、簡単には動かないままにしておきます。
-
-仮のパスワードは、全員に同じものを配ることになります。戻したら、すぐ1人ずつ新しいものに変える必要があります。このアプリには、まだその機能がありません。**戻す練習をしてみて初めて、足りない機能に気づく**のも、練習の値打ちです。
+- **`npm run backup` でエラーが出る**：サーバーが動いたままかもしれません。サーバー用のターミナルを止めてから、もう一度打ちます。
+- **0件と出た**：手元にまだ依頼がありません。サーバーを動かして画面から2件ほど出し、止めてから、もう一度取ります。
+- **`backup-` のファイルが `git status` に出た**：まだ `git add` を打ちません。`.gitignore` の `backup-*.json` のつづりを見ます。
