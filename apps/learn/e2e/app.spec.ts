@@ -5,7 +5,7 @@ import { pathToFileURL } from "node:url";
 import { expect } from "@playwright/test";
 
 import { forEachInOrder } from "../../../scripts/in-order.ts";
-import { write, type Files } from "../../../scripts/lesson-app.ts";
+import { apply, write, type Files } from "../../../scripts/lesson-app.ts";
 import { addUser, enter, filesAt, npm, rows, run, serve, steps, submit, test } from "./lesson";
 
 test("the page made without tools adds, orders and finishes requests", async ({ page, build }) => {
@@ -130,13 +130,16 @@ test("reading a backup writes nothing until the last step commits it", async ({ 
   expect(restore()).toContain("空のデータベースにだけ戻せます");
   await rename(join(folder, "data"), join(folder, "data-old"));
   expect(restore()).toContain("1 人と、0 件の依頼が入っています");
-  // 「確定」を書く前に2回動かしても、空のままだと本文で確かめる
-  const script = filesAt("release/restore-try").get("server/restore.ts") ?? "";
-  const unfinished = script.replace('await db.query("commit");', "");
-  expect(unfinished).not.toBe(script);
-  write(new Map([["server/restore.ts", unfinished]]), folder);
-  expect(restore()).toContain("依頼を戻しました");
-  expect(restore()).toContain("依頼を戻しました");
+  // 人だけを入れる所まで進め、本文のとおりに2回動かす
+  const text = await readFile(
+    new URL("../content/docs/release/restore-try.mdx", import.meta.url),
+    "utf8",
+  );
+  const [people = "", ...rest] = text.split("\n## 依頼を戻して");
+  expect(rest).toHaveLength(1);
+  write(apply(filesAt("release/restore"), people, "release/restore-try"), folder);
+  expect(restore()).toContain("1 人を入れてみました");
+  expect(restore()).toContain("1 人を入れてみました");
 });
 
 test("requests made before a change of the table survive it, and each person sees their own", async ({
