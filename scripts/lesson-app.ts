@@ -35,7 +35,8 @@ function pagesOf(stage: string): string[] {
   return pages.map((name) => `${stage}/${name}`);
 }
 
-function apply(before: Files, text: string, page: string): Files {
+/** 1ページ分の本文を当てはめる。途中までの本文を渡すと、そこまでの状態になる */
+export function apply(before: Files, text: string, page: string): Files {
   const files = new Map(before);
   let now: { path: string; code: string } | undefined;
   for (const [, path = "", kind, code = ""] of text.matchAll(fence)) {

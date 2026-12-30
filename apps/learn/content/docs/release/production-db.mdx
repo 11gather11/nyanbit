@@ -1,0 +1,76 @@
+---
+title: 本番のデータベースを用意する
+description: PostgreSQLを借りて、手元から人を1人登録します。
+---
+
+今まで使っていたPGliteは、自分のパソコンの中のデータベースです。公開すると、ほかの場所から使える、本物のPostgreSQLが要ります。[Neon](https://neon.com/)というサービスで借ります。
+
+## データベースを作る
+
+1. Neonを開き、「Sign up」から登録する。GitHubのアカウントで登録できる
+2. 新しいプロジェクトを作る。名前は `uketsuke` にする
+3. 場所（Region）を選ぶ欄では、近い所を選ぶ。日本からなら、東京かシンガポールなど、一覧にある中で近いもの
+4. 作り終わったら「Connect」を押す
+5. `postgresql://` で始まる1行をコピーする。文字が隠れていたら、コピーのボタンを使う
+
+この1行には、パスワードが入っています。**チャットやAIに貼らないでください。** 画面の写真も撮らないようにします。
+
+<Callout title="画面の言葉は変わることがあります">
+  見つからないときは、[Neonの説明](https://neon.com/docs/connect/connect-from-any-app)を見てください。探しているのは、`postgresql://`
+  で始まる「connection string（つなぐための文字）」です。
+</Callout>
+
+## .envに書く
+
+前のページで作った `.env` に、2行目を足します。`…` を、Neonでコピーした1行に替えてください。`=` の前後に、空白は入れません。
+
+```txt title=".env"
+NODE_ENV=production
+DATABASE_URL=…
+```
+
+保存したら、命令用のターミナルで `git status` を打ち、`.env` が**出てこない**ことを、もう一度確かめます。
+
+## 本番に登録する命令を作る
+
+`package.json` に、本番用の命令を足します。
+
+```json title="package.json　今のコード"
+    "add-user": "node server/add-user.ts",
+```
+
+```json title="package.json　直したあと"
+    "add-user": "node server/add-user.ts",
+    "add-user:production": "node --env-file=.env server/add-user.ts",
+```
+
+普段の `npm run add-user` は、今までどおり手元のデータベースだけに書き込みます。命令の名前に `production`（本番）と入れたのは、うっかり本番に書き込むのを防ぐためです。
+
+## 田中さんを登録する
+
+段階3で3人を登録したときと同じように、「パスワード:」と聞かれます。今度はインターネットに公開するアプリです。`renshu` のような短いものはやめて、**長くて、ほかで使っていないもの**にします。忘れないように、紙に書いておいてください。
+
+```sh
+npm run add-user:production -- tanaka staff
+```
+
+「tanaka を登録しました」と出たら、成功です。Neonのページで「Tables」を開くと、`users` に1行入っています。パスワードが、読めない形で残っていることも見えます。
+
+`SECURITY WARNING` で始まる英語の長い文が出ることがあります。つなぎ方の決まりが、将来の版で変わるという知らせです。「登録しました」と出ていれば、進んで大丈夫です。
+
+## 記録する
+
+```sh
+git add .
+git commit -m "本番のデータベースに、人を登録する命令を足した"
+```
+
+`.env` は、記録に入っていません。自分のパソコンにだけあります。
+
+## 思ったようにならないとき
+
+- **「DATABASE_URL がありません」と出た**：`.env` を保存したか見ます。`DATABASE_URL=` のつづりも確かめます。
+- **`password authentication failed` と出た**：コピーした1行が途中で切れているか、余分な文字が入っています。Neonの「Connect」から、もう一度コピーします。
+- **`ENOTFOUND` や `timeout` と出た**：インターネットにつながっているか、住所の部分が切れていないか見ます。少し待って、もう一度打ちます。
+- **`duplicate key` と出た**：同じ名前の人が、もう登録されています。前の登録がうまくいっているので、次へ進みます。
+- **1行を、ほかの人やAIに見せてしまった**：Neonの「Roles」で、使っている名前のパスワードを「Reset password」で作り直します。古い1行は使えなくなるので、`.env` も新しいものに書き換えます。

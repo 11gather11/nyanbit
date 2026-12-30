@@ -1,0 +1,166 @@
+---
+title: 控えを読む命令を作る
+description: 戻す前に、中身と、戻してよい場所かを確かめます。
+---
+
+取っただけの控えは、まだ控えとは言えません。「毎日取っていたのに、いざ開いたら空だった」という話は、本当にあります。**戻せて、初めて控え**です。
+
+戻す命令を、2ページに分けて作ります。このページでは、控えを読んで、戻してよい場所かを確かめる所まで作ります。まだ、データは書き込みません。
+
+## 何に気をつけるか
+
+作る前に、戻すときに起きそうな失敗を考えてみてください。
+
+<Accordions>
+<Accordion title="気をつけること">
+
+- 練習のつもりで、本番に書き込んではいけない
+- すでにデータがある所へ戻すと、二重になる
+- 人の表を先に入れる。依頼の `created_by` が指す人が、まだいないと断られる
+- **番号は、前と同じにならない。** 自動で付く番号は、飛ぶことがある
+- **途中で失敗すると、半分だけ戻る。** 全部を1つのまとまりにして、失敗したら何もなかったことにする
+
+上の2つを、このページで防ぎます。残りは、次のページで防ぎます。
+
+</Accordion>
+</Accordions>
+
+## ファイルを読む
+
+`server/restore.ts` を作ります。
+
+```ts title="server/restore.ts　全体"
+import { readFile } from "node:fs/promises";
+
+function stop(reason: string): never {
+  console.log(reason);
+  process.exit(1);
+}
+
+const file = process.argv[2] ?? stop("使い方: npm run restore -- 控えのファイル");
+const { users, tickets } = JSON.parse(await readFile(file, "utf8"));
+console.log(`${users.length} 人と、${tickets.length} 件の依頼が入っています`);
+```
+
+| 書き方            | していること                                     |
+| ----------------- | ------------------------------------------------ |
+| `stop(…)`         | 理由を出して、そこで終わる                       |
+| `process.argv[2]` | 命令のうしろに書いた文字。ここではファイルの名前 |
+| `JSON.parse(…)`   | JSONの文字を、JavaScriptで使える形に戻す         |
+
+`package.json` に命令を足します。
+
+```json title="package.json　今のコード"
+    "backup:production": "node --env-file=.env server/backup.ts",
+```
+
+```json title="package.json　直したあと"
+    "backup:production": "node --env-file=.env server/backup.ts",
+    "restore": "node server/restore.ts",
+```
+
+命令用のターミナルで、まずファイルの名前を付けずに打ちます。
+
+```sh
+npm run restore
+```
+
+「使い方: npm run restore -- 控えのファイル」と出ます。次に、前のページで残しておいた、**手元の控え**の名前を付けます。`npm run restore -- backup-` まで打って「tab」を押すと、続きが入ります。いくつもあるときは、止まった所から数字を足して、もう一度「tab」を押します。
+
+```sh
+npm run restore -- backup-2027-01-08-09-12-30.json
+```
+
+人数と件数が、控えを取ったときと同じなら、成功です。上の数字は例なので、自分のファイルの名前にしてください。
+
+## 中身の形を決める
+
+`JSON.parse` が返すものは、TypeScriptには中身が分かりません。書き間違いに気づけるように、控えの形を教えておきます。
+
+```ts title="server/restore.ts　今のコード"
+import { readFile } from "node:fs/promises";
+```
+
+```ts title="server/restore.ts　直したあと"
+import { readFile } from "node:fs/promises";
+
+type Backup = {
+  users: { id: number; name: string; role: string }[];
+  tickets: {
+    title: string;
+    urgent: boolean;
+    reason: string;
+    status: string;
+    created_by: number;
+    assigned_to: number | null;
+    created_at: string;
+  }[];
+};
+```
+
+```ts title="server/restore.ts　今のコード"
+const { users, tickets } = JSON.parse(await readFile(file, "utf8"));
+```
+
+```ts title="server/restore.ts　直したあと"
+const { users, tickets }: Backup = JSON.parse(await readFile(file, "utf8"));
+```
+
+段階2で依頼の形を決めたのと同じです。最後の `[]` は、「それがいくつも並ぶ」という印です。`npm run check` で、`error` が出ないことを見ます。
+
+## 戻してはいけない所で、止める
+
+本番の設定が入っていたら、すぐに止めます。
+
+```ts title="server/restore.ts　今のコード"
+const { users, tickets }: Backup = JSON.parse(await readFile(file, "utf8"));
+```
+
+```ts title="server/restore.ts　直したあと"
+if (process.env.DATABASE_URL) stop("これは練習用です。手元のデータベースにだけ戻せます");
+const { users, tickets }: Backup = JSON.parse(await readFile(file, "utf8"));
+```
+
+もう人が登録されている所でも、止めます。
+
+```ts title="server/restore.ts　今のコード"
+import { readFile } from "node:fs/promises";
+```
+
+```ts title="server/restore.ts　直したあと"
+import { readFile } from "node:fs/promises";
+
+import { openDb } from "./db.ts";
+```
+
+```ts title="server/restore.ts　今のコード"
+console.log(`${users.length} 人と、${tickets.length} 件の依頼が入っています`);
+```
+
+```ts title="server/restore.ts　直したあと"
+
+const db = await openDb();
+const { rows } = await db.query("select id from users limit 1");
+if (rows.length > 0) stop("すでに人が登録されています。空のデータベースにだけ戻せます");
+console.log(`${users.length} 人と、${tickets.length} 件の依頼が入っています`);
+process.exit();
+```
+
+`limit 1` は「1件だけ見せて」です。1人でもいれば、空ではありません。
+
+さっきと同じ `npm run restore -- backup-….json` を、もう一度打ちます。上向きの矢印キーで、前の命令を出せます。
+
+「すでに人が登録されています。空のデータベースにだけ戻せます」と出たら、成功です。手元には `sato` たちがいるので、正しく止まりました。
+
+## 記録する
+
+```sh
+git add .
+git commit -m "控えを読み、戻してよい場所かを確かめる命令を足した"
+```
+
+## 思ったようにならないとき
+
+- **`no such file` と出た**：ファイルの名前が違います。`ls` を打って、名前をコピーします。
+- **「使い方」が出て進まない**：`--` とファイルの名前の間に、空白があるか見ます。
+- **「すでに人が…」が出ず、長いエラーになった**：サーバーが動いたままかもしれません。サーバー用のターミナルで「control」とCを押してから、もう一度打ちます。

@@ -9,6 +9,8 @@ description: 画面を組み立てて、サーバーから配ります。
 
 ブラウザは、TypeScriptやJSXをそのままでは読めません。`npm run dev` は、開くたびにその場で直して渡しています。本番では、先に全部直しておきます。これを**ビルド**と呼びます。
 
+`package.json` に、組み立てる命令と、本番で動かす命令を足します。
+
 ```json title="package.json　今のコード"
     "check": "tsc",
 ```
@@ -19,41 +21,82 @@ description: 画面を組み立てて、サーバーから配ります。
     "check": "tsc",
 ```
 
+保存して、命令用のターミナルで組み立てます。
+
 ```sh
 npm run build
 ```
 
-`dist` というフォルダができます。中のJavaScriptは、空白や長い名前が削られて、小さくなっています。読みにくいですが、直すのはいつも `src` のほうです。`dist` は何度でも作り直せるので、Gitには入れません。
+`built in` と出て、左側に `dist` というフォルダができたら、成功です。中のJavaScriptは、空白や長い名前が削られて、小さくなっています。読みにくいですが、直すのはいつも `src` のほうです。`dist` は何度でも作り直せるので、Gitには入れません。`.gitignore` に、もう書いてあります。
 
 ## サーバーから配る
 
-```ts title="server/index.ts　全体"
+組み立てた画面を、サーバーから渡せるようにします。`server/index.ts` を3か所直します。
+
+ファイルを渡す部品を持ってきます。
+
+```ts title="server/index.ts　今のコード"
 import { serve } from "@hono/node-server";
-import { serveStatic } from "@hono/node-server/serve-static";
-
-import { createApp } from "./app.ts";
-import { openDb } from "./db.ts";
-
-const app = createApp(await openDb());
-app.use("/*", serveStatic({ root: "./dist" }));
-
-serve({ fetch: app.fetch, port: Number(process.env.PORT ?? 3000) }, ({ port }) => {
-  console.log(`サーバーが動いています: http://localhost:${port}`);
-});
 ```
 
-`serveStatic` は、`dist` の中のファイルをそのまま渡します。`/api/` で始まる頼みごとは、先に書いた `createApp` の手順が受け取ります。
+```ts title="server/index.ts　直したあと"
+import { serve } from "@hono/node-server";
+import { serveStatic } from "@hono/node-server/serve-static";
+```
 
-`process.env.PORT` は、外から渡される設定です。本番では、使う番号を置き場所のほうが決めます。
+`dist` の中を渡すようにします。
 
-## 確かめる
+```ts title="server/index.ts　今のコード"
+const app = createApp(await openDb());
+```
 
-`npm run dev` と `npm run server` を両方止めてから、本番と同じ形で動かします。
+```ts title="server/index.ts　直したあと"
+const app = createApp(await openDb());
+app.use("/*", serveStatic({ root: "./dist" }));
+```
+
+`/api/` で始まる頼みごとは、先に書いた `createApp` の手順が受け取ります。それ以外は、`serveStatic` が `dist` の中のファイルを渡します。
+
+最後に、使う番号を外から決められるようにします。
+
+```ts title="server/index.ts　今のコード"
+serve({ fetch: app.fetch, port: 3000 }, ({ port }) => {
+```
+
+```ts title="server/index.ts　直したあと"
+serve({ fetch: app.fetch, port: Number(process.env.PORT ?? 3000) }, ({ port }) => {
+```
+
+`process.env.PORT` は、外から渡される設定です。本番では、使う番号を、置いた先のサービスが決めます。`?? 3000` は、「渡されなければ3000」です。
+
+## 本番と同じ形で動かす
+
+1. 画面用のターミナルで、「control」とCを押して `npm run dev` を止める
+2. サーバー用のターミナルでも、「control」とCを押して `npm run server` を止める
+3. サーバー用のターミナルで、次を打つ
 
 ```sh
 npm start
 ```
 
-今度は `http://localhost:3000/` を開きます。ログインして依頼を出せれば、まとまっています。
+4. 「サーバーが動いています」と出たら、`http://localhost:3000/` を開く。5173ではありません
+5. ログインして、依頼を1件出す
 
-`src` を直しても、もう一度 `npm run build` をするまで画面は変わりません。作っている間は、今までどおり `npm run dev` と `npm run server` を使います。
+一覧に出たら、1つにまとまっています。
+
+確かめたら「control」とCで止めます。画面用で `npm run dev`、サーバー用で `npm run server` を動かして、いつもの形に戻しておきます。`src` を直しても、`npm run build` をするまで `dist` の画面は変わりません。作っている間は、今までどおりの2つを使います。
+
+## 記録する
+
+命令用のターミナルで打ちます。
+
+```sh
+git add .
+git commit -m "画面とサーバーを、1つにまとめて動かせるようにした"
+```
+
+## 思ったようにならないとき
+
+- **`EADDRINUSE` と出た**：3000番がまだ使われています。サーバー用のターミナルのほかに、`npm run server` が残っていないか見て、止めます。
+- **`404 Not Found` と出る**：`dist` がないか、`server/index.ts` を保存していません。`npm run build` をしてから、`npm start` をやり直します。
+- **画面が古いまま**：`npm run build` をもう一度打って、ページを再読み込みします。

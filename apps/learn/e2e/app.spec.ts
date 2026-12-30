@@ -5,7 +5,7 @@ import { pathToFileURL } from "node:url";
 import { expect } from "@playwright/test";
 
 import { forEachInOrder } from "../../../scripts/in-order.ts";
-import { write, type Files } from "../../../scripts/lesson-app.ts";
+import { apply, write, type Files } from "../../../scripts/lesson-app.ts";
 import { addUser, enter, filesAt, npm, rows, run, serve, steps, submit, test } from "./lesson";
 
 test("the page made without tools adds, orders and finishes requests", async ({ page, build }) => {
@@ -100,6 +100,46 @@ test("the tests in the text pass, and fail when the rule they guard is broken", 
   const failed = run(folder, npm, ["test"]);
   expect(failed.output).toContain("✖ 頼む人には、自分の依頼だけを見せる");
   expect(failed.output).toContain("✔ 状態を変えられるのは、対応する人だけ");
+});
+
+for (const [name, pass, fail] of [
+  ["team/test", 1, 0],
+  ["team/test-login", 2, 0],
+  ["team/test-rule", 4, 0],
+  ["team/build", 4, 2],
+  ["team/build-api", 6, 0],
+  ["team/build-screen", 6, 0],
+  ["team/practice", 7, 0],
+  ["release/logs", 7, 0],
+  ["release/investigate", 8, 0],
+] as const) {
+  test(`${name} ends with the number of passing and failing tests it promises`, async ({
+    build,
+  }) => {
+    const { output } = run(await build(name), npm, ["test"]);
+    expect(output.match(/(pass|fail) \d+/g)).toEqual([`pass ${pass}`, `fail ${fail}`]);
+  });
+}
+
+test("reading a backup writes nothing until the last step commits it", async ({ build }) => {
+  const folder = await build("release/restore");
+  addUser(folder, "sato", "member");
+  const file = /backup-\S+\.json/.exec(run(folder, npm, ["run", "backup"]).output)?.[0] ?? "";
+  const restore = () =>
+    run(folder, process.execPath, ["server/restore.ts", file], { input: "kari\n" }).output;
+  expect(restore()).toContain("空のデータベースにだけ戻せます");
+  await rename(join(folder, "data"), join(folder, "data-old"));
+  expect(restore()).toContain("1 人と、0 件の依頼が入っています");
+  // 人だけを入れる所まで進め、本文のとおりに2回動かす
+  const text = await readFile(
+    new URL("../content/docs/release/restore-try.mdx", import.meta.url),
+    "utf8",
+  );
+  const [people = "", ...rest] = text.split("\n## 依頼を戻して");
+  expect(rest).toHaveLength(1);
+  write(apply(filesAt("release/restore"), people, "release/restore-try"), folder);
+  expect(restore()).toContain("1 人を入れてみました");
+  expect(restore()).toContain("1 人を入れてみました");
 });
 
 test("requests made before a change of the table survive it, and each person sees their own", async ({

@@ -1,0 +1,150 @@
+---
+title: 急ぐ理由を作る　3 画面
+description: 理由を書く欄を出し、一覧に見せます。
+---
+
+サーバーは、理由を受け取れるようになりました。最後に画面を直します。書く欄を作り、サーバーに送り、一覧に見せます。
+
+## 依頼の型に、理由を足す
+
+`src/tickets.ts` を開きます。
+
+```ts title="src/tickets.ts　今のコード"
+  urgent: boolean;
+```
+
+```ts title="src/tickets.ts　直したあと"
+  urgent: boolean;
+  reason: string;
+```
+
+## 書く欄を作る
+
+`src/TicketForm.tsx` を、4か所直します。まず、書いた文字を覚えておく場所を作ります。
+
+```tsx title="src/TicketForm.tsx　今のコード"
+  add: (title: string, urgent: boolean) => Promise<boolean>;
+}) {
+```
+
+```tsx title="src/TicketForm.tsx　直したあと"
+  add: (title: string, urgent: boolean, reason: string) => Promise<boolean>;
+}) {
+```
+
+```tsx title="src/TicketForm.tsx　今のコード"
+  const [urgent, setUrgent] = useState(false);
+```
+
+```tsx title="src/TicketForm.tsx　直したあと"
+  const [urgent, setUrgent] = useState(false);
+  const [reason, setReason] = useState("");
+```
+
+出すときに理由も渡し、受け付けられたら欄を空にします。
+
+```tsx title="src/TicketForm.tsx　今のコード"
+    if (!(await add(title, urgent))) return;
+    setTitle("");
+    setUrgent(false);
+```
+
+```tsx title="src/TicketForm.tsx　直したあと"
+    if (!(await add(title, urgent, reason))) return;
+    setTitle("");
+    setUrgent(false);
+    setReason("");
+```
+
+最後に、欄を画面に出します。
+
+```tsx title="src/TicketForm.tsx　今のコード"
+        急ぎ
+      </label>
+```
+
+```tsx title="src/TicketForm.tsx　直したあと"
+        急ぎ
+      </label>
+      {urgent && (
+        <label>
+          急ぐ理由{" "}
+          <input
+            required
+            maxLength={100}
+            placeholder="例：お客さんが会計できない"
+            value={reason}
+            onChange={(event) => setReason(event.target.value)}
+          />
+        </label>
+      )}
+```
+
+`{urgent && (…)}` は、「急ぎのときだけ出す」です。`required` は「空では出せない」、`maxLength` は「この文字数まで」という印です。
+
+保存して、`http://localhost:5173/` を開きます。急ぎに印を付けると理由の欄が出て、外すと消えたら、ここまで成功です。まだサーバーには送っていません。
+
+## サーバーに送る
+
+`src/App.tsx` で、理由も一緒に送ります。
+
+```tsx title="src/App.tsx　今のコード"
+        add={(title, urgent) => run(() => call("/api/tickets", "POST", { title, urgent }))}
+```
+
+```tsx title="src/App.tsx　直したあと"
+        add={(title, urgent, reason) =>
+          run(() => call("/api/tickets", "POST", { title, urgent, reason }))
+        }
+```
+
+## 一覧に見せる
+
+`src/TicketList.tsx` で、名前のうしろに理由を出します。
+
+```tsx title="src/TicketList.tsx　今のコード"
+            {staff && `（${ticket.author}）`}
+          </span>
+```
+
+```tsx title="src/TicketList.tsx　直したあと"
+            {staff && `（${ticket.author}）`}
+            {ticket.reason && <small> 理由：{ticket.reason}</small>}
+          </span>
+```
+
+全部保存して、命令用のターミナルで確かめます。
+
+```sh
+npm run check
+npm test
+```
+
+1つ目で `error` と出ず、2つ目で `fail 0` と出れば、次へ進みます。
+
+## 使って確かめる
+
+テストが見ているのは、サーバーの決まりだけです。画面は自分の目で確かめます。
+
+1. `sato` でログインする。「困っていること」に「レジの画面が動かない」と入れる。急ぎに印を付けて、理由を空のまま「出す」を押す。入れるように言われて、出せない
+2. 理由に「お客さんが会計できない」と入れて出す。一覧に理由も出る
+3. ログアウトして、`tanaka` でログインする。同じ理由が読める
+4. **この変更の前に出した依頼**も、そのまま見える
+
+4を忘れないでください。新しいデータだけで試すと、前からあるデータで壊れていても気づけません。
+
+## 記録する
+
+```sh
+git add .
+git commit -m "急ぐ理由を書く欄を作り、一覧に見せた"
+```
+
+「急ぐ理由」が、画面からデータベースまで通りました。
+
+## 思ったようにならないとき
+
+- **「急ぐ理由は、1文字から100文字で…」と断られる**：理由が届いていません。`src/App.tsx` の `{ title, urgent, reason }` に、`reason` があるか見ます。
+- **出せるのに、一覧に理由が出ない**：`src/TicketList.tsx` を保存したか見ます。サーバー用のターミナルに、赤い文字が出ていないかも確かめます。
+- **`npm run check` で `reason` の間違いが出た**：出ているファイルの名前と行の番号を見て、そのファイルのコードを上と見比べます。
+- **画面が真っ白になった**：コンソールの赤い文字を見ます。直せなければ、`git restore src` と打つと、このページを始める前に戻せます。

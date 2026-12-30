@@ -1,0 +1,121 @@
+---
+title: ログインした人のテストを書く
+description: テストの中で人を登録し、その人として頼みます。
+---
+
+前のページでは、ログインしていない人を確かめました。今度は「佐藤さんが依頼を出すと、佐藤さんの一覧に出る」ことを確かめます。
+
+それには、テストの中で、人を登録してログインする手順が要ります。
+
+## 練習用の3人を入れる
+
+`server/app.test.ts` を開きます。パスワードを残せる形にする関数を、段階3の `auth.ts` から持ってきます。
+
+```ts title="server/app.test.ts　今のコード"
+import { createApp } from "./app.ts";
+```
+
+```ts title="server/app.test.ts　直したあと"
+import { createApp } from "./app.ts";
+import { hashPassword } from "./auth.ts";
+```
+
+空のデータベースに、3人を入れます。
+
+```ts title="server/app.test.ts　今のコード"
+/** 空のアプリを用意する */
+async function start() {
+  const db = await openEmptyDb();
+```
+
+```ts title="server/app.test.ts　直したあと"
+/** 練習用の3人がいる、空のアプリを用意する */
+async function start() {
+  const db = await openEmptyDb();
+  for (const [name, role] of [
+    ["sato", "member"],
+    ["suzuki", "member"],
+    ["tanaka", "staff"],
+  ]) {
+    await db.query("insert into users (name, password_hash, role) values ($1, $2, $3)", [
+      name,
+      hashPassword("renshu"),
+      role,
+    ]);
+  }
+```
+
+`for (… of …)` は、並んでいるものを1つずつ取り出して、同じことをくり返します。ここでは、3人分の登録をしています。テストの中だけの人なので、パスワードを `renshu` と書いても困りません。
+
+保存して、命令用のターミナルで `npm test` を動かします。`pass 1` のままなら、ここまで合っています。
+
+## ログインする手順を作る
+
+段階3のコンソールでは、ログインすると、ブラウザが合い札を預かってくれました。テストにはブラウザがないので、合い札を自分で受け取り、次の頼みごとに付けます。
+
+```ts title="server/app.test.ts　今のコード"
+  const app = createApp(db);
+  return { app };
+}
+```
+
+```ts title="server/app.test.ts　直したあと"
+  const app = createApp(db);
+
+  /** その人としてログインし、頼みごとを送る関数を返す */
+  async function enter(name: string) {
+    const response = await app.request("/api/login", {
+      method: "POST",
+      body: JSON.stringify({ name, password: "renshu" }),
+    });
+    const cookie = response.headers.get("set-cookie")?.split(";")[0] ?? "";
+    return async (path: string, method = "GET", body?: unknown) => {
+      const answer = await app.request(path, {
+        method,
+        headers: { cookie },
+        body: body === undefined ? undefined : JSON.stringify(body),
+      });
+      return { status: answer.status, data: await answer.json() };
+    };
+  }
+  return { app, enter };
+}
+```
+
+全部を覚えなくて大丈夫です。上から順に、3つのことをしています。
+
+1. `/api/login` に頼んで、ログインする
+2. 返事の `set-cookie` から、合い札を取り出す
+3. 合い札を付けて頼む関数を返す。返事は、番号の `status` と、中身の `data` に分ける
+
+## 佐藤さんとして頼む
+
+ファイルのいちばん下に、テストを足します。
+
+```ts title="server/app.test.ts　いちばん下に足す"
+test("頼む人には、自分の依頼だけを見せる", async () => {
+  const { enter } = await start();
+  const sato = await enter("sato");
+  assert.equal((await sato("/api/tickets", "POST", { title: "名刺を頼みたい" })).status, 201);
+  assert.equal((await sato("/api/tickets")).data.length, 1);
+});
+```
+
+`sato(…)` と書くと、佐藤さんとして頼めます。`POST` で1件出して、201が返ること、一覧が1件になることを確かめています。
+
+`npm test` を動かします。`pass 2` と `fail 0` が出たら、成功です。
+
+「自分の依頼**だけ**」は、まだ確かめられていません。次のページで、ほかの人にもログインしてもらいます。
+
+## 記録する
+
+```sh
+git add .
+git commit -m "ログインした人として頼むテストを足した"
+```
+
+## 思ったようにならないとき
+
+- **`401 !== 201` と出た**：ログインできていません。`enter` の中の `"renshu"` と、3人を入れる所の `"renshu"` が同じか見ます。`headers: { cookie },` の行があるかも確かめます。
+- **`enter is not a function` と出た**：`return { app, enter };` に直したか見ます。
+- **どこを間違えたか分からない**：`git restore server/app.test.ts` と打つと、最後の記録、つまり、このページを始める前に戻せます。書いた分は消えるので、上から順にやり直します。

@@ -1,90 +1,26 @@
 ---
-title: 先に、今の動きを守るテストを書く
-description: 直す前からある決まりを、コードで確かめられるようにします。
+title: はじめてのテストを書く
+description: 確かめる手順をコードに書いて、1つの命令で動かします。
 ---
 
-これから、動いているコードを変えます。壊していないことを、毎回3人でログインして確かめるのは大変です。確かめる手順を、コードに書いておきます。
+これから、動いているコードを変えます。前からの動きを壊していないことを、毎回3人でログインして確かめるのは大変です。
 
-## 書く
+確かめる手順を、コードに書いておきます。このコードを**テスト**と呼びます。まず、いちばん小さいものを1つ動かします。
 
-`server/app.test.ts` を作ります。
+## 1つ書いて、動かす
+
+VS Codeの左側で `server` を1回押してから、新しいファイル `app.test.ts` を作ります。
 
 ```ts title="server/app.test.ts　全体"
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { createApp } from "./app.ts";
-import { hashPassword } from "./auth.ts";
-import { openEmptyDb } from "./db.ts";
-
-/** 練習用の3人がいる、空のアプリを用意する */
-async function start() {
-  const db = await openEmptyDb();
-  for (const [name, role] of [
-    ["sato", "member"],
-    ["suzuki", "member"],
-    ["tanaka", "staff"],
-  ]) {
-    await db.query("insert into users (name, password_hash, role) values ($1, $2, $3)", [
-      name,
-      hashPassword("renshu"),
-      role,
-    ]);
-  }
-  const app = createApp(db);
-
-  /** その人としてログインし、頼みごとを送る関数を返す */
-  async function enter(name: string) {
-    const response = await app.request("/api/login", {
-      method: "POST",
-      body: JSON.stringify({ name, password: "renshu" }),
-    });
-    const cookie = response.headers.get("set-cookie")?.split(";")[0] ?? "";
-    return async (path: string, method = "GET", body?: unknown) => {
-      const answer = await app.request(path, {
-        method,
-        headers: { cookie },
-        body: body === undefined ? undefined : JSON.stringify(body),
-      });
-      return { status: answer.status, data: await answer.json() };
-    };
-  }
-  return { app, enter };
-}
-
-test("ログインしていない人には、一覧を見せない", async () => {
-  const { app } = await start();
-  assert.equal((await app.request("/api/tickets")).status, 401);
-});
-
-test("頼む人には、自分の依頼だけを見せる", async () => {
-  const { enter } = await start();
-  const sato = await enter("sato");
-  const suzuki = await enter("suzuki");
-  const tanaka = await enter("tanaka");
-  assert.equal((await sato("/api/tickets", "POST", { title: "名刺を頼みたい" })).status, 201);
-  assert.equal((await sato("/api/tickets")).data.length, 1);
-  assert.equal((await suzuki("/api/tickets")).data.length, 0);
-  assert.equal((await tanaka("/api/tickets")).data[0].author, "sato");
-});
-
-test("状態を変えられるのは、対応する人だけ", async () => {
-  const { enter } = await start();
-  const sato = await enter("sato");
-  const tanaka = await enter("tanaka");
-  await sato("/api/tickets", "POST", { title: "名刺を頼みたい" });
-  assert.equal((await sato("/api/tickets/1", "PATCH", { status: "done" })).status, 403);
-  assert.equal((await tanaka("/api/tickets/1", "PATCH", { status: "done" })).status, 200);
-  assert.equal((await sato("/api/tickets")).data[0].status, "done");
-});
-
-test("題名が空の依頼は受け付けない", async () => {
-  const { enter } = await start();
-  const sato = await enter("sato");
-  assert.equal((await sato("/api/tickets", "POST", { title: "  " })).status, 400);
-  assert.equal((await sato("/api/tickets")).data.length, 0);
+test("1たす1は、2になる", () => {
+  assert.equal(1 + 1, 2);
 });
 ```
+
+`package.json` に、テストを動かす命令を足します。`"tsc"` のうしろの `,` も忘れずに付けてください。
 
 ```json title="package.json　今のコード"
     "check": "tsc"
@@ -95,41 +31,82 @@ test("題名が空の依頼は受け付けない", async () => {
     "test": "node --test --test-force-exit"
 ```
 
+2つとも保存して、命令用のターミナルで動かします。
+
 ```sh
 npm test
 ```
 
-`pass 4` と `fail 0` が出れば、4つとも通っています。
+終わりのほうに `pass 1` と `fail 0` が出たら、成功です。`pass` は通った数、`fail` は失敗した数です。
 
-## 読む
+| 書き方                                 | していること                        |
+| -------------------------------------- | ----------------------------------- |
+| `test("名前", …)`                      | 確かめることに、名前を付ける        |
+| `assert.equal(実際の結果, ほしい結果)` | 2つが同じか比べる。違えば失敗にする |
 
-`openEmptyDb()` は、その場限りの空のデータベースを開きます。設定に何が入っていても、本物のデータには触りません。テストごとに新しく作るので、ほかのテストの影響も受けません。
+## 失敗も見ておく
 
-`app.request(…)` は、サーバーを動かさずに頼みごとを送る、Honoの機能です。
+`assert.equal(1 + 1, 2);` の最後の `2` を `3` に変えて保存し、もう一度 `npm test` を動かします。
 
-`assert.equal(実際の結果, なってほしい結果)` が違っていれば、そのテストは失敗します。
+`fail 1` と出て、テストの名前の下に、次のような行が並びます。
 
-## 何をテストするか
+```txt
+2 !== 3
+```
 
-全部は書けません。**壊れたら困るのに、壊れても気づきにくいもの**から書きます。
+左が実際の結果、右がほしい結果です。失敗したときは、**テストの名前**と、**この2つの違い**を見ます。
 
-| 壊れたとき               | 気づきやすさ                     | テスト   |
-| ------------------------ | -------------------------------- | -------- |
-| 見出しの文字が違う       | 見れば分かる                     | 書かない |
-| ほかの人の依頼が見える   | 本人は気づかない。被害が大きい   | 必ず書く |
-| 頼む人が状態を変えられる | 画面にはボタンが出ず、気づけない | 必ず書く |
+見終わったら、`3` を `2` に戻して保存します。
 
-テストの名前は、使う人から見た決まりの言葉で書きます。「`where` が正しい」ではなく「自分の依頼だけを見せる」です。中の書き方を変えても、決まりが同じなら、テストは変えなくて済みます。
+## 自分のアプリを確かめる
 
-## テストを、テストする
+今度は、段階3で作った決まりを確かめます。「ログインしていない人には、一覧を見せない」です。断るときの番号は、401でした。
 
-いつも通るテストは、役に立ちません。`server/app.ts` の `where $1 = 'staff' or tickets.created_by = $2` を、`where $1 = $1 or tickets.created_by = $2` に変えて、`npm test` を動かしてください。
+`server/app.test.ts` の中身を全部消して、次に入れ替えます。
 
-「頼む人には、自分の依頼だけを見せる」が失敗します。守りを壊したら、ちゃんと気づけると分かりました。元に戻して、もう一度通ることを確かめます。
+```ts title="server/app.test.ts　全体"
+import assert from "node:assert/strict";
+import { test } from "node:test";
+
+import { createApp } from "./app.ts";
+import { openEmptyDb } from "./db.ts";
+
+/** 空のアプリを用意する */
+async function start() {
+  const db = await openEmptyDb();
+  const app = createApp(db);
+  return { app };
+}
+
+test("ログインしていない人には、一覧を見せない", async () => {
+  const { app } = await start();
+  assert.equal((await app.request("/api/tickets")).status, 401);
+});
+```
+
+`npm test` を動かします。また `pass 1` と `fail 0` が出たら、成功です。
+
+| 書き方                  | していること                                              |
+| ----------------------- | --------------------------------------------------------- |
+| `openEmptyDb()`         | その場限りの、空のデータベースを開く。本物には触らない    |
+| `createApp(db)`         | 段階3で作ったサーバーの手順を、そのデータベースで用意する |
+| `app.request("/api/…")` | サーバーを動かさずに頼みごとを送る、Honoの機能            |
+| `.status`               | 返ってきた番号。401なら、断られている                     |
+
+ブラウザを開かなくても、「断られること」を確かめられました。サーバー用のターミナルが止まっていても、テストは動きます。
+
+## 記録する
 
 ```sh
 git add .
-git commit -m "見せる範囲と、状態を変える権限のテストを足した"
+git commit -m "ログインしていない人を断るテストを足した"
 ```
+
+## 思ったようにならないとき
+
+- **`Missing script: "test"` と出た**：`package.json` を保存したか見ます。
+- **`JSON` という言葉の入ったエラーが出た**：`package.json` の `,` が足りないか、多すぎます。`"check": "tsc",` の行に `,` があり、`"test"` の行にはないことを確かめます。
+- **`tests 0` と出た**：ファイルの名前が違います。`server` フォルダの中に、`app.test.ts` があるか見ます。
+- **`Cannot find module` と出た**：`import` の行が、上のコードと同じか見ます。
 
 <Origin id="automated-test" />
