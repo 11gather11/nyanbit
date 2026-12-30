@@ -87,17 +87,28 @@ console.log(response.status, await response.text());
 
 ログは、多くの人が見る場所に長く残ります。「どの依頼か」は番号で分かれば十分です。
 
-## 記録する
+## 記録して、本番に届ける
 
 命令用のターミナルで打ちます。
 
 ```sh
 git add .
 git commit -m "頼みごとと失敗の記録を残した"
+git push -u origin logs
+```
+
+GitHubでPRを出し、`Check` が緑になったら取り込みます。Renderの「Deploys」に、新しい版が出てきます。届いたら、本番のURLを開いてログインし、Renderの「Logs」に行が増えるのを見てください。
+
+自分のパソコンの `main` も新しくします。
+
+```sh
+git switch main
+git pull
 ```
 
 ## 思ったようにならないとき
 
+- **本番に届かない**：Renderの「Deploys」で、失敗していないか見ます。前に「Rollback」を試していたら、自動で届ける仕組みが止まっています。
 - **行が出ない**：`server/app.ts` を保存したか、サーバー用のターミナルを見ているか確かめます。画面用のほうには出ません。
 - **`401` と出る**：ログインが切れています。画面で `tanaka` に入り直します。
 - **`403` と出る**：`sato` で入っています。`tanaka` に替えます。

@@ -142,7 +142,11 @@ test("対応中にした人の名前が、出した人に見える", async () =>
             {ticket.assignee && <small> 担当：{ticket.assignee}</small>}
 ```
 
-`npm run check` で `error` が出ないことを見ます。それから画面で、`tanaka` で依頼を「対応中」にし、`sato` で入って「担当：tanaka」と出れば、できあがりです。
+`npm run check` で `error` が出ないことを見ます。それから、画面で確かめます。
+
+1. `sato` で入り、新しい依頼を1件出す
+2. `tanaka` で入り、**その依頼**を「対応中」にする
+3. もう一度 `sato` で入る。その依頼に「担当：tanaka」と出れば、できあがり
 
 `left join` を `join` にすると、担当のいない依頼が一覧から消えます。気になったら試してください。試したら必ず `left join` に戻して保存し、`npm test` が `pass 7` と `fail 0` になることを確かめます。
 
