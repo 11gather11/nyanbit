@@ -1,6 +1,6 @@
 import { expect, test } from "vite-plus/test";
 
-import { isDetour, stages, whereIs } from "./route";
+import { isDetour, isStop, stages, whereIs } from "./route";
 
 test("段階は番号順に並び、名前から番号を外す", () => {
   expect(stages.map(({ number, name }) => `${number} ${name}`)).toEqual([
@@ -33,4 +33,10 @@ test("段階の外のページには場所がない", () => {
 test("解説と技術の歴史だけを、よりみちとして見分ける", () => {
   expect(["/docs/guide", "/docs/history/git"].map(isDetour)).toEqual([true, true]);
   expect(["/docs", "/docs/start", "/docs/drills/sql"].map(isDetour)).toEqual([false, false, false]);
+});
+
+test("目次と、別のタブで見せるだけのページは、続きの場所にしない", () => {
+  expect(["/docs", "/docs/start/number"].filter(isStop)).toEqual([]);
+  const stops = ["/docs/start", "/docs/start/own-page", "/docs/playground", "/docs/guide/http"];
+  expect(stops.filter(isStop)).toEqual(stops);
 });

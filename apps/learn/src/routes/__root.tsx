@@ -5,6 +5,7 @@ import {
   Link,
   Outlet,
   Scripts,
+  useLocation,
   useRouter,
 } from "@tanstack/react-router";
 import { TanstackProvider } from "fumadocs-core/framework/tanstack";
@@ -12,6 +13,7 @@ import { ThemeProvider } from "next-themes";
 import type { ReactNode } from "react";
 
 import { Cat } from "../docs/Cat";
+import { useForgetMissing } from "../docs/last";
 import { Road } from "../docs/Road";
 
 import stylesheet from "../styles/app.css?url";
@@ -35,7 +37,19 @@ export const Route = createRootRoute({
   }),
   shellComponent: Document,
   component: Site,
-  notFoundComponent: () => (
+  notFoundComponent: Missing,
+  errorComponent: () => (
+    <main className="mx-auto my-[16vh] grid max-w-[34rem] gap-4 p-6 [&_a]:text-primary [&_a]:underline">
+      <h1 className="text-title font-bold">{m.route_error_title()}</h1>
+      <p>{m.route_error_body()}</p>
+      <a href="/">{m.route_error_link()}</a>
+    </main>
+  ),
+});
+
+function Missing() {
+  useForgetMissing(useLocation().pathname);
+  return (
     <main className="mx-auto my-[12vh] max-w-[40rem] bg-sign text-white">
       <div className="flex items-end gap-4 p-6">
         <div className="grid grow gap-4">
@@ -50,15 +64,8 @@ export const Route = createRootRoute({
       </div>
       <Road className="h-20 stroke-10" lanes={1} rows={3} progress={0.6} />
     </main>
-  ),
-  errorComponent: () => (
-    <main className="mx-auto my-[16vh] grid max-w-[34rem] gap-4 p-6 [&_a]:text-primary [&_a]:underline">
-      <h1 className="text-title font-bold">{m.route_error_title()}</h1>
-      <p>{m.route_error_body()}</p>
-      <a href="/">{m.route_error_link()}</a>
-    </main>
-  ),
-});
+  );
+}
 
 function Document({ children }: { children: ReactNode }) {
   return (

@@ -2,6 +2,7 @@ import { css } from "@codemirror/lang-css";
 import { html } from "@codemirror/lang-html";
 import { javascript } from "@codemirror/lang-javascript";
 import { HighlightStyle, syntaxHighlighting } from "@codemirror/language";
+import { EditorState } from "@codemirror/state";
 import { tags } from "@lezer/highlight";
 import { basicSetup, EditorView } from "codemirror";
 import { useEffect, useEffectEvent, useRef } from "react";
@@ -36,7 +37,7 @@ const colors = syntaxHighlighting(
   ]),
 );
 
-/** text は最初に出す文字。あとの変更は change で知らせる。別の文字に替えるときは key を変える */
+/** 書き換えは change で知らせる。書いた文字と違う text が渡ったら、その文字で開き直す */
 export default function Editor({
   file,
   label = file,
@@ -50,25 +51,30 @@ export default function Editor({
 }) {
   const place = useRef<HTMLDivElement>(null);
   const changed = useEffectEvent(change);
-  const first = useEffectEvent(() => text);
-  useEffect(() => {
-    if (!place.current) return undefined;
-    const view = new EditorView({
-      parent: place.current,
-      doc: first(),
+  const start = useEffectEvent((kind: keyof Files, name: string) =>
+    EditorState.create({
+      doc: text,
       extensions: [
         basicSetup,
-        languages[file](),
+        languages[kind](),
         look,
         colors,
         EditorView.lineWrapping,
-        EditorView.contentAttributes.of({ "aria-label": label, tabindex: "0" }),
+        EditorView.contentAttributes.of({ "aria-label": name, tabindex: "0" }),
         EditorView.updateListener.of((update) => {
           if (update.docChanged) changed(update.state.doc.toString());
         }),
       ],
-    });
+    }),
+  );
+  useEffect(() => {
+    if (!place.current) return undefined;
+    const view = new EditorView({ parent: place.current, state: start(file, label) });
     return () => view.destroy();
   }, [file, label]);
+  useEffect(() => {
+    const view = place.current && EditorView.findFromDOM(place.current);
+    if (view && view.state.doc.toString() !== text) view.setState(start(file, label));
+  }, [file, label, text]);
   return <div ref={place} />;
 }
