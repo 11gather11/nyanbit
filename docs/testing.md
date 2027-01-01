@@ -34,6 +34,7 @@ LEARN_BROWSER=webkit pnpm e2e
 | 画面の練習の答え合わせ               | [drills.spec.ts](../apps/learn/e2e/drills.spec.ts) が、本物のブラウザの枠で、答えが通り、書きかけとよくある間違いが落ちることを確かめます。                             |
 | Reactの問題集の答え合わせ            | [react.spec.ts](../apps/learn/e2e/react.spec.ts) が、答えが通り、書きかけとよくある間違いが落ちることを確かめます。                                                     |
 | 壊れたアプリと、SQLとAPIの答え合わせ | [repair.spec.ts](../apps/learn/e2e/repair.spec.ts) が、仕込んだ不具合が本文のとおりに起きることと、よくある間違いのSQLとAPIが合格しないことを確かめます。               |
+| 書いたコードと、読んだ所が残る       | [saved.spec.ts](../apps/learn/e2e/saved.spec.ts) が、移動と再読み込みのあとに戻ること、混ざらないこと、残せないブラウザや壊れた記録でも使えることを確かめます。         |
 | 書いたコードが、外へ届かない         | [playground.spec.ts](../apps/learn/e2e/playground.spec.ts) が、保存された記録、親のページ、通信に触れないことを確かめます。                                             |
 
 変更した場面では、幅の狭い画面、キーボード操作、拡大表示でも、次の操作を見つけられるか確かめます。表示領域の模擬試験、実機での確認、初めて使う人の観察を分けて記録します。開発者は、本人が自力で使えたかを自動試験の結果から判断できません。

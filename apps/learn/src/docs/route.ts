@@ -40,6 +40,12 @@ export function whereIs(url: string) {
   };
 }
 
+/** 「続きから」で戻る場所になるページか。目次と、別のタブで見せるだけのページは除く */
+export function isStop(url: string) {
+  const slug = url.split("/")[2];
+  return slug !== undefined && stages.some((one) => one.slug === slug) === Boolean(whereIs(url));
+}
+
 const detours = section("よりみち");
 
 /** 開いているページが「よりみち」か */

@@ -1,17 +1,17 @@
 import { m } from "$paraglide/messages";
-import { lazy, Suspense, useState } from "react";
+import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 
+import { CodeField } from "../playground/CodeField";
 import type { Files } from "../playground/examples";
 import { explain } from "../playground/explain";
 import { useRun } from "../playground/run";
 import { Practice } from "../practice";
+import { save, useSaved } from "../saved";
 import { drills } from "./drills";
 import { filesOf, isVisible, readVerdict, withChecks } from "./parse";
-
-const Editor = lazy(() => import("../playground/Editor"));
 
 const isVerdict = (text: string) => readVerdict(text) !== undefined;
 
@@ -19,8 +19,9 @@ const isVerdict = (text: string) => readVerdict(text) !== undefined;
 export function Drill({ id }: { id: string }) {
   const drill = drills[id];
   if (!drill) throw new Error(`問題がありません: ${id}`);
-  const [code, write] = useState(drill.start);
-  const [version, setVersion] = useState(0);
+  const place = `drill:${id}`;
+  const saved = useSaved(place);
+  const code = saved ?? drill.start;
   const [ran, setRan] = useState<{ files: Files; round: number }>();
   return (
     <Practice label={drill.title}>
@@ -33,15 +34,13 @@ export function Drill({ id }: { id: string }) {
         </div>
       )}
       <div className="grid gap-3 p-4">
-        <Suspense fallback={<p role="status">{m.docs_play_loading()}</p>}>
-          <Editor
-            key={version}
-            file={drill.target}
-            label={m.drill_code({ title: drill.title })}
-            text={code}
-            change={write}
-          />
-        </Suspense>
+        <CodeField
+          ready={saved !== undefined}
+          file={drill.target}
+          label={m.drill_code({ title: drill.title })}
+          text={code}
+          change={(text) => save(place, text)}
+        />
         <div className="flex flex-wrap gap-2">
           <Button
             onClick={() =>
@@ -56,9 +55,8 @@ export function Drill({ id }: { id: string }) {
           <Button
             variant="outline"
             onClick={() => {
-              write(drill.start);
+              save(place, null);
               setRan(undefined);
-              setVersion(version + 1);
             }}
           >
             {m.drill_reset()}

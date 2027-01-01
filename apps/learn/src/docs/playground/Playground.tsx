@@ -1,18 +1,22 @@
 import { m } from "$paraglide/messages";
-import { lazy, Suspense, useRef, useState, type ReactNode } from "react";
+import { createContext, useContext, useRef, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
+import * as v from "valibot";
 
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 import { Choices, Practice, Step } from "../practice";
+import { save as saveText, useSaved } from "../saved";
 import { CurrentCode } from "./Ask";
-import { open, type Files } from "./examples";
+import { CodeField } from "./CodeField";
+import { open, restore, type Files } from "./examples";
 import { explain } from "./explain";
 import { useRun } from "./run";
 import { Guide, Moves, stepsIn } from "./Try";
 
-const Editor = lazy(() => import("./Editor"));
+/** 開いているページ。同じ見本を使うページどうしで、書いたコードを混ぜない */
+export const PageUrl = createContext<string | undefined>(undefined);
 
 /** 広場で選べる見本の名前 */
 const exampleLabel: Record<string, () => string> = {
@@ -84,10 +88,13 @@ export function Playground({
   const [step, setStep] = useState(0);
   const title = useRef<HTMLParagraphElement>(null);
   const [file, look] = useState(steps[0]?.props.file ?? files[0] ?? "script.js");
-  const [example, choose] = useState(examples[0]);
-  /** 書きかけのコード。見本を行き来しても残す */
-  const [drafts, setDrafts] = useState<Record<string, Files>>({});
-  const code = drafts[example] ?? open(example);
+  const url = useContext(PageUrl);
+  if (!url) throw new Error("Playground は教材のページの中に置いてください");
+  const chosen = `example:${url}`;
+  const example = v.parse(v.fallback(v.picklist(examples), examples[0]), useSaved(chosen));
+  const draft = `code:${url}:${example}`;
+  const saved = useSaved(draft);
+  const code = restore(saved) ?? open(example);
   return (
     <Practice
       label={m.docs_play_label()}
@@ -122,7 +129,7 @@ export function Playground({
             options={examples.map((value) => ({ value, label: exampleLabel[value]?.() ?? value }))}
             value={example}
             choose={(next) => {
-              choose(next);
+              saveText(chosen, next);
               look(files[0] ?? "script.js");
             }}
           />
@@ -131,13 +138,9 @@ export function Playground({
       <Workspace
         key={example}
         code={code}
-        write={(change) =>
-          setDrafts((before) => ({
-            ...before,
-            [example]: { ...(before[example] ?? open(example)), ...change },
-          }))
-        }
-        reset={() => setDrafts((before) => ({ ...before, [example]: open(example) }))}
+        ready={saved !== undefined}
+        write={(change) => saveText(draft, JSON.stringify({ ...code, ...change }))}
+        reset={() => saveText(draft, null)}
         files={files}
         save={save}
         words={words}
@@ -150,6 +153,7 @@ export function Playground({
 
 function Workspace({
   code,
+  ready,
   write,
   reset,
   files,
@@ -159,6 +163,7 @@ function Workspace({
   look,
 }: {
   code: Files;
+  ready: boolean;
   write: (change: Partial<Files>) => void;
   reset: () => void;
   files: readonly (keyof Files)[];
@@ -167,19 +172,16 @@ function Workspace({
   file: keyof Files;
   look: (file: keyof Files) => void;
 }) {
-  /** 見本に戻すたびに、書く場所を作り直す */
-  const [version, setVersion] = useState(0);
   const [ran, setRan] = useState<{ code: Files; round: number }>();
-  // タブまで Suspense に入れると、欄を読み込む間に押したタブが効かない
+  // タブまで CodeField に入れると、欄を読み込む間に押したタブが効かない
   const editor = (
-    <Suspense fallback={<p role="status">{m.docs_play_loading()}</p>}>
-      <Editor
-        key={`${file}${version}`}
-        file={file}
-        text={code[file]}
-        change={(text) => write({ [file]: text })}
-      />
-    </Suspense>
+    <CodeField
+      key={file}
+      ready={ready}
+      file={file}
+      text={code[file]}
+      change={(text) => write({ [file]: text })}
+    />
   );
   return (
     <>
@@ -207,7 +209,6 @@ function Workspace({
             onClick={() => {
               reset();
               setRan(undefined);
-              setVersion(version + 1);
             }}
           >
             {m.docs_play_reset()}

@@ -1,4 +1,17 @@
-export type Files = Record<"index.html" | "style.css" | "script.js", string>;
+import * as v from "valibot";
+
+const schema = v.object({
+  "index.html": v.string(),
+  "style.css": v.string(),
+  "script.js": v.string(),
+});
+export type Files = v.InferOutput<typeof schema>;
+
+/** 残しておいた文字から読む。ないときと、壊れているときは undefined */
+export function restore(text: string | null | undefined): Files | undefined {
+  const { success, output } = v.safeParse(v.pipe(v.string(), v.parseJson(), schema), text);
+  return success ? output : undefined;
+}
 
 const sources = import.meta.glob<string>("../../../content/playground/*/*", {
   query: "?raw",

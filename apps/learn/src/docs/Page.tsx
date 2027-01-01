@@ -5,7 +5,9 @@ import { Suspense, use } from "react";
 import * as v from "valibot";
 
 import { Sheet } from "./frame/Sheet";
+import { useRememberLast } from "./last";
 import { components } from "./mdx";
+import { PageUrl } from "./playground/Playground";
 import { isDetour, whereIs } from "./route";
 import { docsClient, source } from "./source";
 import { Arrival, Departure, Masthead } from "./Where";
@@ -46,6 +48,7 @@ export const pageHead = (title: string | undefined) => ({
 function Content({ path, url, title, description, full }: PageData) {
   const page = docsClient.getPage(path);
   if (!page) throw new Error(`ページがありません: ${path}`);
+  useRememberLast(url, title);
   const { toc } = use(page.load());
   const Body = page.body;
   const place = whereIs(url);
@@ -61,7 +64,9 @@ function Content({ path, url, title, description, full }: PageData) {
     >
       {place && <Departure place={place} />}
       <div className="prose mt-6">
-        <Body components={components} />
+        <PageUrl value={url}>
+          <Body components={components} />
+        </PageUrl>
       </div>
       {place && <Arrival place={place} />}
     </Sheet>

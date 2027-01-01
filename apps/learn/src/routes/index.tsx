@@ -2,7 +2,10 @@ import { m } from "$paraglide/messages";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
+import { cn } from "@/lib/utils";
+
 import { Cat } from "../docs/Cat";
+import { useLast } from "../docs/last";
 import { Branch, Road } from "../docs/Road";
 import { stages } from "../docs/route";
 import { Stages } from "../docs/Stages";
@@ -30,17 +33,7 @@ function Home() {
         </h1>
         <p className="border-sign-line p-5 max-sm:border-t sm:border-s">{m.home_intro()}</p>
       </div>
-      <div className="grid sm:grid-cols-2">
-        <Link
-          className="flex items-center justify-between bg-mark p-5 text-title leading-snug font-bold text-mark-foreground hover:underline"
-          to="/docs/$"
-          params={{ _splat: stages[0]?.slug }}
-        >
-          {m.home_start()}
-          <span aria-hidden="true">→</span>
-        </Link>
-        <p className="p-5 text-caption">{m.home_note()}</p>
-      </div>
+      <Entrances />
       <div className="relative pt-14">
         <span className="absolute end-[6%] top-1 size-14 sm:top-0 sm:size-16">
           <Cat />
@@ -85,6 +78,41 @@ function Home() {
         </a>
       </footer>
     </main>
+  );
+}
+
+/** 歩き始める入口。前に来た人には「続きから」のほうを目立たせる。押す直前に動かないように、場所は変えない */
+function Entrances() {
+  const last = useLast();
+  const entrance =
+    "flex items-center justify-between gap-4 p-5 text-title leading-snug font-bold hover:underline";
+  const main = "bg-mark text-mark-foreground";
+  return (
+    <div className="grid sm:grid-cols-2">
+      <Link
+        className={cn(entrance, !last && main)}
+        to="/docs/$"
+        params={{ _splat: stages[0]?.slug }}
+      >
+        {m.home_start()}
+        <span aria-hidden="true">→</span>
+      </Link>
+      {last ? (
+        <Link
+          className={cn(entrance, main)}
+          to="/docs/$"
+          params={{ _splat: last.url.replace("/docs/", "") }}
+        >
+          <span>
+            {m.home_continue()}
+            <span className="block text-caption">{last.title}</span>
+          </span>
+          <span aria-hidden="true">→</span>
+        </Link>
+      ) : (
+        <p className="p-5 text-caption">{m.home_note()}</p>
+      )}
+    </div>
   );
 }
 
